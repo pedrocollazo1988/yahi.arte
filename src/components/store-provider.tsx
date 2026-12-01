@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCustomer } from "@/components/customer-provider";
 
 export type CartItem = {
   key: string;
@@ -84,14 +85,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     window.setTimeout(() => setToast(null), 2200);
   }, []);
 
+  const { requireAuth } = useCustomer();
   const add = useCallback((item: Omit<CartItem, "qty"> & { qty?: number }) => {
+    if (!requireAuth()) return;
     const qty = item.qty ?? 1;
     setCart((current) => {
       const found = current.find((c) => c.key === item.key);
       if (found) return current.map((c) => (c.key === item.key ? { ...c, qty: c.qty + qty } : c));
       return [...current, { ...item, qty }];
     });
-  }, []);
+  }, [requireAuth]);
 
   const remove = useCallback((key: string) => setCart((c) => c.filter((i) => i.key !== key)), []);
   const setQty = useCallback((key: string, qty: number) => {

@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { isLocale, tr, ui, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { Container, SectionHeading } from "@/components/ui";
 import { CheckoutForm } from "@/components/checkout-form";
+import { getCustomer } from "@/lib/customer-auth";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -13,6 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function CheckoutPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
+  const customer = await getCustomer();
+  if (!customer) redirect(`/${locale}/entrar?next=${encodeURIComponent(`/${locale}/checkout`)}`);
   return (
     <Container className="py-12">
       <SectionHeading eyebrow={tr(ui.nav.cart, locale)} title={tr(ui.checkout.title, locale)} />
