@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { faqs } from "@/data";
+import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
+import { buildMetadata, jsonLdFaq } from "@/lib/seo";
+import { Container, SectionHeading } from "@/components/ui";
+import { JsonLd } from "@/components/json-ld";
+import { LocalLink } from "@/components/locale";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const loc = isLocale(locale) ? locale : "es";
+  return buildMetadata({
+    title: loc === "es" ? "Preguntas frecuentes" : "Frequently asked questions",
+    description: loc === "es" ? "Pagos, entregas, personalización y reservas de eventos: todo lo que necesitas saber." : "Payments, delivery, personalisation and event bookings: everything you need to know.",
+    locale: loc,
+    path: `/${loc}/faq`
+  });
+}
+
+export default async function FaqPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: raw } = await params;
+  const locale = (isLocale(raw) ? raw : "es") as Locale;
+  const items = faqs.map((f) => ({ q: pick(f.q, locale), a: pick(f.a, locale) }));
+  return (
+    <>
+      <JsonLd data={jsonLdFaq(items)} />
+      <Container className="py-12">
+        <SectionHeading eyebrow={tr(ui.nav.faq, locale)} title={tr(ui.faq.title, locale)} text={tr(ui.faq.subtitle, locale)} />
+        <div className="mx-auto max-w-3xl divide-y divide-ink/8 dark:divide-white/10">
+          {items.map((f) => (
+            <details key={f.q} className="group py-4">
+              <summary className="flex items-center justify-between gap-4 text-base font-medium text-ink dark:text-white">
+                {f.q}<span className="faq-plus text-xl text-champagne transition">+</span>
+              </summary>
+              <p className="mt-2 text-sm leading-relaxed text-muted dark:text-white/60">{f.a}</p>
+            </details>
+          ))}
+        </div>
+        <p className="mt-10 text-center text-sm text-muted dark:text-white/50">
+          {locale === "es" ? "¿No encuentras tu respuesta?" : "Can't find your answer?"}{" "}
+          <LocalLink href="/contacto" className="font-medium text-champagne">{tr(ui.nav.contact, locale)}</LocalLink>
+        </p>
+      </Container>
+    </>
+  );
+}

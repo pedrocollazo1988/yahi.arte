@@ -1,0 +1,36 @@
+"use client";
+
+import { useState } from "react";
+import { Artwork } from "@/components/artwork";
+import type { IconName, Tone } from "@/data";
+import { ui, tr, type Locale } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+
+type Item = { id: string; title: string; type: string; style: string; color: string; icon: IconName; tone: Tone };
+
+export function PortfolioGrid({ items, locale }: { items: Item[]; locale: Locale }) {
+  const [type, setType] = useState("");
+  const types = Array.from(new Set(items.map((i) => i.type)));
+  const list = type ? items.filter((i) => i.type === type) : items;
+  return (
+    <>
+      <div className="mb-6 flex flex-wrap gap-2">
+        <button type="button" onClick={() => setType("")} className={cn("rounded-full border px-4 py-1.5 text-xs transition", !type ? "border-champagne bg-champagne text-white" : "border-ink/15 text-ink/70 hover:border-champagne dark:border-white/15 dark:text-white/60")}>{tr(ui.portfolio.all, locale)}</button>
+        {types.map((t) => (
+          <button key={t} type="button" onClick={() => setType(t)} className={cn("rounded-full border px-4 py-1.5 text-xs capitalize transition", type === t ? "border-champagne bg-champagne text-white" : "border-ink/15 text-ink/70 hover:border-champagne dark:border-white/15 dark:text-white/60")}>{t}</button>
+        ))}
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {list.map((item) => (
+          <figure key={item.id} className="group overflow-hidden rounded-2xl border border-ink/8 bg-white dark:border-white/10 dark:bg-[#171717]">
+            <Artwork icon={item.icon} tone={item.tone} label={item.title} className="aspect-square w-full transition duration-500 group-hover:scale-105" />
+            <figcaption className="p-4">
+              <p className="font-serif text-lg text-ink dark:text-white">{item.title}</p>
+              <p className="mt-0.5 text-[11px] uppercase tracking-wide text-muted dark:text-white/40">{item.style} · {item.color}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </>
+  );
+}

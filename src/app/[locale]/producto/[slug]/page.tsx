@@ -1,0 +1,142 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Check, Clock, MapPin, Sparkles } from "lucide-react";
+import { products } from "@/data";
+import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
+import { buildMetadata, jsonLdBreadcrumb, jsonLdFaq, jsonLdProduct } from "@/lib/seo";
+import { Artwork } from "@/components/artwork";
+import { ProductBuyBox } from "@/components/product-buy-box";
+import { ProductCard } from "@/components/product-card";
+import { WishButton } from "@/components/wish-button";
+import { Container, OrchidDivider, Stars } from "@/components/ui";
+import { LocalLink } from "@/components/locale";
+import { JsonLd } from "@/components/json-ld";
+import { formatPrice } from "@/lib/utils";
+
+type Params = Promise<{ locale: string; slug: string }>;
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const loc = isLocale(locale) ? locale : "es";
+  const product = products.find((p) => p.slug === slug);
+  if (!product) return {};
+  return buildMetadata({
+    title: pick(product.name, loc),
+    description: pick(product.short, loc),
+    locale: loc,
+    path: `/${loc}/producto/${slug}`
+  });
+}
+
+export function generateStaticParams() {
+  return products.map((p) => ({ slug: p.slug }));
+}
+
+export default async function ProductPage({ params }: { params: Params }) {
+  const { locale: raw, slug } = await params;
+  const locale = (isLocale(raw) ? raw : "es") as Locale;
+  const product = products.find((p) => p.slug === slug);
+  if (!product) notFound();
+
+  const name = pick(product.name, locale);
+  const related = products.filter((p) => p.id !== product.id && (p.category === product.category || p.occasions.some((o) => product.occasions.includes(o)))).slice(0, 4);
+  const faqs = [
+    {
+      q: locale === "es" ? "¿Cuánto tarda la preparación?" : "How long does preparation take?",
+      a: locale === "es" ? `Este producto se prepara en ${product.prepDays} días laborables antes de la entrega.` : `This product is prepared in ${product.prepDays} business days before delivery.`
+    },
+    {
+      q: locale === "es" ? "¿Puedo personalizarlo?" : "Can I personalise it?",
+      a: product.personalization?.length
+        ? (locale === "es" ? "Sí: puedes añadir color, nombre y dedicatoria al añadirlo al carrito." : "Yes: you can add a colour, name and message when adding it to the cart.")
+        : (locale === "es" ? "Este producto se entrega tal como se muestra." : "This product is delivered as shown.")
+    },
+    {
+      q: locale === "es" ? "¿Dónde lo entregan?" : "Where do you deliver?",
+      a: locale === "es" ? "Entregamos en La Habana y provincias seleccionadas. La tarifa y el plazo se muestran al elegir tu zona en el checkout." : "We deliver in Havana and selected provinces. The fee and lead time are shown when you choose your area at checkout."
+    }
+  ];
+
+  return (
+    <>
+      <JsonLd data={[jsonLdProduct({ name, description: pick(product.description, locale), slug, price: product.price, stock: product.stock, rating: product.rating, reviews: product.reviews, code: product.code }), jsonLdBreadcrumb([{ name: tr(ui.nav.home, locale), path: `/${locale}` }, { name: tr(ui.catalog.title, locale), path: `/${locale}/catalogo` }, { name, path: `/${locale}/producto/${slug}` }]), jsonLdFaq(faqs)]} />
+
+      <Container className="py-8">
+        <nav aria-label="Breadcrumb" className="text-xs text-muted dark:text-white/50">
+          <LocalLink href="/" className="hover:text-champagne">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span>
+          <LocalLink href="/catalogo" className="hover:text-champagne"> {tr(ui.product.breadcrumb, locale)}</LocalLink> <span aria-hidden>/</span>
+          <span className="text-ink dark:text-white"> {name}</span>
+        </nav>
+
+        <div className="mt-6 grid gap-10 lg:grid-cols-2">
+          <div>
+            <div className="relative overflow-hidden rounded-3xl">
+              <Artwork icon={product.icon} tone={product.tone} label={name} className="aspect-square w-full" />
+              {product.compareAt && <span className="absolute left-4 top-4 rounded-full bg-ink px-3 py-1 text-xs font-bold text-white dark:bg-champagne dark:text-ink">-{Math.round((1 - product.price / product.compareAt) * 100)}%</span>}
+              <WishButton slug={product.slug} locale={locale} className="absolute right-4 top-4 h-11 w-11" />
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-3">
+              {(["rose", "champagne", "sage"] as const).map((tone) => (
+                <Artwork key={tone} icon={product.icon} tone={tone} className="aspect-square rounded-xl" />
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2 text-xs text-muted dark:text-white/50">
+              <span className="uppercase tracking-[0.18em]">{product.code}</span>
+              <span aria-hidden>·</span>
+              <Stars rating={product.rating} />
+              <span>{product.rating} ({product.reviews} {tr(ui.common.reviews, locale)})</span>
+            </div>
+            <h1 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-4xl dark:text-white">{name}</h1>
+            <p className="mt-3 text-sm leading-relaxed text-muted dark:text-white/60">{pick(product.short, locale)}</p>
+
+            <div className="mt-6">
+              <ProductBuyBox locale={locale} product={{ id: product.id, slug: product.slug, name, price: product.price, stock: product.stock, colors: Boolean(product.personalization?.includes("color")), message: Boolean(product.personalization?.includes("message") || product.personalization?.includes("photo") || product.personalization?.includes("logo")), prepDays: product.prepDays }} />
+            </div>
+
+            <div className="mt-6 grid gap-3 rounded-2xl border border-ink/10 p-4 text-xs sm:grid-cols-2 dark:border-white/10">
+              <p className="flex items-start gap-2"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-champagne" /><span>{tr(ui.common.prepTime, locale)}: <strong>{product.prepDays} {tr(ui.common.days, locale)}</strong></span></p>
+              <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-champagne" /><span>{tr(ui.product.zones, locale)}</span></p>
+              <p className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-champagne" /><span>{pick(product.measures, locale)}</span></p>
+              <p className="flex items-start gap-2"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-champagne" /><span>{pick(product.contents, locale)}</span></p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-14 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
+          <div>
+            <h2 className="font-serif text-2xl text-ink dark:text-white">{tr(ui.product.description, locale)}</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted dark:text-white/60">{pick(product.description, locale)}</p>
+            <h2 className="mt-8 font-serif text-2xl text-ink dark:text-white">{tr(ui.product.faqTitle, locale)}</h2>
+            <div className="mt-3 divide-y divide-ink/8 dark:divide-white/10">
+              {faqs.map((f) => (
+                <details key={f.q} className="group py-3">
+                  <summary className="flex items-center justify-between gap-4 text-sm font-medium text-ink dark:text-white">
+                    {f.q}<span className="faq-plus text-champagne transition">+</span>
+                  </summary>
+                  <p className="mt-2 text-sm leading-relaxed text-muted dark:text-white/60">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+          <aside className="rounded-3xl border border-champagne/25 bg-white/60 p-6 dark:bg-white/5">
+            <h2 className="font-serif text-xl text-ink dark:text-white">{tr(ui.product.processTitle, locale)}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted dark:text-white/60">{tr(ui.product.processText, locale)}</p>
+            <OrchidDivider className="my-5" />
+            <p className="text-xs text-muted dark:text-white/50">{locale === "es" ? "Precio de referencia en USD. El equivalente en CUP se calcula con la tasa del día." : "Reference price in USD. The CUP equivalent is calculated at the daily rate."}</p>
+            <p className="mt-2 font-serif text-2xl text-ink dark:text-white">{formatPrice(product.price)} <span className="text-xs font-sans text-muted">USD</span></p>
+          </aside>
+        </div>
+      </Container>
+
+      {related.length > 0 && (
+        <Container className="pb-16">
+          <h2 className="mb-6 font-serif text-2xl text-ink dark:text-white">{tr(ui.product.related, locale)}</h2>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{related.map((p) => <ProductCard key={p.id} product={p} locale={locale} />)}</div>
+        </Container>
+      )}
+    </>
+  );
+}

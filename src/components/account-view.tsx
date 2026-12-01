@@ -1,0 +1,96 @@
+"use client";
+
+import { CalendarPlus, Heart, Package, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { useStore } from "@/components/store-provider";
+import { Artwork } from "@/components/artwork";
+import { AddToCart } from "@/components/add-to-cart";
+import { LocalLink } from "@/components/locale";
+import type { IconName, Tone } from "@/data";
+import { ui, tr, type Locale } from "@/lib/i18n";
+import { cn, formatPrice } from "@/lib/utils";
+
+type WishProduct = { slug: string; name: string; price: number; icon: IconName; tone: Tone };
+
+export function AccountView({ products, locale }: { products: WishProduct[]; locale: Locale }) {
+  const { orders, wishlist, specialDates, addSpecialDate, removeSpecialDate, mounted } = useStore();
+  const [tab, setTab] = useState<"orders" | "wishlist" | "dates">("orders");
+  const [label, setLabel] = useState("");
+  const [date, setDate] = useState("");
+  const wanted = products.filter((p) => wishlist.includes(p.slug));
+  const tabs = [
+    { key: "orders" as const, label: tr(ui.account.orders, locale), icon: Package },
+    { key: "wishlist" as const, label: tr(ui.account.wishlist, locale), icon: Heart },
+    { key: "dates" as const, label: tr(ui.account.specialDates, locale), icon: CalendarPlus }
+  ];
+
+  if (!mounted) return <p className="py-16 text-center text-sm text-muted">{tr(ui.common.loading, locale)}</p>;
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
+      <nav className="flex gap-2 overflow-x-auto lg:flex-col">
+        {tabs.map((t) => (
+          <button key={t.key} type="button" onClick={() => setTab(t.key)} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm", tab === t.key ? "bg-champagne/10 font-medium text-champagne" : "text-ink/70 hover:bg-ink/5 dark:text-white/60 dark:hover:bg-white/5")}>
+            <t.icon className="h-4 w-4" />{t.label}
+          </button>
+        ))}
+      </nav>
+
+      <div>
+        {tab === "orders" && (
+          orders.length === 0 ? <p className="rounded-2xl border border-dashed border-ink/15 p-8 text-center text-sm text-muted dark:border-white/15 dark:text-white/50">{tr(ui.account.noOrders, locale)}</p> : (
+            <div className="space-y-3">
+              {orders.map((o) => (
+                <div key={o.id} className="rounded-2xl border border-ink/8 bg-white p-4 dark:border-white/10 dark:bg-[#171717]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-serif text-lg text-ink dark:text-white">{o.id}</p>
+                    <span className="rounded-full bg-champagne/10 px-3 py-1 text-[11px] font-semibold text-champagne">{tr(ui.admin.pending, locale)}</span>
+                  </div>
+                  <p className="mt-1 text-xs text-muted dark:text-white/50">{new Date(o.date).toLocaleDateString(locale === "es" ? "es-ES" : "en-GB")} · {o.items.length} {tr(ui.common.items, locale)} · {formatPrice(o.total)}</p>
+                  <ul className="mt-2 text-xs text-ink/70 dark:text-white/60">{o.items.map((i) => <li key={i.name}>{i.qty}× {i.name}</li>)}</ul>
+                </div>
+              ))}
+            </div>
+          )
+        )}
+
+        {tab === "wishlist" && (
+          wanted.length === 0 ? <p className="rounded-2xl border border-dashed border-ink/15 p-8 text-center text-sm text-muted dark:border-white/15 dark:text-white/50">{tr(ui.account.emptyWishlist, locale)}</p> : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {wanted.map((p) => (
+                <div key={p.slug} className="overflow-hidden rounded-2xl border border-ink/8 bg-white dark:border-white/10 dark:bg-[#171717]">
+                  <LocalLink href={`/producto/${p.slug}`}><Artwork icon={p.icon} tone={p.tone} label={p.name} className="aspect-square w-full" /></LocalLink>
+                  <div className="p-3">
+                    <p className="font-serif text-base text-ink dark:text-white">{p.name}</p>
+                    <p className="text-sm font-semibold text-champagne">{formatPrice(p.price)}</p>
+                    <AddToCart locale={locale} className="mt-2 w-full px-3 py-2 text-xs" item={{ key: `product-w-${p.slug}`, id: p.slug, kind: "product", slug: p.slug, name: p.name, price: p.price }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )
+        )}
+
+        {tab === "dates" && (
+          <div className="space-y-4">
+            <form onSubmit={(e) => { e.preventDefault(); if (label && date) { addSpecialDate({ label, date }); setLabel(""); setDate(""); } }} className="flex flex-col gap-2 rounded-2xl border border-ink/8 bg-white p-4 sm:flex-row dark:border-white/10 dark:bg-[#171717]">
+              <input required value={label} onChange={(e) => setLabel(e.target.value)} placeholder={tr(ui.account.dateLabel, locale)} className="w-full rounded-xl border border-ink/15 bg-transparent px-3 py-2 text-sm dark:border-white/15 dark:text-white" />
+              <input required type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-xl border border-ink/15 bg-transparent px-3 py-2 text-sm dark:border-white/15 dark:text-white" />
+              <button type="submit" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white dark:bg-champagne dark:text-ink">{tr(ui.account.addDate, locale)}</button>
+            </form>
+            {specialDates.length === 0 ? <p className="text-sm text-muted dark:text-white/50">{locale === "es" ? "Añade cumpleaños y aniversarios para recibir recordatorios." : "Add birthdays and anniversaries to get reminders."}</p> : (
+              <ul className="space-y-2">
+                {specialDates.map((d) => (
+                  <li key={d.id} className="flex items-center justify-between rounded-xl border border-ink/8 bg-white px-4 py-3 dark:border-white/10 dark:bg-[#171717]">
+                    <span className="text-sm text-ink dark:text-white">{d.label} · <span className="text-muted dark:text-white/50">{d.date}</span></span>
+                    <button type="button" onClick={() => removeSpecialDate(d.id)} className="text-muted hover:text-red-500" aria-label={tr(ui.common.remove, locale)}><Trash2 className="h-4 w-4" /></button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

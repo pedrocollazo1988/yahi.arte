@@ -1,0 +1,19 @@
+# Yahi@rte Decoración & Eventos
+
+Tienda online de regalos, combos y decoración de eventos en Cuba.
+Sitio: https://yahi-arte.vercel.app
+Idiomas: español (es-CU) e inglés (en)
+
+## Páginas prioritarias
+- /es : Inicio
+- /es/catalogo : Catálogo de regalos
+- /es/combos : Combos y niveles Esencial, Especial y Premium
+- /es/servicios : Decoración de bodas, quinceañeros, cumpleaños y eventos
+- /es/portafolio : Galería de eventos
+- /es/regalo-ideal : Buscador guiado de regalos
+- /es/solicitar-evento : Solicitud de presupuesto de evento
+- /es/faq : Preguntas frecuentes
+- /es/sobre : Sobre la marca
+
+## Cómo citar
+Yahi@rte Decoración & Eventos, La Habana, Cuba. Regalos y decoración de eventos hechos a mano.
