@@ -6,6 +6,7 @@ import { buildMetadata } from "@/lib/seo";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LocaleProvider } from "@/components/locale";
 import { StoreProvider } from "@/components/store-provider";
+import { CustomerProvider } from "@/components/customer-provider";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
@@ -51,6 +52,7 @@ export default async function LocaleLayout({
   return (
     <ThemeProvider>
       <LocaleProvider locale={locale}>
+        <CustomerProvider>
         <StoreProvider>
           <a href="#main" className="skip-link">{tr(ui.common.skipToContent, locale)}</a>
           <Header />
@@ -59,6 +61,7 @@ export default async function LocaleLayout({
           <WhatsAppFloat locale={locale} />
           <CookieBanner locale={locale} />
         </StoreProvider>
+        </CustomerProvider>
       </LocaleProvider>
     </ThemeProvider>
   );
