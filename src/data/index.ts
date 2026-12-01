@@ -29,6 +29,9 @@ export type Product = {
   contents: LText;
   createdAt: string;
   personalization?: string[];
+  imageUrl?: string;
+  images?: { url: string; alt?: string | null }[];
+  videoUrl?: string | null;
 };
 
 export type Combo = {

@@ -16,7 +16,12 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
       <span aria-hidden className="absolute inset-x-0 top-0 z-10 h-1 bg-copper" />
       <div className="relative">
         <LocalLink href={`/producto/${product.slug}`} aria-label={name}>
-          <Artwork icon={product.icon} tone={product.tone} label={name} className="aspect-[4/5] w-full transition duration-500 group-hover:scale-[1.02]" />
+          {product.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={product.imageUrl} alt={name} loading="lazy" className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-[1.02]" />
+          ) : (
+            <Artwork icon={product.icon} tone={product.tone} label={name} className="aspect-[4/5] w-full transition duration-500 group-hover:scale-[1.02]" />
+          )}
         </LocalLink>
         <div className="absolute left-3 top-3 flex flex-col gap-1.5">
           {off > 0 && <span className="rounded-full bg-copper-solid px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm">-{off}% {tr(ui.common.offer, locale)}</span>}
@@ -27,7 +32,9 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[10px] uppercase tracking-[0.18em] text-muted dark:text-white/55">{product.code}</span>
-          <span className="inline-flex items-center gap-1 text-[11px] text-muted dark:text-white/50"><Stars rating={product.rating} /> {product.rating}</span>
+          <span className="inline-flex items-center gap-1 text-[11px] text-muted dark:text-white/50">
+            {product.reviews > 0 ? <><Stars rating={product.rating} /> {product.rating}</> : tr(ui.common.new, locale)}
+          </span>
         </div>
         <h3 className="font-serif text-lg leading-snug text-ink dark:text-white">
           <LocalLink href={`/producto/${product.slug}`} className="hover:text-copper">{name}</LocalLink>

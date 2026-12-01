@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Check, Clock, MapPin, Sparkles } from "lucide-react";
-import { products } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb, jsonLdFaq, jsonLdProduct } from "@/lib/seo";
 import { Artwork } from "@/components/artwork";
@@ -12,13 +11,16 @@ import { Container, OrchidDivider, Stars } from "@/components/ui";
 import { LocalLink } from "@/components/locale";
 import { JsonLd } from "@/components/json-ld";
 import { formatPrice } from "@/lib/utils";
+import { getStoreProduct, getStoreProducts } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, slug } = await params;
   const loc = isLocale(locale) ? locale : "es";
-  const product = products.find((p) => p.slug === slug);
+  const product = await getStoreProduct(slug);
   if (!product) return {};
   return buildMetadata({
     title: pick(product.name, loc),
@@ -28,18 +30,15 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   });
 }
 
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
-}
-
 export default async function ProductPage({ params }: { params: Params }) {
   const { locale: raw, slug } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
-  const product = products.find((p) => p.slug === slug);
+  const product = await getStoreProduct(slug);
   if (!product) notFound();
 
   const name = pick(product.name, locale);
-  const related = products.filter((p) => p.id !== product.id && (p.category === product.category || p.occasions.some((o) => product.occasions.includes(o)))).slice(0, 4);
+  const allProducts = await getStoreProducts();
+  const related = allProducts.filter((p) => p.id !== product.id && (p.category === product.category || p.occasions.some((o) => product.occasions.includes(o)))).slice(0, 4);
   const faqs = [
     {
       q: locale === "es" ? "¿Cuánto tarda la preparación?" : "How long does preparation take?",
@@ -70,24 +69,35 @@ export default async function ProductPage({ params }: { params: Params }) {
 
         <div className="mt-6 grid gap-10 lg:grid-cols-2">
           <div>
-            <div className="relative overflow-hidden rounded-3xl">
-              <Artwork icon={product.icon} tone={product.tone} label={name} className="aspect-square w-full" />
+            <div className="relative overflow-hidden rounded-3xl bg-ivory dark:bg-white/5">
+              {product.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={product.imageUrl} alt={name} className="aspect-square w-full object-cover" />
+              ) : (
+                <Artwork icon={product.icon} tone={product.tone} label={name} className="aspect-square w-full" />
+              )}
               {product.compareAt && <span className="absolute left-4 top-4 rounded-full bg-copper-solid px-3 py-1 text-xs font-bold text-white">-{Math.round((1 - product.price / product.compareAt) * 100)}%</span>}
               <WishButton slug={product.slug} locale={locale} className="absolute right-4 top-4 h-11 w-11" />
             </div>
-            <div className="mt-3 grid grid-cols-3 gap-3">
-              {(["rose", "champagne", "sage"] as const).map((tone) => (
-                <Artwork key={tone} icon={product.icon} tone={tone} className="aspect-square rounded-xl" />
-              ))}
-            </div>
+            {(product.images?.length ?? 0) > 1 && (
+              <div className="mt-3 grid grid-cols-4 gap-3">
+                {product.images!.slice(1, 5).map((image) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={image.url} src={image.url} alt={image.alt || name} loading="lazy" className="aspect-square rounded-xl object-cover" />
+                ))}
+              </div>
+            )}
           </div>
 
           <div>
             <div className="flex items-center gap-2 text-xs text-muted dark:text-white/50">
               <span className="uppercase tracking-[0.18em]">{product.code}</span>
               <span aria-hidden>·</span>
-              <Stars rating={product.rating} />
-              <span>{product.rating} ({product.reviews} {tr(ui.common.reviews, locale)})</span>
+              {product.reviews > 0 ? (
+                <><Stars rating={product.rating} /><span>{product.rating} ({product.reviews} {tr(ui.common.reviews, locale)})</span></>
+              ) : (
+                <span>{tr(ui.common.new, locale)}</span>
+              )}
             </div>
             <h1 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-4xl dark:text-white">{name}</h1>
             <p className="mt-3 text-sm leading-relaxed text-muted dark:text-white/60">{pick(product.short, locale)}</p>

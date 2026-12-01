@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { budgetTiers, categories, occasions, products, recipients } from "@/data";
+import { budgetTiers, occasions, recipients } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb } from "@/lib/seo";
 import { ButtonLink, Container } from "@/components/ui";
@@ -8,6 +8,9 @@ import { LocalLink } from "@/components/locale";
 import { ProductCard } from "@/components/product-card";
 import { JsonLd } from "@/components/json-ld";
 import { cn, formatPrice } from "@/lib/utils";
+import { getStoreCategories, getStoreProducts } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
 
 type Params = Promise<{ locale: string }>;
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -31,6 +34,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
   const { locale: raw } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
   const sp = await searchParams;
+  const [products, categories] = await Promise.all([getStoreProducts(), getStoreCategories()]);
   const q = (one(sp.q) ?? "").trim().toLowerCase();
   const categoria = one(sp.categoria) ?? "";
   const ocasion = one(sp.ocasion) ?? "";
