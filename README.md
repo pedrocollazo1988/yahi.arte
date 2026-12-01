@@ -1,6 +1,6 @@
 # Yahi@rte · Decoración & Eventos
 
-Tienda online de regalos, combos y decoración de eventos en Cuba. Construida con Next.js 15 (App Router), React 19, TypeScript y Tailwind CSS. Incluye **español e inglés en todas las páginas**, **tema día / noche / sistema**, carrito persistente, checkout, solicitud de eventos, buscador de regalo ideal, armador de combos, panel de administración y base SEO/GEO/PWA.
+Tienda online de regalos, combos y decoración de eventos en Cuba. Construida con Next.js 16 (App Router), React 19, TypeScript y Tailwind CSS. Incluye **español e inglés en todas las páginas**, **tema día / noche / sistema**, carrito persistente, checkout, solicitud de eventos, buscador de regalo ideal, armador de combos, panel de administración y base SEO/GEO/PWA.
 
 ## Qué incluye
 
