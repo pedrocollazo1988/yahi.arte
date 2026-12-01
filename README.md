@@ -8,7 +8,7 @@ Tienda online de regalos, combos y decoración de eventos en Cuba. Construida co
 - **Regalos**: buscador guiado de 4 pasos, armador de combo con precio en vivo, personalización con vista previa, lista de deseos y entrega programada.
 - **Carrito y checkout**: carrito persistente en el dispositivo, cupón `HOLA5`, tres tipos de pedido (para mí / para regalar / desde el exterior), zonas y tarifas, métodos de pago locales (Tropipay, Transfermóvil, EnZona, Zelle, efectivo) y subida de comprobante (solo nombre de archivo en la demo).
 - **Eventos**: formulario guiado en 4 pasos, consulta de disponibilidad, guardado de la solicitud y panel de seguimiento.
-- **Panel**: resumen de ventas, productos y stock, pedidos y solicitudes de eventos.
+- **Panel de administración**: `/admin` con login propio, roles y permisos, 2FA, sesiones, dashboard, pedidos, entregas, pagos, productos, inventario, eventos, clientes, equipo, auditoría, configuración y geografía de Cuba. Interfaz bilingüe ES/EN y tema claro/oscuro/sistema.
 - **Tema**: claro, oscuro y sistema con `next-themes` (sin parpadeo y respetando `prefers-color-scheme`).
 - **Idiomas**: rutas `/es` y `/en`, selector en cabecera, `hreflang`, `lang` correcto y contenido bilingüe en datos y UI.
 - **SEO/GEO**: metadatos únicos, canonical, Open Graph, Twitter Card, JSON-LD (LocalBusiness, WebSite, Product, BreadcrumbList, FAQPage, Service), `sitemap.xml`, `robots.txt`, `llms.txt`, `llms-full.txt`, manifest PWA e imagen OG 1200×630.
@@ -40,11 +40,16 @@ Copia `.env.example` a `.env.local` y ajusta:
 | `NEXT_PUBLIC_EMAIL` | Correo de contacto. |
 | `NEXT_PUBLIC_INSTAGRAM` / `NEXT_PUBLIC_FACEBOOK` | Redes sociales. |
 | `NEXT_PUBLIC_CUP_RATE` | Tasa USD → CUP mostrada al cliente. |
-| `DATABASE_URL` | Opcional: Postgres/Supabase para persistencia real. |
-| `BREVO_API_KEY` | Opcional: email marketing / transaccional. |
+| `DATABASE_URL` | Base de datos. SQLite en local; Postgres (Neon/Supabase) en Vercel. |
+| `AUTH_SECRET` | Secreto de sesiones y tokens. Genera uno con `openssl rand -base64 32`. |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Cuenta propietaria creada por `npm run db:seed`. |
+| `SEED_DEMO` | `true` crea los usuarios y datos de demostración. |
+| `RESEND_API_KEY` / `EMAIL_FROM` | Correo transaccional del panel. |
+| `BREVO_API_KEY` | Opcional: email marketing. |
 | `BLOB_READ_WRITE_TOKEN` | Opcional: subida de imágenes a Vercel Blob. |
+| `CRON_SECRET` | Protección de tareas programadas de Vercel. |
 
-> En la demo los pedidos, solicitudes y suscriptores se guardan en memoria del servidor (`src/lib/server-store.ts`). En Vercel las funciones pueden reiniciarse; para producción conecta `DATABASE_URL` y sustituye ese módulo por Prisma o Supabase.
+> El panel usa Prisma y una base de datos real. En Vercel configura `DATABASE_URL` de Postgres antes del primer despliegue y ejecuta `npm run db:deploy` + `npm run db:seed`.
 
 ## Despliegue en Vercel
 
@@ -90,7 +95,31 @@ vercel --prod
 
 ## Panel de administración
 
-Ruta: `/es/admin` (y `/en/admin`). Muestra resumen de ventas, productos con stock bajo, pedidos y solicitudes de eventos. En producción debe protegerse con Auth.js y roles (ver «Siguientes pasos»).
+Ruta: `/admin`. Es independiente del sitio público, tiene `noindex` y no comparte cabecera ni carrito.
+
+**Primer acceso**
+
+```bash
+npm run db:seed
+# admin@yahi-arte.com / YahiAdmin2026!  (cámbialos con ADMIN_EMAIL y ADMIN_PASSWORD)
+```
+
+Con `SEED_DEMO=true` se crean además usuarios de demostración (`Demo2026!`) para cada rol.
+
+**Incluye**
+
+- Login con contraseña, bloqueo por intentos, recuperación por correo, 2FA TOTP y códigos de recuperación.
+- Sesiones en base de datos, cierre por inactividad y cierre remoto.
+- Roles: propietario, administración, ventas, eventos, inventario, marketing, atención al cliente y solo lectura. Permisos por módulo y página «sin permiso».
+- Dashboard con ventas, embudo de eventos, entregas del día, tareas y stock bajo.
+- Pedidos: listado, filtros, búsqueda, detalle, cambio de estado, pago y exportación CSV.
+- Productos e inventario: alta, edición, imágenes, variantes, movimientos y stock.
+- Eventos: solicitudes, estados, presupuestos, anticipos y tareas.
+- Clientes, equipo, auditoría, configuración, moneda/tasa y geografía de Cuba (16 provincias, 168 municipios y zonas de entrega).
+- Perfil: datos, contraseña, 2FA y sesiones activas.
+- Idioma ES/EN y tema claro/oscuro/sistema, con preferencia guardada.
+
+Las secciones de la fase 2 (entregas, pagos, marketing, contenido, reportes y comunicaciones) ya aparecen en la navegación con su control de acceso y una pantalla de «fase 2»; se completan sobre la misma base.
 
 ## Datos y contenido
 
@@ -101,15 +130,18 @@ Ruta: `/es/admin` (y `/en/admin`). Muestra resumen de ventas, productos con stoc
 ## Estructura
 
 ```
+prisma/
+  schema.prisma          # usuarios, roles, catálogo, pedidos, eventos, geografía
+  seed.ts                # propietaria, roles, demo y datos iniciales
 src/
   app/
     [locale]/            # páginas bilingües (SSG)
-    api/                 # pedidos, eventos, newsletter, contacto
-    sitemap.ts robots.ts manifest.ts opengraph-image.tsx icon.png apple-icon.png
-  components/            # cabecera, carrito, formularios, arte SVG
-  data/                  # catálogo y contenido bilingüe
-  lib/                   # i18n, SEO, utilidades, store servidor
-  middleware.ts          # detección y redirección de idioma
+    admin/               # panel: login, dashboard y módulos
+    api/                 # pedidos, eventos, newsletter, contacto, sesión
+    layout.tsx           # html/body y sincronización de idioma
+  components/admin/      # shell, tablas, formularios y acciones del panel
+  lib/                   # auth, permisos, auditoría, Prisma, i18n, SEO
+  middleware.ts          # idioma público y protección de /admin
 ```
 
 ## Rutina mensual SEO / GEO
@@ -122,12 +154,12 @@ src/
 
 ## Siguientes pasos recomendados
 
-- Conectar Postgres/Supabase + Prisma para persistir pedidos, eventos y suscriptores.
-- Auth.js con roles (cliente / administrador) y protección de `/admin`.
+- Completar las pantallas de fase 2: entregas, pagos, marketing, contenido, reportes y comunicaciones.
 - Pasarelas de pago reales (Tropipay/QvaPay) con verificación de firma.
 - Vercel Blob o R2 para imágenes y comprobantes.
 - Brevo/Resend para correos transaccionales y flujos de carrito abandonado.
 - GA4/PostHog con los eventos del documento de producto.
+- Programar copias de seguridad de la base de datos y rotar `AUTH_SECRET`.
 
 ---
 

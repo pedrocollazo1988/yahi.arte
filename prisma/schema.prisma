@@ -1,0 +1,1744 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  INVITED
+}
+
+enum AdminLocale {
+  ES
+  EN
+}
+
+enum ThemePref {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+enum ProductStatus {
+  ACTIVE
+  DRAFT
+  SOLD_OUT
+  ARCHIVED
+}
+
+enum OrderStatus {
+  PENDING
+  PENDING_WHATSAPP
+  PAYMENT_REVIEW
+  PAID
+  PREPARING
+  READY
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+enum PaymentStatus {
+  PENDING
+  REVIEW
+  PAID
+  FAILED
+  REFUNDED
+  PARTIAL
+}
+
+enum OrderType {
+  SELF
+  GIFT
+  ABROAD
+}
+
+enum OrderChannel {
+  WEB
+  WHATSAPP
+  STORE
+}
+
+enum EventRequestStatus {
+  NEW
+  CONTACTED
+  QUOTE_SENT
+  DEPOSIT_RECEIVED
+  CONFIRMED
+  COMPLETED
+  LOST
+}
+
+enum QuoteStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  CHANGES_REQUESTED
+  EXPIRED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id               String      @id @default(cuid())
+  email            String      @unique
+  passwordHash     String
+  name             String
+  phone            String?
+  avatarUrl        String?
+  locale           AdminLocale @default(ES)
+  theme            ThemePref   @default(SYSTEM)
+  status           UserStatus  @default(ACTIVE)
+  roleId           String
+  twoFactorEnabled Boolean     @default(false)
+  lastLoginAt      DateTime?
+  lockedUntil      DateTime?
+  isDemo           Boolean     @default(false)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  role              Role               @relation(fields: [roleId], references: [id])
+  sessions          Session[]
+  twoFactor         TwoFactor?
+  permissions       UserPermission[]
+  auditLogs         AuditLog[]
+  notifications     Notification[]
+  comments          Comment[]
+  savedViews        SavedView[]
+  reportSchedules   ReportSchedule[]
+  tasksAssigned     Task[]             @relation("TaskAssignee")
+  tasksCreated      Task[]             @relation("TaskCreator")
+  approvalsRequested ApprovalRequest[] @relation("ApprovalRequester")
+  approvalsDecided  ApprovalRequest[]  @relation("ApprovalApprover")
+  ordersAssigned    Order[]            @relation("OrderAssignee")
+  ordersCreated     Order[]            @relation("OrderCreator")
+  eventsAssigned    EventRequest[]     @relation("EventAssignee")
+  quotesCreated     Quote[]            @relation("QuoteCreator")
+  quoteVersions     QuoteVersion[]     @relation("QuoteVersionCreator")
+  paymentsConfirmed Payment[]          @relation("PaymentConfirmer")
+  proofsReviewed    PaymentProof[]     @relation("ProofReviewer")
+  refundsApproved   Refund[]           @relation("RefundApprover")
+  cashCloses        CashClose[]        @relation("CashCloser")
+  eventTasks        EventTask[]        @relation("EventTaskAssignee")
+  eventStaff        EventStaff[]
+  inboxThreads      InboxThread[]      @relation("ThreadAssignee")
+  inboxMessages     InboxMessage[]
+  purchaseOrders    PurchaseOrder[]    @relation("PurchaseOrderCreator")
+  stockMovements    StockMovement[]
+  stockCounts       StockCount[]
+  incidents         Incident[]         @relation("IncidentAssignee")
+
+  @@index([roleId])
+  @@index([status])
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  key         String           @unique
+  nameEs      String
+  nameEn      String
+  description String?
+  isSystem    Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  users       User[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  key         String           @unique
+  module      String
+  action      String
+  description String?
+  roles       RolePermission[]
+  users       UserPermission[]
+  @@index([module])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  allowed      Boolean    @default(true)
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  @@id([roleId, permissionId])
+}
+
+model UserPermission {
+  userId       String
+  permissionId String
+  allowed      Boolean    @default(true)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  @@id([userId, permissionId])
+}
+
+model Session {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  userAgent  String?
+  ip         String?
+  location   String?
+  rememberMe Boolean   @default(false)
+  expiresAt  DateTime
+  lastSeenAt DateTime  @default(now())
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model TwoFactor {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  secret        String
+  enabled       Boolean   @default(false)
+  recoveryCodes Json?
+  confirmedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  @@index([userId])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  email     String
+  ip        String?
+  success   Boolean
+  userAgent String?
+  createdAt DateTime @default(now())
+  @@index([email, createdAt])
+  @@index([ip, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  actorEmail String
+  module     String
+  action     String
+  entity     String?
+  entityId   String?
+  before     Json?
+  after      Json?
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  @@index([module, createdAt])
+  @@index([userId])
+  @@index([entity, entityId])
+}
+
+model ApprovalRequest {
+  id            String         @id @default(cuid())
+  module        String
+  action        String
+  entity        String
+  entityId      String?
+  requestedById String
+  approvedById  String?
+  status        ApprovalStatus @default(PENDING)
+  payload       Json?
+  reason        String?
+  createdAt     DateTime       @default(now())
+  decidedAt     DateTime?
+  requester     User           @relation("ApprovalRequester", fields: [requestedById], references: [id])
+  approver      User?          @relation("ApprovalApprover", fields: [approvedById], references: [id])
+  @@index([status])
+  @@index([module, entity])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  body      String?
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, readAt])
+}
+
+model Task {
+  id           String       @id @default(cuid())
+  title        String
+  description  String?
+  status       TaskStatus   @default(TODO)
+  priority     TaskPriority @default(MEDIUM)
+  dueAt        DateTime?
+  assigneeId   String?
+  createdById  String?
+  relatedType  String?
+  relatedId    String?
+  createdAt    DateTime     @default(now())
+  completedAt  DateTime?
+  assignee     User?        @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  creator      User?        @relation("TaskCreator", fields: [createdById], references: [id])
+  @@index([assigneeId, status])
+  @@index([dueAt])
+}
+
+model Comment {
+  id         String   @id @default(cuid())
+  body       String
+  authorId   String
+  entityType String
+  entityId   String
+  createdAt  DateTime @default(now())
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  @@index([entityType, entityId])
+}
+
+model SavedView {
+  id        String   @id @default(cuid())
+  userId    String
+  module    String
+  name      String
+  filters   Json?
+  columns   Json?
+  sort      Json?
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, module, name])
+}
+
+model ReportSchedule {
+  id         String    @id @default(cuid())
+  userId     String
+  reportKey  String
+  frequency  String
+  recipients Json
+  format     String    @default("csv")
+  nextRunAt  DateTime?
+  lastRunAt  DateTime?
+  active     Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Province {
+  id                String              @id @default(cuid())
+  code              String              @unique
+  name              String
+  slug              String              @unique
+  municipalities    Municipality[]
+  zones             Zone[]
+  customerAddresses CustomerAddress[]
+  orders            Order[]
+}
+
+model Municipality {
+  id                String              @id @default(cuid())
+  provinceId        String
+  name              String
+  slug              String
+  province          Province            @relation(fields: [provinceId], references: [id], onDelete: Cascade)
+  zones             Zone[]
+  customerAddresses CustomerAddress[]
+  orders            Order[]
+  eventRequests     EventRequest[]
+  events            Event[]
+  portfolioItems    PortfolioItem[]
+  @@unique([provinceId, slug])
+  @@index([provinceId])
+}
+
+model Zone {
+  id                  String         @id @default(cuid())
+  provinceId          String
+  municipalityId      String?
+  name                String
+  shippingFeeUsd      Decimal        @default(0) @db.Decimal(12, 2)
+  estimatedDays       Int            @default(2)
+  minOrderUsd         Decimal        @default(0) @db.Decimal(12, 2)
+  freeShippingFromUsd Decimal?       @db.Decimal(12, 2)
+  paymentMethods      Json?
+  active              Boolean        @default(true)
+  disabledUntil       DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  province            Province       @relation(fields: [provinceId], references: [id])
+  municipality        Municipality?  @relation(fields: [municipalityId], references: [id])
+  deliveryRoutes      DeliveryRoute[]
+  productZones        ProductZone[]
+  @@unique([municipalityId, name])
+}
+
+model DeliverySlot {
+  id       String  @id @default(cuid())
+  name     String
+  startTime String
+  endTime  String
+  capacity Int     @default(20)
+  active   Boolean @default(true)
+  orders   Order[]
+}
+
+model Courier {
+  id                  String          @id @default(cuid())
+  name                String
+  phone               String?
+  active              Boolean         @default(true)
+  costPerDeliveryUsd  Decimal         @default(0) @db.Decimal(12, 2)
+  createdAt           DateTime        @default(now())
+  routes              DeliveryRoute[]
+}
+
+model DeliveryRoute {
+  id        String               @id @default(cuid())
+  date      DateTime
+  courierId String
+  zoneId    String
+  status    String               @default("planned")
+  notes     String?
+  createdAt DateTime             @default(now())
+  courier   Courier              @relation(fields: [courierId], references: [id])
+  zone      Zone                 @relation(fields: [zoneId], references: [id])
+  orders    DeliveryRouteOrder[]
+  @@unique([date, courierId, zoneId])
+}
+
+model DeliveryRouteOrder {
+  id             String    @id @default(cuid())
+  routeId        String
+  orderId        String    @unique
+  position       Int       @default(0)
+  status         String    @default("pending")
+  proofUrl       String?
+  signatureUrl   String?
+  incidentType   String?
+  incidentNote   String?
+  rescheduledTo  DateTime?
+  route          DeliveryRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  order          Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model BlockedDate {
+  id     String   @id @default(cuid())
+  date   DateTime @unique
+  reason String
+  type   String   @default("general")
+}
+
+model PickupLocation {
+  id      String  @id @default(cuid())
+  name    String
+  address String
+  hours   String
+  active  Boolean @default(true)
+}
+
+model Category {
+  id             String     @id @default(cuid())
+  parentId       String?
+  slug           String     @unique
+  nameEs         String
+  nameEn         String
+  descriptionEs  String?
+  descriptionEn  String?
+  imageUrl       String?
+  position       Int        @default(0)
+  visible        Boolean    @default(true)
+  seoTitle       String?
+  seoDescription String?
+  deletedAt      DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  parent         Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children       Category[] @relation("CategoryTree")
+  products       Product[]
+}
+
+model Occasion {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  nameEs    String
+  nameEn    String
+  icon      String?
+  position  Int      @default(0)
+  visible   Boolean  @default(true)
+  products  ProductOccasion[]
+  combos    Combo[]
+}
+
+model Recipient {
+  id       String            @id @default(cuid())
+  slug     String            @unique
+  nameEs   String
+  nameEn   String
+  position Int               @default(0)
+  visible  Boolean           @default(true)
+  products ProductRecipient[]
+}
+
+model Tag {
+  id       String       @id @default(cuid())
+  slug     String       @unique
+  nameEs   String
+  nameEn   String
+  products ProductTag[]
+}
+
+model Collection {
+  id          String              @id @default(cuid())
+  slug        String              @unique
+  nameEs      String
+  nameEn      String
+  description String?
+  bannerUrl   String?
+  startsAt    DateTime?
+  endsAt      DateTime?
+  visible     Boolean             @default(true)
+  position    Int                 @default(0)
+  products    CollectionProduct[]
+}
+
+model Product {
+  id               String        @id @default(cuid())
+  slug             String        @unique
+  sku              String        @unique
+  nameEs           String
+  nameEn           String
+  shortEs          String
+  shortEn          String
+  descriptionEs    String        @db.Text
+  descriptionEn    String        @db.Text
+  priceUsd         Decimal       @db.Decimal(12, 2)
+  compareAtUsd     Decimal?      @db.Decimal(12, 2)
+  costUsd          Decimal?      @db.Decimal(12, 2)
+  stock            Int           @default(0)
+  lowStockThreshold Int          @default(8)
+  allowBackorder   Boolean       @default(false)
+  status           ProductStatus @default(DRAFT)
+  categoryId       String
+  prepDays         Int           @default(1)
+  measures         String?
+  contents         String?
+  weightGrams      Int?
+  videoUrl         String?
+  seoTitle         String?
+  seoDescription   String?
+  publishedAt      DateTime?
+  archivedAt       DateTime?
+  deletedAt        DateTime?
+  isDemo           Boolean       @default(false)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  category         Category      @relation(fields: [categoryId], references: [id])
+  images           ProductImage[]
+  variants         ProductVariant[]
+  personalizations PersonalizationField[]
+  faqs             ProductFaq[]
+  relations        ProductRelation[] @relation("ProductRelations")
+  relatedBy        ProductRelation[] @relation("RelatedProducts")
+  zones            ProductZone[]
+  tags             ProductTag[]
+  occasions        ProductOccasion[]
+  recipients       ProductRecipient[]
+  collections      CollectionProduct[]
+  comboItems       ComboItem[]
+  orderItems       OrderItem[]
+  reviews          Review[]
+  stockMovements   StockMovement[]
+  @@index([categoryId])
+  @@index([status])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  url       String
+  alt       String?
+  position  Int     @default(0)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductVariant {
+  id        String      @id @default(cuid())
+  productId String
+  name      String
+  sku       String      @unique
+  priceUsd  Decimal     @db.Decimal(12, 2)
+  stock     Int         @default(0)
+  attributes Json?
+  product   Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  comboItems ComboItem[]
+  orderItems OrderItem[]
+  @@index([productId])
+}
+
+model PersonalizationField {
+  id          String  @id @default(cuid())
+  productId   String
+  type        String
+  labelEs     String
+  labelEn     String
+  required    Boolean @default(false)
+  maxLength   Int?
+  options     Json?
+  surchargeUsd Decimal @default(0) @db.Decimal(12, 2)
+  preview     Boolean @default(true)
+  product     Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductRelation {
+  id        String  @id @default(cuid())
+  productId String
+  relatedId String
+  type      String  @default("related")
+  product   Product @relation("ProductRelations", fields: [productId], references: [id], onDelete: Cascade)
+  related   Product @relation("RelatedProducts", fields: [relatedId], references: [id], onDelete: Cascade)
+  @@unique([productId, relatedId, type])
+}
+
+model ProductFaq {
+  id         String  @id @default(cuid())
+  productId  String
+  questionEs String
+  questionEn String
+  answerEs   String  @db.Text
+  answerEn   String  @db.Text
+  position   Int     @default(0)
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductZone {
+  productId String
+  zoneId    String
+  visible   Boolean  @default(true)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  zone      Zone     @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  @@id([productId, zoneId])
+}
+
+model ProductTag {
+  productId String
+  tagId     String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  @@id([productId, tagId])
+}
+
+model ProductOccasion {
+  productId  String
+  occasionId String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  occasion   Occasion @relation(fields: [occasionId], references: [id], onDelete: Cascade)
+  @@id([productId, occasionId])
+}
+
+model ProductRecipient {
+  productId   String
+  recipientId String
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  recipient   Recipient @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  @@id([productId, recipientId])
+}
+
+model CollectionProduct {
+  collectionId String
+  productId    String
+  position     Int     @default(0)
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  @@id([collectionId, productId])
+}
+
+model Combo {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  nameEs         String
+  nameEn         String
+  descriptionEs  String        @db.Text
+  descriptionEn  String        @db.Text
+  occasionId     String?
+  level          String        @default("special")
+  pricingMode    String        @default("fixed")
+  priceUsd       Decimal?      @db.Decimal(12, 2)
+  validFrom      DateTime?
+  validTo        DateTime?
+  visible        Boolean       @default(true)
+  isDemo         Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  occasion       Occasion?     @relation(fields: [occasionId], references: [id])
+  items          ComboItem[]
+  orderItems     OrderItem[]
+}
+
+model ComboItem {
+  id                 String  @id @default(cuid())
+  comboId            String
+  productId          String
+  variantId          String?
+  quantity           Int     @default(1)
+  allowSubstitution  Boolean @default(false)
+  substitutionRules  String?
+  combo              Combo   @relation(fields: [comboId], references: [id], onDelete: Cascade)
+  product            Product @relation(fields: [productId], references: [id])
+  variant            ProductVariant? @relation(fields: [variantId], references: [id])
+  @@index([comboId])
+}
+
+model ComboBuilderRule {
+  id          String  @id @default(cuid())
+  name        String
+  categoryId  String?
+  minQty      Int     @default(1)
+  maxQty      Int     @default(3)
+  priceUsd    Decimal? @db.Decimal(12, 2)
+  config      Json?
+  active      Boolean @default(true)
+}
+
+model Service {
+  id             String  @id @default(cuid())
+  slug           String  @unique
+  nameEs         String
+  nameEn         String
+  shortEs        String
+  shortEn        String
+  descriptionEs  String  @db.Text
+  descriptionEn  String  @db.Text
+  includes       Json?
+  priceFromUsd   Decimal @db.Decimal(12, 2)
+  icon           String?
+  position       Int     @default(0)
+  visible        Boolean @default(true)
+  seoTitle       String?
+  seoDescription String?
+  quoteItems     QuoteItem[]
+}
+
+model PortfolioItem {
+  id               String      @id @default(cuid())
+  titleEs          String
+  titleEn          String
+  eventType        String
+  style            String?
+  colors           String?
+  eventDate        DateTime?
+  municipalityId   String?
+  coverUrl         String
+  media            Json?
+  instagramUrl     String?
+  clientPermission Boolean     @default(false)
+  featured         Boolean     @default(false)
+  createdAt        DateTime    @default(now())
+  municipality     Municipality? @relation(fields: [municipalityId], references: [id])
+}
+
+model Testimonial {
+  id         String   @id @default(cuid())
+  customerId String?
+  name       String
+  event      String?
+  quote      String   @db.Text
+  rating     Int      @default(5)
+  status     String   @default("pending")
+  featured   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  customer   Customer? @relation(fields: [customerId], references: [id])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  productId  String?
+  customerId String?
+  orderId    String?
+  eventId    String?
+  rating     Int
+  body       String   @db.Text
+  photos     Json?
+  status     String   @default("pending")
+  response   String?
+  featured   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  product    Product? @relation(fields: [productId], references: [id])
+  customer   Customer? @relation(fields: [customerId], references: [id])
+}
+
+model Customer {
+  id               String   @id @default(cuid())
+  name             String
+  email            String?
+  phone            String
+  type             String   @default("gifts")
+  tags             Json?
+  notes            String?
+  totalSpentUsd    Decimal  @default(0) @db.Decimal(12, 2)
+  avgTicketUsd     Decimal  @default(0) @db.Decimal(12, 2)
+  lastOrderAt      DateTime?
+  source           String?
+  consentEmail     Boolean  @default(false)
+  consentWhatsapp  Boolean  @default(false)
+  consentAt        DateTime?
+  anonymizedAt     DateTime?
+  deletedAt        DateTime?
+  isDemo           Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  addresses        CustomerAddress[]
+  dates            CustomerDate[]
+  orders           Order[]
+  eventRequests    EventRequest[]
+  events           Event[]
+  reviews          Review[]
+  testimonials     Testimonial[]
+  eventReviews     EventReview[]
+  couponRedemptions CouponRedemption[]
+  loyaltyAccount   LoyaltyAccount?
+  inboxThreads     InboxThread[]
+  incidents        Incident[]
+  @@index([phone])
+  @@index([email])
+}
+
+model CustomerAddress {
+  id             String  @id @default(cuid())
+  customerId     String
+  label          String  @default("Casa")
+  provinceId     String?
+  municipalityId String?
+  address        String
+  reference      String?
+  isDefault      Boolean @default(false)
+  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  province       Province? @relation(fields: [provinceId], references: [id])
+  municipality   Municipality? @relation(fields: [municipalityId], references: [id])
+}
+
+model CustomerDate {
+  id         String   @id @default(cuid())
+  customerId String
+  type       String
+  date       DateTime
+  note       String?
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  @@index([date])
+}
+
+model Order {
+  id               String        @id @default(cuid())
+  code             String        @unique
+  customerId       String?
+  buyerName        String
+  buyerEmail       String?
+  buyerPhone       String
+  recipientName    String?
+  recipientPhone   String?
+  address          String?
+  provinceId       String?
+  municipalityId   String?
+  deliveryDate     DateTime?
+  slotId           String?
+  orderType        OrderType     @default(SELF)
+  channel          OrderChannel  @default(WEB)
+  status           OrderStatus   @default(PENDING)
+  paymentStatus    PaymentStatus @default(PENDING)
+  subtotalUsd      Decimal       @default(0) @db.Decimal(12, 2)
+  discountUsd      Decimal       @default(0) @db.Decimal(12, 2)
+  shippingUsd      Decimal       @default(0) @db.Decimal(12, 2)
+  taxUsd           Decimal       @default(0) @db.Decimal(12, 2)
+  totalUsd         Decimal       @default(0) @db.Decimal(12, 2)
+  costUsd          Decimal       @default(0) @db.Decimal(12, 2)
+  notesInternal    String?
+  notesCustomer    String?
+  anonymous        Boolean       @default(false)
+  assignedToId     String?
+  createdById      String?
+  isDemo           Boolean       @default(false)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  cancelledAt      DateTime?
+  cancelReason     String?
+  customer         Customer?     @relation(fields: [customerId], references: [id])
+  province         Province?     @relation(fields: [provinceId], references: [id])
+  municipality     Municipality? @relation(fields: [municipalityId], references: [id])
+  slot             DeliverySlot? @relation(fields: [slotId], references: [id])
+  assignee         User?         @relation("OrderAssignee", fields: [assignedToId], references: [id])
+  creator          User?         @relation("OrderCreator", fields: [createdById], references: [id])
+  items            OrderItem[]
+  history          OrderStatusHistory[]
+  payments         Payment[]
+  proofs           PaymentProof[]
+  refunds          Refund[]
+  routeOrder       DeliveryRouteOrder?
+  couponRedemptions CouponRedemption[]
+  giftCardTransactions GiftCardTransaction[]
+  incidents        Incident[]
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([deliveryDate])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id             String   @id @default(cuid())
+  orderId        String
+  productId      String?
+  comboId        String?
+  variantId      String?
+  name           String
+  quantity       Int      @default(1)
+  unitPriceUsd   Decimal  @db.Decimal(12, 2)
+  costUsd        Decimal  @default(0) @db.Decimal(12, 2)
+  personalization Json?
+  cardMessage    String?
+  previewUrl     String?
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product        Product? @relation(fields: [productId], references: [id])
+  combo          Combo?   @relation(fields: [comboId], references: [id])
+  variant        ProductVariant? @relation(fields: [variantId], references: [id])
+}
+
+model OrderStatusHistory {
+  id             String      @id @default(cuid())
+  orderId        String
+  fromStatus     OrderStatus?
+  toStatus       OrderStatus
+  note           String?
+  userId         String?
+  notifyCustomer Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+  order          Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  @@index([orderId, createdAt])
+}
+
+model PaymentMethod {
+  id            String    @id @default(cuid())
+  key           String    @unique
+  nameEs        String
+  nameEn        String
+  instructions  String?
+  accountData   Json?
+  commissionPct Decimal   @default(0) @db.Decimal(5, 2)
+  active        Boolean   @default(true)
+  position      Int       @default(0)
+  payments      Payment[]
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  orderId        String?
+  eventId        String?
+  methodId       String
+  amountUsd      Decimal       @db.Decimal(12, 2)
+  currency       String        @default("USD")
+  status         PaymentStatus @default(PENDING)
+  reference      String?
+  proofId        String?
+  commissionUsd  Decimal       @default(0) @db.Decimal(12, 2)
+  paidAt         DateTime?
+  confirmedById  String?
+  createdAt      DateTime      @default(now())
+  order          Order?        @relation(fields: [orderId], references: [id])
+  event          Event?        @relation(fields: [eventId], references: [id])
+  method         PaymentMethod @relation(fields: [methodId], references: [id])
+  confirmer      User?         @relation("PaymentConfirmer", fields: [confirmedById], references: [id])
+  proofs         PaymentProof[]
+  refunds        Refund[]
+}
+
+model PaymentProof {
+  id           String    @id @default(cuid())
+  orderId      String?
+  paymentId    String?
+  fileUrl      String
+  uploadedBy   String?
+  status       String    @default("pending")
+  reviewedById String?
+  reason       String?
+  createdAt    DateTime  @default(now())
+  order        Order?    @relation(fields: [orderId], references: [id])
+  payment      Payment?  @relation(fields: [paymentId], references: [id])
+  reviewer     User?     @relation("ProofReviewer", fields: [reviewedById], references: [id])
+}
+
+model Refund {
+  id           String   @id @default(cuid())
+  orderId      String
+  paymentId    String?
+  amountUsd    Decimal  @db.Decimal(12, 2)
+  reason       String
+  status       String   @default("pending")
+  approvedById String?
+  createdAt    DateTime @default(now())
+  order        Order    @relation(fields: [orderId], references: [id])
+  payment      Payment? @relation(fields: [paymentId], references: [id])
+  approver     User?    @relation("RefundApprover", fields: [approvedById], references: [id])
+}
+
+model CashClose {
+  id              String   @id @default(cuid())
+  date            DateTime @unique
+  openingCashUsd  Decimal  @default(0) @db.Decimal(12, 2)
+  cashReceivedUsd Decimal  @default(0) @db.Decimal(12, 2)
+  depositsUsd     Decimal  @default(0) @db.Decimal(12, 2)
+  differenceUsd   Decimal  @default(0) @db.Decimal(12, 2)
+  notes           String?
+  closedById      String?
+  createdAt       DateTime @default(now())
+  closer          User?    @relation("CashCloser", fields: [closedById], references: [id])
+}
+
+model Coupon {
+  id                 String    @id @default(cuid())
+  code               String    @unique
+  type               String
+  value              Decimal   @db.Decimal(12, 2)
+  validFrom          DateTime
+  validTo            DateTime
+  minPurchaseUsd     Decimal?  @db.Decimal(12, 2)
+  maxUses            Int?
+  maxUsesPerCustomer Int?
+  firstPurchaseOnly  Boolean   @default(false)
+  stackable          Boolean   @default(false)
+  active             Boolean   @default(true)
+  appliesTo          Json?
+  redemptions        CouponRedemption[]
+}
+
+model CouponRedemption {
+  id         String   @id @default(cuid())
+  couponId   String
+  orderId    String
+  customerId String?
+  amountUsd  Decimal  @db.Decimal(12, 2)
+  createdAt  DateTime @default(now())
+  coupon     Coupon   @relation(fields: [couponId], references: [id])
+  order      Order    @relation(fields: [orderId], references: [id])
+  customer   Customer? @relation(fields: [customerId], references: [id])
+}
+
+model GiftCard {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  initialBalanceUsd Decimal @db.Decimal(12, 2)
+  balanceUsd     Decimal   @db.Decimal(12, 2)
+  currency       String    @default("USD")
+  expiresAt      DateTime?
+  recipientEmail String?
+  status         String    @default("active")
+  createdAt      DateTime  @default(now())
+  transactions   GiftCardTransaction[]
+}
+
+model GiftCardTransaction {
+  id         String   @id @default(cuid())
+  giftCardId String
+  orderId    String?
+  amountUsd  Decimal  @db.Decimal(12, 2)
+  type       String
+  createdAt  DateTime @default(now())
+  giftCard   GiftCard @relation(fields: [giftCardId], references: [id], onDelete: Cascade)
+  order      Order?   @relation(fields: [orderId], references: [id])
+}
+
+model LoyaltyAccount {
+  id         String   @id @default(cuid())
+  customerId String   @unique
+  points     Int      @default(0)
+  tier       String   @default("bronze")
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  transactions LoyaltyTransaction[]
+}
+
+model LoyaltyTransaction {
+  id        String   @id @default(cuid())
+  accountId String
+  points    Int
+  reason    String
+  createdAt DateTime @default(now())
+  account   LoyaltyAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+}
+
+model Referral {
+  id         String   @id @default(cuid())
+  customerId String
+  code       String   @unique
+  referredEmail String?
+  status     String   @default("pending")
+  createdAt  DateTime @default(now())
+}
+
+model EventRequest {
+  id              String             @id @default(cuid())
+  code            String             @unique
+  customerId      String?
+  contactName     String
+  email           String
+  phone           String
+  eventType       String
+  eventDate       DateTime
+  startTime       String?
+  place           String
+  municipalityId  String?
+  guests          Int                @default(0)
+  style           String?
+  colors          String?
+  services        Json?
+  budgetUsd       Decimal?           @db.Decimal(12, 2)
+  inspirationUrls Json?
+  status          EventRequestStatus @default(NEW)
+  priority        String             @default("medium")
+  assignedToId    String?
+  source          String             @default("web")
+  notes           String?
+  lostReason      String?
+  isDemo          Boolean            @default(false)
+  createdAt       DateTime           @default(now())
+  firstResponseAt DateTime?
+  updatedAt       DateTime           @updatedAt
+  customer        Customer?          @relation(fields: [customerId], references: [id])
+  municipality    Municipality?      @relation(fields: [municipalityId], references: [id])
+  assignee        User?              @relation("EventAssignee", fields: [assignedToId], references: [id])
+  events          Event[]
+  @@index([status])
+  @@index([eventDate])
+}
+
+model Event {
+  id             String      @id @default(cuid())
+  requestId      String      @unique
+  customerId     String?
+  date           DateTime
+  startTime      String?
+  endTime        String?
+  venue          String
+  municipalityId String?
+  guests         Int         @default(0)
+  status         String      @default("confirmed")
+  totalUsd       Decimal     @default(0) @db.Decimal(12, 2)
+  depositUsd     Decimal     @default(0) @db.Decimal(12, 2)
+  balanceUsd     Decimal     @default(0) @db.Decimal(12, 2)
+  notes          String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  request        EventRequest @relation(fields: [requestId], references: [id])
+  customer       Customer?   @relation(fields: [customerId], references: [id])
+  municipality   Municipality? @relation(fields: [municipalityId], references: [id])
+  quotes         Quote[]
+  contract       Contract?
+  tasks          EventTask[]
+  costs          EventCost[]
+  staff          EventStaff[]
+  payments       EventPayment[]
+  paymentRecords Payment[]
+  reviews        EventReview[]
+  @@index([date])
+}
+
+model Quote {
+  id            String      @id @default(cuid())
+  eventId       String
+  version       Int         @default(1)
+  status        QuoteStatus @default(DRAFT)
+  validUntil    DateTime
+  subtotalUsd   Decimal     @default(0) @db.Decimal(12, 2)
+  discountUsd   Decimal     @default(0) @db.Decimal(12, 2)
+  taxUsd        Decimal     @default(0) @db.Decimal(12, 2)
+  totalUsd      Decimal     @default(0) @db.Decimal(12, 2)
+  terms         String?
+  pdfUrl        String?
+  sentAt        DateTime?
+  acceptedAt    DateTime?
+  acceptedIp    String?
+  createdById   String?
+  createdAt     DateTime    @default(now())
+  event         Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  creator       User?       @relation("QuoteCreator", fields: [createdById], references: [id])
+  items         QuoteItem[]
+  versions      QuoteVersion[]
+  contracts     Contract[]
+}
+
+model QuoteItem {
+  id          String  @id @default(cuid())
+  quoteId     String
+  serviceId   String?
+  description String
+  quantity    Int     @default(1)
+  unitPriceUsd Decimal @db.Decimal(12, 2)
+  costUsd     Decimal @default(0) @db.Decimal(12, 2)
+  quote       Quote   @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  service     Service? @relation(fields: [serviceId], references: [id])
+}
+
+model QuoteVersion {
+  id          String   @id @default(cuid())
+  quoteId     String
+  version     Int
+  snapshot    Json
+  createdById String?
+  createdAt   DateTime @default(now())
+  quote       Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  creator     User?    @relation("QuoteVersionCreator", fields: [createdById], references: [id])
+}
+
+model Contract {
+  id                 String   @id @default(cuid())
+  eventId            String   @unique
+  quoteId            String?
+  pdfUrl             String?
+  signedAt           DateTime?
+  signedIp           String?
+  signatureUrl       String?
+  cancellationPolicy String?
+  createdAt          DateTime @default(now())
+  event              Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  quote              Quote?   @relation(fields: [quoteId], references: [id])
+}
+
+model EventPayment {
+  id        String    @id @default(cuid())
+  eventId   String
+  type      String
+  amountUsd Decimal   @db.Decimal(12, 2)
+  dueDate   DateTime
+  paidAt    DateTime?
+  status    String    @default("pending")
+  paymentId String?
+  createdAt DateTime  @default(now())
+  event     Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+
+model EventTask {
+  id          String    @id @default(cuid())
+  eventId     String
+  title       String
+  description String?
+  assigneeId  String?
+  dueAt       DateTime?
+  status      String    @default("todo")
+  checklist   Json?
+  photos      Json?
+  createdAt   DateTime  @default(now())
+  event       Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  assignee    User?     @relation("EventTaskAssignee", fields: [assigneeId], references: [id])
+}
+
+model EventCost {
+  id          String  @id @default(cuid())
+  eventId     String
+  type        String
+  description String
+  amountUsd   Decimal @db.Decimal(12, 2)
+  supplierId  String?
+  createdAt   DateTime @default(now())
+  event       Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  supplier    Supplier? @relation(fields: [supplierId], references: [id])
+}
+
+model EventStaff {
+  id        String   @id @default(cuid())
+  eventId   String
+  userId    String
+  role      String
+  startAt   DateTime
+  endAt     DateTime
+  confirmed Boolean  @default(false)
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model EventReview {
+  id          String   @id @default(cuid())
+  eventId     String
+  customerId  String?
+  rating      Int
+  quote       String?
+  photos      Json?
+  status      String   @default("pending")
+  publishedAt DateTime?
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  customer    Customer? @relation(fields: [customerId], references: [id])
+}
+
+model Supplier {
+  id           String  @id @default(cuid())
+  name         String
+  contact      String?
+  phone        String?
+  email        String?
+  address      String?
+  leadTimeDays Int     @default(3)
+  notes        String?
+  products     SupplierProduct[]
+  purchaseOrders PurchaseOrder[]
+  eventCosts   EventCost[]
+}
+
+model SupplierProduct {
+  id         String  @id @default(cuid())
+  supplierId String
+  productId  String
+  costUsd    Decimal @db.Decimal(12, 2)
+  leadTimeDays Int   @default(3)
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+}
+
+model PurchaseOrder {
+  id         String   @id @default(cuid())
+  supplierId String
+  status     String   @default("draft")
+  expectedAt DateTime?
+  totalUsd   Decimal  @default(0) @db.Decimal(12, 2)
+  notes      String?
+  createdById String?
+  createdAt  DateTime @default(now())
+  supplier   Supplier @relation(fields: [supplierId], references: [id])
+  creator    User?    @relation("PurchaseOrderCreator", fields: [createdById], references: [id])
+  items      PurchaseOrderItem[]
+}
+
+model PurchaseOrderItem {
+  id             String  @id @default(cuid())
+  purchaseOrderId String
+  productId      String
+  quantity       Int
+  unitCostUsd    Decimal @db.Decimal(12, 2)
+  receivedQty    Int     @default(0)
+  purchaseOrder  PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+}
+
+model StockMovement {
+  id            String   @id @default(cuid())
+  productId     String?
+  variantId     String?
+  type          String
+  quantity      Int
+  reason        String?
+  referenceType String?
+  referenceId   String?
+  userId        String?
+  createdAt     DateTime @default(now())
+  product       Product? @relation(fields: [productId], references: [id])
+  user          User?    @relation(fields: [userId], references: [id])
+  @@index([productId, createdAt])
+}
+
+model Asset {
+  id        String  @id @default(cuid())
+  name      String
+  type      String
+  quantity  Int     @default(1)
+  unitCostUsd Decimal @default(0) @db.Decimal(12, 2)
+  location  String?
+  status    String  @default("available")
+  notes     String?
+  reservations AssetReservation[]
+}
+
+model AssetReservation {
+  id        String   @id @default(cuid())
+  assetId   String
+  eventId   String
+  quantity  Int      @default(1)
+  startAt   DateTime
+  endAt     DateTime
+  status    String   @default("reserved")
+  asset     Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+}
+
+model StockCount {
+  id        String   @id @default(cuid())
+  date      DateTime
+  status    String   @default("draft")
+  userId    String?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+  items     StockCountItem[]
+}
+
+model StockCountItem {
+  id           String  @id @default(cuid())
+  stockCountId String
+  productId    String
+  expected     Int
+  counted      Int
+  difference   Int
+  stockCount   StockCount @relation(fields: [stockCountId], references: [id], onDelete: Cascade)
+}
+
+model Subscriber {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String?
+  source       String?
+  consentAt    DateTime?
+  status       String    @default("active")
+  bouncedAt    DateTime?
+  unsubscribedAt DateTime?
+  createdAt    DateTime  @default(now())
+}
+
+model Segment {
+  id     String  @id @default(cuid())
+  name   String
+  rules  Json?
+  dynamic Boolean @default(true)
+  count  Int     @default(0)
+  campaigns Campaign[]
+}
+
+model Campaign {
+  id          String   @id @default(cuid())
+  name        String
+  subject     String
+  preview     String?
+  segmentId   String?
+  templateId  String?
+  scheduledAt DateTime?
+  status      String   @default("draft")
+  stats       Json?
+  createdAt   DateTime @default(now())
+  segment     Segment? @relation(fields: [segmentId], references: [id])
+}
+
+model Automation {
+  id        String   @id @default(cuid())
+  name      String
+  trigger   String
+  status    String   @default("draft")
+  segmentId String?
+  createdAt DateTime @default(now())
+  steps     AutomationStep[]
+}
+
+model AutomationStep {
+  id           String  @id @default(cuid())
+  automationId String
+  position     Int
+  type         String
+  delayMinutes Int     @default(0)
+  templateId   String?
+  condition    Json?
+  automation   Automation @relation(fields: [automationId], references: [id], onDelete: Cascade)
+}
+
+model EmailTemplate {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  name      String
+  subject   String
+  html      String   @db.Text
+  text      String?
+  locale    String   @default("es")
+  updatedAt DateTime @updatedAt
+}
+
+model WhatsAppTemplate {
+  id        String  @id @default(cuid())
+  key       String  @unique
+  name      String
+  body      String  @db.Text
+  variables Json?
+  status    String  @default("draft")
+}
+
+model Banner {
+  id        String    @id @default(cuid())
+  title     String
+  imageUrl  String
+  href      String?
+  startAt   DateTime?
+  endAt     DateTime?
+  zones     Json?
+  frequency String?
+  active    Boolean   @default(true)
+}
+
+model Popup {
+  id        String    @id @default(cuid())
+  title     String
+  body      String?
+  imageUrl  String?
+  href      String?
+  startAt   DateTime?
+  endAt     DateTime?
+  frequency String?
+  active    Boolean   @default(true)
+}
+
+model InboxThread {
+  id           String   @id @default(cuid())
+  channel      String
+  subject      String
+  customerId   String?
+  status       String   @default("open")
+  assigneeId   String?
+  lastMessageAt DateTime @default(now())
+  createdAt    DateTime @default(now())
+  customer     Customer? @relation(fields: [customerId], references: [id])
+  assignee     User?     @relation("ThreadAssignee", fields: [assigneeId], references: [id])
+  messages     InboxMessage[]
+}
+
+model InboxMessage {
+  id        String   @id @default(cuid())
+  threadId  String
+  direction String
+  body      String   @db.Text
+  attachments Json?
+  sentAt    DateTime @default(now())
+  authorId  String?
+  thread    InboxThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  author    User?    @relation(fields: [authorId], references: [id])
+}
+
+model Incident {
+  id          String   @id @default(cuid())
+  orderId     String?
+  customerId  String?
+  type        String
+  description String
+  status      String   @default("open")
+  resolution  String?
+  assigneeId  String?
+  createdAt   DateTime @default(now())
+  order       Order?   @relation(fields: [orderId], references: [id])
+  customer    Customer? @relation(fields: [customerId], references: [id])
+  assignee    User?    @relation("IncidentAssignee", fields: [assigneeId], references: [id])
+}
+
+model Page {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  locale         String    @default("es")
+  title          String
+  seoTitle       String?
+  seoDescription String?
+  ogImage        String?
+  canonical      String?
+  noindex        Boolean   @default(false)
+  directAnswer   String?
+  faq            Json?
+  publishedAt    DateTime?
+  version        Int       @default(1)
+  updatedAt      DateTime  @updatedAt
+}
+
+model Post {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  excerpt     String?
+  body        String    @db.Text
+  category    String?
+  authorId    String?
+  coverImage  String?
+  seoTitle    String?
+  seoDescription String?
+  status      String    @default("draft")
+  publishedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+}
+
+model Policy {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  body        String   @db.Text
+  version     Int      @default(1)
+  effectiveAt DateTime @default(now())
+}
+
+model ContentBlock {
+  id        String   @id @default(cuid())
+  pageKey   String
+  sectionKey String
+  type      String
+  content   Json
+  position  Int      @default(0)
+  visible   Boolean  @default(true)
+  startAt   DateTime?
+  endAt     DateTime?
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt
+  @@unique([pageKey, sectionKey])
+}
+
+model Faq {
+  id       String  @id @default(cuid())
+  topic    String?
+  question String
+  answer   String  @db.Text
+  pageKey  String?
+  position Int     @default(0)
+}
+
+model Menu {
+  id       String     @id @default(cuid())
+  location String     @unique
+  items    MenuItem[]
+}
+
+model MenuItem {
+  id       String  @id @default(cuid())
+  menuId   String
+  parentId String?
+  label    String
+  href     String
+  position Int     @default(0)
+  visible  Boolean @default(true)
+  menu     Menu    @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  parent   MenuItem? @relation("MenuItemTree", fields: [parentId], references: [id])
+  children MenuItem[] @relation("MenuItemTree")
+}
+
+model MediaFile {
+  id        String   @id @default(cuid())
+  url       String
+  pathname  String?
+  mime      String
+  size      Int
+  width     Int?
+  height    Int?
+  alt       String?
+  folder    String?
+  uploadedBy String?
+  createdAt DateTime @default(now())
+}
+
+model Redirect {
+  id         String   @id @default(cuid())
+  fromPath   String   @unique
+  toPath     String
+  statusCode Int      @default(301)
+  hits       Int      @default(0)
+  createdAt  DateTime @default(now())
+}
+
+model SeoAudit {
+  id        String   @id @default(cuid())
+  url       String
+  score     Int
+  issues    Json?
+  checkedAt DateTime @default(now())
+}
+
+model CatalogFeed {
+  id         String   @id @default(cuid())
+  provider   String
+  status     String   @default("pending")
+  lastSyncAt DateTime?
+  errors     Json?
+}
+
+model AnalyticsConfig {
+  id             String  @id @default(cuid())
+  provider       String
+  trackingId     String?
+  enabled        Boolean @default(false)
+  consentRequired Boolean @default(true)
+}
+
+model Pixel {
+  id       String  @id @default(cuid())
+  provider String
+  pixelId  String
+  enabled  Boolean @default(false)
+}
+
+model WebhookEndpoint {
+  id         String   @id @default(cuid())
+  name       String
+  url        String
+  secret     String?
+  events     Json?
+  active     Boolean  @default(true)
+  lastStatus String?
+  createdAt  DateTime @default(now())
+}
+
+model ApiKey {
+  id          String   @id @default(cuid())
+  name        String
+  keyHash     String   @unique
+  permissions Json?
+  lastUsedAt  DateTime?
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+}
+
+model ErrorLog {
+  id        String   @id @default(cuid())
+  level     String
+  message   String
+  stack     String?
+  path      String?
+  userId    String?
+  resolvedAt DateTime?
+  createdAt DateTime @default(now())
+}
+
+model Backup {
+  id         String   @id @default(cuid())
+  filename   String
+  size       Int?
+  status     String   @default("completed")
+  restoredAt DateTime?
+  createdAt  DateTime @default(now())
+}
+
+model Setting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       Json
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}
+
+model ExchangeRate {
+  id          String   @id @default(cuid())
+  base        String   @default("USD")
+  quote       String   @default("CUP")
+  rate        Decimal  @db.Decimal(12, 4)
+  effectiveAt DateTime @default(now())
+  createdById String?
+  createdAt   DateTime @default(now())
+  @@index([base, quote, effectiveAt])
+}

@@ -1,7 +1,5 @@
-import type { Metadata, Viewport } from "next";
-import { Inter, Parisienne, Playfair_Display } from "next/font/google";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import "../globals.css";
 import { isLocale, locales, ui, tr, type Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import { buildMetadata } from "@/lib/seo";
@@ -12,19 +10,6 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { CookieBanner } from "@/components/cookie-banner";
-
-const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const parisienne = Parisienne({ weight: "400", subsets: ["latin"], variable: "--font-parisienne", display: "swap" });
-
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F43F8E" },
-    { media: "(prefers-color-scheme: dark)", color: "#8B5CF6" }
-  ],
-  width: "device-width",
-  initialScale: 1
-};
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -64,21 +49,17 @@ export default async function LocaleLayout({
   const locale = raw as Locale;
 
   return (
-    <html lang={locale === "es" ? "es-CU" : "en"} suppressHydrationWarning className={`${playfair.variable} ${inter.variable} ${parisienne.variable}`}>
-      <body className="min-h-screen bg-ivory font-sans text-ink antialiased dark:bg-[#0d0d0d] dark:text-white">
-        <ThemeProvider>
-          <LocaleProvider locale={locale}>
-            <StoreProvider>
-              <a href="#main" className="skip-link">{tr(ui.common.skipToContent, locale)}</a>
-              <Header />
-              <main id="main">{children}</main>
-              <Footer locale={locale} />
-              <WhatsAppFloat locale={locale} />
-              <CookieBanner locale={locale} />
-            </StoreProvider>
-          </LocaleProvider>
-        </ThemeProvider>
-      </body>
-    </html>
+    <ThemeProvider>
+      <LocaleProvider locale={locale}>
+        <StoreProvider>
+          <a href="#main" className="skip-link">{tr(ui.common.skipToContent, locale)}</a>
+          <Header />
+          <main id="main">{children}</main>
+          <Footer locale={locale} />
+          <WhatsAppFloat locale={locale} />
+          <CookieBanner locale={locale} />
+        </StoreProvider>
+      </LocaleProvider>
+    </ThemeProvider>
   );
 }

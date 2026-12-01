@@ -1,0 +1,192 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, CheckCircle2, CreditCard, MapPin, Package, Phone, User } from "lucide-react";
+import { requirePermission } from "@/lib/auth";
+import { getAdminLocale } from "@/lib/admin-locale";
+import { prisma } from "@/lib/prisma";
+import { adminT } from "@/lib/admin-i18n";
+import { formatPrice } from "@/lib/utils";
+import { hasPermission } from "@/lib/permissions";
+import { AdminCard, AdminPageHeader, AdminTable, StatusBadge } from "@/components/admin/ui";
+import { PrintButton } from "@/components/admin/print-button";
+import { updateOrderStatusAction, confirmPaymentAction } from "@/app/admin/actions";
+
+export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const auth = await requirePermission("orders.view");
+  const locale = await getAdminLocale();
+  const { id } = await params;
+  const order = await prisma.order.findUnique({
+    where: { id },
+    include: {
+      customer: { include: { addresses: true } },
+      municipality: { include: { province: true } },
+      province: true,
+      slot: true,
+      items: true,
+      payments: { include: { method: true } },
+      proofs: true,
+      history: { orderBy: { createdAt: "desc" } },
+      routeOrder: { include: { route: { include: { courier: true } } } }
+    }
+  });
+  if (!order) notFound();
+
+  const date = (value: Date | null) => value ? new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en", { dateStyle: "medium", timeStyle: "short" }).format(value) : "—";
+  const canEdit = hasPermission(auth, "orders.edit");
+  const canConfirm = hasPermission(auth, "payments.confirm");
+  const statuses = ["PENDING", "PENDING_WHATSAPP", "PAYMENT_REVIEW", "PAID", "PREPARING", "READY", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED", "RETURNED"];
+
+  return (
+    <div>
+      <Link href="/admin/pedidos" className="mb-4 inline-flex items-center gap-2 text-xs font-semibold text-muted hover:text-candy dark:text-white/45">
+        <ArrowLeft className="h-3.5 w-3.5" /> {adminT(locale, "orders.title")}
+      </Link>
+      <AdminPageHeader
+        eyebrow={order.code}
+        title={adminT(locale, "orders.detail")}
+        text={`${date(order.createdAt)} · ${order.channel}`}
+        actions={
+          <>
+            <PrintButton />
+            <StatusBadge status={order.status} locale={locale} />
+            <StatusBadge status={order.paymentStatus} locale={locale} />
+            {order.isDemo && <span className="rounded-full bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">DEMO</span>}
+          </>
+        }
+      />
+
+      <div className="grid gap-5 xl:grid-cols-[1.4fr_0.6fr]">
+        <div className="space-y-5">
+          <AdminCard>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-serif text-xl">{adminT(locale, "orders.items")}</h2>
+              <span className="text-sm font-semibold text-candy">{formatPrice(Number(order.totalUsd))}</span>
+            </div>
+            <AdminTable>
+              <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/40">
+                <tr>
+                  <th className="px-4 py-3">Producto</th>
+                  <th className="px-4 py-3">Cant.</th>
+                  <th className="px-4 py-3">Precio</th>
+                  <th className="px-4 py-3">Personalización</th>
+                  <th className="px-4 py-3 text-right">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-ink/5 dark:divide-white/5">
+                {order.items.map((item) => (
+                  <tr key={item.id}>
+                    <td className="px-4 py-3 font-medium">{item.name}</td>
+                    <td className="px-4 py-3">{item.quantity}</td>
+                    <td className="px-4 py-3">{formatPrice(Number(item.unitPriceUsd))}</td>
+                    <td className="px-4 py-3 text-xs text-muted dark:text-white/45">
+                      {item.cardMessage && <p>“{item.cardMessage}”</p>}
+                      {item.personalization ? <pre className="mt-1 max-w-xs whitespace-pre-wrap text-[10px]">{JSON.stringify(item.personalization, null, 2)}</pre> : null}
+                    </td>
+                    <td className="px-4 py-3 text-right font-semibold">{formatPrice(Number(item.unitPriceUsd) * item.quantity)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </AdminTable>
+            <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+              <p className="flex justify-between text-muted dark:text-white/45"><span>Subtotal</span><span>{formatPrice(Number(order.subtotalUsd))}</span></p>
+              <p className="flex justify-between text-muted dark:text-white/45"><span>Envío</span><span>{formatPrice(Number(order.shippingUsd))}</span></p>
+              <p className="flex justify-between text-muted dark:text-white/45"><span>Descuento</span><span>-{formatPrice(Number(order.discountUsd))}</span></p>
+              <p className="flex justify-between font-semibold"><span>Total</span><span>{formatPrice(Number(order.totalUsd))}</span></p>
+            </div>
+          </AdminCard>
+
+          <AdminCard>
+            <h2 className="font-serif text-xl">{adminT(locale, "orders.history")}</h2>
+            <div className="mt-4 space-y-3">
+              {order.history.length === 0 ? <p className="text-sm text-muted dark:text-white/40">{adminT(locale, "common.noResults")}</p> : order.history.map((entry) => (
+                <div key={entry.id} className="flex items-start gap-3 rounded-xl border border-ink/8 p-3 text-sm dark:border-white/10">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-mint" />
+                  <div>
+                    <p className="font-medium">{entry.toStatus.replaceAll("_", " ")}</p>
+                    <p className="text-[11px] text-muted dark:text-white/40">{date(entry.createdAt)}{entry.note ? ` · ${entry.note}` : ""}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </AdminCard>
+        </div>
+
+        <aside className="space-y-5">
+          {canEdit && (
+            <AdminCard>
+              <h2 className="font-serif text-xl">{adminT(locale, "common.actions")}</h2>
+              <form action={updateOrderStatusAction} className="mt-4 space-y-2">
+                <input type="hidden" name="orderId" value={order.id} />
+                <select name="status" defaultValue={order.status} className="h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-xs dark:border-white/10 dark:bg-white/5">
+                  {statuses.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
+                </select>
+                <input name="note" placeholder="Nota interna (opcional)" className="h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-xs dark:border-white/10 dark:bg-white/5" />
+                <button type="submit" className="h-10 w-full rounded-full bg-gradient-to-r from-candy to-grape text-xs font-semibold text-white">{adminT(locale, "common.save")}</button>
+              </form>
+              {canConfirm && order.paymentStatus !== "PAID" && (
+                <form action={confirmPaymentAction} className="mt-3">
+                  <input type="hidden" name="orderId" value={order.id} />
+                  <button type="submit" className="flex h-10 w-full items-center justify-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-900/20 dark:text-emerald-200">
+                    <CreditCard className="h-4 w-4" /> {adminT(locale, "orders.confirmPayment")}
+                  </button>
+                </form>
+              )}
+            </AdminCard>
+          )}
+
+          <AdminCard>
+            <h2 className="font-serif text-xl">Cliente</h2>
+            <div className="mt-4 space-y-3 text-sm">
+              <p className="flex items-center gap-2"><User className="h-4 w-4 text-candy" /> {order.customer?.name ?? order.buyerName}</p>
+              <p className="flex items-center gap-2"><Phone className="h-4 w-4 text-candy" /> {order.buyerPhone}</p>
+              {order.buyerEmail && <p className="text-xs text-muted dark:text-white/45">{order.buyerEmail}</p>}
+              <div className="border-t border-ink/8 pt-3 dark:border-white/10">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-muted dark:text-white/35">Destinatario</p>
+                <p className="mt-1">{order.recipientName ?? "—"}</p>
+                <p className="text-xs text-muted dark:text-white/45">{order.recipientPhone ?? "—"}</p>
+              </div>
+            </div>
+          </AdminCard>
+
+          <AdminCard>
+            <h2 className="font-serif text-xl">Entrega</h2>
+            <div className="mt-4 space-y-2 text-sm">
+              <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 text-candy" /> {order.address ?? "—"}</p>
+              <p className="text-xs text-muted dark:text-white/45">{order.municipality?.name ?? "—"} · {order.province?.name ?? "—"}</p>
+              <p className="text-xs text-muted dark:text-white/45">{order.deliveryDate ? date(order.deliveryDate) : "—"} · {order.slot?.name ?? "—"}</p>
+              {order.routeOrder && <p className="text-xs text-muted dark:text-white/45">Ruta: {order.routeOrder.route.courier.name}</p>}
+            </div>
+          </AdminCard>
+
+          <AdminCard>
+            <h2 className="font-serif text-xl">Pagos</h2>
+            <div className="mt-4 space-y-2">
+              {order.payments.length === 0 ? <p className="text-sm text-muted dark:text-white/40">Sin pagos registrados.</p> : order.payments.map((payment) => (
+                <div key={payment.id} className="rounded-xl border border-ink/8 p-3 text-sm dark:border-white/10">
+                  <div className="flex items-center justify-between"><span>{payment.method.nameEs}</span><StatusBadge status={payment.status} locale={locale} /></div>
+                  <p className="mt-1 text-xs text-muted dark:text-white/45">{formatPrice(Number(payment.amountUsd))} · {payment.reference ?? "—"}</p>
+                </div>
+              ))}
+              {order.proofs.map((proof) => (
+                <a key={proof.id} href={proof.fileUrl} target="_blank" rel="noreferrer" className="block rounded-xl border border-dashed border-candy/30 p-3 text-xs text-candy">
+                  Ver comprobante · {proof.status}
+                </a>
+              ))}
+            </div>
+          </AdminCard>
+
+          {order.notesInternal && (
+            <AdminCard>
+              <h2 className="font-serif text-xl">{adminT(locale, "orders.notes")}</h2>
+              <p className="mt-3 whitespace-pre-wrap text-sm text-muted dark:text-white/55">{order.notesInternal}</p>
+            </AdminCard>
+          )}
+
+          <AdminCard>
+            <p className="flex items-center gap-2 text-xs text-muted dark:text-white/40"><Package className="h-4 w-4" /> {order.orderType} · {order.channel}</p>
+          </AdminCard>
+        </aside>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,74 @@
+import Link from "next/link";
+import { CreditCard, MapPinned, Settings, Truck, Wallet } from "lucide-react";
+import { requirePermission } from "@/lib/auth";
+import { getAdminLocale } from "@/lib/admin-locale";
+import { prisma } from "@/lib/prisma";
+import { adminT } from "@/lib/admin-i18n";
+import { AdminCard, AdminPageHeader, Badge } from "@/components/admin/ui";
+import { SettingsForm } from "@/components/admin/settings-form";
+
+export default async function SettingsPage() {
+  await requirePermission("settings.view");
+  const locale = await getAdminLocale();
+  const [settings, rateRow, paymentMethods, provinceCount, municipalityCount, zoneCount] = await Promise.all([
+    prisma.setting.findMany(),
+    prisma.exchangeRate.findFirst({ orderBy: { effectiveAt: "desc" } }),
+    prisma.paymentMethod.findMany({ orderBy: { position: "asc" } }),
+    prisma.province.count(),
+    prisma.municipality.count(),
+    prisma.zone.count()
+  ]);
+  const business = (settings.find((item) => item.key === "business")?.value ?? {}) as { name?: string; email?: string; phone?: string; address?: string };
+  const currency = (settings.find((item) => item.key === "currency")?.value ?? {}) as { rate?: number };
+  const rate = Number(rateRow?.rate ?? currency.rate ?? 1);
+
+  return (
+    <div>
+      <AdminPageHeader eyebrow={adminT(locale, "group.settings")} title={adminT(locale, "settings.title")} text={adminT(locale, "settings.subtitle")} />
+
+      <div className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
+        <AdminCard>
+          <h2 className="flex items-center gap-2 font-serif text-xl"><Settings className="h-4 w-4 text-candy" /> {adminT(locale, "settings.business")}</h2>
+          <p className="mt-1 text-xs text-muted dark:text-white/40">{adminT(locale, "settings.currency")} · {adminT(locale, "settings.exchangeRate")}</p>
+          <div className="mt-5">
+            <SettingsForm locale={locale} business={business} rate={rate} />
+          </div>
+        </AdminCard>
+
+        <div className="space-y-5">
+          <AdminCard>
+            <h2 className="flex items-center gap-2 font-serif text-xl"><Wallet className="h-4 w-4 text-candy" /> {adminT(locale, "settings.currency")}</h2>
+            <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+              <div><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/35">Base</p><p className="mt-1 font-semibold">USD</p></div>
+              <div><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/35">Quote</p><p className="mt-1 font-semibold">CUP</p></div>
+              <div className="col-span-2"><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/35">{adminT(locale, "settings.exchangeRate")}</p><p className="mt-1 font-serif text-2xl text-candy">1 USD = {rate.toFixed(2)} CUP</p></div>
+            </div>
+            <p className="mt-3 text-[11px] text-muted dark:text-white/35">{rateRow ? new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en", { dateStyle: "medium", timeStyle: "short" }).format(rateRow.effectiveAt) : "—"}</p>
+          </AdminCard>
+
+          <AdminCard>
+            <h2 className="flex items-center gap-2 font-serif text-xl"><CreditCard className="h-4 w-4 text-candy" /> {adminT(locale, "settings.payments")}</h2>
+            <div className="mt-4 space-y-2">
+              {paymentMethods.map((method) => (
+                <div key={method.id} className="flex items-center justify-between rounded-xl border border-ink/8 px-3 py-2 text-sm dark:border-white/10">
+                  <span>{locale === "es" ? method.nameEs : method.nameEn}</span>
+                  <Badge tone={method.active ? "success" : "neutral"}>{method.active ? "Activo" : "Inactivo"}</Badge>
+                </div>
+              ))}
+            </div>
+          </AdminCard>
+
+          <AdminCard>
+            <h2 className="flex items-center gap-2 font-serif text-xl"><MapPinned className="h-4 w-4 text-candy" /> {adminT(locale, "settings.geography")}</h2>
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-xl bg-ivory p-3 dark:bg-white/5"><p className="font-serif text-2xl">{provinceCount}</p><p className="text-[10px] text-muted dark:text-white/35">{adminT(locale, "settings.provinces")}</p></div>
+              <div className="rounded-xl bg-ivory p-3 dark:bg-white/5"><p className="font-serif text-2xl">{municipalityCount}</p><p className="text-[10px] text-muted dark:text-white/35">{adminT(locale, "settings.municipalities")}</p></div>
+              <div className="rounded-xl bg-ivory p-3 dark:bg-white/5"><p className="font-serif text-2xl">{zoneCount}</p><p className="text-[10px] text-muted dark:text-white/35">{adminT(locale, "settings.zones")}</p></div>
+            </div>
+            <Link href="/admin/configuracion/geografia" className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-candy"><Truck className="h-3.5 w-3.5" /> {adminT(locale, "settings.geography")}</Link>
+          </AdminCard>
+        </div>
+      </div>
+    </div>
+  );
+}
