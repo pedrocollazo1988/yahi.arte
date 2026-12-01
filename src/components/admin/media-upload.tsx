@@ -127,8 +127,8 @@ export function MediaUpload({
         if (prepared.size > internalMaxBytes) {
           throw new Error(
             kind === "video"
-              ? "Este vídeo supera 4 MB. Para vídeos grandes configura Vercel Blob o pega una URL."
-              : "Este archivo supera 4 MB. Configura Vercel Blob o pega una URL."
+              ? "Este vídeo supera 3,5 MB. Para vídeos grandes configura Vercel Blob o pega una URL."
+              : "Este archivo supera 3,5 MB. Configura Vercel Blob o pega una URL."
           );
         }
         const url = await uploadInternal(prepared, kind);
@@ -168,7 +168,7 @@ export function MediaUpload({
             ? config.label
             : kind === "image"
               ? "JPG, PNG, WebP o AVIF · se optimiza automáticamente"
-              : `${config.label} · máximo 4 MB sin Vercel Blob`}
+              : `${config.label} · máximo 3,5 MB sin Vercel Blob`}
         </p>
         {!blobEnabled && kind !== "image" && (
           <p className={helpClass}>Para archivos grandes, configura Vercel Blob o pega una URL.</p>
