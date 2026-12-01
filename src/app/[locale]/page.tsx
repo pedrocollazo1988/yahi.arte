@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { ArrowRight, CalendarHeart, Check, Gift, HeartHandshake, MapPin, Sparkles, Truck } from "lucide-react";
 import { combos, occasions, portfolio, products, services, testimonials } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
@@ -39,7 +40,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       <section className="relative overflow-hidden bg-ivory dark:bg-[#0d0d0d]">
         <div className="pointer-events-none absolute -right-24 top-0 hidden h-full w-[46%] bg-gradient-to-l from-champagne/15 to-transparent lg:block" />
-        <Orchid className="pointer-events-none absolute -left-10 bottom-0 hidden h-[120%] w-auto text-champagne/10 lg:block" />
+        <Image src="/logo.png" alt="" width={1000} height={1027} className="pointer-events-none absolute -left-16 bottom-0 hidden h-[115%] w-auto opacity-[0.05] lg:block dark:opacity-[0.05] dark:invert" />
         <Container className="relative grid items-center gap-12 py-14 lg:grid-cols-2 lg:py-24">
           <div className="animate-fade-up">
             <span className="inline-flex items-center gap-2 rounded-full border border-champagne/30 bg-white/60 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne dark:bg-white/5">

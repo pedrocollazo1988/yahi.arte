@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     applicationName: site.name,
     authors: [{ name: site.name }],
     creator: site.name,
-    icons: { icon: "/icon.svg", apple: "/icon.svg" },
+    icons: { icon: "/icon.png", apple: "/apple-icon.png" },
     manifest: "/manifest.webmanifest",
     formatDetection: { telephone: true, address: true, email: true }
   };

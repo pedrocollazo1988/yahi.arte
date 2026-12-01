@@ -95,7 +95,7 @@ Ruta: `/es/admin` (y `/en/admin`). Muestra resumen de ventas, productos con stoc
 ## Datos y contenido
 
 - Catálogo de ejemplo: 12 productos, 6 combos, 6 servicios, 8 montajes de portafolio, 6 testimonios, 10 preguntas frecuentes, 5 políticas y 3 guías.
-- El logo se representa con un monograma SVG de orquídea (`src/components/artwork.tsx` y `src/app/icon.svg`). Sustitúyelo por el archivo oficial cuando esté disponible.
+- El logo oficial vive en `public/logo.png`, con los recortes `public/logo-wordmark.png` (cabecera y pie) y `public/logo-mark.png` (marca floral). Los iconos de la app y de la PWA se generan desde `src/app/icon.png`, `src/app/apple-icon.png`, `public/icon-192.png` y `public/icon-512.png`. Para cambiar la identidad, sustituye esos PNG manteniendo los nombres y las proporciones.
 - Los datos de contacto son marcadores de posición (`[DIRECCIÓN]`, `[WHATSAPP]`). Cámbialos antes de publicar.
 
 ## Estructura
@@ -105,7 +105,7 @@ src/
   app/
     [locale]/            # páginas bilingües (SSG)
     api/                 # pedidos, eventos, newsletter, contacto
-    sitemap.ts robots.ts manifest.ts opengraph-image.tsx icon.svg
+    sitemap.ts robots.ts manifest.ts opengraph-image.tsx icon.png apple-icon.png
   components/            # cabecera, carrito, formularios, arte SVG
   data/                  # catálogo y contenido bilingüe
   lib/                   # i18n, SEO, utilidades, store servidor
