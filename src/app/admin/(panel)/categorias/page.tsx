@@ -25,6 +25,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
   const canEdit = auth.roleKey === "OWNER" || auth.permissionKeys.has("catalog.edit");
   const canCreate = auth.roleKey === "OWNER" || auth.permissionKeys.has("catalog.create");
   const canDelete = auth.roleKey === "OWNER" || auth.permissionKeys.has("catalog.delete");
+  const blobEnabled = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 
   return (
     <div>
@@ -52,7 +53,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
             <div className="flex items-end pb-2"><Checkbox name="visible" label={es ? "Visible en la tienda" : "Visible in store"} defaultChecked /></div>
             <Field label={es ? "Descripción ES" : "Description ES"} className="sm:col-span-2 xl:col-span-3"><Textarea name="descriptionEs" className="min-h-16" /></Field>
             <Field label={es ? "Descripción EN" : "Description EN"} className="sm:col-span-2 xl:col-span-3"><Textarea name="descriptionEn" className="min-h-16" /></Field>
-            <div className="sm:col-span-2 xl:col-span-3"><MediaUpload name="imageUrl" kind="image" label={es ? "Imagen de categoría" : "Category image"} /></div>
+            <div className="sm:col-span-2 xl:col-span-3"><MediaUpload blobEnabled={blobEnabled} name="imageUrl" kind="image" label={es ? "Imagen de categoría" : "Category image"} /></div>
             <Field label="SEO title"><Input name="seoTitle" /></Field>
             <Field label="SEO description" className="sm:col-span-2"><Input name="seoDescription" /></Field>
             <div className="sm:col-span-2 xl:col-span-3"><button type="submit" className={buttonClass}><Plus className="h-4 w-4" /> {es ? "Crear categoría" : "Create category"}</button></div>
@@ -109,7 +110,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
                       <div className="flex items-end pb-2"><Checkbox name="visible" label={es ? "Visible" : "Visible"} defaultChecked={category.visible} /></div>
                       <Field label={es ? "Descripción ES" : "Description ES"} className="sm:col-span-2"><Textarea name="descriptionEs" className="min-h-16" defaultValue={category.descriptionEs ?? ""} /></Field>
                       <Field label={es ? "Descripción EN" : "Description EN"} className="sm:col-span-2"><Textarea name="descriptionEn" className="min-h-16" defaultValue={category.descriptionEn ?? ""} /></Field>
-                      <div className="sm:col-span-2"><MediaUpload name="imageUrl" kind="image" defaultValue={category.imageUrl} label={es ? "Imagen" : "Image"} /></div>
+                      <div className="sm:col-span-2"><MediaUpload blobEnabled={blobEnabled} name="imageUrl" kind="image" defaultValue={category.imageUrl} label={es ? "Imagen" : "Image"} /></div>
                       <Field label="SEO title"><Input name="seoTitle" defaultValue={category.seoTitle ?? ""} /></Field>
                       <Field label="SEO description"><Input name="seoDescription" defaultValue={category.seoDescription ?? ""} /></Field>
                       <div className="sm:col-span-2"><button type="submit" className={buttonClass}>{es ? "Guardar cambios" : "Save changes"}</button></div>

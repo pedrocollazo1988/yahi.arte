@@ -29,6 +29,7 @@ const limits: Record<MediaKind, { accept: string; maxMb: number; label: string; 
 };
 
 const icons = { image: ImageIcon, video: Film, model: Box };
+const internalMaxBytes = 3.5 * 1024 * 1024;
 
 function extensionAllowed(file: File, kind: MediaKind) {
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
@@ -37,13 +38,48 @@ function extensionAllowed(file: File, kind: MediaKind) {
   return ["glb", "gltf", "usdz"].includes(ext);
 }
 
+async function compressImage(file: File) {
+  if (file.size <= 2.8 * 1024 * 1024) return file;
+  if (typeof document === "undefined") return file;
+
+  const bitmap = await createImageBitmap(file).catch(() => null);
+  if (!bitmap) return file;
+
+  const scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+
+  const base = file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9._-]+/g, "-");
+  for (const quality of [0.9, 0.82, 0.74, 0.66, 0.58, 0.5]) {
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality));
+    if (blob && blob.size <= internalMaxBytes) {
+      return new File([blob], `${base}.webp`, { type: "image/webp" });
+    }
+  }
+  throw new Error("La imagen sigue siendo demasiado grande. Reduce su tamaño o configura Vercel Blob.");
+}
+
+async function uploadInternal(file: File, kind: MediaKind) {
+  const body = new FormData();
+  body.append("file", file);
+  body.append("kind", kind);
+  const response = await fetch("/api/admin/upload/media", { method: "POST", body });
+  const data = (await response.json().catch(() => ({}))) as { url?: string; error?: string };
+  if (!response.ok || !data.url) throw new Error(data.error || "No se pudo subir el archivo.");
+  return data.url;
+}
+
 export function MediaUpload({
   name,
   kind,
   defaultValue,
   multiple = false,
   label,
-  hint
+  hint,
+  blobEnabled = false
 }: {
   name: string;
   kind: MediaKind;
@@ -51,6 +87,7 @@ export function MediaUpload({
   multiple?: boolean;
   label?: string;
   hint?: string;
+  blobEnabled?: boolean;
 }) {
   const config = limits[kind];
   const Icon = icons[kind];
@@ -72,16 +109,31 @@ export function MediaUpload({
         if (file.size > config.maxMb * 1024 * 1024) {
           throw new Error(`El archivo supera ${config.maxMb} MB.`);
         }
-        const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
-        const pathname = `productos/${kind}/${Date.now()}-${safeName}`;
-        const result = await upload(pathname, file, {
-          access: "public",
-          handleUploadUrl: "/api/admin/upload/token",
-          clientPayload: JSON.stringify({ kind }),
-          multipart: file.size > 4 * 1024 * 1024,
-          onUploadProgress: ({ percentage }) => setProgress(Math.round(percentage))
-        });
-        setUrls((current) => (multiple ? [...current, result.url] : [result.url]));
+        if (blobEnabled) {
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
+          const pathname = `productos/${kind}/${Date.now()}-${safeName}`;
+          const result = await upload(pathname, file, {
+            access: "public",
+            handleUploadUrl: "/api/admin/upload/token",
+            clientPayload: JSON.stringify({ kind }),
+            multipart: file.size > 4 * 1024 * 1024,
+            onUploadProgress: ({ percentage }) => setProgress(Math.round(percentage))
+          });
+          setUrls((current) => (multiple ? [...current, result.url] : [result.url]));
+          continue;
+        }
+
+        const prepared = kind === "image" ? await compressImage(file) : file;
+        if (prepared.size > internalMaxBytes) {
+          throw new Error(
+            kind === "video"
+              ? "Este vídeo supera 4 MB. Para vídeos grandes configura Vercel Blob o pega una URL."
+              : "Este archivo supera 4 MB. Configura Vercel Blob o pega una URL."
+          );
+        }
+        const url = await uploadInternal(prepared, kind);
+        setProgress(100);
+        setUrls((current) => (multiple ? [...current, url] : [url]));
       }
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : "No se pudo subir el archivo.");
@@ -111,7 +163,16 @@ export function MediaUpload({
           {busy ? `Subiendo… ${progress}%` : `Subir ${kind === "image" ? "imagen" : kind === "video" ? "vídeo" : "modelo 3D"}`}
           <input type="file" className="sr-only" accept={config.accept} multiple={multiple} disabled={busy} onChange={(event) => handleFiles(event.target.files)} />
         </label>
-        <p className={helpClass}>{config.label}</p>
+        <p className={helpClass}>
+          {blobEnabled
+            ? config.label
+            : kind === "image"
+              ? "JPG, PNG, WebP o AVIF · se optimiza automáticamente"
+              : `${config.label} · máximo 4 MB sin Vercel Blob`}
+        </p>
+        {!blobEnabled && kind !== "image" && (
+          <p className={helpClass}>Para archivos grandes, configura Vercel Blob o pega una URL.</p>
+        )}
         {hint && <p className={helpClass}>{hint}</p>}
       </div>
 

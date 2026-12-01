@@ -31,6 +31,7 @@ export default async function ProductDetailPage({ params, searchParams }: { para
   const canEdit = hasPermission(auth, "catalog.edit");
   const canDelete = hasPermission(auth, "catalog.delete");
   const name = locale === "es" ? product.nameEs : product.nameEn;
+  const blobEnabled = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 
   return (
     <div>
@@ -99,7 +100,7 @@ export default async function ProductDetailPage({ params, searchParams }: { para
 
               <form action={addProductImagesAction} className="mt-4 space-y-3">
                 <input type="hidden" name="productId" value={product.id} />
-                <MediaUpload name="imageUrl" kind="image" multiple label={locale === "es" ? "Añadir imágenes (hasta 12)" : "Add images (up to 12)"} />
+                <MediaUpload blobEnabled={blobEnabled} name="imageUrl" kind="image" multiple label={locale === "es" ? "Añadir imágenes (hasta 12)" : "Add images (up to 12)"} />
                 <button type="submit" className={buttonClass}>{locale === "es" ? "Añadir a la galería" : "Add to gallery"}</button>
               </form>
 
@@ -124,8 +125,8 @@ export default async function ProductDetailPage({ params, searchParams }: { para
 
               <form action={saveProductMediaAction} className="mt-5 space-y-3 border-t border-ink/5 pt-4 dark:border-white/10">
                 <input type="hidden" name="productId" value={product.id} />
-                <MediaUpload name="videoUrl" kind="video" defaultValue={product.videoUrl} label={locale === "es" ? "Vídeo del producto" : "Product video"} />
-                <MediaUpload name="modelUrl" kind="model" defaultValue={product.modelUrl} label={locale === "es" ? "Modelo 3D del producto" : "Product 3D model"} />
+                <MediaUpload blobEnabled={blobEnabled} name="videoUrl" kind="video" defaultValue={product.videoUrl} label={locale === "es" ? "Vídeo del producto" : "Product video"} />
+                <MediaUpload blobEnabled={blobEnabled} name="modelUrl" kind="model" defaultValue={product.modelUrl} label={locale === "es" ? "Modelo 3D del producto" : "Product 3D model"} />
                 <button type="submit" className={buttonClass}>{locale === "es" ? "Guardar vídeo y 3D" : "Save video and 3D"}</button>
               </form>
 

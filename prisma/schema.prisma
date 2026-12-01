@@ -1361,6 +1361,18 @@ model StockMovement {
   @@index([productId, createdAt])
 }
 
+model MediaAsset {
+  id          String   @id @default(cuid())
+  filename    String
+  contentType String
+  kind        String
+  size        Int
+  data        Bytes
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 model Asset {
   id        String  @id @default(cuid())
   name      String
