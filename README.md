@@ -49,7 +49,7 @@ Copia `.env.example` a `.env.local` y ajusta:
 | `BLOB_READ_WRITE_TOKEN` | Opcional: subida de imágenes a Vercel Blob. |
 | `CRON_SECRET` | Protección de tareas programadas de Vercel. |
 
-> El panel usa Prisma y una base de datos real. En Vercel configura `DATABASE_URL` de Postgres. El build solo genera el cliente y compila; antes del primer uso ejecuta `npm run db:deploy` y `npm run db:seed` contra la base de producción para crear las tablas, la propietaria y los roles.
+> El panel usa Prisma y una base de datos real. En Vercel configura `DATABASE_URL` de Postgres. Si la variable existe, `vercel-build` aplica las migraciones antes de compilar; el seed se ejecuta una vez con `npm run db:setup` para crear la propietaria y los roles.
 
 ## Despliegue en Vercel
 
@@ -77,7 +77,7 @@ vercel --prod
 **Checklist post-deploy**
 
 - Configura `DATABASE_URL`, `AUTH_SECRET`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` en Vercel.
-- Con la URL de producción en `DATABASE_URL`, ejecuta `npm run db:deploy` y `npm run db:seed` una vez.
+- Con la URL de producción en `DATABASE_URL`, ejecuta `npm run db:setup` una vez.
 - Actualiza `NEXT_PUBLIC_SITE_URL` con el dominio final y vuelve a desplegar.
 - Añade el dominio en **Settings → Domains**.
 - Si el preview tiene Deployment Protection, crea un **Protection Bypass** para QA automatizado.
