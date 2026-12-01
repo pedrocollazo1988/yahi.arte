@@ -49,7 +49,7 @@ Copia `.env.example` a `.env.local` y ajusta:
 | `BLOB_READ_WRITE_TOKEN` | Opcional: subida de imágenes a Vercel Blob. |
 | `CRON_SECRET` | Protección de tareas programadas de Vercel. |
 
-> El panel usa Prisma y una base de datos real. En Vercel configura `DATABASE_URL` de Postgres antes del primer despliegue y ejecuta `npm run db:deploy` + `npm run db:seed`.
+> El panel usa Prisma y una base de datos real. En Vercel configura `DATABASE_URL` de Postgres antes del primer despliegue. El script `vercel-build` aplica las migraciones y compila. Después del primer despliegue ejecuta `npm run db:seed` una vez contra esa base para crear la propietaria y los roles.
 
 ## Despliegue en Vercel
 
