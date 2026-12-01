@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const configured = Boolean(process.env.DATABASE_URL);
+  const authSecret = Boolean(process.env.AUTH_SECRET);
   let database = false;
   if (configured) {
     try {
@@ -14,8 +15,9 @@ export async function GET() {
       database = false;
     }
   }
+  const ok = configured && database && authSecret;
   return NextResponse.json(
-    { ok: configured && database, configured, database },
-    { status: configured && database ? 200 : 503 }
+    { ok, configured, database, authSecret },
+    { status: ok ? 200 : 503 }
   );
 }
