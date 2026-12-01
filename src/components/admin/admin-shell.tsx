@@ -13,6 +13,7 @@ import {
   CreditCard,
   FileDown,
   FileText,
+  FolderTree,
   Gift,
   Globe2,
   LayoutDashboard,
@@ -98,6 +99,7 @@ export function AdminShell({
       label: adminT(locale, "group.catalog"),
       items: [
         { href: "/admin/productos", label: adminT(locale, "nav.products"), icon: Package, permission: "catalog.view" },
+        { href: "/admin/categorias", label: adminT(locale, "nav.categories"), icon: FolderTree, permission: "catalog.view" },
         { href: "/admin/combos", label: adminT(locale, "nav.combos"), icon: Gift, permission: "combos.view" },
         { href: "/admin/inventario", label: adminT(locale, "nav.inventory"), icon: Boxes, permission: "inventory.view" }
       ]

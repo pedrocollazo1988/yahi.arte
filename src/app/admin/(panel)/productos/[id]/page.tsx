@@ -9,18 +9,24 @@ import { adminT } from "@/lib/admin-i18n";
 import { formatPrice } from "@/lib/utils";
 import { hasPermission } from "@/lib/permissions";
 import { AdminCard, AdminPageHeader, StatusBadge } from "@/components/admin/ui";
-import { buttonGhostClass } from "@/components/admin/forms";
+import { buttonGhostClass, buttonClass, Notice, Select } from "@/components/admin/forms";
+import { MediaUpload } from "@/components/admin/media-upload";
 import { updateProductAction } from "@/app/admin/actions";
 import { deleteProductAction } from "@/app/admin/gestion-actions";
+import { addProductImagesAction, deleteProductImageAction, moveProductImageAction, saveProductMediaAction, setPrimaryProductImageAction } from "@/app/admin/catalogo-actions";
 
-export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ProductDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const auth = await requirePermission("catalog.view");
   const locale = await getAdminLocale();
   const { id } = await params;
-  const product = await prisma.product.findUnique({
-    where: { id },
-    include: { category: true, variants: true, images: true, tags: { include: { tag: true } }, stockMovements: { orderBy: { createdAt: "desc" }, take: 10 } }
-  });
+  const query = await searchParams;
+  const [product, categories] = await Promise.all([
+    prisma.product.findUnique({
+      where: { id },
+      include: { category: true, variants: true, images: { orderBy: { position: "asc" } }, tags: { include: { tag: true } }, stockMovements: { orderBy: { createdAt: "desc" }, take: 10 } }
+    }),
+    prisma.category.findMany({ where: { deletedAt: null }, orderBy: [{ position: "asc" }, { nameEs: "asc" }], select: { id: true, nameEs: true, nameEn: true } })
+  ]);
   if (!product || product.deletedAt) notFound();
   const canEdit = hasPermission(auth, "catalog.edit");
   const canDelete = hasPermission(auth, "catalog.delete");
@@ -38,6 +44,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         actions={<><StatusBadge status={product.status} locale={locale} />{product.isDemo && <span className="rounded-full bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">DEMO</span>}</>}
       />
 
+      {query.saved && <div className="mb-4"><Notice tone="success">{locale === "es" ? "Producto actualizado." : "Product updated."}</Notice></div>}
+      {query.error && <div className="mb-4"><Notice tone="error">{locale === "es" ? "No se pudo completar la operación de multimedia." : "The media operation could not be completed."}</Notice></div>}
+
       <div className="grid gap-5 xl:grid-cols-[0.8fr_1.2fr]">
         <AdminCard>
           <div className="relative aspect-square overflow-hidden rounded-2xl bg-ivory dark:bg-white/5">
@@ -54,7 +63,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           {canEdit && (
             <AdminCard>
               <h2 className="font-serif text-xl">{adminT(locale, "common.edit")}</h2>
-              <form action={updateProductAction} className="mt-4 grid gap-3 sm:grid-cols-3">
+              <form action={updateProductAction} className="mt-4 grid gap-3 sm:grid-cols-2">
                 <input type="hidden" name="productId" value={product.id} />
                 <label className="block text-xs font-semibold text-ink/65 dark:text-white/55">
                   {adminT(locale, "products.price")} (USD)
@@ -70,10 +79,62 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                     {["ACTIVE", "DRAFT", "SOLD_OUT", "ARCHIVED"].map((value) => <option key={value} value={value}>{value}</option>)}
                   </select>
                 </label>
-                <div className="sm:col-span-3">
-                  <button type="submit" className="h-10 rounded-full bg-copper-solid px-5 text-xs font-semibold text-white">{adminT(locale, "common.save")}</button>
+                <label className="block text-xs font-semibold text-ink/65 dark:text-white/55 sm:col-span-2">
+                  {adminT(locale, "products.category")}
+                  <Select name="categoryId" defaultValue={product.categoryId} className="mt-1">
+                    {categories.map((category) => <option key={category.id} value={category.id}>{locale === "es" ? category.nameEs : category.nameEn}</option>)}
+                  </Select>
+                </label>
+                <div className="sm:col-span-2">
+                  <button type="submit" className={buttonClass}>{adminT(locale, "common.save")}</button>
                 </div>
               </form>
+            </AdminCard>
+          )}
+
+          {canEdit && (
+            <AdminCard>
+              <h2 className="font-serif text-xl">{locale === "es" ? "Multimedia del producto" : "Product media"}</h2>
+              <p className="mt-1 text-xs text-muted dark:text-white/50">{locale === "es" ? "Sube imágenes optimizadas, un vídeo MP4/WebM o un modelo 3D GLB/USDZ." : "Upload optimised images, an MP4/WebM video or a GLB/USDZ 3D model."}</p>
+
+              <form action={addProductImagesAction} className="mt-4 space-y-3">
+                <input type="hidden" name="productId" value={product.id} />
+                <MediaUpload name="imageUrl" kind="image" multiple label={locale === "es" ? "Añadir imágenes (hasta 12)" : "Add images (up to 12)"} />
+                <button type="submit" className={buttonClass}>{locale === "es" ? "Añadir a la galería" : "Add to gallery"}</button>
+              </form>
+
+              {product.images.length > 0 && (
+                <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                  {product.images.map((image, index) => (
+                    <div key={image.id} className="rounded-xl border border-ink/10 p-2 dark:border-white/10">
+                      <div className="relative aspect-square overflow-hidden rounded-lg bg-ivory dark:bg-white/5">
+                        <Image src={image.url} alt={image.alt ?? name} fill unoptimized className="object-cover" />
+                        {index === 0 && <span className="absolute left-2 top-2 rounded-full bg-copper-solid px-2 py-0.5 text-[9px] font-bold text-white">PORTADA</span>}
+                      </div>
+                      <div className="mt-2 flex flex-wrap items-center gap-1">
+                        {index !== 0 && <form action={setPrimaryProductImageAction}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={image.id} /><button type="submit" className="text-[10px] font-semibold text-copper">Portada</button></form>}
+                        {index > 0 && <form action={moveProductImageAction}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={image.id} /><input type="hidden" name="direction" value="up" /><button type="submit" className="text-[10px] font-semibold text-muted">↑</button></form>}
+                        {index < product.images.length - 1 && <form action={moveProductImageAction}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={image.id} /><input type="hidden" name="direction" value="down" /><button type="submit" className="text-[10px] font-semibold text-muted">↓</button></form>}
+                        <form action={deleteProductImageAction} className="ml-auto"><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={image.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{locale === "es" ? "Borrar" : "Delete"}</button></form>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <form action={saveProductMediaAction} className="mt-5 space-y-3 border-t border-ink/5 pt-4 dark:border-white/10">
+                <input type="hidden" name="productId" value={product.id} />
+                <MediaUpload name="videoUrl" kind="video" defaultValue={product.videoUrl} label={locale === "es" ? "Vídeo del producto" : "Product video"} />
+                <MediaUpload name="modelUrl" kind="model" defaultValue={product.modelUrl} label={locale === "es" ? "Modelo 3D del producto" : "Product 3D model"} />
+                <button type="submit" className={buttonClass}>{locale === "es" ? "Guardar vídeo y 3D" : "Save video and 3D"}</button>
+              </form>
+
+              {(product.videoUrl || product.modelUrl) && (
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {product.videoUrl && <div><p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted">Vídeo</p><video src={product.videoUrl} controls className="aspect-video w-full rounded-xl bg-black" /></div>}
+                  {product.modelUrl && <div><p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted">3D</p><a href={product.modelUrl} target="_blank" rel="noreferrer" className="grid aspect-video place-items-center rounded-xl border border-dashed border-copper/30 bg-ivory text-xs font-semibold text-copper dark:bg-white/5">{locale === "es" ? "Abrir modelo 3D" : "Open 3D model"}</a></div>}
+                </div>
+              )}
             </AdminCard>
           )}
 

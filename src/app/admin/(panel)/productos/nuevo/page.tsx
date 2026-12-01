@@ -7,6 +7,7 @@ import { adminT } from "@/lib/admin-i18n";
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { buttonClass, buttonGhostClass, Checkbox, Field, Input, Notice, Select, Textarea } from "@/components/admin/forms";
 import { createProductAction } from "@/app/admin/fase2-actions";
+import { MediaUpload } from "@/components/admin/media-upload";
 
 export default async function NewProductPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   await requirePermission("catalog.edit");
@@ -48,7 +49,15 @@ export default async function NewProductPage({ searchParams }: { searchParams: P
               <Field label={es ? "Stock inicial" : "Initial stock"}><Input name="stock" type="number" min="0" step="1" defaultValue="0" /></Field>
               <Field label={es ? "Umbral de stock bajo" : "Low stock threshold"}><Input name="lowStockThreshold" type="number" min="0" step="1" defaultValue="8" /></Field>
               <Field label={es ? "Días de preparación" : "Preparation days"}><Input name="prepDays" type="number" min="0" step="1" defaultValue="1" /></Field>
-              <Field label={es ? "Imagen principal (URL)" : "Main image (URL)"} className="sm:col-span-2"><Input name="imageUrl" placeholder="https://…" /></Field>
+            </div>
+          </AdminCard>
+          <AdminCard>
+            <h2 className="font-serif text-xl">{es ? "Multimedia" : "Media"}</h2>
+            <p className="mt-1 text-xs text-muted dark:text-white/50">{es ? "Formatos recomendados: WebP/AVIF para imágenes, MP4 H.264 o WebM para vídeo y GLB o USDZ para 3D." : "Recommended formats: WebP/AVIF images, MP4 H.264 or WebM video, and GLB or USDZ for 3D."}</p>
+            <div className="mt-4 space-y-4">
+              <MediaUpload name="imageUrl" kind="image" multiple label={es ? "Imágenes (la primera será la portada)" : "Images (the first one is the cover)"} />
+              <MediaUpload name="videoUrl" kind="video" label={es ? "Vídeo" : "Video"} />
+              <MediaUpload name="modelUrl" kind="model" label={es ? "Modelo 3D" : "3D model"} />
             </div>
           </AdminCard>
         </div>

@@ -558,6 +558,7 @@ model Product {
   contents         String?
   weightGrams      Int?
   videoUrl         String?
+  modelUrl         String?
   seoTitle         String?
   seoDescription   String?
   publishedAt      DateTime?

@@ -126,7 +126,7 @@ export async function deleteProductAction(formData: FormData) {
   if (!product) redirect("/admin/productos?error=invalid");
   await prisma.product.update({ where: { id }, data: { status: "ARCHIVED", archivedAt: new Date(), deletedAt: new Date() } });
   await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "catalog", action: "product_deleted", entity: "product", entityId: id, after: { soft: true, sku: product.sku } });
-  touch("/admin/productos", "/admin/inventario", "/admin");
+  touch("/admin/productos", "/admin/inventario", "/admin/categorias", "/admin");
   redirect("/admin/productos?saved=product");
 }
 

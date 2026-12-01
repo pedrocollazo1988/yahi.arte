@@ -13,6 +13,7 @@ const dictionary: Record<string, Entry> = {
   "nav.payments": { es: "Pagos", en: "Payments" },
   "nav.catalog": { es: "Catálogo", en: "Catalog" },
   "nav.products": { es: "Productos", en: "Products" },
+  "nav.categories": { es: "Categorías", en: "Categories" },
   "nav.combos": { es: "Combos", en: "Gift sets" },
   "nav.inventory": { es: "Inventario", en: "Inventory" },
   "nav.events": { es: "Eventos", en: "Events" },

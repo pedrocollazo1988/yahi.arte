@@ -173,7 +173,8 @@ const productSchema = z.object({
   productId: z.string(),
   price: z.coerce.number().positive(),
   stock: z.coerce.number().int().min(0),
-  status: z.enum(["ACTIVE", "DRAFT", "SOLD_OUT", "ARCHIVED"])
+  status: z.enum(["ACTIVE", "DRAFT", "SOLD_OUT", "ARCHIVED"]),
+  categoryId: z.string().optional()
 });
 
 export async function updateProductAction(formData: FormData) {
@@ -182,14 +183,38 @@ export async function updateProductAction(formData: FormData) {
     productId: formData.get("productId"),
     price: formData.get("price"),
     stock: formData.get("stock"),
-    status: formData.get("status")
+    status: formData.get("status"),
+    categoryId: formData.get("categoryId") || undefined
   });
   if (!parsed.success) return;
   const before = await prisma.product.findUnique({ where: { id: parsed.data.productId } });
   if (!before) return;
-  await prisma.product.update({
-    where: { id: before.id },
-    data: { priceUsd: parsed.data.price, stock: parsed.data.stock, status: parsed.data.status }
+  if (parsed.data.categoryId) {
+    const category = await prisma.category.findFirst({ where: { id: parsed.data.categoryId, deletedAt: null }, select: { id: true } });
+    if (!category) return;
+  }
+  await prisma.$transaction(async (tx) => {
+    await tx.product.update({
+      where: { id: before.id },
+      data: {
+        priceUsd: parsed.data.price,
+        stock: parsed.data.stock,
+        status: parsed.data.status,
+        ...(parsed.data.categoryId ? { categoryId: parsed.data.categoryId } : {})
+      }
+    });
+    if (before.stock !== parsed.data.stock) {
+      await tx.stockMovement.create({
+        data: {
+          productId: before.id,
+          type: parsed.data.stock > before.stock ? "in" : "out",
+          quantity: parsed.data.stock - before.stock,
+          reason: "Ajuste desde ficha de producto",
+          referenceType: "manual",
+          userId: auth.user.id
+        }
+      });
+    }
   });
   await logAudit({
     userId: auth.user.id,
@@ -198,11 +223,13 @@ export async function updateProductAction(formData: FormData) {
     action: "product_updated",
     entity: "product",
     entityId: before.id,
-    before: { priceUsd: before.priceUsd, stock: before.stock, status: before.status },
+    before: { priceUsd: before.priceUsd, stock: before.stock, status: before.status, categoryId: before.categoryId },
     after: parsed.data
   });
   revalidatePath("/admin/productos");
   revalidatePath(`/admin/productos/${before.id}`);
+  revalidatePath("/admin/inventario");
+  revalidatePath("/admin/categorias");
 }
 
 const eventStatusSchema = z.enum(["NEW", "CONTACTED", "QUOTE_SENT", "DEPOSIT_RECEIVED", "CONFIRMED", "COMPLETED", "LOST"]);

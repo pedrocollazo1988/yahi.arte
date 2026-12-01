@@ -16,6 +16,7 @@ const num = (formData: FormData, key: string, fallback = 0) => {
 const int = (formData: FormData, key: string, fallback = 0) => Math.trunc(num(formData, key, fallback));
 const checked = (formData: FormData, key: string) => ["on", "true", "1"].includes(str(formData, key));
 const noon = (value: string) => (value ? new Date(`${value}T12:00:00.000Z`) : null);
+const mediaUrl = (value: string | null) => (value && (/^https?:\/\//i.test(value) || value.startsWith("/")) ? value : null);
 const slugify = (value: string) =>
   value
     .normalize("NFD")
@@ -819,8 +820,13 @@ export async function createProductAction(formData: FormData) {
   const sku = str(formData, "sku").toUpperCase();
   const categoryId = str(formData, "categoryId");
   if (!nameEs || !slug || !sku || !categoryId) redirect("/admin/productos/nuevo?error=invalid");
+  const category = await prisma.category.findFirst({ where: { id: categoryId, deletedAt: null }, select: { id: true } });
+  if (!category) redirect("/admin/productos/nuevo?error=invalid");
   const price = num(formData, "price");
   if (price <= 0) redirect("/admin/productos/nuevo?error=invalid");
+  const imageUrls = [...new Set(formData.getAll("imageUrl").map((value) => mediaUrl(String(value).trim())).filter((url): url is string => Boolean(url)))].slice(0, 12);
+  const videoUrl = mediaUrl(optional(formData, "videoUrl"));
+  const modelUrl = mediaUrl(optional(formData, "modelUrl"));
   const product = await prisma.$transaction(async (tx) => {
     const created = await tx.product.create({
       data: {
@@ -840,14 +846,17 @@ export async function createProductAction(formData: FormData) {
         allowBackorder: checked(formData, "allowBackorder"),
         status: (str(formData, "status") || "DRAFT") as never,
         categoryId,
+        videoUrl,
+        modelUrl,
         prepDays: Math.max(0, int(formData, "prepDays", 1)),
         seoTitle: optional(formData, "seoTitle"),
         seoDescription: optional(formData, "seoDescription"),
         publishedAt: str(formData, "status") === "ACTIVE" ? new Date() : null
       }
     });
-    const imageUrl = optional(formData, "imageUrl");
-    if (imageUrl) await tx.productImage.create({ data: { productId: created.id, url: imageUrl, alt: nameEs, position: 0 } });
+    if (imageUrls.length > 0) {
+      await tx.productImage.createMany({ data: imageUrls.map((url, index) => ({ productId: created.id, url, alt: nameEs, position: index })) });
+    }
     if (created.stock > 0) await tx.stockMovement.create({ data: { productId: created.id, type: "in", quantity: created.stock, reason: "Stock inicial", referenceType: "manual", userId: auth.user.id } });
     return created;
   });
