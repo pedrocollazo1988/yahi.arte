@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useStore } from "@/components/store-provider";
 import { LocalLink } from "@/components/locale";
 import { provinces } from "@/data/zones";
-import { ui, tr, type Locale } from "@/lib/i18n";
+import { daysLabel, ui, tr, type Locale } from "@/lib/i18n";
 import { cn, formatPrice } from "@/lib/utils";
 
 export function CheckoutForm({ locale }: { locale: Locale }) {
@@ -112,7 +112,7 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
             </label>
             <label className="text-xs text-muted dark:text-white/60">{tr(ui.checkout.notes, locale)}<input value={form.notes} onChange={(e) => set("notes", e.target.value)} className={input} /></label>
           </div>
-          <p className="mt-2 text-[11px] text-copper">{zone.name[locale]} · ${zone.fee} · {zone.days} {tr(ui.common.days, locale)}</p>
+          <p className="mt-2 text-[11px] text-copper">{zone.name[locale]} · ${zone.fee} · {daysLabel(zone.days, locale)}</p>
         </section>
 
         <section className="rounded-2xl border border-ink/8 bg-white p-5 dark:border-white/10 dark:bg-[#171717]">

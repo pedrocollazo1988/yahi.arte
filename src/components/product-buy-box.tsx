@@ -3,7 +3,7 @@
 import { Heart, Minus, Plus, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { useStore } from "@/components/store-provider";
-import { ui, tr, type Locale } from "@/lib/i18n";
+import { daysLabel, ui, tr, type Locale } from "@/lib/i18n";
 import { cn, formatPrice, whatsappLink } from "@/lib/utils";
 
 export function ProductBuyBox({
@@ -88,7 +88,7 @@ export function ProductBuyBox({
         {tr(ui.checkout.whatsappOrder, locale)}
       </a>
 
-      <p className="text-xs leading-relaxed text-muted dark:text-white/50">{tr(ui.product.stockNote, locale)} {product.prepDays} {tr(ui.common.days, locale)} · {tr(ui.product.zones, locale)}</p>
+      <p className="text-xs leading-relaxed text-muted dark:text-white/50">{tr(ui.product.stockNote, locale)} {daysLabel(product.prepDays, locale)} · {tr(ui.product.zones, locale)}</p>
     </div>
   );
 }

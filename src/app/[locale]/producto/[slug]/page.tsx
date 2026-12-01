@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Check, Clock, MapPin, Sparkles } from "lucide-react";
-import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
+import { daysLabel, isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb, jsonLdFaq, jsonLdProduct } from "@/lib/seo";
 import { Artwork } from "@/components/artwork";
 import { ProductBuyBox } from "@/components/product-buy-box";
@@ -52,7 +52,7 @@ export default async function ProductPage({ params }: { params: Params }) {
     },
     {
       q: locale === "es" ? "¿Dónde lo entregan?" : "Where do you deliver?",
-      a: locale === "es" ? "Entregamos en La Habana y provincias seleccionadas. La tarifa y el plazo se muestran al elegir tu zona en el checkout." : "We deliver in Havana and selected provinces. The fee and lead time are shown when you choose your area at checkout."
+      a: locale === "es" ? "Entregamos en las 15 provincias de Cuba y en la Isla de la Juventud. La tarifa y el plazo se muestran al elegir tu provincia y municipio en el checkout." : "We deliver to all 15 Cuban provinces and to Isla de la Juventud. The fee and lead time are shown when you choose your province and municipality at checkout."
     }
   ];
 
@@ -107,7 +107,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             </div>
 
             <div className="mt-6 grid gap-3 rounded-2xl border border-ink/10 p-4 text-xs sm:grid-cols-2 dark:border-white/10">
-              <p className="flex items-start gap-2"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-copper" /><span>{tr(ui.common.prepTime, locale)}: <strong>{product.prepDays} {tr(ui.common.days, locale)}</strong></span></p>
+              <p className="flex items-start gap-2"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-copper" /><span>{tr(ui.common.prepTime, locale)}: <strong>{daysLabel(product.prepDays, locale)}</strong></span></p>
               <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-copper" /><span>{tr(ui.product.zones, locale)}</span></p>
               <p className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-copper" /><span>{pick(product.measures, locale)}</span></p>
               <p className="flex items-start gap-2"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-copper" /><span>{pick(product.contents, locale)}</span></p>

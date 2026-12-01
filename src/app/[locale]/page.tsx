@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowRight, CalendarHeart, Check, Gift, HeartHandshake, MapPin, Sparkles, Truck } from "lucide-react";
 import { combos, occasions, portfolio, products, services, testimonials } from "@/data";
+import { provinces } from "@/data/zones";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdOrganization, jsonLdWebsite } from "@/lib/seo";
 import { Artwork, Orchid } from "@/components/artwork";
@@ -60,7 +61,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
               <div><p className="font-serif text-2xl text-copper">500+</p><p className="text-[11px] uppercase tracking-wide text-muted dark:text-white/50">{locale === "es" ? "regalos entregados" : "gifts delivered"}</p></div>
               <div><p className="flex items-center gap-1 font-serif text-2xl text-copper-deep dark:text-copper">4.9 <Stars rating={5} /></p><p className="text-[11px] uppercase tracking-wide text-muted dark:text-white/50">{locale === "es" ? "valoración media" : "average rating"}</p></div>
-              <div><p className="font-serif text-2xl text-copper">6</p><p className="text-[11px] uppercase tracking-wide text-muted dark:text-white/50">{locale === "es" ? "provincias" : "provinces"}</p></div>
+              <div><p className="font-serif text-2xl text-copper">{provinces.length}</p><p className="text-[11px] uppercase tracking-wide text-muted dark:text-white/50">{locale === "es" ? "territorios" : "territories"}</p></div>
             </div>
           </div>
 
