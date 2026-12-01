@@ -48,14 +48,14 @@ export function LoginForm({
       <label className="block">
         <span className="mb-1.5 block text-xs font-semibold text-ink/70 dark:text-white/65">{adminT(locale, "auth.email")}</span>
         <span className="relative block">
-          <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted dark:text-white/35" />
+          <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted dark:text-white/50" />
           <input
             name="email"
             type="email"
             autoComplete="email"
             required
             placeholder="tu@correo.com"
-            className="h-11 w-full rounded-xl border border-ink/12 bg-white pl-10 pr-3 text-sm outline-none ring-candy/25 placeholder:text-muted focus:ring-4 dark:border-white/10 dark:bg-white/5 dark:placeholder:text-white/30"
+            className="h-11 w-full rounded-xl border border-ink/12 bg-white pl-10 pr-3 text-sm outline-none ring-copper/25 placeholder:text-muted focus:ring-4 dark:border-white/10 dark:bg-white/5 dark:placeholder:text-white/40"
           />
         </span>
       </label>
@@ -63,37 +63,37 @@ export function LoginForm({
       <label className="block">
         <span className="mb-1.5 block text-xs font-semibold text-ink/70 dark:text-white/65">{adminT(locale, "auth.password")}</span>
         <span className="relative block">
-          <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted dark:text-white/35" />
+          <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted dark:text-white/50" />
           <input
             name="password"
             type="password"
             autoComplete="current-password"
             required
             placeholder="••••••••••"
-            className="h-11 w-full rounded-xl border border-ink/12 bg-white pl-10 pr-3 text-sm outline-none ring-candy/25 placeholder:text-muted focus:ring-4 dark:border-white/10 dark:bg-white/5 dark:placeholder:text-white/30"
+            className="h-11 w-full rounded-xl border border-ink/12 bg-white pl-10 pr-3 text-sm outline-none ring-copper/25 placeholder:text-muted focus:ring-4 dark:border-white/10 dark:bg-white/5 dark:placeholder:text-white/40"
           />
         </span>
       </label>
 
       <div className="flex items-center justify-between gap-3">
         <label className="flex items-center gap-2 text-xs text-ink/65 dark:text-white/55">
-          <input name="remember" type="checkbox" className="h-4 w-4 rounded border-ink/20 text-candy focus:ring-candy/30 dark:border-white/20 dark:bg-white/5" />
+          <input name="remember" type="checkbox" className="h-4 w-4 rounded border-ink/20 text-copper focus:ring-copper/30 dark:border-white/20 dark:bg-white/5" />
           {adminT(locale, "auth.remember")}
         </label>
-        <Link href="/admin/recuperar" className="text-xs font-semibold text-candy hover:underline">{adminT(locale, "auth.forgot")}</Link>
+        <Link href="/admin/recuperar" className="text-xs font-semibold text-copper hover:underline">{adminT(locale, "auth.forgot")}</Link>
       </div>
 
       <button
         type="submit"
         disabled={pending}
-        className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-candy via-rose-500 to-grape text-sm font-semibold text-white shadow-lg shadow-candy/20 transition hover:brightness-105 disabled:opacity-60"
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-copper-solid text-sm font-semibold text-white shadow-lg shadow-copper/20 transition hover:brightness-105 disabled:opacity-60"
       >
         {pending ? adminT(locale, "auth.signingIn") : adminT(locale, "auth.signIn")}
         {!pending && <ArrowRight className="h-4 w-4" />}
       </button>
 
       {demo && (
-        <div className="rounded-2xl border border-dashed border-ink/15 bg-ivory/70 px-4 py-3 text-[11px] text-muted dark:border-white/10 dark:bg-white/5 dark:text-white/45">
+        <div className="rounded-2xl border border-dashed border-ink/15 bg-ivory/70 px-4 py-3 text-[11px] text-muted dark:border-white/10 dark:bg-white/5 dark:text-white/55">
           <p className="font-semibold text-ink/60 dark:text-white/60">{locale === "es" ? "Acceso de demostración" : "Demo access"}</p>
           <p className="mt-1 font-mono">{demo.email}</p>
           <p className="font-mono">{demo.password}</p>

@@ -188,7 +188,7 @@ export function AdminShell({
             if (items.length === 0) return null;
             return (
               <div key={group.label}>
-                {!collapsed && <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted dark:text-white/35">{group.label}</p>}
+                {!collapsed && <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted dark:text-white/50">{group.label}</p>}
                 <div className="space-y-1">
                   {items.map((item) => {
                     const Icon = item.icon;
@@ -201,7 +201,7 @@ export function AdminShell({
                         className={cn(
                           "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition",
                           active(item.href)
-                            ? "bg-gradient-to-r from-candy/12 to-grape/10 font-semibold text-candy dark:from-candy/20 dark:to-grape/20 dark:text-white"
+                            ? "bg-copper/10 font-semibold text-copper dark:bg-copper/15 dark:text-white"
                             : "text-ink/65 hover:bg-ink/5 hover:text-ink dark:text-white/60 dark:hover:bg-white/5 dark:hover:text-white",
                           collapsed && "lg:justify-center lg:px-2"
                         )}
@@ -237,21 +237,21 @@ export function AdminShell({
             </button>
 
             <form action="/admin/pedidos" method="get" className="relative hidden min-w-0 flex-1 sm:block sm:max-w-md">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted dark:text-white/40" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted dark:text-white/55" />
               <input
                 ref={searchRef}
                 name="q"
                 type="search"
                 placeholder={adminT(locale, "common.searchGlobal")}
                 aria-label={adminT(locale, "common.searchGlobal")}
-                className="h-10 w-full rounded-full border border-ink/10 bg-white/80 pl-9 pr-14 text-sm outline-none ring-candy/30 placeholder:text-muted focus:ring-4 dark:border-white/10 dark:bg-white/5 dark:placeholder:text-white/35"
+                className="h-10 w-full rounded-full border border-ink/10 bg-white/80 pl-9 pr-14 text-sm outline-none ring-copper/30 placeholder:text-muted focus:ring-4 dark:border-white/10 dark:bg-white/5 dark:placeholder:text-white/35"
               />
-              <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-ink/10 px-1.5 py-0.5 text-[10px] text-muted dark:border-white/15 dark:text-white/40 md:block">⌘K</kbd>
+              <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-ink/10 px-1.5 py-0.5 text-[10px] text-muted dark:border-white/15 dark:text-white/55 md:block">⌘K</kbd>
             </form>
 
             <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
               <details className="relative">
-                <summary className="flex h-9 cursor-pointer list-none items-center gap-2 rounded-full bg-gradient-to-r from-candy via-rose-500 to-grape px-3 text-xs font-semibold text-white [&::-webkit-details-marker]:hidden">
+                <summary className="flex h-9 cursor-pointer list-none items-center gap-2 rounded-full bg-copper-solid px-3 text-xs font-semibold text-white [&::-webkit-details-marker]:hidden">
                   <Plus className="h-4 w-4" /> <span className="hidden sm:inline">{adminT(locale, "common.create")}</span>
                 </summary>
                 <div className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-ink/10 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#171717]">
@@ -268,25 +268,25 @@ export function AdminShell({
 
               <Link href="/admin/notificaciones" className="relative grid h-9 w-9 place-items-center rounded-full border border-ink/10 bg-white/70 text-ink/65 hover:text-ink dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:text-white" aria-label={adminT(locale, "common.notifications")}>
                 <Bell className="h-4 w-4" />
-                {notificationCount > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-candy px-1 text-[9px] font-bold text-white">{notificationCount}</span>}
+                {notificationCount > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-copper-solid px-1 text-[9px] font-bold text-white">{notificationCount}</span>}
               </Link>
               <Link href="/admin/tareas" className="relative hidden h-9 w-9 place-items-center rounded-full border border-ink/10 bg-white/70 text-ink/65 hover:text-ink sm:grid dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:text-white" aria-label={adminT(locale, "common.tasks")}>
                 <ListTodo className="h-4 w-4" />
-                {taskCount > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-grape px-1 text-[9px] font-bold text-white">{taskCount}</span>}
+                {taskCount > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-copper-deep px-1 text-[9px] font-bold text-white">{taskCount}</span>}
               </Link>
               <AdminLocaleToggle locale={locale} />
               <AdminThemeToggle locale={locale} />
 
               <details className="relative">
                 <summary className="flex h-9 cursor-pointer list-none items-center gap-2 rounded-full border border-ink/10 bg-white/70 px-1.5 pr-2.5 dark:border-white/10 dark:bg-white/5 [&::-webkit-details-marker]:hidden">
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-candy to-grape text-xs font-bold text-white">{user.name.slice(0, 1).toUpperCase()}</span>
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-copper-solid text-xs font-bold text-white">{user.name.slice(0, 1).toUpperCase()}</span>
                   <span className="hidden max-w-28 truncate text-xs font-medium md:block">{user.name}</span>
                 </summary>
                 <div className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-ink/10 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#171717]">
                   <div className="border-b border-ink/8 px-3 py-2 dark:border-white/10">
                     <p className="truncate text-sm font-semibold">{user.name}</p>
-                    <p className="truncate text-xs text-muted dark:text-white/45">{user.email}</p>
-                    <p className="mt-1 text-[10px] uppercase tracking-wide text-candy">{user.role}</p>
+                    <p className="truncate text-xs text-muted dark:text-white/55">{user.email}</p>
+                    <p className="mt-1 text-[10px] uppercase tracking-wide text-copper">{user.role}</p>
                   </div>
                   <Link href="/admin/perfil" className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-ink/5 dark:hover:bg-white/5"><User className="h-4 w-4" /> {adminT(locale, "common.profile")}</Link>
                   <Link href="/admin/perfil#sesiones" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-ink/5 dark:hover:bg-white/5"><ShieldCheck className="h-4 w-4" /> {adminT(locale, "common.sessions")}</Link>
@@ -312,7 +312,7 @@ export function AdminShell({
           ].map(([href, label, Icon]) => {
             const IconComponent = Icon as typeof LayoutDashboard;
             return (
-              <Link key={String(href)} href={String(href)} className={cn("flex flex-col items-center gap-1 rounded-xl py-2 text-[10px]", active(String(href)) ? "text-candy" : "text-ink/55 dark:text-white/50")}>
+              <Link key={String(href)} href={String(href)} className={cn("flex flex-col items-center gap-1 rounded-xl py-2 text-[10px]", active(String(href)) ? "text-copper" : "text-ink/55 dark:text-white/50")}>
                 <IconComponent className="h-5 w-5" strokeWidth={1.8} />
                 <span className="truncate">{String(label)}</span>
               </Link>

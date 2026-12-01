@@ -18,7 +18,7 @@ export function TwoFactorForm({ locale }: { locale: Locale }) {
       <label className="block">
         <span className="mb-1.5 block text-xs font-semibold text-ink/70 dark:text-white/65">{adminT(locale, "auth.code")}</span>
         <span className="relative block">
-          <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted dark:text-white/35" />
+          <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted dark:text-white/50" />
           <input
             name="code"
             inputMode="text"
@@ -26,12 +26,12 @@ export function TwoFactorForm({ locale }: { locale: Locale }) {
             required
             autoFocus
             placeholder="123 456"
-            className="h-12 w-full rounded-xl border border-ink/12 bg-white pl-10 pr-3 font-mono text-lg tracking-[0.2em] outline-none ring-candy/25 focus:ring-4 dark:border-white/10 dark:bg-white/5"
+            className="h-12 w-full rounded-xl border border-ink/12 bg-white pl-10 pr-3 font-mono text-lg tracking-[0.2em] outline-none ring-copper/25 focus:ring-4 dark:border-white/10 dark:bg-white/5"
           />
         </span>
       </label>
-      <p className="text-[11px] leading-5 text-muted dark:text-white/40">{adminT(locale, "auth.twoFactorText")}</p>
-      <button type="submit" disabled={pending} className="h-11 w-full rounded-full bg-gradient-to-r from-candy via-rose-500 to-grape text-sm font-semibold text-white disabled:opacity-60">
+      <p className="text-[11px] leading-5 text-muted dark:text-white/55">{adminT(locale, "auth.twoFactorText")}</p>
+      <button type="submit" disabled={pending} className="h-11 w-full rounded-full bg-copper-solid text-sm font-semibold text-white disabled:opacity-60">
         {pending ? adminT(locale, "common.loading") : adminT(locale, "auth.verify")}
       </button>
     </form>

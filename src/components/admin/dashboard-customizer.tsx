@@ -46,10 +46,10 @@ export function DashboardCustomizer() {
             key={id}
             type="button"
             onClick={() => toggle(id)}
-            className={cn("flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs", hidden.includes(id) ? "text-muted line-through dark:text-white/35" : "text-ink/70 dark:text-white/65")}
+            className={cn("flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs", hidden.includes(id) ? "text-muted line-through dark:text-white/50" : "text-ink/70 dark:text-white/65")}
           >
             {label}
-            <span className={cn("h-3 w-3 rounded-full border", hidden.includes(id) ? "border-ink/20 dark:border-white/20" : "border-candy bg-candy")} />
+            <span className={cn("h-3 w-3 rounded-full border", hidden.includes(id) ? "border-ink/20 dark:border-white/20" : "border-copper bg-copper")} />
           </button>
         ))}
       </div>

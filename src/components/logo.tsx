@@ -1,12 +1,12 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-export function Logo({ className, compact = false }: { className?: string; compact?: boolean }) {
+export function Logo({ className, compact = false, onDark = false }: { className?: string; compact?: boolean; onDark?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <span
         aria-hidden
-        className="h-10 w-10 shrink-0 bg-gradient-to-br from-candy to-grape dark:from-[#FF6BB5] dark:to-[#A78BFA]"
+        className={cn("h-10 w-10 shrink-0", onDark ? "bg-ivory" : "bg-ink dark:bg-ivory")}
         style={{
           WebkitMaskImage: "url(/logo-mark.png)",
           maskImage: "url(/logo-mark.png)",
@@ -25,9 +25,9 @@ export function Logo({ className, compact = false }: { className?: string; compa
             alt="Yahi@rte"
             width={1600}
             height={453}
-            className="h-8 w-auto dark:invert"
+            className={cn("h-8 w-auto", onDark ? "invert" : "dark:invert")}
           />
-          <span className="mt-1 font-serif text-[8px] uppercase tracking-[0.3em] text-muted dark:text-white/60">
+          <span className={cn("mt-1 font-serif text-[8px] uppercase tracking-[0.3em]", onDark ? "text-white/60" : "text-muted dark:text-white/60")}>
             Decoración & Eventos
           </span>
         </span>

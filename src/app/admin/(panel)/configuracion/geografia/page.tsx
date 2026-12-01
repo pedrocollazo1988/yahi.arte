@@ -27,9 +27,9 @@ export default async function GeographyPage({ searchParams }: { searchParams: Pr
       />
 
       <div className="mb-5 grid gap-3 sm:grid-cols-3">
-        <AdminCard><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/35">{adminT(locale, "settings.provinces")}</p><p className="mt-1 font-serif text-3xl">{provinces.length}</p></AdminCard>
-        <AdminCard><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/35">{adminT(locale, "settings.municipalities")}</p><p className="mt-1 font-serif text-3xl">{totalMunicipalities}</p></AdminCard>
-        <AdminCard><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/35">{adminT(locale, "settings.zones")}</p><p className="mt-1 font-serif text-3xl">{totalZones}</p></AdminCard>
+        <AdminCard><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">{adminT(locale, "settings.provinces")}</p><p className="mt-1 font-serif text-3xl">{provinces.length}</p></AdminCard>
+        <AdminCard><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">{adminT(locale, "settings.municipalities")}</p><p className="mt-1 font-serif text-3xl">{totalMunicipalities}</p></AdminCard>
+        <AdminCard><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">{adminT(locale, "settings.zones")}</p><p className="mt-1 font-serif text-3xl">{totalZones}</p></AdminCard>
       </div>
 
       <ListSearch action="/admin/configuracion/geografia" q={q} placeholder={locale === "es" ? "Provincia o municipio…" : "Province or municipality…"} />
@@ -41,7 +41,7 @@ export default async function GeographyPage({ searchParams }: { searchParams: Pr
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
                 <div>
                   <p className="font-serif text-xl">{province.name}</p>
-                  <p className="text-[11px] text-muted dark:text-white/40">{province.code} · {province.slug}</p>
+                  <p className="text-[11px] text-muted dark:text-white/55">{province.code} · {province.slug}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge>{province._count.municipalities} municipios</Badge>
@@ -52,7 +52,7 @@ export default async function GeographyPage({ searchParams }: { searchParams: Pr
                 {province.municipalities.map((municipality) => (
                   <div key={municipality.id} className="flex items-center justify-between rounded-xl bg-ivory px-3 py-2 text-sm dark:bg-white/5">
                     <span>{municipality.name}</span>
-                    <span className="text-[10px] text-muted dark:text-white/35">{municipality._count.zones} zonas</span>
+                    <span className="text-[10px] text-muted dark:text-white/50">{municipality._count.zones} zonas</span>
                   </div>
                 ))}
               </div>

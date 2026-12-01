@@ -29,7 +29,7 @@ export function AdminLocaleToggle({ locale }: { locale: Locale }) {
           aria-pressed={locale === value}
           className={cn(
             "rounded-full px-2 py-1 transition",
-            locale === value ? "bg-gradient-to-r from-candy to-grape text-white" : "text-ink/55 hover:text-ink dark:text-white/55 dark:hover:text-white"
+            locale === value ? "bg-copper-solid text-white" : "text-ink/55 hover:text-ink dark:text-white/55 dark:hover:text-white"
           )}
         >
           {value.toUpperCase()}

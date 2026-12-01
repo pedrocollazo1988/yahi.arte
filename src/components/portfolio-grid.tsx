@@ -15,9 +15,9 @@ export function PortfolioGrid({ items, locale }: { items: Item[]; locale: Locale
   return (
     <>
       <div className="mb-6 flex flex-wrap gap-2">
-        <button type="button" onClick={() => setType("")} className={cn("rounded-full border px-4 py-1.5 text-xs transition", !type ? "border-candy bg-gradient-to-r from-candy to-grape text-white" : "border-ink/15 text-ink/70 hover:border-candy dark:border-white/15 dark:text-white/60")}>{tr(ui.portfolio.all, locale)}</button>
+        <button type="button" onClick={() => setType("")} className={cn("rounded-full border px-4 py-1.5 text-xs transition", !type ? "border-copper bg-copper-solid text-white" : "border-ink/15 text-ink/70 hover:border-copper dark:border-white/15 dark:text-white/60")}>{tr(ui.portfolio.all, locale)}</button>
         {types.map((t) => (
-          <button key={t} type="button" onClick={() => setType(t)} className={cn("rounded-full border px-4 py-1.5 text-xs capitalize transition", type === t ? "border-candy bg-gradient-to-r from-candy to-grape text-white" : "border-ink/15 text-ink/70 hover:border-candy dark:border-white/15 dark:text-white/60")}>{t}</button>
+          <button key={t} type="button" onClick={() => setType(t)} className={cn("rounded-full border px-4 py-1.5 text-xs capitalize transition", type === t ? "border-copper bg-copper-solid text-white" : "border-ink/15 text-ink/70 hover:border-copper dark:border-white/15 dark:text-white/60")}>{t}</button>
         ))}
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -26,7 +26,7 @@ export function PortfolioGrid({ items, locale }: { items: Item[]; locale: Locale
             <Artwork icon={item.icon} tone={item.tone} label={item.title} className="aspect-square w-full transition duration-500 group-hover:scale-105" />
             <figcaption className="p-4">
               <p className="font-serif text-lg text-ink dark:text-white">{item.title}</p>
-              <p className="mt-0.5 text-[11px] uppercase tracking-wide text-muted dark:text-white/40">{item.style} · {item.color}</p>
+              <p className="mt-0.5 text-[11px] uppercase tracking-wide text-muted dark:text-white/55">{item.style} · {item.color}</p>
             </figcaption>
           </figure>
         ))}

@@ -33,7 +33,7 @@ export function AdminThemeToggle({ locale }: { locale: Locale }) {
             title={option.label}
             className={cn(
               "grid h-7 w-7 place-items-center rounded-full transition",
-              active ? "bg-gradient-to-r from-candy via-rose-500 to-grape text-white" : "text-ink/55 hover:text-ink dark:text-white/55 dark:hover:text-white"
+              active ? "bg-copper-solid text-white" : "text-ink/55 hover:text-ink dark:text-white/55 dark:hover:text-white"
             )}
           >
             <Icon className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden />

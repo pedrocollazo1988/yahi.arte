@@ -37,11 +37,11 @@ export default async function ModulePage({ params }: { params: Promise<{ seccion
       <div>
         <AdminPageHeader eyebrow="Yahi@rte" title={adminT(locale, "common.notifications")} text={locale === "es" ? "Avisos internos del panel." : "Internal panel notifications."} />
         <AdminCard>
-          {notifications.length === 0 ? <p className="text-sm text-muted dark:text-white/40">{locale === "es" ? "No tienes notificaciones." : "You have no notifications."}</p> : (
+          {notifications.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{locale === "es" ? "No tienes notificaciones." : "You have no notifications."}</p> : (
             <div className="divide-y divide-ink/5 dark:divide-white/5">
               {notifications.map((notification) => (
                 <div key={notification.id} className="flex items-start justify-between gap-3 py-3">
-                  <div><p className="text-sm font-medium">{notification.title}</p><p className="mt-1 text-xs text-muted dark:text-white/45">{notification.body}</p></div>
+                  <div><p className="text-sm font-medium">{notification.title}</p><p className="mt-1 text-xs text-muted dark:text-white/55">{notification.body}</p></div>
                   <Badge tone={notification.readAt ? "neutral" : "warning"}>{notification.readAt ? "Leída" : "Nueva"}</Badge>
                 </div>
               ))}
@@ -58,11 +58,11 @@ export default async function ModulePage({ params }: { params: Promise<{ seccion
       <div>
         <AdminPageHeader eyebrow="Yahi@rte" title={adminT(locale, "common.tasks")} text={locale === "es" ? "Tus tareas del día y de la semana." : "Your tasks for today and the week."} />
         <AdminCard>
-          {tasks.length === 0 ? <p className="text-sm text-muted dark:text-white/40">{locale === "es" ? "No tienes tareas pendientes." : "You have no pending tasks."}</p> : (
+          {tasks.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{locale === "es" ? "No tienes tareas pendientes." : "You have no pending tasks."}</p> : (
             <div className="divide-y divide-ink/5 dark:divide-white/5">
               {tasks.map((task) => (
                 <div key={task.id} className="flex items-center justify-between gap-3 py-3">
-                  <div><p className="text-sm font-medium">{task.title}</p><p className="mt-1 text-xs text-muted dark:text-white/45">{task.dueAt ? new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en", { dateStyle: "medium" }).format(task.dueAt) : "—"} · {task.priority}</p></div>
+                  <div><p className="text-sm font-medium">{task.title}</p><p className="mt-1 text-xs text-muted dark:text-white/55">{task.dueAt ? new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en", { dateStyle: "medium" }).format(task.dueAt) : "—"} · {task.priority}</p></div>
                   <Badge tone={task.status === "DONE" ? "success" : task.status === "CANCELLED" ? "danger" : "warning"}>{task.status}</Badge>
                 </div>
               ))}
@@ -82,14 +82,14 @@ export default async function ModulePage({ params }: { params: Promise<{ seccion
       <AdminPageHeader eyebrow={locale === "es" ? "Fase 2" : "Phase 2"} title={label} text={text} />
       <AdminCard className="max-w-3xl">
         <div className="flex items-start gap-4">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-candy/15 to-grape/15 text-candy"><Construction className="h-6 w-6" /></span>
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-copper/10 text-copper"><Construction className="h-6 w-6" /></span>
           <div>
             <h2 className="font-serif text-xl">{locale === "es" ? "Módulo preparado para la siguiente fase" : "Module ready for the next phase"}</h2>
             <p className="mt-2 text-sm leading-6 text-muted dark:text-white/50">{locale === "es" ? "La base de datos, los permisos y la navegación ya están listos. Las pantallas de este módulo se completan en la fase 2, con el mismo diseño y el mismo control de acceso." : "The database, permissions and navigation are ready. This module's screens are completed in phase 2, with the same design and access control."}</p>
             <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
-              {features.map((feature) => <li key={feature} className="flex items-center gap-2 text-ink/70 dark:text-white/60"><Sparkles className="h-3.5 w-3.5 text-candy" /> {feature}</li>)}
+              {features.map((feature) => <li key={feature} className="flex items-center gap-2 text-ink/70 dark:text-white/60"><Sparkles className="h-3.5 w-3.5 text-copper" /> {feature}</li>)}
             </ul>
-            <Link href="/admin" className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-candy to-grape px-4 py-2 text-xs font-semibold text-white">{adminT(locale, "nav.dashboard")} <ArrowRight className="h-3.5 w-3.5" /></Link>
+            <Link href="/admin" className="mt-5 inline-flex items-center gap-2 rounded-full bg-copper-solid px-4 py-2 text-xs font-semibold text-white">{adminT(locale, "nav.dashboard")} <ArrowRight className="h-3.5 w-3.5" /></Link>
           </div>
         </div>
       </AdminCard>

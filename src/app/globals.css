@@ -3,13 +3,19 @@
 @tailwind utilities;
 
 :root {
-  --background: #faf7f2;
+  --background: #f7f4ee;
   --foreground: #111111;
+  --copper: 169 80 47;
+  --copper-soft: 231 199 181;
+  --copper-deep: 124 58 32;
 }
 
 .dark {
   --background: #0d0d0d;
   --foreground: #f5f2ec;
+  --copper: 216 142 103;
+  --copper-soft: 61 42 33;
+  --copper-deep: 232 169 140;
 }
 
 * { border-color: color-mix(in srgb, currentColor 12%, transparent); }
@@ -19,9 +25,8 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   background-color: var(--background);
   background-image:
-    radial-gradient(55rem 40rem at 8% -12%, rgba(244, 63, 142, .12), transparent 62%),
-    radial-gradient(48rem 36rem at 100% 4%, rgba(45, 212, 191, .12), transparent 60%),
-    radial-gradient(40rem 30rem at 50% 110%, rgba(139, 92, 246, .08), transparent 60%);
+    radial-gradient(55rem 40rem at 8% -12%, rgba(169, 80, 47, .07), transparent 62%),
+    radial-gradient(48rem 36rem at 100% 4%, rgba(17, 17, 17, .035), transparent 60%);
   background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-inter), system-ui, sans-serif;
@@ -31,25 +36,17 @@ body {
 
 .dark body {
   background-image:
-    radial-gradient(55rem 40rem at 8% -12%, rgba(244, 63, 142, .22), transparent 62%),
-    radial-gradient(48rem 36rem at 100% 4%, rgba(45, 212, 191, .18), transparent 60%),
-    radial-gradient(40rem 30rem at 50% 110%, rgba(139, 92, 246, .20), transparent 60%);
+    radial-gradient(55rem 40rem at 8% -12%, rgba(216, 142, 103, .10), transparent 62%),
+    radial-gradient(48rem 36rem at 100% 4%, rgba(255, 255, 255, .035), transparent 60%);
 }
 
 .text-gradient {
-  background-image: linear-gradient(90deg, #F43F8E 0%, #8B5CF6 50%, #2DD4BF 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: rgb(var(--copper));
 }
 
-.dark .text-gradient {
-  background-image: linear-gradient(90deg, #FF6BB5 0%, #A78BFA 50%, #5EEAD4 100%);
-}
+::selection { background: rgb(var(--copper)); color: #fff; }
 
-::selection { background: #f43f8e; color: #fff; }
-
-:focus-visible { outline: 2px solid #f43f8e; outline-offset: 2px; }
+:focus-visible { outline: 2px solid rgb(var(--copper)); outline-offset: 2px; }
 
 .skip-link {
   position: absolute; left: -9999px; top: 0; z-index: 100;

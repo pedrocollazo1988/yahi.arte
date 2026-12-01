@@ -63,8 +63,8 @@ export default async function ProductPage({ params }: { params: Params }) {
 
       <Container className="py-8">
         <nav aria-label="Breadcrumb" className="text-xs text-muted dark:text-white/50">
-          <LocalLink href="/" className="hover:text-candy">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span>
-          <LocalLink href="/catalogo" className="hover:text-candy"> {tr(ui.product.breadcrumb, locale)}</LocalLink> <span aria-hidden>/</span>
+          <LocalLink href="/" className="hover:text-copper">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span>
+          <LocalLink href="/catalogo" className="hover:text-copper"> {tr(ui.product.breadcrumb, locale)}</LocalLink> <span aria-hidden>/</span>
           <span className="text-ink dark:text-white"> {name}</span>
         </nav>
 
@@ -72,7 +72,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           <div>
             <div className="relative overflow-hidden rounded-3xl">
               <Artwork icon={product.icon} tone={product.tone} label={name} className="aspect-square w-full" />
-              {product.compareAt && <span className="absolute left-4 top-4 rounded-full bg-gradient-to-r from-candy via-rose-500 to-grape px-3 py-1 text-xs font-bold text-white">-{Math.round((1 - product.price / product.compareAt) * 100)}%</span>}
+              {product.compareAt && <span className="absolute left-4 top-4 rounded-full bg-copper-solid px-3 py-1 text-xs font-bold text-white">-{Math.round((1 - product.price / product.compareAt) * 100)}%</span>}
               <WishButton slug={product.slug} locale={locale} className="absolute right-4 top-4 h-11 w-11" />
             </div>
             <div className="mt-3 grid grid-cols-3 gap-3">
@@ -97,10 +97,10 @@ export default async function ProductPage({ params }: { params: Params }) {
             </div>
 
             <div className="mt-6 grid gap-3 rounded-2xl border border-ink/10 p-4 text-xs sm:grid-cols-2 dark:border-white/10">
-              <p className="flex items-start gap-2"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-candy" /><span>{tr(ui.common.prepTime, locale)}: <strong>{product.prepDays} {tr(ui.common.days, locale)}</strong></span></p>
-              <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-candy" /><span>{tr(ui.product.zones, locale)}</span></p>
-              <p className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-candy" /><span>{pick(product.measures, locale)}</span></p>
-              <p className="flex items-start gap-2"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-candy" /><span>{pick(product.contents, locale)}</span></p>
+              <p className="flex items-start gap-2"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-copper" /><span>{tr(ui.common.prepTime, locale)}: <strong>{product.prepDays} {tr(ui.common.days, locale)}</strong></span></p>
+              <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-copper" /><span>{tr(ui.product.zones, locale)}</span></p>
+              <p className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-copper" /><span>{pick(product.measures, locale)}</span></p>
+              <p className="flex items-start gap-2"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-copper" /><span>{pick(product.contents, locale)}</span></p>
             </div>
           </div>
         </div>
@@ -114,14 +114,14 @@ export default async function ProductPage({ params }: { params: Params }) {
               {faqs.map((f) => (
                 <details key={f.q} className="group py-3">
                   <summary className="flex items-center justify-between gap-4 text-sm font-medium text-ink dark:text-white">
-                    {f.q}<span className="faq-plus text-candy transition">+</span>
+                    {f.q}<span className="faq-plus text-copper transition">+</span>
                   </summary>
                   <p className="mt-2 text-sm leading-relaxed text-muted dark:text-white/60">{f.a}</p>
                 </details>
               ))}
             </div>
           </div>
-          <aside className="rounded-3xl border border-candy/25 bg-white/60 p-6 dark:bg-white/5">
+          <aside className="rounded-3xl border border-copper/25 bg-white/60 p-6 dark:bg-white/5">
             <h2 className="font-serif text-xl text-ink dark:text-white">{tr(ui.product.processTitle, locale)}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted dark:text-white/60">{tr(ui.product.processText, locale)}</p>
             <OrchidDivider className="my-5" />

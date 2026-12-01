@@ -26,7 +26,7 @@ export function NewsletterForm({ locale, compact = false }: { locale: Locale; co
   }
 
   if (status === "done") {
-    return <p className={cn("flex items-center gap-2 text-sm text-candy", compact && "text-xs")}><Check className="h-4 w-4" />{tr(ui.common.subscribed, locale)}</p>;
+    return <p className={cn("flex items-center gap-2 text-sm text-copper", compact && "text-xs")}><Check className="h-4 w-4" />{tr(ui.common.subscribed, locale)}</p>;
   }
 
   return (
@@ -36,9 +36,9 @@ export function NewsletterForm({ locale, compact = false }: { locale: Locale; co
         id={`newsletter-${locale}-${compact ? "c" : "f"}`}
         type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
         placeholder={tr(ui.common.emailPlaceholder, locale)}
-        className={cn("w-full rounded-full border border-ink/15 bg-white/70 px-5 py-3 text-sm text-ink placeholder:text-muted focus:border-candy focus:outline-none focus:ring-2 focus:ring-champagne/20 dark:border-white/15 dark:bg-white/5 dark:text-white", compact && "py-2.5 text-xs")}
+        className={cn("w-full rounded-full border border-ink/15 bg-white/70 px-5 py-3 text-sm text-ink placeholder:text-muted focus:border-copper focus:outline-none focus:ring-2 focus:ring-copper/20 dark:border-white/15 dark:bg-white/5 dark:text-white", compact && "py-2.5 text-xs")}
       />
-      <button type="submit" disabled={status === "sending"} className={cn("inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-candy via-rose-500 to-grape px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60", compact && "py-2.5 text-xs")}>
+      <button type="submit" disabled={status === "sending"} className={cn("inline-flex items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60", compact && "py-2.5 text-xs")}>
         {status === "sending" ? tr(ui.common.sending, locale) : tr(ui.common.subscribe, locale)}
         <ArrowRight className="h-4 w-4" aria-hidden />
       </button>

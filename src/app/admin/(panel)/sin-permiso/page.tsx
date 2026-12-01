@@ -14,7 +14,7 @@ export default async function ForbiddenPage() {
       <AdminCard className="max-w-xl">
         <ShieldAlert className="h-8 w-8 text-amber-500" />
         <p className="mt-3 text-sm text-muted dark:text-white/50">{adminT(locale, "forbidden.text")}</p>
-        <Link href="/admin" className="mt-4 inline-flex rounded-full bg-gradient-to-r from-candy to-grape px-4 py-2 text-xs font-semibold text-white">{adminT(locale, "nav.dashboard")}</Link>
+        <Link href="/admin" className="mt-4 inline-flex rounded-full bg-copper-solid px-4 py-2 text-xs font-semibold text-white">{adminT(locale, "nav.dashboard")}</Link>
       </AdminCard>
     </div>
   );

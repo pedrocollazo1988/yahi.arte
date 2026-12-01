@@ -41,7 +41,7 @@ export function SettingsForm({
         <input name="rate" type="number" min="1" step="0.01" required defaultValue={rate} className="mt-1 h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-sm dark:border-white/10 dark:bg-white/5" />
       </label>
       <div className="sm:col-span-2">
-        <button type="submit" disabled={pending} className="h-10 rounded-full bg-gradient-to-r from-candy to-grape px-5 text-xs font-semibold text-white disabled:opacity-60">
+        <button type="submit" disabled={pending} className="h-10 rounded-full bg-copper-solid px-5 text-xs font-semibold text-white disabled:opacity-60">
           {pending ? adminT(locale, "common.saving") : adminT(locale, "common.save")}
         </button>
       </div>

@@ -120,7 +120,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     <StoreContext.Provider value={value}>
       {children}
       {toast && (
-        <div role="status" className="fixed bottom-24 left-1/2 z-[70] -translate-x-1/2 rounded-full bg-gradient-to-r from-candy via-rose-500 to-grape px-5 py-3 text-sm text-white shadow-soft">
+        <div role="status" className="fixed bottom-24 left-1/2 z-[70] -translate-x-1/2 rounded-full bg-copper-solid px-5 py-3 text-sm text-white shadow-soft">
           {toast}
         </div>
       )}

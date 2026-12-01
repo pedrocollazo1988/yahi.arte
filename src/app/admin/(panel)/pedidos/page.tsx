@@ -62,7 +62,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
             <Link href={`/admin/pedidos/export?${new URLSearchParams({ ...(q ? { q } : {}), ...(status ? { status } : {}), ...(payment ? { payment } : {}) }).toString()}`} className="inline-flex h-9 items-center gap-2 rounded-full border border-ink/10 bg-white px-3 text-xs font-semibold dark:border-white/10 dark:bg-white/5">
               <Download className="h-3.5 w-3.5" /> {adminT(locale, "common.export")}
             </Link>
-            <Link href="/admin/pedidos/nuevo" className="inline-flex h-9 items-center gap-2 rounded-full bg-gradient-to-r from-candy to-grape px-4 text-xs font-semibold text-white">
+            <Link href="/admin/pedidos/nuevo" className="inline-flex h-9 items-center gap-2 rounded-full bg-copper-solid px-4 text-xs font-semibold text-white">
               <Plus className="h-3.5 w-3.5" /> {adminT(locale, "orders.new")}
             </Link>
           </>
@@ -85,7 +85,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       ) : (
         <>
           <AdminTable>
-            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/40">
+            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
               <tr>
                 <th className="px-4 py-3">{adminT(locale, "orders.code")}</th>
                 <th className="px-4 py-3">{adminT(locale, "orders.customer")}</th>
@@ -100,17 +100,17 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
               {orders.map((order) => (
                 <tr key={order.id} className="hover:bg-ivory/60 dark:hover:bg-white/5">
                   <td className="px-4 py-3">
-                    <Link href={`/admin/pedidos/${order.id}`} className="font-semibold text-candy hover:underline">{order.code}</Link>
+                    <Link href={`/admin/pedidos/${order.id}`} className="font-semibold text-copper hover:underline">{order.code}</Link>
                     {order.isDemo && <span className="ml-2 rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">demo</span>}
                   </td>
                   <td className="px-4 py-3">
                     <p className="font-medium">{order.customer?.name ?? order.buyerName}</p>
-                    <p className="text-[11px] text-muted dark:text-white/40">{order.buyerPhone}</p>
+                    <p className="text-[11px] text-muted dark:text-white/55">{order.buyerPhone}</p>
                   </td>
                   <td className="px-4 py-3 text-xs text-ink/65 dark:text-white/55">{order.orderType} · {order.channel}</td>
                   <td className="px-4 py-3"><StatusBadge status={order.status} locale={locale} /></td>
                   <td className="px-4 py-3"><StatusBadge status={order.paymentStatus} locale={locale} /></td>
-                  <td className="px-4 py-3 text-xs text-ink/65 dark:text-white/55">{date(order.deliveryDate)}<br /><span className="text-muted dark:text-white/35">{order.municipality?.name ?? "—"}</span></td>
+                  <td className="px-4 py-3 text-xs text-ink/65 dark:text-white/55">{date(order.deliveryDate)}<br /><span className="text-muted dark:text-white/50">{order.municipality?.name ?? "—"}</span></td>
                   <td className="px-4 py-3 text-right font-semibold">{formatPrice(Number(order.totalUsd))}</td>
                 </tr>
               ))}

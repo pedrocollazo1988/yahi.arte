@@ -34,17 +34,17 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
                 <Artwork icon={s.icon} tone={s.tone} label={pick(s.name, locale)} className="aspect-[16/9] w-full" />
               </LocalLink>
               <div className="p-6">
-                <h2 className="font-serif text-2xl text-ink dark:text-white"><LocalLink href={`/servicios/${s.slug}`} className="hover:text-candy">{pick(s.name, locale)}</LocalLink></h2>
+                <h2 className="font-serif text-2xl text-ink dark:text-white"><LocalLink href={`/servicios/${s.slug}`} className="hover:text-copper">{pick(s.name, locale)}</LocalLink></h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted dark:text-white/60">{pick(s.short, locale)}</p>
                 <div className="mt-4 flex items-center justify-between">
-                  <span className="text-sm text-candy">{tr(ui.common.from, locale)} <strong>${s.priceFrom}</strong></span>
+                  <span className="text-sm text-copper">{tr(ui.common.from, locale)} <strong>${s.priceFrom}</strong></span>
                   <LocalLink href={`/servicios/${s.slug}`} className="inline-flex items-center gap-1 text-sm font-medium text-ink dark:text-white">{tr(ui.common.view, locale)} <ArrowRight className="h-4 w-4" /></LocalLink>
                 </div>
               </div>
             </article>
           ))}
         </div>
-        <div className="mt-12 rounded-3xl bg-gradient-to-r from-candy via-grape to-sky p-8 text-center text-white">
+        <div className="mt-12 rounded-3xl bg-ink p-8 text-center text-white">
           <h2 className="font-serif text-2xl">{tr(ui.common.requestEvent, locale)}</h2>
           <p className="mx-auto mt-2 max-w-xl text-sm text-white/70">{tr(ui.services.howText, locale)}</p>
           <ButtonLink href="/solicitar-evento" className="mt-5 text-white">{tr(ui.services.requestQuote, locale)} <ArrowRight className="h-4 w-4" /></ButtonLink>

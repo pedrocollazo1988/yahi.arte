@@ -32,10 +32,10 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
             { icon: Clock, label: tr(ui.common.hours, locale), value: pick(site.hours, locale) }
           ].map((item) => (
             <div key={item.label} className="flex items-start gap-3 rounded-2xl border border-ink/8 bg-white p-4 dark:border-white/10 dark:bg-[#171717]">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-champagne/10 text-candy"><item.icon className="h-4 w-4" /></span>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-copper/10 text-copper"><item.icon className="h-4 w-4" /></span>
               <div>
-                <p className="text-[11px] uppercase tracking-wide text-muted dark:text-white/40">{item.label}</p>
-                {item.href ? <a href={item.href} className="text-sm text-ink hover:text-candy dark:text-white">{item.value}</a> : <p className="text-sm text-ink dark:text-white">{item.value}</p>}
+                <p className="text-[11px] uppercase tracking-wide text-muted dark:text-white/55">{item.label}</p>
+                {item.href ? <a href={item.href} className="text-sm text-ink hover:text-copper dark:text-white">{item.value}</a> : <p className="text-sm text-ink dark:text-white">{item.value}</p>}
               </div>
             </div>
           ))}

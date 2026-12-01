@@ -23,7 +23,7 @@ export function EnableTwoFactorForm({ locale }: { locale: Locale }) {
     <form action={formAction} className="mt-3 flex flex-col gap-2 sm:flex-row">
       {state.error && <p className="flex items-center gap-1 text-xs text-red-600 dark:text-red-300"><AlertCircle className="h-3.5 w-3.5" /> {adminT(locale, "auth.invalidCode")}</p>}
       <input name="code" required placeholder="123456" className="h-10 flex-1 rounded-xl border border-ink/10 bg-ivory/70 px-3 font-mono text-sm tracking-widest dark:border-white/10 dark:bg-white/5" />
-      <button type="submit" disabled={pending} className="h-10 rounded-full bg-gradient-to-r from-candy to-grape px-4 text-xs font-semibold text-white disabled:opacity-60">{adminT(locale, "profile.enable")}</button>
+      <button type="submit" disabled={pending} className="h-10 rounded-full bg-copper-solid px-4 text-xs font-semibold text-white disabled:opacity-60">{adminT(locale, "profile.enable")}</button>
     </form>
   );
 }
@@ -43,12 +43,12 @@ export function ChangePasswordForm({ locale }: { locale: Locale }) {
   const [state, formAction, pending] = useActionState(changePasswordAction, {} as ActionState);
   return (
     <form action={formAction} className="mt-3 space-y-2">
-      {state.ok && <p className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-300"><CheckCircle2 className="h-3.5 w-3.5" /> {adminT(locale, "common.updated")}</p>}
+      {state.ok && <p className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-300"><CheckCircle2 className="h-3.5 w-3.5" /> {adminT(locale, "common.updated")}</p>}
       {state.error && <p className="flex items-center gap-1 text-xs text-red-600 dark:text-red-300"><AlertCircle className="h-3.5 w-3.5" /> {state.error === "passwordMismatch" ? adminT(locale, "auth.passwordMismatch") : state.error === "passwordShort" ? adminT(locale, "auth.passwordShort") : adminT(locale, "common.error")}</p>}
       <input name="current" type="password" required placeholder={locale === "es" ? "Contraseña actual" : "Current password"} className="h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-sm dark:border-white/10 dark:bg-white/5" />
       <input name="next" type="password" required minLength={10} placeholder={adminT(locale, "auth.newPassword")} className="h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-sm dark:border-white/10 dark:bg-white/5" />
       <input name="confirm" type="password" required minLength={10} placeholder={adminT(locale, "auth.confirmPassword")} className="h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-sm dark:border-white/10 dark:bg-white/5" />
-      <button type="submit" disabled={pending} className="flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-candy to-grape px-4 text-xs font-semibold text-white disabled:opacity-60"><KeyRound className="h-3.5 w-3.5" /> {adminT(locale, "auth.updatePassword")}</button>
+      <button type="submit" disabled={pending} className="flex h-10 items-center gap-2 rounded-full bg-copper-solid px-4 text-xs font-semibold text-white disabled:opacity-60"><KeyRound className="h-3.5 w-3.5" /> {adminT(locale, "auth.updatePassword")}</button>
     </form>
   );
 }

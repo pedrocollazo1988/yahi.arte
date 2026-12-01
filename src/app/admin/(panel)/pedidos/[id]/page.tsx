@@ -38,7 +38,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
   return (
     <div>
-      <Link href="/admin/pedidos" className="mb-4 inline-flex items-center gap-2 text-xs font-semibold text-muted hover:text-candy dark:text-white/45">
+      <Link href="/admin/pedidos" className="mb-4 inline-flex items-center gap-2 text-xs font-semibold text-muted hover:text-copper dark:text-white/55">
         <ArrowLeft className="h-3.5 w-3.5" /> {adminT(locale, "orders.title")}
       </Link>
       <AdminPageHeader
@@ -60,10 +60,10 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <AdminCard>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-serif text-xl">{adminT(locale, "orders.items")}</h2>
-              <span className="text-sm font-semibold text-candy">{formatPrice(Number(order.totalUsd))}</span>
+              <span className="text-sm font-semibold text-copper">{formatPrice(Number(order.totalUsd))}</span>
             </div>
             <AdminTable>
-              <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/40">
+              <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
                 <tr>
                   <th className="px-4 py-3">Producto</th>
                   <th className="px-4 py-3">Cant.</th>
@@ -78,7 +78,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                     <td className="px-4 py-3 font-medium">{item.name}</td>
                     <td className="px-4 py-3">{item.quantity}</td>
                     <td className="px-4 py-3">{formatPrice(Number(item.unitPriceUsd))}</td>
-                    <td className="px-4 py-3 text-xs text-muted dark:text-white/45">
+                    <td className="px-4 py-3 text-xs text-muted dark:text-white/55">
                       {item.cardMessage && <p>“{item.cardMessage}”</p>}
                       {item.personalization ? <pre className="mt-1 max-w-xs whitespace-pre-wrap text-[10px]">{JSON.stringify(item.personalization, null, 2)}</pre> : null}
                     </td>
@@ -88,9 +88,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               </tbody>
             </AdminTable>
             <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
-              <p className="flex justify-between text-muted dark:text-white/45"><span>Subtotal</span><span>{formatPrice(Number(order.subtotalUsd))}</span></p>
-              <p className="flex justify-between text-muted dark:text-white/45"><span>Envío</span><span>{formatPrice(Number(order.shippingUsd))}</span></p>
-              <p className="flex justify-between text-muted dark:text-white/45"><span>Descuento</span><span>-{formatPrice(Number(order.discountUsd))}</span></p>
+              <p className="flex justify-between text-muted dark:text-white/55"><span>Subtotal</span><span>{formatPrice(Number(order.subtotalUsd))}</span></p>
+              <p className="flex justify-between text-muted dark:text-white/55"><span>Envío</span><span>{formatPrice(Number(order.shippingUsd))}</span></p>
+              <p className="flex justify-between text-muted dark:text-white/55"><span>Descuento</span><span>-{formatPrice(Number(order.discountUsd))}</span></p>
               <p className="flex justify-between font-semibold"><span>Total</span><span>{formatPrice(Number(order.totalUsd))}</span></p>
             </div>
           </AdminCard>
@@ -98,12 +98,12 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <AdminCard>
             <h2 className="font-serif text-xl">{adminT(locale, "orders.history")}</h2>
             <div className="mt-4 space-y-3">
-              {order.history.length === 0 ? <p className="text-sm text-muted dark:text-white/40">{adminT(locale, "common.noResults")}</p> : order.history.map((entry) => (
+              {order.history.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{adminT(locale, "common.noResults")}</p> : order.history.map((entry) => (
                 <div key={entry.id} className="flex items-start gap-3 rounded-xl border border-ink/8 p-3 text-sm dark:border-white/10">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-mint" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-copper" />
                   <div>
                     <p className="font-medium">{entry.toStatus.replaceAll("_", " ")}</p>
-                    <p className="text-[11px] text-muted dark:text-white/40">{date(entry.createdAt)}{entry.note ? ` · ${entry.note}` : ""}</p>
+                    <p className="text-[11px] text-muted dark:text-white/55">{date(entry.createdAt)}{entry.note ? ` · ${entry.note}` : ""}</p>
                   </div>
                 </div>
               ))}
@@ -121,7 +121,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   {statuses.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
                 </select>
                 <input name="note" placeholder="Nota interna (opcional)" className="h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-xs dark:border-white/10 dark:bg-white/5" />
-                <button type="submit" className="h-10 w-full rounded-full bg-gradient-to-r from-candy to-grape text-xs font-semibold text-white">{adminT(locale, "common.save")}</button>
+                <button type="submit" className="h-10 w-full rounded-full bg-copper-solid text-xs font-semibold text-white">{adminT(locale, "common.save")}</button>
               </form>
               {canConfirm && order.paymentStatus !== "PAID" && (
                 <form action={confirmPaymentAction} className="mt-3">
@@ -137,13 +137,13 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <AdminCard>
             <h2 className="font-serif text-xl">Cliente</h2>
             <div className="mt-4 space-y-3 text-sm">
-              <p className="flex items-center gap-2"><User className="h-4 w-4 text-candy" /> {order.customer?.name ?? order.buyerName}</p>
-              <p className="flex items-center gap-2"><Phone className="h-4 w-4 text-candy" /> {order.buyerPhone}</p>
-              {order.buyerEmail && <p className="text-xs text-muted dark:text-white/45">{order.buyerEmail}</p>}
+              <p className="flex items-center gap-2"><User className="h-4 w-4 text-copper" /> {order.customer?.name ?? order.buyerName}</p>
+              <p className="flex items-center gap-2"><Phone className="h-4 w-4 text-copper" /> {order.buyerPhone}</p>
+              {order.buyerEmail && <p className="text-xs text-muted dark:text-white/55">{order.buyerEmail}</p>}
               <div className="border-t border-ink/8 pt-3 dark:border-white/10">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-muted dark:text-white/35">Destinatario</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-muted dark:text-white/50">Destinatario</p>
                 <p className="mt-1">{order.recipientName ?? "—"}</p>
-                <p className="text-xs text-muted dark:text-white/45">{order.recipientPhone ?? "—"}</p>
+                <p className="text-xs text-muted dark:text-white/55">{order.recipientPhone ?? "—"}</p>
               </div>
             </div>
           </AdminCard>
@@ -151,24 +151,24 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <AdminCard>
             <h2 className="font-serif text-xl">Entrega</h2>
             <div className="mt-4 space-y-2 text-sm">
-              <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 text-candy" /> {order.address ?? "—"}</p>
-              <p className="text-xs text-muted dark:text-white/45">{order.municipality?.name ?? "—"} · {order.province?.name ?? "—"}</p>
-              <p className="text-xs text-muted dark:text-white/45">{order.deliveryDate ? date(order.deliveryDate) : "—"} · {order.slot?.name ?? "—"}</p>
-              {order.routeOrder && <p className="text-xs text-muted dark:text-white/45">Ruta: {order.routeOrder.route.courier.name}</p>}
+              <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 text-copper" /> {order.address ?? "—"}</p>
+              <p className="text-xs text-muted dark:text-white/55">{order.municipality?.name ?? "—"} · {order.province?.name ?? "—"}</p>
+              <p className="text-xs text-muted dark:text-white/55">{order.deliveryDate ? date(order.deliveryDate) : "—"} · {order.slot?.name ?? "—"}</p>
+              {order.routeOrder && <p className="text-xs text-muted dark:text-white/55">Ruta: {order.routeOrder.route.courier.name}</p>}
             </div>
           </AdminCard>
 
           <AdminCard>
             <h2 className="font-serif text-xl">Pagos</h2>
             <div className="mt-4 space-y-2">
-              {order.payments.length === 0 ? <p className="text-sm text-muted dark:text-white/40">Sin pagos registrados.</p> : order.payments.map((payment) => (
+              {order.payments.length === 0 ? <p className="text-sm text-muted dark:text-white/55">Sin pagos registrados.</p> : order.payments.map((payment) => (
                 <div key={payment.id} className="rounded-xl border border-ink/8 p-3 text-sm dark:border-white/10">
                   <div className="flex items-center justify-between"><span>{payment.method.nameEs}</span><StatusBadge status={payment.status} locale={locale} /></div>
-                  <p className="mt-1 text-xs text-muted dark:text-white/45">{formatPrice(Number(payment.amountUsd))} · {payment.reference ?? "—"}</p>
+                  <p className="mt-1 text-xs text-muted dark:text-white/55">{formatPrice(Number(payment.amountUsd))} · {payment.reference ?? "—"}</p>
                 </div>
               ))}
               {order.proofs.map((proof) => (
-                <a key={proof.id} href={proof.fileUrl} target="_blank" rel="noreferrer" className="block rounded-xl border border-dashed border-candy/30 p-3 text-xs text-candy">
+                <a key={proof.id} href={proof.fileUrl} target="_blank" rel="noreferrer" className="block rounded-xl border border-dashed border-copper/30 p-3 text-xs text-copper">
                   Ver comprobante · {proof.status}
                 </a>
               ))}
@@ -183,7 +183,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           )}
 
           <AdminCard>
-            <p className="flex items-center gap-2 text-xs text-muted dark:text-white/40"><Package className="h-4 w-4" /> {order.orderType} · {order.channel}</p>
+            <p className="flex items-center gap-2 text-xs text-muted dark:text-white/55"><Package className="h-4 w-4" /> {order.orderType} · {order.channel}</p>
           </AdminCard>
         </aside>
       </div>

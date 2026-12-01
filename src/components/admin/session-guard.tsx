@@ -59,11 +59,11 @@ export function SessionGuard({ locale }: { locale: Locale }) {
   return (
     <div className="fixed inset-0 z-[80] grid place-items-center bg-ink/55 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="idle-title">
       <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white p-6 shadow-2xl dark:bg-[#171717]">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-candy">Yahi@rte · 2FA</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-copper">Yahi@rte · 2FA</p>
         <h2 id="idle-title" className="mt-2 font-serif text-2xl text-ink dark:text-white">{adminT(locale, "auth.idleTitle")}</h2>
         <p className="mt-2 text-sm text-muted dark:text-white/60">{adminT(locale, "auth.idleText")}</p>
-        <p className="mt-4 font-serif text-4xl text-candy">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</p>
-        <button type="button" onClick={stay} className="mt-5 w-full rounded-full bg-gradient-to-r from-candy via-rose-500 to-grape px-5 py-3 text-sm font-semibold text-white">
+        <p className="mt-4 font-serif text-4xl text-copper">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</p>
+        <button type="button" onClick={stay} className="mt-5 w-full rounded-full bg-copper-solid px-5 py-3 text-sm font-semibold text-white">
           {adminT(locale, "auth.continue")}
         </button>
       </div>

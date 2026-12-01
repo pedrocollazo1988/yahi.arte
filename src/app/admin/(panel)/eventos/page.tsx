@@ -47,7 +47,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         eyebrow={adminT(locale, "group.events")}
         title={adminT(locale, "events.title")}
         text={adminT(locale, "events.subtitle")}
-        actions={<Link href="/admin/eventos" className="inline-flex h-9 items-center gap-2 rounded-full bg-gradient-to-r from-candy to-grape px-4 text-xs font-semibold text-white"><Plus className="h-3.5 w-3.5" /> {adminT(locale, "events.new")}</Link>}
+        actions={<Link href="/admin/eventos" className="inline-flex h-9 items-center gap-2 rounded-full bg-copper-solid px-4 text-xs font-semibold text-white"><Plus className="h-3.5 w-3.5" /> {adminT(locale, "events.new")}</Link>}
       />
 
       <ListSearch action="/admin/eventos" q={q} placeholder={`${adminT(locale, "events.contact")}, ${adminT(locale, "events.place")}…`}>
@@ -60,7 +60,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       {requests.length === 0 ? <EmptyState title={adminT(locale, "common.noResults")} /> : (
         <>
           <AdminTable>
-            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/40">
+            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
               <tr>
                 <th className="px-4 py-3">{adminT(locale, "events.request")}</th>
                 <th className="px-4 py-3">{adminT(locale, "events.contact")}</th>
@@ -76,18 +76,18 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
               {requests.map((request) => (
                 <tr key={request.id} className="hover:bg-ivory/60 dark:hover:bg-white/5">
                   <td className="px-4 py-3">
-                    <Link href={`/admin/eventos/${request.id}`} className="font-semibold text-candy hover:underline">{request.code}</Link>
+                    <Link href={`/admin/eventos/${request.id}`} className="font-semibold text-copper hover:underline">{request.code}</Link>
                     {request.isDemo && <span className="ml-2 rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">demo</span>}
                   </td>
                   <td className="px-4 py-3">
                     <p className="font-medium">{request.contactName}</p>
-                    <p className="text-[11px] text-muted dark:text-white/40">{request.phone}</p>
+                    <p className="text-[11px] text-muted dark:text-white/55">{request.phone}</p>
                   </td>
                   <td className="px-4 py-3 text-xs text-ink/65 dark:text-white/55">{request.eventType}</td>
                   <td className="px-4 py-3 text-xs text-ink/65 dark:text-white/55">{date(request.eventDate)}</td>
                   <td className="px-4 py-3 text-xs">{request.guests}</td>
                   <td className="px-4 py-3 font-semibold">{request.budgetUsd ? formatPrice(Number(request.budgetUsd)) : "—"}</td>
-                  <td className="px-4 py-3 text-xs text-ink/65 dark:text-white/55">{request.place}<br /><span className="text-muted dark:text-white/35">{request.municipality?.name ?? "—"}</span></td>
+                  <td className="px-4 py-3 text-xs text-ink/65 dark:text-white/55">{request.place}<br /><span className="text-muted dark:text-white/50">{request.municipality?.name ?? "—"}</span></td>
                   <td className="px-4 py-3"><StatusBadge status={request.status} locale={locale} /></td>
                 </tr>
               ))}

@@ -39,7 +39,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         eyebrow={adminT(locale, "group.catalog")}
         title={adminT(locale, "products.title")}
         text={adminT(locale, "products.subtitle")}
-        actions={<Link href="/admin/productos/nuevo" className="inline-flex h-9 items-center gap-2 rounded-full bg-gradient-to-r from-candy to-grape px-4 text-xs font-semibold text-white"><Plus className="h-3.5 w-3.5" /> {adminT(locale, "common.create")}</Link>}
+        actions={<Link href="/admin/productos/nuevo" className="inline-flex h-9 items-center gap-2 rounded-full bg-copper-solid px-4 text-xs font-semibold text-white"><Plus className="h-3.5 w-3.5" /> {adminT(locale, "common.create")}</Link>}
       />
 
       <ListSearch action="/admin/productos" q={q} placeholder={`${adminT(locale, "products.sku")}, ${adminT(locale, "products.title")}…`}>
@@ -57,7 +57,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       {products.length === 0 ? <EmptyState title={adminT(locale, "common.noResults")} /> : (
         <>
           <AdminTable>
-            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/40">
+            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
               <tr>
                 <th className="px-4 py-3">Producto</th>
                 <th className="px-4 py-3">{adminT(locale, "products.sku")}</th>
@@ -76,15 +76,15 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                         {product.images[0]?.url ? <Image src={product.images[0].url} alt="" width={40} height={40} unoptimized className="h-full w-full object-cover" /> : <span className="text-lg">🎁</span>}
                       </span>
                       <span>
-                        <span className="block font-medium text-ink hover:text-candy dark:text-white">{locale === "es" ? product.nameEs : product.nameEn}</span>
-                        <span className="block text-[11px] text-muted dark:text-white/35">{product.isDemo ? "demo · " : ""}{product.slug}</span>
+                        <span className="block font-medium text-ink hover:text-copper dark:text-white">{locale === "es" ? product.nameEs : product.nameEn}</span>
+                        <span className="block text-[11px] text-muted dark:text-white/50">{product.isDemo ? "demo · " : ""}{product.slug}</span>
                       </span>
                     </Link>
                   </td>
                   <td className="px-4 py-3 font-mono text-xs">{product.sku}</td>
                   <td className="px-4 py-3 text-xs text-ink/65 dark:text-white/55">{product.category ? (locale === "es" ? product.category.nameEs : product.category.nameEn) : "—"}</td>
                   <td className="px-4 py-3 font-semibold">{formatPrice(Number(product.priceUsd))}</td>
-                  <td className={`px-4 py-3 font-semibold ${product.stock === 0 ? "text-red-600" : product.stock <= 8 ? "text-amber-600" : ""}`}>{product.stock}</td>
+                  <td className={`px-4 py-3 font-semibold ${product.stock === 0 ? "text-red-600" : product.stock <= 8 ? "text-amber-700 dark:text-amber-300" : ""}`}>{product.stock}</td>
 
                   <td className="px-4 py-3"><StatusBadge status={product.status} locale={locale} /></td>
                 </tr>

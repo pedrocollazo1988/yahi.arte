@@ -26,7 +26,7 @@ export function AddToCart({
 
   return (
     <button type="button" onClick={handle}
-      className={cn("inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-candy via-rose-500 to-grape px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-candy/25 transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-candy dark:from-[#FF6BB5] dark:via-[#F472B6] dark:to-[#A78BFA]", className)}>
+      className={cn("inline-flex items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-copper/25 transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper ", className)}>
       {done ? <Check className="h-4 w-4" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}
       {done ? tr(ui.common.added, locale) : label ?? tr(ui.common.addToCart, locale)}
     </button>

@@ -30,10 +30,10 @@ export default async function GuidePage({ params }: { params: Params }) {
     <Container className="py-12">
       <article className="mx-auto max-w-3xl">
         <nav aria-label="Breadcrumb" className="text-xs text-muted dark:text-white/50">
-          <LocalLink href="/" className="hover:text-candy">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span>
-          <LocalLink href="/guias" className="hover:text-candy"> {tr(ui.nav.guides, locale)}</LocalLink>
+          <LocalLink href="/" className="hover:text-copper">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span>
+          <LocalLink href="/guias" className="hover:text-copper"> {tr(ui.nav.guides, locale)}</LocalLink>
         </nav>
-        <p className="mt-4 text-[11px] uppercase tracking-[0.2em] text-candy">{guide.date}</p>
+        <p className="mt-4 text-[11px] uppercase tracking-[0.2em] text-copper">{guide.date}</p>
         <h1 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-4xl dark:text-white">{pick(guide.title, locale)}</h1>
         <p className="mt-3 text-base leading-relaxed text-muted dark:text-white/60">{pick(guide.excerpt, locale)}</p>
         <OrchidDivider className="my-8" />
@@ -45,7 +45,7 @@ export default async function GuidePage({ params }: { params: Params }) {
             </section>
           ))}
         </div>
-        <div className="mt-10 rounded-3xl bg-gradient-to-r from-candy via-grape to-sky p-6 text-center text-white">
+        <div className="mt-10 rounded-3xl bg-ink p-6 text-center text-white">
           <p className="font-serif text-xl">{locale === "es" ? "¿Listo para elegir tu regalo?" : "Ready to choose your gift?"}</p>
           <ButtonLink href="/catalogo" className="mt-4 text-white">{tr(ui.common.buyGift, locale)}</ButtonLink>
         </div>

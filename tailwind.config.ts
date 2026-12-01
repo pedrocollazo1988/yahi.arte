@@ -7,16 +7,18 @@ const config: Config = {
     extend: {
       colors: {
         ink: "#111111",
-        ivory: "#FAF7F2",
-        champagne: { DEFAULT: "#B08D57", light: "#C9A874", dark: "#8C6D3F" },
-        orchid: { DEFAULT: "#D9B8C4", dark: "#B98B9D" },
-        candy: "#F43F8E",
-        coral: "#FF7A59",
-        sun: "#FFC145",
-        mint: "#2DD4BF",
-        grape: "#8B5CF6",
-        sky: "#38BDF8",
-        muted: "#6B6B6B"
+        ivory: "#F7F4EE",
+        paper: "#FFFFFF",
+        muted: "#6F6A63",
+        copper: {
+          DEFAULT: "rgb(var(--copper) / <alpha-value>)",
+          solid: "#A9502F",
+          soft: "rgb(var(--copper-soft) / <alpha-value>)",
+          deep: "rgb(var(--copper-deep) / <alpha-value>)",
+          glow: "#E7C7B5",
+          light: "rgb(var(--copper-soft) / <alpha-value>)",
+          dark: "rgb(var(--copper-deep) / <alpha-value>)"
+        }
       },
       fontFamily: {
         serif: ["var(--font-playfair)", "Georgia", "serif"],

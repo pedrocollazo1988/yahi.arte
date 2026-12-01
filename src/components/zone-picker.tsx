@@ -20,7 +20,7 @@ export function ZonePicker({ compact = false }: { compact?: boolean }) {
 
   return (
     <label className={cn("inline-flex items-center gap-1.5 text-xs text-ink/70 dark:text-white/70", compact && "text-[11px]")}>
-      <MapPin className="h-3.5 w-3.5 text-candy" aria-hidden />
+      <MapPin className="h-3.5 w-3.5 text-copper" aria-hidden />
       <span className="hidden sm:inline">{tr(ui.common.address, locale) === "Address" ? "Deliver to" : "Entregar en"}:</span>
       <select
         value={index}
@@ -38,7 +38,7 @@ export function ZonePicker({ compact = false }: { compact?: boolean }) {
           </option>
         ))}
       </select>
-      <span className="hidden text-[10px] text-muted md:inline dark:text-white/40">
+      <span className="hidden text-[10px] text-muted md:inline dark:text-white/55">
         {province.fee === 0 ? tr(ui.common.free, locale) : `$${province.fee}`} · {province.days} {province.days === 1 ? (locale === 'es' ? 'día' : 'day') : tr(ui.common.days, locale)}
       </span>
     </label>

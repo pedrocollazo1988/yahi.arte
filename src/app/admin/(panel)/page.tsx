@@ -152,11 +152,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   ];
 
   const alerts = [
-    lowStock.length > 0 ? { href: "/admin/productos?stock=low", icon: Package, text: `${lowStock.length} ${adminT(locale, "dashboard.lowStock").toLowerCase()}`, tone: "text-amber-600" } : null,
+    lowStock.length > 0 ? { href: "/admin/productos?stock=low", icon: Package, text: `${lowStock.length} ${adminT(locale, "dashboard.lowStock").toLowerCase()}`, tone: "text-amber-700 dark:text-amber-300" } : null,
     outOfStock > 0 ? { href: "/admin/productos?stock=out", icon: AlertTriangle, text: `${outOfStock} ${adminT(locale, "dashboard.outOfStock").toLowerCase()}`, tone: "text-red-600" } : null,
-    oldRequests > 0 ? { href: "/admin/eventos?status=NEW", icon: Clock, text: `${oldRequests} ${adminT(locale, "dashboard.unanswered").toLowerCase()}`, tone: "text-amber-600" } : null,
-    expiringQuotes > 0 ? { href: "/admin/eventos", icon: FileIcon, text: `${expiringQuotes} presupuestos por vencer`, tone: "text-sky-600" } : null,
-    duePayments > 0 ? { href: "/admin/eventos", icon: Wallet, text: `${duePayments} anticipos por vencer`, tone: "text-amber-600" } : null,
+    oldRequests > 0 ? { href: "/admin/eventos?status=NEW", icon: Clock, text: `${oldRequests} ${adminT(locale, "dashboard.unanswered").toLowerCase()}`, tone: "text-amber-700 dark:text-amber-300" } : null,
+    expiringQuotes > 0 ? { href: "/admin/eventos", icon: FileIcon, text: `${expiringQuotes} presupuestos por vencer`, tone: "text-copper" } : null,
+    duePayments > 0 ? { href: "/admin/eventos", icon: Wallet, text: `${duePayments} anticipos por vencer`, tone: "text-amber-700 dark:text-amber-300" } : null,
     errors > 0 ? { href: "/admin/sistema", icon: AlertTriangle, text: `${errors} errores recientes`, tone: "text-red-600" } : null
   ].filter(Boolean) as Array<{ href: string; icon: typeof Package; text: string; tone: string }>;
 
@@ -170,7 +170,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <>
             <div className="flex rounded-full border border-ink/10 bg-white p-1 dark:border-white/10 dark:bg-white/5">
               {rangeLinks.map((item) => (
-                <Link key={item.value} href={`/admin?range=${item.value}`} className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${range === item.value ? "bg-gradient-to-r from-candy to-grape text-white" : "text-ink/55 dark:text-white/50"}`}>
+                <Link key={item.value} href={`/admin?range=${item.value}`} className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${range === item.value ? "bg-copper-solid text-white" : "text-ink/55 dark:text-white/50"}`}>
                   {item.label}
                 </Link>
               ))}
@@ -182,13 +182,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       <section id="dashboard-stats" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label={adminT(locale, "dashboard.salesToday")} value={formatPrice(Number(todaySales._sum.totalUsd ?? 0))} hint={adminT(locale, "common.demo")} icon={<TrendingUp className="h-4 w-4" />} />
-        <StatCard label={adminT(locale, "dashboard.salesWeek")} value={formatPrice(Number(weekSales._sum.totalUsd ?? 0))} icon={<TrendingUp className="h-4 w-4" />} tone="grape" />
-        <StatCard label={adminT(locale, "dashboard.salesMonth")} value={formatPrice(Number(monthSales._sum.totalUsd ?? 0))} icon={<Wallet className="h-4 w-4" />} tone="mint" />
-        <StatCard label={adminT(locale, "dashboard.newOrders")} value={String(newOrders)} hint={`${reviewPayments} ${adminT(locale, "dashboard.paymentReview").toLowerCase()}`} icon={<ShoppingBag className="h-4 w-4" />} tone="sun" />
-        <StatCard label={adminT(locale, "dashboard.newEvents")} value={String(newEvents)} hint={adminT(locale, "dashboard.pendingDeposits") + ": " + formatPrice(Number(pendingDeposits._sum.amountUsd ?? 0))} icon={<CalendarDays className="h-4 w-4" />} tone="candy" />
-        <StatCard label={adminT(locale, "dashboard.avgTicket")} value={formatPrice(Number(avgTicket._avg.totalUsd ?? 0))} icon={<CreditCard className="h-4 w-4" />} tone="grape" />
-        <StatCard label={adminT(locale, "dashboard.conversion")} value={`${conversion.toFixed(1)}%`} hint={locale === "es" ? "Pedidos pagados / total" : "Paid orders / total"} icon={<CheckCircle2 className="h-4 w-4" />} tone="mint" />
-        <StatCard label={adminT(locale, "dashboard.tasks")} value={String(tasks.length)} hint={locale === "es" ? "Asignadas a ti" : "Assigned to you"} icon={<Clock className="h-4 w-4" />} tone="sun" />
+        <StatCard label={adminT(locale, "dashboard.salesWeek")} value={formatPrice(Number(weekSales._sum.totalUsd ?? 0))} icon={<TrendingUp className="h-4 w-4" />} tone="copper-deep" />
+        <StatCard label={adminT(locale, "dashboard.salesMonth")} value={formatPrice(Number(monthSales._sum.totalUsd ?? 0))} icon={<Wallet className="h-4 w-4" />} tone="copper" />
+        <StatCard label={adminT(locale, "dashboard.newOrders")} value={String(newOrders)} hint={`${reviewPayments} ${adminT(locale, "dashboard.paymentReview").toLowerCase()}`} icon={<ShoppingBag className="h-4 w-4" />} tone="copper" />
+        <StatCard label={adminT(locale, "dashboard.newEvents")} value={String(newEvents)} hint={adminT(locale, "dashboard.pendingDeposits") + ": " + formatPrice(Number(pendingDeposits._sum.amountUsd ?? 0))} icon={<CalendarDays className="h-4 w-4" />} tone="copper" />
+        <StatCard label={adminT(locale, "dashboard.avgTicket")} value={formatPrice(Number(avgTicket._avg.totalUsd ?? 0))} icon={<CreditCard className="h-4 w-4" />} tone="copper-deep" />
+        <StatCard label={adminT(locale, "dashboard.conversion")} value={`${conversion.toFixed(1)}%`} hint={locale === "es" ? "Pedidos pagados / total" : "Paid orders / total"} icon={<CheckCircle2 className="h-4 w-4" />} tone="copper" />
+        <StatCard label={adminT(locale, "dashboard.tasks")} value={String(tasks.length)} hint={locale === "es" ? "Asignadas a ti" : "Assigned to you"} icon={<Clock className="h-4 w-4" />} tone="copper" />
       </section>
 
       <div className="mt-6 grid gap-5 xl:grid-cols-[1.35fr_0.65fr]">
@@ -197,14 +197,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <AdminCard>
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-xl">{adminT(locale, "dashboard.deliveries")}</h2>
-                <Link href="/admin/entregas" className="text-[11px] font-semibold text-candy">{adminT(locale, "common.viewAll")}</Link>
+                <Link href="/admin/entregas" className="text-[11px] font-semibold text-copper">{adminT(locale, "common.viewAll")}</Link>
               </div>
               <div className="mt-4 space-y-3">
-                {deliveriesToday.length === 0 ? <p className="text-sm text-muted dark:text-white/40">{adminT(locale, "common.noResults")}</p> : deliveriesToday.map((order) => (
-                  <Link key={order.id} href={`/admin/pedidos/${order.id}`} className="flex items-start justify-between gap-3 rounded-xl border border-ink/8 p-3 text-sm hover:border-candy/30 dark:border-white/10">
+                {deliveriesToday.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{adminT(locale, "common.noResults")}</p> : deliveriesToday.map((order) => (
+                  <Link key={order.id} href={`/admin/pedidos/${order.id}`} className="flex items-start justify-between gap-3 rounded-xl border border-ink/8 p-3 text-sm hover:border-copper/30 dark:border-white/10">
                     <div>
                       <p className="font-medium">{order.code} · {order.customer?.name ?? order.buyerName}</p>
-                      <p className="text-[11px] text-muted dark:text-white/40">{order.municipality?.name ?? "—"} · {order.slot?.name ?? "—"}</p>
+                      <p className="text-[11px] text-muted dark:text-white/55">{order.municipality?.name ?? "—"} · {order.slot?.name ?? "—"}</p>
                     </div>
                     <StatusBadge status={order.status} locale={locale} />
                   </Link>
@@ -215,14 +215,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <AdminCard>
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-xl">{adminT(locale, "dashboard.eventsToday")}</h2>
-                <Link href="/admin/eventos" className="text-[11px] font-semibold text-candy">{adminT(locale, "common.viewAll")}</Link>
+                <Link href="/admin/eventos" className="text-[11px] font-semibold text-copper">{adminT(locale, "common.viewAll")}</Link>
               </div>
               <div className="mt-4 space-y-3">
-                {eventsToday.length === 0 ? <p className="text-sm text-muted dark:text-white/40">{adminT(locale, "common.noResults")}</p> : eventsToday.map((event) => (
-                  <Link key={event.id} href="/admin/eventos" className="flex items-start justify-between gap-3 rounded-xl border border-ink/8 p-3 text-sm hover:border-candy/30 dark:border-white/10">
+                {eventsToday.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{adminT(locale, "common.noResults")}</p> : eventsToday.map((event) => (
+                  <Link key={event.id} href="/admin/eventos" className="flex items-start justify-between gap-3 rounded-xl border border-ink/8 p-3 text-sm hover:border-copper/30 dark:border-white/10">
                     <div>
                       <p className="font-medium">{event.request.contactName}</p>
-                      <p className="text-[11px] text-muted dark:text-white/40">{event.venue} · {event.startTime ?? "—"}</p>
+                      <p className="text-[11px] text-muted dark:text-white/55">{event.venue} · {event.startTime ?? "—"}</p>
                     </div>
                     <StatusBadge status={event.status.toUpperCase()} locale={locale} />
                   </Link>
@@ -238,9 +238,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 {daily.map((day) => (
                   <div key={dayKey(day.date)} className="flex flex-1 flex-col items-center gap-2">
                     <div className="flex w-full flex-1 items-end">
-                      <div className="w-full rounded-t-lg bg-gradient-to-t from-candy to-grape/70" style={{ height: `${Math.max(4, (day.total / maxDaily) * 100)}%` }} title={formatPrice(day.total)} />
+                      <div className="w-full rounded-t-lg bg-gradient-to-t from-copper to-copper/30" style={{ height: `${Math.max(4, (day.total / maxDaily) * 100)}%` }} title={formatPrice(day.total)} />
                     </div>
-                    <span className="text-[9px] text-muted dark:text-white/35">{dateLabel(day.date)}</span>
+                    <span className="text-[9px] text-muted dark:text-white/50">{dateLabel(day.date)}</span>
                   </div>
                 ))}
               </div>
@@ -249,16 +249,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <AdminCard>
               <h2 className="font-serif text-xl">{adminT(locale, "dashboard.topProducts")}</h2>
               <div className="mt-4 space-y-3">
-                {topProducts.length === 0 ? <p className="text-sm text-muted dark:text-white/40">{adminT(locale, "common.noResults")}</p> : topProducts.map((product, index) => (
+                {topProducts.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{adminT(locale, "common.noResults")}</p> : topProducts.map((product, index) => (
                   <div key={product.name} className="flex items-center gap-3">
-                    <span className="grid h-6 w-6 place-items-center rounded-full bg-candy/10 text-[10px] font-bold text-candy">{index + 1}</span>
+                    <span className="grid h-6 w-6 place-items-center rounded-full bg-copper/10 text-[10px] font-bold text-copper">{index + 1}</span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm">{product.name}</p>
                       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink/5 dark:bg-white/10">
-                        <div className="h-full rounded-full bg-gradient-to-r from-candy to-grape" style={{ width: `${(product.quantity / topProducts[0].quantity) * 100}%` }} />
+                        <div className="h-full rounded-full bg-copper-solid" style={{ width: `${(product.quantity / topProducts[0].quantity) * 100}%` }} />
                       </div>
                     </div>
-                    <span className="text-xs text-muted dark:text-white/45">{product.quantity}</span>
+                    <span className="text-xs text-muted dark:text-white/55">{product.quantity}</span>
                   </div>
                 ))}
               </div>
@@ -267,7 +267,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <AdminCard>
               <h2 className="font-serif text-xl">{locale === "es" ? "Ventas por categoría" : "Sales by category"}</h2>
               <div className="mt-4 space-y-3">
-                {categories.length === 0 ? <p className="text-sm text-muted dark:text-white/40">{adminT(locale, "common.noResults")}</p> : categories.map(([name, total]) => (
+                {categories.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{adminT(locale, "common.noResults")}</p> : categories.map(([name, total]) => (
                   <div key={name} className="flex items-center justify-between text-sm">
                     <span className="capitalize text-ink/70 dark:text-white/65">{name}</span>
                     <span className="font-medium">{formatPrice(total)}</span>
@@ -281,9 +281,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               <div className="mt-4 space-y-2.5">
                 {funnelOrder.map((status) => (
                   <div key={status} className="flex items-center gap-3">
-                    <span className="w-28 text-[10px] uppercase tracking-wide text-muted dark:text-white/40">{status.replaceAll("_", " ")}</span>
+                    <span className="w-28 text-[10px] uppercase tracking-wide text-muted dark:text-white/55">{status.replaceAll("_", " ")}</span>
                     <div className="h-2 flex-1 overflow-hidden rounded-full bg-ink/5 dark:bg-white/10">
-                      <div className="h-full rounded-full bg-gradient-to-r from-mint to-sky-400" style={{ width: `${((funnel.get(status) ?? 0) / maxFunnel) * 100}%` }} />
+                      <div className="h-full rounded-full bg-copper" style={{ width: `${((funnel.get(status) ?? 0) / maxFunnel) * 100}%` }} />
                     </div>
                     <span className="w-6 text-right text-xs">{funnel.get(status) ?? 0}</span>
                   </div>
@@ -298,9 +298,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {calendar.map((day) => (
                   <div key={dayKey(day.date)} className="rounded-xl border border-ink/8 p-3 dark:border-white/10">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-candy">{dateLabel(day.date)}</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-copper">{dateLabel(day.date)}</p>
                     {day.orders.length === 0 && day.events.length === 0 ? (
-                      <p className="mt-2 text-[11px] text-muted dark:text-white/30">—</p>
+                      <p className="mt-2 text-[11px] text-muted dark:text-white/50">—</p>
                     ) : (
                       <div className="mt-2 space-y-1 text-[11px]">
                         {day.orders.map((order) => <p key={order.id} className="truncate text-ink/65 dark:text-white/55">📦 {order.code} · {order.customer?.name ?? order.buyerName}</p>)}
@@ -319,13 +319,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <AdminCard>
               <h2 className="font-serif text-xl">{adminT(locale, "dashboard.alerts")}</h2>
               <div className="mt-4 space-y-2">
-                {alerts.length === 0 ? <p className="text-sm text-muted dark:text-white/40">{adminT(locale, "dashboard.noAlerts")}</p> : alerts.map((alert) => {
+                {alerts.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{adminT(locale, "dashboard.noAlerts")}</p> : alerts.map((alert) => {
                   const Icon = alert.icon;
                   return (
-                    <Link key={alert.text} href={alert.href} className="flex items-center gap-3 rounded-xl border border-ink/8 px-3 py-2.5 text-sm hover:border-candy/30 dark:border-white/10">
+                    <Link key={alert.text} href={alert.href} className="flex items-center gap-3 rounded-xl border border-ink/8 px-3 py-2.5 text-sm hover:border-copper/30 dark:border-white/10">
                       <Icon className={`h-4 w-4 ${alert.tone}`} />
                       <span className="flex-1 text-ink/70 dark:text-white/65">{alert.text}</span>
-                      <ArrowRight className="h-3.5 w-3.5 text-muted dark:text-white/30" />
+                      <ArrowRight className="h-3.5 w-3.5 text-muted dark:text-white/50" />
                     </Link>
                   );
                 })}
@@ -337,13 +337,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <AdminCard>
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-xl">{adminT(locale, "dashboard.tasks")}</h2>
-                <Link href="/admin/tareas" className="text-[11px] font-semibold text-candy">{adminT(locale, "common.viewAll")}</Link>
+                <Link href="/admin/tareas" className="text-[11px] font-semibold text-copper">{adminT(locale, "common.viewAll")}</Link>
               </div>
               <div className="mt-4 space-y-2">
-                {tasks.length === 0 ? <p className="text-sm text-muted dark:text-white/40">{adminT(locale, "common.noResults")}</p> : tasks.map((task) => (
+                {tasks.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{adminT(locale, "common.noResults")}</p> : tasks.map((task) => (
                   <div key={task.id} className="rounded-xl border border-ink/8 p-3 dark:border-white/10">
                     <p className="text-sm font-medium">{task.title}</p>
-                    <p className="mt-1 text-[11px] text-muted dark:text-white/40">{task.dueAt ? dateLabel(task.dueAt) : "—"} · {task.priority}</p>
+                    <p className="mt-1 text-[11px] text-muted dark:text-white/55">{task.dueAt ? dateLabel(task.dueAt) : "—"} · {task.priority}</p>
                   </div>
                 ))}
               </div>
@@ -361,8 +361,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               ].map(([href, label, Icon]) => {
                 const IconComponent = Icon as typeof Plus;
                 return (
-                  <Link key={String(href)} href={String(href)} className="flex items-center gap-3 rounded-xl border border-ink/8 px-3 py-2.5 text-sm hover:border-candy/30 dark:border-white/10">
-                    <IconComponent className="h-4 w-4 text-candy" /> {String(label)}
+                  <Link key={String(href)} href={String(href)} className="flex items-center gap-3 rounded-xl border border-ink/8 px-3 py-2.5 text-sm hover:border-copper/30 dark:border-white/10">
+                    <IconComponent className="h-4 w-4 text-copper" /> {String(label)}
                   </Link>
                 );
               })}
@@ -372,26 +372,26 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <AdminCard>
             <div className="flex items-center justify-between">
               <h2 className="font-serif text-xl">{locale === "es" ? "Últimos pedidos" : "Latest orders"}</h2>
-              <Link href="/admin/pedidos" className="text-[11px] font-semibold text-candy">{adminT(locale, "common.viewAll")}</Link>
+              <Link href="/admin/pedidos" className="text-[11px] font-semibold text-copper">{adminT(locale, "common.viewAll")}</Link>
             </div>
             <div className="mt-4 space-y-2">
               {recentOrders.length === 0 ? <EmptyState title={adminT(locale, "common.noResults")} /> : recentOrders.map((order) => (
-                <Link key={order.id} href={`/admin/pedidos/${order.id}`} className="flex items-center justify-between gap-2 rounded-xl border border-ink/8 px-3 py-2.5 text-sm hover:border-candy/30 dark:border-white/10">
+                <Link key={order.id} href={`/admin/pedidos/${order.id}`} className="flex items-center justify-between gap-2 rounded-xl border border-ink/8 px-3 py-2.5 text-sm hover:border-copper/30 dark:border-white/10">
                   <div className="min-w-0">
                     <p className="truncate font-medium">{order.code}</p>
-                    <p className="truncate text-[11px] text-muted dark:text-white/40">{order.customer?.name ?? order.buyerName}</p>
+                    <p className="truncate text-[11px] text-muted dark:text-white/55">{order.customer?.name ?? order.buyerName}</p>
                   </div>
-                  <span className="text-xs font-semibold text-candy">{formatPrice(Number(order.totalUsd))}</span>
+                  <span className="text-xs font-semibold text-copper">{formatPrice(Number(order.totalUsd))}</span>
                 </Link>
               ))}
             </div>
           </AdminCard>
 
-          <AdminCard className="bg-gradient-to-br from-candy/10 to-grape/10">
-            <MessageCircle className="h-5 w-5 text-candy" />
+          <AdminCard className="bg-copper/8">
+            <MessageCircle className="h-5 w-5 text-copper" />
             <p className="mt-3 font-serif text-xl">{locale === "es" ? "¿Necesitas ayuda?" : "Need help?"}</p>
             <p className="mt-1 text-xs leading-5 text-muted dark:text-white/50">{locale === "es" ? "El manual del panel y las guías cortas están en Ayuda." : "The panel manual and short guides are in Help."}</p>
-            <Link href="/admin/ayuda" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-candy">{adminT(locale, "common.help")} <ArrowRight className="h-3 w-3" /></Link>
+            <Link href="/admin/ayuda" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-copper">{adminT(locale, "common.help")} <ArrowRight className="h-3 w-3" /></Link>
           </AdminCard>
         </aside>
       </div>

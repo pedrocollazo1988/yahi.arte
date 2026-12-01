@@ -29,12 +29,12 @@ export default async function PolicyPage({ params }: { params: Params }) {
     <Container className="py-12">
       <div className="mx-auto max-w-3xl">
         <nav aria-label="Breadcrumb" className="text-xs text-muted dark:text-white/50">
-          <LocalLink href="/" className="hover:text-candy">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span>
-          <LocalLink href="/politicas" className="hover:text-candy"> {tr(ui.policies.title, locale)}</LocalLink>
+          <LocalLink href="/" className="hover:text-copper">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span>
+          <LocalLink href="/politicas" className="hover:text-copper"> {tr(ui.policies.title, locale)}</LocalLink>
         </nav>
         <h1 className="mt-3 font-serif text-3xl text-ink dark:text-white">{pick(policy.title, locale)}</h1>
-        <p className="mt-1 text-xs text-muted dark:text-white/40">{tr(ui.policies.updated, locale)}: {policy.updated}</p>
-        <p className="mt-4 rounded-xl bg-champagne/10 px-4 py-3 text-xs text-candy">{tr(ui.policies.draft, locale)}</p>
+        <p className="mt-1 text-xs text-muted dark:text-white/55">{tr(ui.policies.updated, locale)}: {policy.updated}</p>
+        <p className="mt-4 rounded-xl bg-copper/10 px-4 py-3 text-xs text-copper">{tr(ui.policies.draft, locale)}</p>
         <div className="mt-8 space-y-6">
           {policy.sections.map((s) => (
             <section key={pick(s.h, "es")}>

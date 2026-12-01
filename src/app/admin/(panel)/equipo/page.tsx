@@ -22,13 +22,13 @@ export default async function TeamPage() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <StatCard label={adminT(locale, "team.users")} value={String(users.length)} icon={<UserCheck className="h-4 w-4" />} />
-        <StatCard label={adminT(locale, "team.status")} value={String(active)} hint={locale === "es" ? "Cuentas activas" : "Active accounts"} icon={<ShieldCheck className="h-4 w-4" />} tone="mint" />
-        <StatCard label="2FA" value={`${withTwoFactor}/${users.length}`} hint={locale === "es" ? "Con verificación en dos pasos" : "With two-step verification"} icon={<UserX className="h-4 w-4" />} tone="sun" />
+        <StatCard label={adminT(locale, "team.status")} value={String(active)} hint={locale === "es" ? "Cuentas activas" : "Active accounts"} icon={<ShieldCheck className="h-4 w-4" />} tone="copper" />
+        <StatCard label="2FA" value={`${withTwoFactor}/${users.length}`} hint={locale === "es" ? "Con verificación en dos pasos" : "With two-step verification"} icon={<UserX className="h-4 w-4" />} tone="copper" />
       </div>
 
       <div className="mt-5">
         <AdminTable>
-          <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/40">
+          <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
             <tr>
               <th className="px-4 py-3">{adminT(locale, "team.users")}</th>
               <th className="px-4 py-3">{adminT(locale, "team.role")}</th>
@@ -43,7 +43,7 @@ export default async function TeamPage() {
               <tr key={user.id} className="hover:bg-ivory/60 dark:hover:bg-white/5">
                 <td className="px-4 py-3">
                   <p className="font-medium">{user.name}</p>
-                  <p className="text-[11px] text-muted dark:text-white/40">{user.email}</p>
+                  <p className="text-[11px] text-muted dark:text-white/55">{user.email}</p>
                 </td>
                 <td className="px-4 py-3"><Badge tone={user.role.key === "OWNER" ? "info" : "neutral"}>{locale === "es" ? user.role.nameEs : user.role.nameEn}</Badge></td>
                 <td className="px-4 py-3"><Badge tone={user.status === "ACTIVE" ? "success" : "danger"}>{user.status}</Badge></td>
@@ -63,7 +63,7 @@ export default async function TeamPage() {
               <h3 className="font-serif text-lg">{locale === "es" ? role.nameEs : role.nameEn}</h3>
               <Badge>{role.key}</Badge>
             </div>
-            <p className="mt-2 text-xs text-muted dark:text-white/45">{role._count.users} usuarios · {role._count.permissions} permisos</p>
+            <p className="mt-2 text-xs text-muted dark:text-white/55">{role._count.users} usuarios · {role._count.permissions} permisos</p>
           </AdminCard>
         ))}
       </div>

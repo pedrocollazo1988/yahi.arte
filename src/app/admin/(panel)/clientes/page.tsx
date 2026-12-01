@@ -61,7 +61,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
       {customers.length === 0 ? <EmptyState title={adminT(locale, "common.noResults")} /> : (
         <>
           <AdminTable>
-            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/40">
+            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
               <tr>
                 <th className="px-4 py-3">{adminT(locale, "customers.name")}</th>
                 <th className="px-4 py-3">{adminT(locale, "customers.phone")}</th>
@@ -76,9 +76,9 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                 <tr key={customer.id} className="hover:bg-ivory/60 dark:hover:bg-white/5">
                   <td className="px-4 py-3">
                     <p className="font-medium">{customer.name} {customer.isDemo && <span className="ml-1 rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">demo</span>}</p>
-                    <p className="text-[11px] text-muted dark:text-white/40">{customer.email ?? "—"}</p>
+                    <p className="text-[11px] text-muted dark:text-white/55">{customer.email ?? "—"}</p>
                   </td>
-                  <td className="px-4 py-3"><Link href={`/admin/pedidos?q=${encodeURIComponent(customer.phone)}`} className="text-candy hover:underline">{customer.phone}</Link></td>
+                  <td className="px-4 py-3"><Link href={`/admin/pedidos?q=${encodeURIComponent(customer.phone)}`} className="text-copper hover:underline">{customer.phone}</Link></td>
                   <td className="px-4 py-3 text-xs">{customer._count.orders} · {customer._count.eventRequests} eventos</td>
                   <td className="px-4 py-3 font-semibold">{formatPrice(Number(customer.totalSpentUsd))}</td>
                   <td className="px-4 py-3 text-xs text-ink/65 dark:text-white/55">{date(customer.lastOrderAt)}</td>
