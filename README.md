@@ -40,10 +40,10 @@ Copia `.env.example` a `.env.local` y ajusta:
 | `NEXT_PUBLIC_EMAIL` | Correo de contacto. |
 | `NEXT_PUBLIC_INSTAGRAM` / `NEXT_PUBLIC_FACEBOOK` | Redes sociales. |
 | `NEXT_PUBLIC_CUP_RATE` | Tasa USD → CUP mostrada al cliente. |
-| `DATABASE_URL` | Base de datos. SQLite en local; Postgres (Neon/Supabase) en Vercel. |
+| `DATABASE_URL` | Postgres en local y producción. En Vercel se usa Supabase o Neon. |
 | `AUTH_SECRET` | Secreto de sesiones y tokens. Genera uno con `openssl rand -base64 32`. |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Cuenta propietaria creada por `npm run db:seed`. |
-| `SEED_DEMO` | `true` crea los usuarios y datos de demostración. |
+| `SEED_DEMO` | `true` crea usuarios y datos de demostración. Se ignora con `NODE_ENV=production`. |
 | `RESEND_API_KEY` / `EMAIL_FROM` | Correo transaccional del panel. |
 | `BREVO_API_KEY` | Opcional: email marketing. |
 | `BLOB_READ_WRITE_TOKEN` | Opcional: subida de imágenes a Vercel Blob. |
@@ -103,10 +103,10 @@ Ruta: `/admin`. Es independiente del sitio público, tiene `noindex` y no compar
 
 ```bash
 npm run db:seed
-# admin@yahi-arte.com / YahiAdmin2026!  (cámbialos con ADMIN_EMAIL y ADMIN_PASSWORD)
+# Define ADMIN_EMAIL y ADMIN_PASSWORD antes de ejecutar el seed.
 ```
 
-Con `SEED_DEMO=true` se crean además usuarios de demostración (`Demo2026!`) para cada rol.
+Con `SEED_DEMO=true` se crean usuarios de demostración (`Demo2026!`) solo fuera de producción.
 
 **Incluye**
 

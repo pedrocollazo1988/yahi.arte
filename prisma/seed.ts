@@ -193,7 +193,9 @@ async function seedUsers(roles: Map<string, string>) {
     }
   });
 
-  if (process.env.SEED_DEMO !== "true") return { owner, demoUsers: [] as { email: string; role: string }[] };
+  if (process.env.SEED_DEMO !== "true" || process.env.NODE_ENV === "production") {
+    return { owner, demoUsers: [] as { email: string; role: string }[] };
+  }
 
   const demo = [
     ["administrador@yahi-arte.com", "Administración", "ADMIN"],
@@ -459,6 +461,7 @@ async function seedCatalog() {
 }
 
 async function seedDemoData(ownerId: string) {
+  if (process.env.NODE_ENV === "production") return;
   const paymentMethod = await prisma.paymentMethod.findUnique({ where: { key: "transfermovil" } });
   const slot = await prisma.deliverySlot.findFirst({ where: { name: "Tarde" } });
   const havana = await prisma.province.findUnique({ where: { slug: "la-habana" }, include: { municipalities: true } });
@@ -647,7 +650,7 @@ async function main() {
   console.log("Sembrando ajustes, pagos, zonas y catálogo…");
   await seedSettings();
   await seedCatalog();
-  if (process.env.SEED_DEMO === "true") {
+  if (process.env.SEED_DEMO === "true" && process.env.NODE_ENV !== "production") {
     console.log("Sembrando datos de demostración…");
     await seedDemoData(owner.id);
   }
