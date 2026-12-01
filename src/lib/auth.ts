@@ -94,14 +94,15 @@ export const getAuth = cache(async (): Promise<AuthContext | null> => {
   });
 
   const now = Date.now();
+  // getAuth runs while rendering Server Components, where cookies are read-only.
+  // Clearing the cookie here throws and turns every admin route into a 500, so an
+  // invalid session is just ignored; the stale cookie is overwritten on next login.
   if (!record || record.revokedAt || record.expiresAt.getTime() <= now || record.user.status !== "ACTIVE") {
-    await clearCookie(SESSION_COOKIE);
     return null;
   }
 
   if (record.lastSeenAt.getTime() < now - IDLE_MS) {
     await prisma.session.update({ where: { id: record.id }, data: { revokedAt: new Date() } }).catch(() => undefined);
-    await clearCookie(SESSION_COOKIE);
     return null;
   }
 
