@@ -55,7 +55,7 @@ export function Header() {
           </button>
 
           <LocalLink href="/" className="shrink-0" aria-label={`Yahi@rte ${tr(ui.nav.home, locale)}`}>
-            <Logo />
+            <Logo size="lg" />
           </LocalLink>
 
           <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Main">
@@ -108,7 +108,7 @@ export function Header() {
           <div className="absolute inset-0 bg-ink/50 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <div className="absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col overflow-y-auto bg-ivory p-5 shadow-soft dark:bg-[#141414]">
             <div className="flex items-center justify-between">
-              <Logo />
+              <Logo size="md" />
               <button type="button" onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-copper/10 dark:text-white dark:hover:bg-white/10" aria-label={tr(ui.common.close, locale)}>
                 <X className="h-5 w-5" />
               </button>

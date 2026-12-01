@@ -24,7 +24,7 @@ export function AuthShell({
         <div className="absolute -left-24 top-20 h-72 w-72 rounded-full bg-copper/30 blur-3xl" />
         <div className="absolute -right-20 bottom-10 h-80 w-80 rounded-full bg-copper/20 blur-3xl" />
         <div className="relative">
-          <Logo onDark />
+          <Logo size="lg" onDark />
           <p className="mt-10 max-w-md font-serif text-4xl leading-tight">
             {locale === "es" ? "Todo tu negocio, en un solo lugar." : "Your whole business, in one place."}
           </p>

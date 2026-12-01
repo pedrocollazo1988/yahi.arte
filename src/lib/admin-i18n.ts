@@ -68,6 +68,7 @@ const dictionary: Record<string, Entry> = {
   "common.notifications": { es: "Notificaciones", en: "Notifications" },
   "common.tasks": { es: "Tareas", en: "Tasks" },
   "common.help": { es: "Ayuda", en: "Help" },
+  "common.backToStore": { es: "Volver a la tienda", en: "Back to store" },
   "common.quickCreate": { es: "Crear rápido", en: "Quick create" },
   "common.viewAll": { es: "Ver todo", en: "View all" },
   "common.today": { es: "Hoy", en: "Today" },
