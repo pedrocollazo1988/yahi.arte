@@ -7,6 +7,7 @@ import { formatPrice } from "@/lib/utils";
 import { AdminCard, AdminPageHeader, EmptyState, StatCard, StatusBadge } from "@/components/admin/ui";
 import { buttonClass, buttonGhostClass, Checkbox, Field, Input, Notice, Select, Textarea } from "@/components/admin/forms";
 import { deleteCouponAction, moderateReviewAction, saveCampaignAction, saveCouponAction, saveSegmentAction, saveSubscriberAction, toggleCouponAction, updateCampaignStatusAction } from "@/app/admin/fase2-actions";
+import { deleteCampaignAction, deleteReviewAction, deleteSegmentAction, deleteSubscriberAction, updateCampaignAction, updateSegmentAction, updateSubscriberAction } from "@/app/admin/gestion-actions";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const monthLater = () => new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
@@ -80,6 +81,22 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
                     </div>
                   </div>
                   <p className="mt-1 text-[11px] text-muted dark:text-white/50">{coupon.type === "percentage" ? `${Number(coupon.value)}%` : coupon.type === "shipping" ? (es ? "Envío gratis" : "Free shipping") : formatPrice(Number(coupon.value))} · {dateLabel(coupon.validFrom)} → {dateLabel(coupon.validTo)} · {coupon._count.redemptions} {es ? "usos" : "uses"}{coupon.minPurchaseUsd ? ` · min. ${formatPrice(Number(coupon.minPurchaseUsd))}` : ""}</p>
+                  <details className="mt-2">
+                    <summary className="cursor-pointer text-[10px] font-semibold text-copper">{es ? "Editar cupón" : "Edit coupon"}</summary>
+                    <form action={saveCouponAction} className="mt-2 grid gap-2 sm:grid-cols-2">
+                      <input type="hidden" name="id" value={coupon.id} />
+                      <Field label={es ? "Código" : "Code"}><Input name="code" defaultValue={coupon.code} required /></Field>
+                      <Field label={es ? "Tipo" : "Type"}><Select name="type" defaultValue={coupon.type}><option value="percentage">percentage</option><option value="fixed">fixed</option><option value="shipping">shipping</option></Select></Field>
+                      <Field label={es ? "Valor" : "Value"}><Input name="value" type="number" min="0" step="0.01" defaultValue={Number(coupon.value)} required /></Field>
+                      <Field label={es ? "Compra mínima" : "Min purchase"}><Input name="minPurchase" type="number" min="0" step="0.01" defaultValue={coupon.minPurchaseUsd ? Number(coupon.minPurchaseUsd) : ""} /></Field>
+                      <Field label={es ? "Desde" : "From"}><Input type="date" name="validFrom" defaultValue={coupon.validFrom.toISOString().slice(0, 10)} required /></Field>
+                      <Field label={es ? "Hasta" : "Until"}><Input type="date" name="validTo" defaultValue={coupon.validTo.toISOString().slice(0, 10)} required /></Field>
+                      <Field label={es ? "Usos máximos" : "Max uses"}><Input name="maxUses" type="number" min="0" defaultValue={coupon.maxUses ?? ""} /></Field>
+                      <Field label={es ? "Usos por cliente" : "Uses per customer"}><Input name="maxUsesPerCustomer" type="number" min="0" defaultValue={coupon.maxUsesPerCustomer ?? ""} /></Field>
+                      <div className="flex flex-wrap gap-3 sm:col-span-2"><Checkbox name="firstPurchaseOnly" label={es ? "Solo primera compra" : "First purchase only"} defaultChecked={coupon.firstPurchaseOnly} /><Checkbox name="stackable" label={es ? "Acumulable" : "Stackable"} defaultChecked={coupon.stackable} /><Checkbox name="active" label={es ? "Activo" : "Active"} defaultChecked={coupon.active} /></div>
+                      <div className="sm:col-span-2"><button type="submit" className={buttonGhostClass}>{es ? "Guardar" : "Save"}</button></div>
+                    </form>
+                  </details>
                 </div>
               ))}
             </div>
@@ -99,10 +116,24 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
               {campaigns.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{es ? "Sin campañas." : "No campaigns."}</p> : campaigns.map((campaign) => (
                 <div key={campaign.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <div><p className="text-sm font-semibold">{campaign.name}</p><p className="text-[11px] text-muted dark:text-white/50">{campaign.subject} · {campaign.segment?.name ?? (es ? "Todos" : "All")} · {dateLabel(campaign.scheduledAt)}</p></div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={campaign.status === "sent" ? "DELIVERED" : campaign.status === "scheduled" ? "PENDING" : "DRAFT"} locale={locale} />
                     <form action={updateCampaignStatusAction} className="flex items-center gap-1"><input type="hidden" name="id" value={campaign.id} /><Select name="status" defaultValue={campaign.status} className="h-8 w-28 text-[10px]"><option value="draft">draft</option><option value="scheduled">scheduled</option><option value="sent">sent</option><option value="paused">paused</option></Select><button type="submit" className="text-[10px] font-semibold text-copper">{es ? "Cambiar" : "Set"}</button></form>
+                    <form action={deleteCampaignAction}><input type="hidden" name="id" value={campaign.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form>
                   </div>
+                  <details className="mt-2 w-full">
+                    <summary className="cursor-pointer text-[10px] font-semibold text-copper">{es ? "Editar campaña" : "Edit campaign"}</summary>
+                    <form action={updateCampaignAction} className="mt-2 grid gap-2 sm:grid-cols-2">
+                      <input type="hidden" name="id" value={campaign.id} />
+                      <Field label={es ? "Nombre" : "Name"}><Input name="name" defaultValue={campaign.name} required /></Field>
+                      <Field label={es ? "Asunto" : "Subject"}><Input name="subject" defaultValue={campaign.subject} required /></Field>
+                      <Field label={es ? "Segmento" : "Segment"}><Select name="segmentId" defaultValue={campaign.segmentId ?? ""}><option value="">{es ? "Todos" : "All"}</option>{segments.map((segment) => <option key={segment.id} value={segment.id}>{segment.name}</option>)}</Select></Field>
+                      <Field label={es ? "Programada" : "Scheduled"}><Input type="date" name="scheduledAt" defaultValue={campaign.scheduledAt ? campaign.scheduledAt.toISOString().slice(0, 10) : ""} /></Field>
+                      <Field label={es ? "Vista previa" : "Preview"} className="sm:col-span-2"><Input name="preview" defaultValue={campaign.preview ?? ""} /></Field>
+                      <Field label={es ? "Estado" : "Status"}><Select name="status" defaultValue={campaign.status}><option value="draft">draft</option><option value="scheduled">scheduled</option><option value="sent">sent</option><option value="paused">paused</option></Select></Field>
+                      <div className="sm:col-span-2"><button type="submit" className={buttonGhostClass}>{es ? "Guardar" : "Save"}</button></div>
+                    </form>
+                  </details>
                 </div>
               ))}
             </div>
@@ -122,6 +153,7 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
                         <form action={moderateReviewAction}><input type="hidden" name="id" value={review.id} /><input type="hidden" name="status" value="rejected" /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Rechazar" : "Reject"}</button></form>
                       </div>
                     )}
+                    <form action={deleteReviewAction} className="mt-2"><input type="hidden" name="id" value={review.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Eliminar reseña" : "Delete review"}</button></form>
                   </div>
                 ))}
               </div>
@@ -138,7 +170,7 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
               <button type="submit" className={buttonGhostClass}><Plus className="h-3.5 w-3.5" /> {es ? "Crear segmento" : "Create segment"}</button>
             </form>
             <div className="mt-4 divide-y divide-ink/5 text-sm dark:divide-white/5">
-              {segments.map((segment) => <div key={segment.id} className="flex items-center justify-between py-2"><span>{segment.name}</span><span className="text-[10px] text-muted">{segment._count.campaigns} {es ? "campañas" : "campaigns"}</span></div>)}
+              {segments.map((segment) => <div key={segment.id} className="py-2"><div className="flex items-center justify-between gap-2"><span>{segment.name}</span><span className="text-[10px] text-muted">{segment._count.campaigns} {es ? "campañas" : "campaigns"}</span></div><details className="mt-1"><summary className="cursor-pointer text-[10px] font-semibold text-copper">{es ? "Editar" : "Edit"}</summary><form action={updateSegmentAction} className="mt-2 space-y-2"><input type="hidden" name="id" value={segment.id} /><Field label={es ? "Nombre" : "Name"}><Input name="name" defaultValue={segment.name} required /></Field><Field label={es ? "Regla" : "Rule"}><Input name="rules" defaultValue={typeof segment.rules === "object" && segment.rules && "note" in segment.rules ? String((segment.rules as { note?: string }).note ?? "") : ""} /></Field><button type="submit" className={buttonGhostClass}>{es ? "Guardar" : "Save"}</button></form><form action={deleteSegmentAction} className="mt-1"><input type="hidden" name="id" value={segment.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Eliminar segmento" : "Delete segment"}</button></form></details></div>)}
             </div>
           </AdminCard>
 
@@ -150,7 +182,7 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
               <button type="submit" className={buttonGhostClass}><Plus className="h-3.5 w-3.5" /> {es ? "Añadir" : "Add"}</button>
             </form>
             <div className="mt-4 max-h-56 space-y-1 overflow-y-auto text-xs">
-              {subscribers.length === 0 ? <p className="text-muted">{es ? "Sin suscriptores." : "No subscribers."}</p> : subscribers.map((subscriber) => <div key={subscriber.id} className="flex justify-between gap-2 py-1"><span className="truncate">{subscriber.email}</span><span className="text-[10px] text-muted">{subscriber.status}</span></div>)}
+              {subscribers.length === 0 ? <p className="text-muted">{es ? "Sin suscriptores." : "No subscribers."}</p> : subscribers.map((subscriber) => <div key={subscriber.id} className="py-1"><div className="flex justify-between gap-2"><span className="truncate">{subscriber.email}</span><span className="text-[10px] text-muted">{subscriber.status}</span></div><details><summary className="cursor-pointer text-[10px] font-semibold text-copper">{es ? "Editar" : "Edit"}</summary><form action={updateSubscriberAction} className="mt-2 space-y-2"><input type="hidden" name="id" value={subscriber.id} /><Field label="Email"><Input name="email" type="email" defaultValue={subscriber.email} required /></Field><Field label={es ? "Nombre" : "Name"}><Input name="name" defaultValue={subscriber.name ?? ""} /></Field><Field label={es ? "Estado" : "Status"}><Select name="status" defaultValue={subscriber.status}><option value="active">active</option><option value="unsubscribed">unsubscribed</option><option value="bounced">bounced</option></Select></Field><button type="submit" className={buttonGhostClass}>{es ? "Guardar" : "Save"}</button></form><form action={deleteSubscriberAction} className="mt-1"><input type="hidden" name="id" value={subscriber.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Eliminar" : "Delete"}</button></form></details></div>)}
             </div>
           </AdminCard>
 

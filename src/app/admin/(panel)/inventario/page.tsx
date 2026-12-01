@@ -7,6 +7,7 @@ import { formatPrice } from "@/lib/utils";
 import { AdminCard, AdminPageHeader, AdminTable, EmptyState, StatCard, StatusBadge } from "@/components/admin/ui";
 import { buttonClass, buttonGhostClass, Field, Input, Notice, Select, Textarea } from "@/components/admin/forms";
 import { adjustStockAction, createStockCountAction } from "@/app/admin/fase2-actions";
+import { deleteStockCountAction } from "@/app/admin/gestion-actions";
 
 export default async function InventoryPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string; q?: string }> }) {
   await requirePermission("inventory.view");
@@ -121,7 +122,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
             <h2 className="font-serif text-xl">{es ? "Conteos recientes" : "Recent counts"}</h2>
             {counts.length === 0 ? <p className="mt-3 text-xs text-muted">{es ? "Sin conteos." : "No counts."}</p> : (
               <div className="mt-3 space-y-2 text-xs">
-                {counts.map((count) => <div key={count.id} className="rounded-xl bg-ivory px-3 py-2 dark:bg-white/5"><p className="font-semibold">{dateLabel(count.date)} · {count.user?.name ?? "—"}</p><p className="text-[10px] text-muted dark:text-white/50">{count.items.map((item) => `${productNames.get(item.productId) ?? item.productId}: ${item.counted} (${item.difference >= 0 ? "+" : ""}${item.difference})`).join(" · ")}</p></div>)}
+                {counts.map((count) => <div key={count.id} className="rounded-xl bg-ivory px-3 py-2 dark:bg-white/5"><div className="flex items-start justify-between gap-2"><p className="font-semibold">{dateLabel(count.date)} · {count.user?.name ?? "—"}</p><form action={deleteStockCountAction}><input type="hidden" name="id" value={count.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form></div><p className="text-[10px] text-muted dark:text-white/50">{count.items.map((item) => `${productNames.get(item.productId) ?? item.productId}: ${item.counted} (${item.difference >= 0 ? "+" : ""}${item.difference})`).join(" · ")}</p></div>)}
               </div>
             )}
           </AdminCard>

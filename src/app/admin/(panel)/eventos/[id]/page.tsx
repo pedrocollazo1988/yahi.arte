@@ -8,7 +8,9 @@ import { adminT } from "@/lib/admin-i18n";
 import { formatPrice } from "@/lib/utils";
 import { hasPermission } from "@/lib/permissions";
 import { AdminCard, AdminPageHeader, StatusBadge } from "@/components/admin/ui";
+import { buttonClass, buttonGhostClass, Field, Input, Select, Textarea } from "@/components/admin/forms";
 import { updateEventStatusAction } from "@/app/admin/actions";
+import { deleteEventRequestAction, saveEventRequestAction } from "@/app/admin/gestion-actions";
 
 export default async function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const auth = await requirePermission("events.view");
@@ -24,7 +26,9 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
     }
   });
   if (!request) notFound();
+  const municipalities = await prisma.municipality.findMany({ include: { province: true }, orderBy: [{ province: { code: "asc" } }, { name: "asc" }] });
   const canEdit = hasPermission(auth, "events.edit");
+  const canDelete = hasPermission(auth, "events.delete");
   const date = (value: Date) => new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en", { dateStyle: "long" }).format(value);
   const event = request.events[0];
   const statuses = ["NEW", "CONTACTED", "QUOTE_SENT", "DEPOSIT_RECEIVED", "CONFIRMED", "COMPLETED", "LOST"];
@@ -95,6 +99,32 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
         <aside className="space-y-5">
           {canEdit && (
             <AdminCard>
+              <details>
+                <summary className="cursor-pointer font-serif text-xl">{locale === "es" ? "Editar solicitud" : "Edit request"}</summary>
+                <form action={saveEventRequestAction} className="mt-4 space-y-2">
+                  <input type="hidden" name="id" value={request.id} />
+                  <Field label={adminT(locale, "events.contact")}><Input name="contactName" defaultValue={request.contactName} required /></Field>
+                  <Field label="Email"><Input name="email" type="email" defaultValue={request.email} required /></Field>
+                  <Field label="Teléfono"><Input name="phone" defaultValue={request.phone} required /></Field>
+                  <Field label={adminT(locale, "events.type")}><Input name="eventType" defaultValue={request.eventType} required /></Field>
+                  <Field label={adminT(locale, "events.date")}><Input type="date" name="eventDate" defaultValue={request.eventDate.toISOString().slice(0, 10)} required /></Field>
+                  <Field label={locale === "es" ? "Hora" : "Time"}><Input name="startTime" defaultValue={request.startTime ?? ""} /></Field>
+                  <Field label={adminT(locale, "events.guests")}><Input name="guests" type="number" min="0" defaultValue={request.guests} /></Field>
+                  <Field label={adminT(locale, "events.budget")}><Input name="budget" type="number" min="0" step="0.01" defaultValue={request.budgetUsd ? Number(request.budgetUsd) : ""} /></Field>
+                  <Field label={adminT(locale, "events.place")}><Input name="place" defaultValue={request.place} required /></Field>
+                  <Field label={locale === "es" ? "Municipio" : "Municipality"}><Select name="municipalityId" defaultValue={request.municipalityId ?? ""}><option value="">—</option>{municipalities.map((municipality) => <option key={municipality.id} value={municipality.id}>{municipality.province.name} · {municipality.name}</option>)}</Select></Field>
+                  <Field label={locale === "es" ? "Estilo" : "Style"}><Input name="style" defaultValue={request.style ?? ""} /></Field>
+                  <Field label={locale === "es" ? "Colores" : "Colors"}><Input name="colors" defaultValue={request.colors ?? ""} /></Field>
+                  <Field label={adminT(locale, "common.status")}><Select name="status" defaultValue={request.status}>{statuses.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}</Select></Field>
+                  <Field label={locale === "es" ? "Prioridad" : "Priority"}><Select name="priority" defaultValue={request.priority}><option value="low">low</option><option value="medium">medium</option><option value="high">high</option></Select></Field>
+                  <Field label={locale === "es" ? "Notas" : "Notes"}><Textarea name="notes" defaultValue={request.notes ?? ""} className="min-h-16" /></Field>
+                  <button type="submit" className={buttonClass}>{adminT(locale, "common.save")}</button>
+                </form>
+              </details>
+            </AdminCard>
+          )}
+          {canEdit && (
+            <AdminCard>
               <h2 className="font-serif text-xl">Cambiar estado</h2>
               <form action={updateEventStatusAction} className="mt-4 space-y-2">
                 <input type="hidden" name="requestId" value={request.id} />
@@ -117,6 +147,15 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
             <p className="mt-3 text-sm capitalize">{request.source}</p>
             <p className="mt-1 text-xs text-muted dark:text-white/55">Prioridad: {request.priority}</p>
           </AdminCard>
+          {canDelete && (
+            <AdminCard>
+              <h2 className="font-serif text-xl text-red-600">{locale === "es" ? "Eliminar" : "Delete"}</h2>
+              <form action={deleteEventRequestAction} className="mt-3">
+                <input type="hidden" name="id" value={request.id} />
+                <button type="submit" className={buttonGhostClass}>{locale === "es" ? "Eliminar solicitud" : "Delete request"}</button>
+              </form>
+            </AdminCard>
+          )}
         </aside>
       </div>
     </div>

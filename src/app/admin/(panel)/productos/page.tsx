@@ -22,6 +22,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const page = Math.max(1, Number(params.page) || 1);
 
   const where: Prisma.ProductWhereInput = {
+    deletedAt: null,
     ...(status ? { status: status as never } : {}),
     ...(stock === "low" ? { stock: { lte: 8 } } : stock === "out" ? { stock: 0 } : {}),
     ...(q ? { OR: [{ nameEs: { contains: q, mode: "insensitive" } }, { nameEn: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } : {})

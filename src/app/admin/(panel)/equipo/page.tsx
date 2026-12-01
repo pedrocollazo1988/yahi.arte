@@ -4,9 +4,11 @@ import { getAdminLocale } from "@/lib/admin-locale";
 import { prisma } from "@/lib/prisma";
 import { adminT } from "@/lib/admin-i18n";
 import { AdminCard, AdminPageHeader, AdminTable, Badge, StatCard } from "@/components/admin/ui";
+import { buttonClass, buttonGhostClass, Field, Input, Select } from "@/components/admin/forms";
+import { deleteUserAction, saveUserAction } from "@/app/admin/gestion-actions";
 
 export default async function TeamPage() {
-  await requirePermission("team.view");
+  const auth = await requirePermission("team.view");
   const locale = await getAdminLocale();
   const [users, roles] = await Promise.all([
     prisma.user.findMany({ include: { role: true, _count: { select: { sessions: true } } }, orderBy: { createdAt: "asc" } }),
@@ -19,6 +21,20 @@ export default async function TeamPage() {
   return (
     <div>
       <AdminPageHeader eyebrow={adminT(locale, "group.settings")} title={adminT(locale, "team.title")} text={adminT(locale, "team.subtitle")} />
+
+      <AdminCard className="mb-5">
+        <details>
+          <summary className="cursor-pointer font-serif text-xl">{locale === "es" ? "Añadir usuario" : "Add user"}</summary>
+          <form action={saveUserAction} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Field label={locale === "es" ? "Nombre" : "Name"}><Input name="name" required /></Field>
+            <Field label="Email"><Input name="email" type="email" required /></Field>
+            <Field label={adminT(locale, "team.role")}><Select name="roleId" required>{roles.map((role) => <option key={role.id} value={role.id}>{locale === "es" ? role.nameEs : role.nameEn}</option>)}</Select></Field>
+            <Field label={locale === "es" ? "Contraseña inicial" : "Initial password"} hint={locale === "es" ? "Mínimo 8 caracteres." : "At least 8 characters."}><Input name="password" type="password" minLength={8} required /></Field>
+            <Field label={adminT(locale, "team.status")}><Select name="status" defaultValue="ACTIVE"><option value="ACTIVE">ACTIVE</option><option value="SUSPENDED">SUSPENDED</option></Select></Field>
+            <div className="sm:col-span-2 lg:col-span-4"><button type="submit" className={buttonClass}>{locale === "es" ? "Crear usuario" : "Create user"}</button></div>
+          </form>
+        </details>
+      </AdminCard>
 
       <div className="grid gap-3 sm:grid-cols-3">
         <StatCard label={adminT(locale, "team.users")} value={String(users.length)} icon={<UserCheck className="h-4 w-4" />} />
@@ -36,6 +52,7 @@ export default async function TeamPage() {
               <th className="px-4 py-3">2FA</th>
               <th className="px-4 py-3">{adminT(locale, "team.lastLogin")}</th>
               <th className="px-4 py-3">{adminT(locale, "common.sessions")}</th>
+              <th className="px-4 py-3">{locale === "es" ? "Acciones" : "Actions"}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-ink/5 dark:divide-white/5">
@@ -50,6 +67,28 @@ export default async function TeamPage() {
                 <td className="px-4 py-3 text-xs">{user.twoFactorEnabled ? "✓" : "—"}</td>
                 <td className="px-4 py-3 text-xs text-ink/65 dark:text-white/55">{date(user.lastLoginAt)}</td>
                 <td className="px-4 py-3 text-xs">{user._count.sessions}</td>
+                <td className="px-4 py-3">
+                  <details className="relative">
+                    <summary className="cursor-pointer list-none text-[10px] font-semibold text-copper">{locale === "es" ? "Gestionar" : "Manage"}</summary>
+                    <div className="mt-2 min-w-64 rounded-xl border border-ink/10 bg-white p-3 shadow-lg dark:border-white/10 dark:bg-[#171717]">
+                      <form action={saveUserAction} className="space-y-2">
+                        <input type="hidden" name="id" value={user.id} />
+                        <Field label={locale === "es" ? "Nombre" : "Name"}><Input name="name" defaultValue={user.name} required /></Field>
+                        <Field label="Email"><Input name="email" type="email" defaultValue={user.email} required /></Field>
+                        <Field label={adminT(locale, "team.role")}><Select name="roleId" defaultValue={user.roleId}>{roles.map((role) => <option key={role.id} value={role.id}>{locale === "es" ? role.nameEs : role.nameEn}</option>)}</Select></Field>
+                        <Field label={adminT(locale, "team.status")}><Select name="status" defaultValue={user.status}><option value="ACTIVE">ACTIVE</option><option value="SUSPENDED">SUSPENDED</option></Select></Field>
+                        <Field label={locale === "es" ? "Nueva contraseña (opcional)" : "New password (optional)"}><Input name="password" type="password" minLength={8} /></Field>
+                        <button type="submit" className={buttonGhostClass}>{adminT(locale, "common.save")}</button>
+                      </form>
+                      {user.id !== auth.user.id && (
+                        <form action={deleteUserAction} className="mt-2">
+                          <input type="hidden" name="id" value={user.id} />
+                          <button type="submit" className="text-[10px] font-semibold text-red-600">{locale === "es" ? "Desactivar usuario" : "Deactivate user"}</button>
+                        </form>
+                      )}
+                    </div>
+                  </details>
+                </td>
               </tr>
             ))}
           </tbody>

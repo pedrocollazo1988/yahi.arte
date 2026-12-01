@@ -7,6 +7,8 @@ import { prisma } from "@/lib/prisma";
 import { adminT } from "@/lib/admin-i18n";
 import { hasPermission } from "@/lib/permissions";
 import { AdminCard, AdminPageHeader, Badge } from "@/components/admin/ui";
+import { buttonClass, buttonGhostClass, Field, Input, Select, Textarea } from "@/components/admin/forms";
+import { completeTaskAction, deleteNotificationAction, deleteTaskAction, markNotificationReadAction, saveTaskAction } from "@/app/admin/gestion-actions";
 
 const modules: Record<string, { label: string; permission?: string; text: string; features: string[] }> = {
   entregas: { label: "nav.deliveries", permission: "deliveries.view", text: "Rutas, calendario de entregas, asignación de mensajeros y confirmación.", features: ["Rutas por zona y fecha", "Asignación y capacidad", "Confirmación y comprobantes", "Incidencias y reprogramaciones"] },
@@ -42,7 +44,11 @@ export default async function ModulePage({ params }: { params: Promise<{ seccion
               {notifications.map((notification) => (
                 <div key={notification.id} className="flex items-start justify-between gap-3 py-3">
                   <div><p className="text-sm font-medium">{notification.title}</p><p className="mt-1 text-xs text-muted dark:text-white/55">{notification.body}</p></div>
-                  <Badge tone={notification.readAt ? "neutral" : "warning"}>{notification.readAt ? "Leída" : "Nueva"}</Badge>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <Badge tone={notification.readAt ? "neutral" : "warning"}>{notification.readAt ? "Leída" : "Nueva"}</Badge>
+                    {!notification.readAt && <form action={markNotificationReadAction}><input type="hidden" name="id" value={notification.id} /><button type="submit" className="text-[10px] font-semibold text-copper">{locale === "es" ? "Marcar leída" : "Mark read"}</button></form>}
+                    <form action={deleteNotificationAction}><input type="hidden" name="id" value={notification.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{locale === "es" ? "Borrar" : "Delete"}</button></form>
+                  </div>
                 </div>
               ))}
             </div>
@@ -57,18 +63,48 @@ export default async function ModulePage({ params }: { params: Promise<{ seccion
     return (
       <div>
         <AdminPageHeader eyebrow="Yahi@rte" title={adminT(locale, "common.tasks")} text={locale === "es" ? "Tus tareas del día y de la semana." : "Your tasks for today and the week."} />
-        <AdminCard>
-          {tasks.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{locale === "es" ? "No tienes tareas pendientes." : "You have no pending tasks."}</p> : (
-            <div className="divide-y divide-ink/5 dark:divide-white/5">
-              {tasks.map((task) => (
-                <div key={task.id} className="flex items-center justify-between gap-3 py-3">
-                  <div><p className="text-sm font-medium">{task.title}</p><p className="mt-1 text-xs text-muted dark:text-white/55">{task.dueAt ? new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en", { dateStyle: "medium" }).format(task.dueAt) : "—"} · {task.priority}</p></div>
-                  <Badge tone={task.status === "DONE" ? "success" : task.status === "CANCELLED" ? "danger" : "warning"}>{task.status}</Badge>
-                </div>
-              ))}
-            </div>
-          )}
-        </AdminCard>
+        <div className="grid gap-5 xl:grid-cols-[0.8fr_1.2fr]">
+          <AdminCard>
+            <h2 className="font-serif text-xl">{locale === "es" ? "Nueva tarea" : "New task"}</h2>
+            <form action={saveTaskAction} className="mt-3 space-y-3">
+              <Field label={locale === "es" ? "Título" : "Title"}><Input name="title" required /></Field>
+              <Field label={locale === "es" ? "Detalle" : "Detail"}><Textarea name="description" className="min-h-16" /></Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label={locale === "es" ? "Prioridad" : "Priority"}><Select name="priority" defaultValue="MEDIUM"><option value="LOW">LOW</option><option value="MEDIUM">MEDIUM</option><option value="HIGH">HIGH</option><option value="URGENT">URGENT</option></Select></Field>
+                <Field label={locale === "es" ? "Vence" : "Due"}><Input type="date" name="dueAt" /></Field>
+              </div>
+              <button type="submit" className={buttonClass}>{locale === "es" ? "Crear tarea" : "Create task"}</button>
+            </form>
+          </AdminCard>
+          <AdminCard>
+            {tasks.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{locale === "es" ? "No tienes tareas pendientes." : "You have no pending tasks."}</p> : (
+              <div className="divide-y divide-ink/5 dark:divide-white/5">
+                {tasks.map((task) => (
+                  <div key={task.id} className="py-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div><p className="text-sm font-medium">{task.title}</p><p className="mt-1 text-xs text-muted dark:text-white/55">{task.dueAt ? new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en", { dateStyle: "medium" }).format(task.dueAt) : "—"} · {task.priority}</p></div>
+                      <div className="flex items-center gap-2"><Badge tone={task.status === "DONE" ? "success" : task.status === "CANCELLED" ? "danger" : "warning"}>{task.status}</Badge>{task.status !== "DONE" && <form action={completeTaskAction}><input type="hidden" name="id" value={task.id} /><button type="submit" className="text-[10px] font-semibold text-emerald-700">{locale === "es" ? "Completar" : "Complete"}</button></form>}</div>
+                    </div>
+                    <details className="mt-1">
+                      <summary className="cursor-pointer text-[10px] font-semibold text-copper">{locale === "es" ? "Editar" : "Edit"}</summary>
+                      <form action={saveTaskAction} className="mt-2 space-y-2">
+                        <input type="hidden" name="id" value={task.id} />
+                        <Field label={locale === "es" ? "Título" : "Title"}><Input name="title" defaultValue={task.title} required /></Field>
+                        <Field label={locale === "es" ? "Detalle" : "Detail"}><Textarea name="description" defaultValue={task.description ?? ""} className="min-h-16" /></Field>
+                        <div className="grid grid-cols-2 gap-2">
+                          <Field label={locale === "es" ? "Prioridad" : "Priority"}><Select name="priority" defaultValue={task.priority}><option value="LOW">LOW</option><option value="MEDIUM">MEDIUM</option><option value="HIGH">HIGH</option><option value="URGENT">URGENT</option></Select></Field>
+                          <Field label={locale === "es" ? "Vence" : "Due"}><Input type="date" name="dueAt" defaultValue={task.dueAt ? task.dueAt.toISOString().slice(0, 10) : ""} /></Field>
+                        </div>
+                        <button type="submit" className={buttonGhostClass}>{locale === "es" ? "Guardar" : "Save"}</button>
+                      </form>
+                      <form action={deleteTaskAction} className="mt-1"><input type="hidden" name="id" value={task.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{locale === "es" ? "Eliminar" : "Delete"}</button></form>
+                    </details>
+                  </div>
+                ))}
+              </div>
+            )}
+          </AdminCard>
+        </div>
       </div>
     );
   }

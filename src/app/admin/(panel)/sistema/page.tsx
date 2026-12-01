@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { AdminCard, AdminPageHeader, AdminTable, EmptyState, StatCard, StatusBadge } from "@/components/admin/ui";
 import { buttonGhostClass, Notice } from "@/components/admin/forms";
 import { resolveErrorAction } from "@/app/admin/fase2-actions";
+import { deleteBackupAction, deleteErrorAction } from "@/app/admin/gestion-actions";
 
 export default async function SystemPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const auth = await requirePermission("system.view");
@@ -72,7 +73,10 @@ export default async function SystemPage({ searchParams }: { searchParams: Promi
                 {errors.map((error) => (
                   <div key={error.id} className="flex flex-wrap items-start justify-between gap-2 py-3">
                     <div><p className="text-xs font-semibold">{error.level} · {error.path ?? "—"}</p><p className="mt-1 max-w-lg text-xs text-ink/70 dark:text-white/60">{error.message}</p><p className="text-[10px] text-muted">{dateLabel(error.createdAt)}</p></div>
-                    {error.resolvedAt ? <StatusBadge status="DELIVERED" locale={locale} /> : canEdit ? <form action={resolveErrorAction}><input type="hidden" name="id" value={error.id} /><button type="submit" className="text-[10px] font-semibold text-copper">{es ? "Marcar resuelto" : "Mark resolved"}</button></form> : <StatusBadge status="PENDING" locale={locale} />}
+                    <div className="flex items-center gap-2">
+                      {error.resolvedAt ? <StatusBadge status="DELIVERED" locale={locale} /> : canEdit ? <form action={resolveErrorAction}><input type="hidden" name="id" value={error.id} /><button type="submit" className="text-[10px] font-semibold text-copper">{es ? "Marcar resuelto" : "Mark resolved"}</button></form> : <StatusBadge status="PENDING" locale={locale} />}
+                      {canEdit && <form action={deleteErrorAction}><input type="hidden" name="id" value={error.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form>}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -91,7 +95,7 @@ export default async function SystemPage({ searchParams }: { searchParams: Promi
           <AdminCard>
             <div className="flex items-center justify-between"><h2 className="flex items-center gap-2 font-serif text-xl"><HardDrive className="h-4 w-4 text-copper" /> {es ? "Copias de seguridad" : "Backups"}</h2><Link href="/admin/sistema/backup" className="text-[10px] font-semibold text-copper">{es ? "Crear" : "Create"}</Link></div>
             {backups.length === 0 ? <p className="mt-3 text-xs text-muted">{es ? "Sin copias. Descarga la primera." : "No backups. Download the first."}</p> : (
-              <div className="mt-3 divide-y divide-ink/5 text-xs dark:divide-white/5">{backups.map((backup) => <div key={backup.id} className="flex justify-between py-2"><span className="truncate font-mono">{backup.filename}</span><span className="text-muted">{backup.size ? `${Math.round(backup.size / 1024)} KB` : "—"}</span></div>)}</div>
+              <div className="mt-3 divide-y divide-ink/5 text-xs dark:divide-white/5">{backups.map((backup) => <div key={backup.id} className="flex items-center justify-between gap-2 py-2"><span className="truncate font-mono">{backup.filename}</span><span className="text-muted">{backup.size ? `${Math.round(backup.size / 1024)} KB` : "—"}</span>{canEdit && <form action={deleteBackupAction}><input type="hidden" name="id" value={backup.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form>}</div>)}</div>
             )}
           </AdminCard>
 

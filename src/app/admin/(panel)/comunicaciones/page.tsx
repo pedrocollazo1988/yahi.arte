@@ -137,6 +137,17 @@ export default async function CommunicationsPage({ searchParams }: { searchParam
                   <div key={template.id} className="rounded-xl border border-ink/8 p-3 dark:border-white/10">
                     <div className="flex items-start justify-between gap-2"><div><p className="text-sm font-semibold">{template.name}</p><p className="text-[10px] font-mono text-muted">{template.key} · {template.status}</p></div><form action={deleteTemplateAction}><input type="hidden" name="type" value="whatsapp" /><input type="hidden" name="id" value={template.id} /><button type="submit" className="text-red-600"><Trash2 className="h-3.5 w-3.5" /></button></form></div>
                     <p className="mt-2 whitespace-pre-wrap text-xs text-ink/70 dark:text-white/60">{template.body}</p>
+                    <details className="mt-2">
+                      <summary className="cursor-pointer text-[10px] font-semibold text-copper">{es ? "Editar plantilla" : "Edit template"}</summary>
+                      <form action={saveTemplateAction} className="mt-2 space-y-2">
+                        <input type="hidden" name="type" value="whatsapp" />
+                        <Field label="Clave"><Input name="key" defaultValue={template.key} required /></Field>
+                        <Field label={es ? "Nombre" : "Name"}><Input name="name" defaultValue={template.name} required /></Field>
+                        <Field label={es ? "Cuerpo" : "Body"}><Textarea name="body" defaultValue={template.body} required className="min-h-24" /></Field>
+                        <Field label={es ? "Estado" : "Status"}><Select name="status" defaultValue={template.status}><option value="draft">draft</option><option value="approved">approved</option></Select></Field>
+                        <button type="submit" className={buttonGhostClass}>{es ? "Guardar" : "Save"}</button>
+                      </form>
+                    </details>
                   </div>
                 ))}
               </div>
@@ -148,6 +159,18 @@ export default async function CommunicationsPage({ searchParams }: { searchParam
                   <div key={template.id} className="rounded-xl border border-ink/8 p-3 dark:border-white/10">
                     <div className="flex items-start justify-between gap-2"><div><p className="text-sm font-semibold">{template.name}</p><p className="text-[10px] text-muted">{template.key} · {template.locale} · {template.subject}</p></div><form action={deleteTemplateAction}><input type="hidden" name="type" value="email" /><input type="hidden" name="id" value={template.id} /><button type="submit" className="text-red-600"><Trash2 className="h-3.5 w-3.5" /></button></form></div>
                     <p className="mt-2 line-clamp-4 whitespace-pre-wrap text-xs text-ink/70 dark:text-white/60">{template.html.replaceAll("<", " <")}</p>
+                    <details className="mt-2">
+                      <summary className="cursor-pointer text-[10px] font-semibold text-copper">{es ? "Editar plantilla" : "Edit template"}</summary>
+                      <form action={saveTemplateAction} className="mt-2 space-y-2">
+                        <input type="hidden" name="type" value="email" />
+                        <Field label="Clave"><Input name="key" defaultValue={template.key} required /></Field>
+                        <Field label={es ? "Nombre" : "Name"}><Input name="name" defaultValue={template.name} required /></Field>
+                        <Field label={es ? "Asunto" : "Subject"}><Input name="subject" defaultValue={template.subject} /></Field>
+                        <Field label={es ? "Idioma" : "Locale"}><Select name="locale" defaultValue={template.locale}><option value="es">Español</option><option value="en">English</option></Select></Field>
+                        <Field label={es ? "Cuerpo" : "Body"}><Textarea name="body" defaultValue={template.html} required className="min-h-24" /></Field>
+                        <button type="submit" className={buttonGhostClass}>{es ? "Guardar" : "Save"}</button>
+                      </form>
+                    </details>
                   </div>
                 ))}
               </div>

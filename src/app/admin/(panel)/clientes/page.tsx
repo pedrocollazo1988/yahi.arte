@@ -5,7 +5,9 @@ import { getAdminLocale } from "@/lib/admin-locale";
 import { prisma } from "@/lib/prisma";
 import { adminT } from "@/lib/admin-i18n";
 import { formatPrice } from "@/lib/utils";
-import { AdminPageHeader, AdminTable, EmptyState } from "@/components/admin/ui";
+import { AdminCard, AdminPageHeader, AdminTable, EmptyState } from "@/components/admin/ui";
+import { buttonClass, buttonGhostClass, Checkbox, Field, FormActions, Input, Select, Textarea } from "@/components/admin/forms";
+import { deleteCustomerAction, saveCustomerAction } from "@/app/admin/gestion-actions";
 import { ListSearch, Pagination } from "@/components/admin/list-tools";
 
 const PAGE_SIZE = 12;
@@ -49,6 +51,21 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
     <div>
       <AdminPageHeader eyebrow={adminT(locale, "group.customers")} title={adminT(locale, "customers.title")} text={adminT(locale, "customers.subtitle")} />
 
+      <AdminCard className="mb-5">
+        <details>
+          <summary className="cursor-pointer font-serif text-xl">{locale === "es" ? "Añadir cliente" : "Add customer"}</summary>
+          <form action={saveCustomerAction} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Field label={adminT(locale, "customers.name")}><Input name="name" required /></Field>
+            <Field label={adminT(locale, "customers.phone")}><Input name="phone" required placeholder="+53…" /></Field>
+            <Field label={adminT(locale, "customers.email")}><Input name="email" type="email" /></Field>
+            <Field label={adminT(locale, "orders.type")}><Select name="type" defaultValue="gifts"><option value="gifts">Regalos</option><option value="events">Eventos</option><option value="both">Ambos</option></Select></Field>
+            <Field label={locale === "es" ? "Notas" : "Notes"} className="sm:col-span-2 lg:col-span-4"><Textarea name="notes" className="min-h-16" /></Field>
+            <div className="flex flex-wrap items-center gap-4 sm:col-span-2 lg:col-span-4"><Checkbox name="consentEmail" label={locale === "es" ? "Consiente email" : "Email consent"} /><Checkbox name="consentWhatsapp" label={locale === "es" ? "Consiente WhatsApp" : "WhatsApp consent"} /></div>
+            <div className="sm:col-span-2 lg:col-span-4"><FormActions><button type="submit" className={buttonClass}>{locale === "es" ? "Guardar cliente" : "Save customer"}</button></FormActions></div>
+          </form>
+        </details>
+      </AdminCard>
+
       <ListSearch action="/admin/clientes" q={q} placeholder={`${adminT(locale, "customers.name")}, ${adminT(locale, "customers.phone")}, ${adminT(locale, "customers.email")}…`}>
         <select name="type" defaultValue={type ?? ""} className="h-10 rounded-xl border border-ink/10 bg-ivory/70 px-3 text-xs dark:border-white/10 dark:bg-white/5">
           <option value="">{adminT(locale, "orders.type")}: {adminT(locale, "common.all")}</option>
@@ -69,6 +86,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                 <th className="px-4 py-3">{adminT(locale, "customers.spent")}</th>
                 <th className="px-4 py-3">{adminT(locale, "customers.lastOrder")}</th>
                 <th className="px-4 py-3">{adminT(locale, "orders.type")}</th>
+                <th className="px-4 py-3">{locale === "es" ? "Acciones" : "Actions"}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-ink/5 dark:divide-white/5">
@@ -83,6 +101,28 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                   <td className="px-4 py-3 font-semibold">{formatPrice(Number(customer.totalSpentUsd))}</td>
                   <td className="px-4 py-3 text-xs text-ink/65 dark:text-white/55">{date(customer.lastOrderAt)}</td>
                   <td className="px-4 py-3 text-xs capitalize">{customer.type}</td>
+                  <td className="px-4 py-3">
+                    <details className="relative">
+                      <summary className="cursor-pointer list-none text-[10px] font-semibold text-copper">{locale === "es" ? "Gestionar" : "Manage"}</summary>
+                      <div className="mt-2 min-w-64 rounded-xl border border-ink/10 bg-white p-3 shadow-lg dark:border-white/10 dark:bg-[#171717]">
+                        <form action={saveCustomerAction} className="space-y-2">
+                          <input type="hidden" name="id" value={customer.id} />
+                          <Field label={adminT(locale, "customers.name")}><Input name="name" defaultValue={customer.name} required /></Field>
+                          <Field label={adminT(locale, "customers.phone")}><Input name="phone" defaultValue={customer.phone} required /></Field>
+                          <Field label={adminT(locale, "customers.email")}><Input name="email" type="email" defaultValue={customer.email ?? ""} /></Field>
+                          <Field label={adminT(locale, "orders.type")}><Select name="type" defaultValue={customer.type}><option value="gifts">Regalos</option><option value="events">Eventos</option><option value="both">Ambos</option></Select></Field>
+                          <Field label={locale === "es" ? "Notas" : "Notes"}><Textarea name="notes" defaultValue={customer.notes ?? ""} className="min-h-16" /></Field>
+                          <Checkbox name="consentEmail" label={locale === "es" ? "Consiente email" : "Email consent"} defaultChecked={customer.consentEmail} />
+                          <Checkbox name="consentWhatsapp" label={locale === "es" ? "Consiente WhatsApp" : "WhatsApp consent"} defaultChecked={customer.consentWhatsapp} />
+                          <button type="submit" className={buttonGhostClass}>{adminT(locale, "common.save")}</button>
+                        </form>
+                        <form action={deleteCustomerAction} className="mt-2">
+                          <input type="hidden" name="id" value={customer.id} />
+                          <button type="submit" className="text-[10px] font-semibold text-red-600">{locale === "es" ? "Eliminar cliente" : "Delete customer"}</button>
+                        </form>
+                      </div>
+                    </details>
+                  </td>
                 </tr>
               ))}
             </tbody>

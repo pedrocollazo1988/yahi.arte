@@ -9,7 +9,9 @@ import { formatPrice } from "@/lib/utils";
 import { hasPermission } from "@/lib/permissions";
 import { AdminCard, AdminPageHeader, AdminTable, StatusBadge } from "@/components/admin/ui";
 import { PrintButton } from "@/components/admin/print-button";
+import { buttonGhostClass } from "@/components/admin/forms";
 import { updateOrderStatusAction, confirmPaymentAction } from "@/app/admin/actions";
+import { deleteOrderAction } from "@/app/admin/gestion-actions";
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const auth = await requirePermission("orders.view");
@@ -33,6 +35,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
   const date = (value: Date | null) => value ? new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en", { dateStyle: "medium", timeStyle: "short" }).format(value) : "—";
   const canEdit = hasPermission(auth, "orders.edit");
+  const canDelete = hasPermission(auth, "orders.delete");
   const canConfirm = hasPermission(auth, "payments.confirm");
   const statuses = ["PENDING", "PENDING_WHATSAPP", "PAYMENT_REVIEW", "PAID", "PREPARING", "READY", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED", "RETURNED"];
 
@@ -185,6 +188,16 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <AdminCard>
             <p className="flex items-center gap-2 text-xs text-muted dark:text-white/55"><Package className="h-4 w-4" /> {order.orderType} · {order.channel}</p>
           </AdminCard>
+          {canDelete && (
+            <AdminCard>
+              <h2 className="font-serif text-xl text-red-600">{locale === "es" ? "Eliminar pedido" : "Delete order"}</h2>
+              <p className="mt-2 text-xs text-muted dark:text-white/55">{locale === "es" ? "Si tiene pagos o reembolsos se archivará como cancelado." : "If it has payments or refunds it will be archived as cancelled."}</p>
+              <form action={deleteOrderAction} className="mt-3">
+                <input type="hidden" name="id" value={order.id} />
+                <button type="submit" className={buttonGhostClass}>{locale === "es" ? "Eliminar pedido" : "Delete order"}</button>
+              </form>
+            </AdminCard>
+          )}
         </aside>
       </div>
     </div>

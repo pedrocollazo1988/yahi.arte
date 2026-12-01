@@ -6,7 +6,9 @@ import { getAdminLocale } from "@/lib/admin-locale";
 import { prisma } from "@/lib/prisma";
 import { adminT } from "@/lib/admin-i18n";
 import { formatPrice } from "@/lib/utils";
-import { AdminPageHeader, AdminTable, EmptyState, StatusBadge } from "@/components/admin/ui";
+import { AdminCard, AdminPageHeader, AdminTable, EmptyState, StatusBadge } from "@/components/admin/ui";
+import { buttonClass, Field, Input, Select, Textarea } from "@/components/admin/forms";
+import { deleteEventRequestAction, saveEventRequestAction } from "@/app/admin/gestion-actions";
 import { ListSearch, Pagination } from "@/components/admin/list-tools";
 
 const PAGE_SIZE = 12;
@@ -34,9 +36,10 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       : {})
   };
 
-  const [requests, total] = await Promise.all([
+  const [requests, total, municipalities] = await Promise.all([
     prisma.eventRequest.findMany({ where, include: { municipality: true, customer: true }, orderBy: { createdAt: "desc" }, skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE }),
-    prisma.eventRequest.count({ where })
+    prisma.eventRequest.count({ where }),
+    prisma.municipality.findMany({ include: { province: true }, orderBy: [{ province: { code: "asc" } }, { name: "asc" }] })
   ]);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const date = (value: Date) => new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en", { day: "2-digit", month: "short", year: "numeric" }).format(value);
@@ -47,8 +50,32 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         eyebrow={adminT(locale, "group.events")}
         title={adminT(locale, "events.title")}
         text={adminT(locale, "events.subtitle")}
-        actions={<Link href="/admin/eventos" className="inline-flex h-9 items-center gap-2 rounded-full bg-copper-solid px-4 text-xs font-semibold text-white"><Plus className="h-3.5 w-3.5" /> {adminT(locale, "events.new")}</Link>}
+        actions={<a href="#nuevo-evento" className="inline-flex h-9 items-center gap-2 rounded-full bg-copper-solid px-4 text-xs font-semibold text-white"><Plus className="h-3.5 w-3.5" /> {adminT(locale, "events.new")}</a>}
       />
+
+      <AdminCard className="mb-5">
+        <details id="nuevo-evento">
+          <summary className="cursor-pointer font-serif text-xl">{locale === "es" ? "Nueva solicitud de evento" : "New event request"}</summary>
+          <form action={saveEventRequestAction} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Field label={adminT(locale, "events.contact")}><Input name="contactName" required /></Field>
+            <Field label="Email"><Input name="email" type="email" required /></Field>
+            <Field label="Teléfono"><Input name="phone" required placeholder="+53…" /></Field>
+            <Field label={adminT(locale, "events.type")}><Input name="eventType" required placeholder={locale === "es" ? "Cumpleaños, boda…" : "Birthday, wedding…"} /></Field>
+            <Field label={adminT(locale, "events.date")}><Input type="date" name="eventDate" required /></Field>
+            <Field label={locale === "es" ? "Hora" : "Time"}><Input name="startTime" placeholder="18:00" /></Field>
+            <Field label={adminT(locale, "events.guests")}><Input name="guests" type="number" min="0" defaultValue="0" /></Field>
+            <Field label={adminT(locale, "events.budget")}><Input name="budget" type="number" min="0" step="0.01" /></Field>
+            <Field label={adminT(locale, "events.place")} className="sm:col-span-2"><Input name="place" required /></Field>
+            <Field label={locale === "es" ? "Municipio" : "Municipality"} className="sm:col-span-2"><Select name="municipalityId" defaultValue=""><option value="">—</option>{municipalities.map((municipality) => <option key={municipality.id} value={municipality.id}>{municipality.province.name} · {municipality.name}</option>)}</Select></Field>
+            <Field label={locale === "es" ? "Estilo" : "Style"}><Input name="style" /></Field>
+            <Field label={locale === "es" ? "Colores" : "Colors"}><Input name="colors" /></Field>
+            <Field label={adminT(locale, "common.status")}><Select name="status" defaultValue="NEW">{statuses.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}</Select></Field>
+            <Field label={locale === "es" ? "Prioridad" : "Priority"}><Select name="priority" defaultValue="medium"><option value="low">low</option><option value="medium">medium</option><option value="high">high</option></Select></Field>
+            <Field label={locale === "es" ? "Notas" : "Notes"} className="sm:col-span-2 lg:col-span-4"><Textarea name="notes" className="min-h-16" /></Field>
+            <div className="sm:col-span-2 lg:col-span-4"><button type="submit" className={buttonClass}>{locale === "es" ? "Guardar solicitud" : "Save request"}</button></div>
+          </form>
+        </details>
+      </AdminCard>
 
       <ListSearch action="/admin/eventos" q={q} placeholder={`${adminT(locale, "events.contact")}, ${adminT(locale, "events.place")}…`}>
         <select name="status" defaultValue={status ?? ""} className="h-10 rounded-xl border border-ink/10 bg-ivory/70 px-3 text-xs dark:border-white/10 dark:bg-white/5">
@@ -70,6 +97,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                 <th className="px-4 py-3">{adminT(locale, "events.budget")}</th>
                 <th className="px-4 py-3">{adminT(locale, "events.place")}</th>
                 <th className="px-4 py-3">{adminT(locale, "common.status")}</th>
+                <th className="px-4 py-3" />
               </tr>
             </thead>
             <tbody className="divide-y divide-ink/5 dark:divide-white/5">
@@ -89,6 +117,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                   <td className="px-4 py-3 font-semibold">{request.budgetUsd ? formatPrice(Number(request.budgetUsd)) : "—"}</td>
                   <td className="px-4 py-3 text-xs text-ink/65 dark:text-white/55">{request.place}<br /><span className="text-muted dark:text-white/50">{request.municipality?.name ?? "—"}</span></td>
                   <td className="px-4 py-3"><StatusBadge status={request.status} locale={locale} /></td>
+                  <td className="px-4 py-3"><form action={deleteEventRequestAction}><input type="hidden" name="id" value={request.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{locale === "es" ? "Eliminar" : "Delete"}</button></form></td>
                 </tr>
               ))}
             </tbody>

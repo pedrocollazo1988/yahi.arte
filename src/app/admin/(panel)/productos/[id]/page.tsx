@@ -9,7 +9,9 @@ import { adminT } from "@/lib/admin-i18n";
 import { formatPrice } from "@/lib/utils";
 import { hasPermission } from "@/lib/permissions";
 import { AdminCard, AdminPageHeader, StatusBadge } from "@/components/admin/ui";
+import { buttonGhostClass } from "@/components/admin/forms";
 import { updateProductAction } from "@/app/admin/actions";
+import { deleteProductAction } from "@/app/admin/gestion-actions";
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const auth = await requirePermission("catalog.view");
@@ -19,8 +21,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     where: { id },
     include: { category: true, variants: true, images: true, tags: { include: { tag: true } }, stockMovements: { orderBy: { createdAt: "desc" }, take: 10 } }
   });
-  if (!product) notFound();
+  if (!product || product.deletedAt) notFound();
   const canEdit = hasPermission(auth, "catalog.edit");
+  const canDelete = hasPermission(auth, "catalog.delete");
   const name = locale === "es" ? product.nameEs : product.nameEn;
 
   return (
@@ -70,6 +73,16 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <div className="sm:col-span-3">
                   <button type="submit" className="h-10 rounded-full bg-copper-solid px-5 text-xs font-semibold text-white">{adminT(locale, "common.save")}</button>
                 </div>
+              </form>
+            </AdminCard>
+          )}
+
+          {canDelete && (
+            <AdminCard>
+              <h2 className="font-serif text-xl text-red-600">{locale === "es" ? "Eliminar producto" : "Delete product"}</h2>
+              <form action={deleteProductAction} className="mt-3">
+                <input type="hidden" name="id" value={product.id} />
+                <button type="submit" className={buttonGhostClass}>{locale === "es" ? "Archivar y eliminar" : "Archive and delete"}</button>
               </form>
             </AdminCard>
           )}

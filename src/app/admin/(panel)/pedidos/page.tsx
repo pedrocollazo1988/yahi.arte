@@ -8,6 +8,7 @@ import { adminT } from "@/lib/admin-i18n";
 import { formatPrice } from "@/lib/utils";
 import { AdminPageHeader, AdminTable, EmptyState, StatusBadge } from "@/components/admin/ui";
 import { ListSearch, Pagination } from "@/components/admin/list-tools";
+import { deleteOrderAction } from "@/app/admin/gestion-actions";
 
 const PAGE_SIZE = 12;
 const statuses = ["PENDING", "PENDING_WHATSAPP", "PAYMENT_REVIEW", "PAID", "PREPARING", "READY", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED", "RETURNED"];
@@ -94,6 +95,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                 <th className="px-4 py-3">{adminT(locale, "orders.payment")}</th>
                 <th className="px-4 py-3">{adminT(locale, "orders.delivery")}</th>
                 <th className="px-4 py-3 text-right">{adminT(locale, "common.total")}</th>
+                <th className="px-4 py-3" />
               </tr>
             </thead>
             <tbody className="divide-y divide-ink/5 dark:divide-white/5">
@@ -112,6 +114,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                   <td className="px-4 py-3"><StatusBadge status={order.paymentStatus} locale={locale} /></td>
                   <td className="px-4 py-3 text-xs text-ink/65 dark:text-white/55">{date(order.deliveryDate)}<br /><span className="text-muted dark:text-white/50">{order.municipality?.name ?? "—"}</span></td>
                   <td className="px-4 py-3 text-right font-semibold">{formatPrice(Number(order.totalUsd))}</td>
+                  <td className="px-4 py-3"><form action={deleteOrderAction}><input type="hidden" name="id" value={order.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{locale === "es" ? "Eliminar" : "Delete"}</button></form></td>
                 </tr>
               ))}
             </tbody>

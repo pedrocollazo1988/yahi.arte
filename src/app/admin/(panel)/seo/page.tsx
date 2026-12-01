@@ -62,7 +62,19 @@ export default async function SeoPage({ searchParams }: { searchParams: Promise<
                         <td className="px-3 py-2 font-mono text-xs text-muted dark:text-white/55">{redirect.toPath}</td>
                         <td className="px-3 py-2 text-xs">{redirect.statusCode}</td>
                         <td className="px-3 py-2 text-xs">{redirect.hits}</td>
-                        <td className="px-3 py-2"><form action={deleteRedirectAction}><input type="hidden" name="id" value={redirect.id} /><button type="submit" className="text-red-600"><Trash2 className="h-3.5 w-3.5" /></button></form></td>
+                        <td className="px-3 py-2">
+                          <details>
+                            <summary className="cursor-pointer text-[10px] font-semibold text-copper">{es ? "Editar" : "Edit"}</summary>
+                            <form action={saveRedirectAction} className="mt-2 flex flex-wrap items-end gap-2">
+                              <input type="hidden" name="id" value={redirect.id} />
+                              <Field label={es ? "Desde" : "From"}><Input name="fromPath" defaultValue={redirect.fromPath} className="w-40" required /></Field>
+                              <Field label={es ? "Hacia" : "To"}><Input name="toPath" defaultValue={redirect.toPath} className="w-40" required /></Field>
+                              <Field label="Code"><Select name="statusCode" defaultValue={String(redirect.statusCode)} className="w-20"><option value="301">301</option><option value="302">302</option></Select></Field>
+                              <button type="submit" className={buttonGhostClass}>{es ? "Guardar" : "Save"}</button>
+                            </form>
+                            <form action={deleteRedirectAction} className="mt-1"><input type="hidden" name="id" value={redirect.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Eliminar redirección" : "Delete redirect"}</button></form>
+                          </details>
+                        </td>
                       </tr>
                     ))}
                   </tbody>

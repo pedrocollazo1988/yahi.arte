@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   CircleHelp,
   CreditCard,
+  FileDown,
   FileText,
   Gift,
   Globe2,
@@ -160,6 +161,30 @@ export function AdminShell({
 
   const active = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
 
+  const exportType = (() => {
+    if (pathname === "/admin") return "reports";
+    const routes: [string, string][] = [
+      ["/admin/pedidos", "orders"],
+      ["/admin/clientes", "customers"],
+      ["/admin/eventos", "events"],
+      ["/admin/productos", "products"],
+      ["/admin/combos", "combos"],
+      ["/admin/entregas", "routes"],
+      ["/admin/pagos", "payments"],
+      ["/admin/marketing", "coupons"],
+      ["/admin/contenido", "pages"],
+      ["/admin/inventario", "stock"],
+      ["/admin/seo", "redirects"],
+      ["/admin/reportes", "reports"],
+      ["/admin/comunicaciones", "templates"],
+      ["/admin/sistema", "backups"],
+      ["/admin/equipo", "team"],
+      ["/admin/auditoria", "audit"],
+      ["/admin/configuracion/geografia", "geography"]
+    ];
+    return routes.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`))?.[1];
+  })();
+
   return (
     <div className="min-h-screen bg-ivory text-ink dark:bg-[#0d0d0d] dark:text-white">
       <SessionGuard locale={locale} />
@@ -274,6 +299,16 @@ export function AdminShell({
                 <ListTodo className="h-4 w-4" />
                 {taskCount > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-copper-deep px-1 text-[9px] font-bold text-white">{taskCount}</span>}
               </Link>
+              {exportType && (
+                <a
+                  href={`/admin/export/pdf?type=${exportType}`}
+                  className="grid h-9 w-9 place-items-center rounded-full border border-ink/10 bg-white/70 text-ink/65 hover:text-copper dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:text-copper"
+                  title={locale === "es" ? "Exportar esta página a PDF" : "Export this page to PDF"}
+                  aria-label={locale === "es" ? "Exportar a PDF" : "Export to PDF"}
+                >
+                  <FileDown className="h-4 w-4" />
+                </a>
+              )}
               <AdminLocaleToggle locale={locale} />
               <AdminThemeToggle locale={locale} />
 

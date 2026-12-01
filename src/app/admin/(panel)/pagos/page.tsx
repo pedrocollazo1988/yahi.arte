@@ -7,6 +7,7 @@ import { formatPrice } from "@/lib/utils";
 import { AdminCard, AdminPageHeader, AdminTable, EmptyState, StatCard, StatusBadge } from "@/components/admin/ui";
 import { buttonClass, buttonGhostClass, Field, Input, Notice, Select, Textarea } from "@/components/admin/forms";
 import { createRefundAction, decideRefundAction, recordPaymentAction, reviewPaymentProofAction, saveCashCloseAction, togglePaymentMethodAction } from "@/app/admin/fase2-actions";
+import { deleteCashCloseAction, deleteRefundAction } from "@/app/admin/gestion-actions";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -147,7 +148,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
               <Field label={es ? "Notas" : "Notes"}><Textarea name="notes" className="min-h-16" /></Field>
               <button type="submit" className={buttonClass}><Banknote className="h-4 w-4" /> {es ? "Cerrar caja" : "Close cash"}</button>
             </form>
-            {cashCloses.length > 0 && <div className="mt-4 divide-y divide-ink/5 text-xs dark:divide-white/5">{cashCloses.slice(0, 4).map((close) => <div key={close.id} className="flex justify-between py-2"><span>{dateLabel(close.date)}</span><span className={Number(close.differenceUsd) === 0 ? "text-emerald-600" : "text-red-600"}>{formatPrice(Number(close.differenceUsd))}</span></div>)}</div>}
+            {cashCloses.length > 0 && <div className="mt-4 divide-y divide-ink/5 text-xs dark:divide-white/5">{cashCloses.slice(0, 4).map((close) => <div key={close.id} className="flex items-center justify-between gap-2 py-2"><span>{dateLabel(close.date)}</span><span className={Number(close.differenceUsd) === 0 ? "text-emerald-600" : "text-red-600"}>{formatPrice(Number(close.differenceUsd))}</span><form action={deleteCashCloseAction}><input type="hidden" name="id" value={close.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form></div>)}</div>}
           </AdminCard>
 
           <AdminCard>
@@ -169,6 +170,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                     <div className="mt-2 flex gap-2">
                       <form action={decideRefundAction}><input type="hidden" name="id" value={refund.id} /><input type="hidden" name="decision" value="approved" /><button type="submit" className="text-[10px] font-semibold text-emerald-700">{es ? "Aprobar" : "Approve"}</button></form>
                       <form action={decideRefundAction}><input type="hidden" name="id" value={refund.id} /><input type="hidden" name="decision" value="rejected" /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Rechazar" : "Reject"}</button></form>
+                      <form action={deleteRefundAction}><input type="hidden" name="id" value={refund.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form>
                     </div>
                   )}
                 </div>

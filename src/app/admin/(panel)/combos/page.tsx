@@ -7,6 +7,7 @@ import { formatPrice } from "@/lib/utils";
 import { AdminCard, AdminPageHeader, Badge, EmptyState, StatCard } from "@/components/admin/ui";
 import { buttonClass, buttonGhostClass, Checkbox, Field, Input, Notice, Select, Textarea } from "@/components/admin/forms";
 import { saveComboAction, toggleComboAction } from "@/app/admin/fase2-actions";
+import { deleteComboAction } from "@/app/admin/gestion-actions";
 
 export default async function CombosPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   await requirePermission("combos.view");
@@ -77,6 +78,7 @@ export default async function CombosPage({ searchParams }: { searchParams: Promi
                 <div className="flex items-center gap-2">
                   <form action={toggleComboAction}><input type="hidden" name="id" value={combo.id} /><button type="submit" className="text-[10px] font-semibold text-copper">{combo.visible ? (es ? "Ocultar" : "Hide") : (es ? "Mostrar" : "Show")}</button></form>
                   <Link href={`/admin/combos/${combo.id}`} className="text-[10px] font-semibold text-copper">{es ? "Editar" : "Edit"}</Link>
+                  <form action={deleteComboAction}><input type="hidden" name="id" value={combo.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form>
                 </div>
               </div>
               {combo.items.length > 0 && <p className="mt-2 text-xs text-ink/60 dark:text-white/55">{combo.items.map((item) => `${item.quantity}× ${es ? item.product.nameEs : item.product.nameEn}`).join(" · ")}</p>}
