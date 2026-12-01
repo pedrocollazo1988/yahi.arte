@@ -30,7 +30,7 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
           {items.map((f) => (
             <details key={f.q} className="group py-4">
               <summary className="flex items-center justify-between gap-4 text-base font-medium text-ink dark:text-white">
-                {f.q}<span className="faq-plus text-xl text-champagne transition">+</span>
+                {f.q}<span className="faq-plus text-xl text-candy transition">+</span>
               </summary>
               <p className="mt-2 text-sm leading-relaxed text-muted dark:text-white/60">{f.a}</p>
             </details>
@@ -38,7 +38,7 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
         </div>
         <p className="mt-10 text-center text-sm text-muted dark:text-white/50">
           {locale === "es" ? "¿No encuentras tu respuesta?" : "Can't find your answer?"}{" "}
-          <LocalLink href="/contacto" className="font-medium text-champagne">{tr(ui.nav.contact, locale)}</LocalLink>
+          <LocalLink href="/contacto" className="font-medium text-candy">{tr(ui.nav.contact, locale)}</LocalLink>
         </p>
       </Container>
     </>

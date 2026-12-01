@@ -19,8 +19,8 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
       <SectionHeading eyebrow={tr(ui.nav.guides, locale)} title={tr(ui.nav.guides, locale)} />
       <div className="mx-auto grid max-w-4xl gap-4 md:grid-cols-3">
         {guides.map((g) => (
-          <LocalLink key={g.slug} href={`/guias/${g.slug}`} className="rounded-2xl border border-ink/8 bg-white p-5 transition hover:border-champagne dark:border-white/10 dark:bg-[#171717]">
-            <p className="text-[11px] uppercase tracking-wide text-champagne">{g.date}</p>
+          <LocalLink key={g.slug} href={`/guias/${g.slug}`} className="rounded-2xl border border-ink/8 bg-white p-5 transition hover:border-candy dark:border-white/10 dark:bg-[#171717]">
+            <p className="text-[11px] uppercase tracking-wide text-candy">{g.date}</p>
             <h2 className="mt-2 font-serif text-lg leading-snug text-ink dark:text-white">{pick(g.title, locale)}</h2>
             <p className="mt-2 text-xs leading-relaxed text-muted dark:text-white/55">{pick(g.excerpt, locale)}</p>
           </LocalLink>

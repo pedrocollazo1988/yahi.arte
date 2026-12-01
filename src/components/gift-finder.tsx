@@ -76,13 +76,13 @@ export function GiftFinder({
 
       {!done ? (
         <div className="rounded-3xl border border-ink/8 bg-white p-6 sm:p-10 dark:border-white/10 dark:bg-[#171717]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-champagne">{tr(ui.common.step, locale)} {step + 1} {tr(ui.common.of, locale)} {steps.length}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-candy">{tr(ui.common.step, locale)} {step + 1} {tr(ui.common.of, locale)} {steps.length}</p>
           <h2 className="mt-2 font-serif text-2xl text-ink dark:text-white">{steps[step].q}</h2>
           <div className="mt-5 grid gap-2 sm:grid-cols-2">
             {steps[step].options.map((opt) => (
               <button key={opt.value} type="button" onClick={() => choose(steps[step].key, opt.value)}
-                className={cn("flex items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm transition hover:border-champagne", answers[steps[step].key] === opt.value ? "border-champagne bg-champagne/10 text-ink dark:text-white" : "border-ink/10 text-ink/80 dark:border-white/10 dark:text-white/70")}>
-                {opt.label}<ArrowRight className="h-4 w-4 text-champagne" />
+                className={cn("flex items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm transition hover:border-candy", answers[steps[step].key] === opt.value ? "border-candy bg-champagne/10 text-ink dark:text-white" : "border-ink/10 text-ink/80 dark:border-white/10 dark:text-white/70")}>
+                {opt.label}<ArrowRight className="h-4 w-4 text-candy" />
               </button>
             ))}
           </div>
@@ -97,7 +97,7 @@ export function GiftFinder({
                   <Artwork icon={item.icon} tone={item.tone} label={item.name} className="aspect-square w-full" />
                   <div className="p-3">
                     <p className="font-serif text-base text-ink dark:text-white">{item.name}</p>
-                    <p className="text-sm font-semibold text-champagne">{formatPrice(item.price)}</p>
+                    <p className="text-sm font-semibold text-candy">{formatPrice(item.price)}</p>
                     <LocalLink href={`/producto/${item.slug}`} className="mt-1 inline-block text-[11px] text-muted underline dark:text-white/50">{tr(ui.common.view, locale)}</LocalLink>
                     <AddToCart locale={locale} className="mt-2 w-full px-3 py-2 text-xs" item={{ key: `product-${item.id}`, id: item.id, kind: "product", slug: item.slug, name: item.name, price: item.price }} />
                   </div>
@@ -109,14 +109,14 @@ export function GiftFinder({
             </div>
           </div>
 
-          <div className="mt-6 rounded-3xl border border-champagne/25 bg-white/60 p-6 dark:bg-white/5">
+          <div className="mt-6 rounded-3xl border border-candy/25 bg-white/60 p-6 dark:bg-white/5">
             <p className="text-sm text-ink dark:text-white">{tr(ui.giftFinder.emailCapture, locale)}</p>
             {sent ? (
-              <p className="mt-3 inline-flex items-center gap-2 text-sm text-champagne"><Check className="h-4 w-4" />{tr(ui.common.subscribed, locale)}</p>
+              <p className="mt-3 inline-flex items-center gap-2 text-sm text-candy"><Check className="h-4 w-4" />{tr(ui.common.subscribed, locale)}</p>
             ) : (
               <form onSubmit={subscribe} className="mt-3 flex flex-col gap-2 sm:flex-row">
                 <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={tr(ui.common.emailPlaceholder, locale)} className="w-full rounded-full border border-ink/15 bg-white px-4 py-2.5 text-sm dark:border-white/15 dark:bg-[#1a1a1a] dark:text-white" />
-                <button type="submit" className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white dark:bg-champagne dark:text-ink">{tr(ui.common.subscribe, locale)}</button>
+                <button type="submit" className="rounded-full bg-gradient-to-r from-candy via-rose-500 to-grape px-5 py-2.5 text-sm font-semibold text-white">{tr(ui.common.subscribe, locale)}</button>
               </form>
             )}
           </div>

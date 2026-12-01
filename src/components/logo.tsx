@@ -4,12 +4,19 @@ import { cn } from "@/lib/utils";
 export function Logo({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <Image
-        src="/logo-mark.png"
-        alt=""
-        width={512}
-        height={512}
-        className="h-10 w-10 shrink-0 dark:invert"
+      <span
+        aria-hidden
+        className="h-10 w-10 shrink-0 bg-gradient-to-br from-candy to-grape dark:from-[#FF6BB5] dark:to-[#A78BFA]"
+        style={{
+          WebkitMaskImage: "url(/logo-mark.png)",
+          maskImage: "url(/logo-mark.png)",
+          WebkitMaskSize: "contain",
+          maskSize: "contain",
+          WebkitMaskRepeat: "no-repeat",
+          maskRepeat: "no-repeat",
+          WebkitMaskPosition: "center",
+          maskPosition: "center"
+        }}
       />
       {!compact && (
         <span className="flex flex-col leading-none">

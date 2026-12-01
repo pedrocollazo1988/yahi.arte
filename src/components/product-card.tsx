@@ -12,13 +12,14 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
   const name = pick(product.name, locale);
   const off = discountPct(product.price, product.compareAt);
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-ink/8 bg-white shadow-card transition hover:-translate-y-1 hover:shadow-soft dark:border-white/10 dark:bg-[#171717]">
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-ink/8 bg-white shadow-card transition hover:-translate-y-1 hover:shadow-[0_24px_60px_-28px_rgba(244,63,142,.55)] dark:border-white/10 dark:bg-[#171717]">
+      <span aria-hidden className="absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-candy via-sun to-mint" />
       <div className="relative">
         <LocalLink href={`/producto/${product.slug}`} aria-label={name}>
           <Artwork icon={product.icon} tone={product.tone} label={name} className="aspect-[4/5] w-full transition duration-500 group-hover:scale-[1.02]" />
         </LocalLink>
         <div className="absolute left-3 top-3 flex flex-col gap-1.5">
-          {off > 0 && <span className="rounded-full bg-ink px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white dark:bg-champagne dark:text-ink">-{off}% {tr(ui.common.offer, locale)}</span>}
+          {off > 0 && <span className="rounded-full bg-gradient-to-r from-candy to-grape px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm">-{off}% {tr(ui.common.offer, locale)}</span>}
           {product.stock <= 8 && product.stock > 0 && <span className="rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-orchid-dark shadow-sm dark:bg-black/50">{tr(ui.common.stockLeft, locale)} {product.stock} {tr(ui.common.stockLeftEnd, locale)}</span>}
         </div>
         <WishButton slug={product.slug} locale={locale} className="absolute right-3 top-3" />
@@ -29,7 +30,7 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
           <span className="inline-flex items-center gap-1 text-[11px] text-muted dark:text-white/50"><Stars rating={product.rating} /> {product.rating}</span>
         </div>
         <h3 className="font-serif text-lg leading-snug text-ink dark:text-white">
-          <LocalLink href={`/producto/${product.slug}`} className="hover:text-champagne">{name}</LocalLink>
+          <LocalLink href={`/producto/${product.slug}`} className="hover:text-candy">{name}</LocalLink>
         </h3>
         <p className="line-clamp-2 text-xs leading-relaxed text-muted dark:text-white/55">{pick(product.short, locale)}</p>
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
@@ -39,7 +40,7 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
           </div>
           <AddToCart locale={locale} className="whitespace-nowrap px-3 py-2 text-xs" item={{ key: `product-${product.id}`, id: product.id, kind: "product", slug: product.slug, name, price: product.price }} />
         </div>
-        <LocalLink href={`/producto/${product.slug}`} className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-champagne">
+        <LocalLink href={`/producto/${product.slug}`} className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-candy">
           {tr(ui.common.view, locale)} <ArrowUpRight className="h-3 w-3" aria-hidden />
         </LocalLink>
       </div>

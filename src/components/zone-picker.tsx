@@ -20,7 +20,7 @@ export function ZonePicker({ compact = false }: { compact?: boolean }) {
 
   return (
     <label className={cn("inline-flex items-center gap-1.5 text-xs text-ink/70 dark:text-white/70", compact && "text-[11px]")}>
-      <MapPin className="h-3.5 w-3.5 text-champagne" aria-hidden />
+      <MapPin className="h-3.5 w-3.5 text-candy" aria-hidden />
       <span className="hidden sm:inline">{tr(ui.common.address, locale) === "Address" ? "Deliver to" : "Entregar en"}:</span>
       <select
         value={index}

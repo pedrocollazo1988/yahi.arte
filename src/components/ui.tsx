@@ -14,8 +14,9 @@ export function SectionHeading({
 }) {
   return (
     <div className={cn("mb-10 flex flex-col gap-3", align === "center" ? "items-center text-center" : "items-start text-left")}>
-      {eyebrow && <span className="text-[11px] font-semibold uppercase tracking-[0.3em] text-champagne">{eyebrow}</span>}
+      {eyebrow && <span className="text-gradient text-[11px] font-semibold uppercase tracking-[0.3em]">{eyebrow}</span>}
       <h2 className="font-serif text-3xl leading-tight text-ink sm:text-4xl dark:text-white">{title}</h2>
+      <span className={cn("h-1 w-16 rounded-full bg-gradient-to-r from-candy via-sun to-mint", align === "center" && "mx-auto")} />
       {text && <p className={cn("max-w-2xl text-sm leading-relaxed text-muted dark:text-white/60", align === "center" && "mx-auto")}>{text}</p>}
       {action}
     </div>
@@ -24,10 +25,10 @@ export function SectionHeading({
 
 export function OrchidDivider({ className }: { className?: string }) {
   return (
-    <div className={cn("flex items-center justify-center gap-4 text-champagne/70", className)} aria-hidden>
-      <span className="h-px w-16 bg-gradient-to-r from-transparent to-champagne/60" />
+    <div className={cn("flex items-center justify-center gap-4 text-candy", className)} aria-hidden>
+      <span className="h-px w-16 bg-gradient-to-r from-transparent via-candy/70 to-grape/70" />
       <Orchid className="h-7 w-auto" />
-      <span className="h-px w-16 bg-gradient-to-l from-transparent to-champagne/60" />
+      <span className="h-px w-16 bg-gradient-to-l from-transparent via-mint/70 to-sky/70" />
     </div>
   );
 }
@@ -36,7 +37,7 @@ export function Stars({ rating, className }: { rating: number; className?: strin
   return (
     <span className={cn("inline-flex items-center gap-0.5", className)} aria-label={`${rating} / 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Star key={i} className={cn("h-3.5 w-3.5", i <= Math.round(rating) ? "fill-champagne text-champagne" : "text-ink/20 dark:text-white/20")} aria-hidden />
+        <Star key={i} className={cn("h-3.5 w-3.5", i <= Math.round(rating) ? "fill-sun text-sun" : "text-ink/20 dark:text-white/20")} aria-hidden />
       ))}
     </span>
   );
@@ -48,17 +49,17 @@ export function ButtonLink({
   href: string; children: React.ReactNode; variant?: "primary" | "outline" | "ghost"; className?: string;
 }) {
   const styles = {
-    primary: "bg-ink text-white hover:bg-ink/85 dark:bg-champagne dark:text-ink dark:hover:bg-champagne-light",
-    outline: "border border-ink/20 text-ink hover:border-ink/50 hover:bg-ink/5 dark:border-white/25 dark:text-white dark:hover:bg-white/10",
-    ghost: "text-ink/70 hover:text-ink dark:text-white/70 dark:hover:text-white"
+    primary: "bg-gradient-to-r from-candy via-rose-500 to-grape text-white shadow-lg shadow-candy/25 hover:brightness-110 dark:from-[#FF6BB5] dark:via-[#F472B6] dark:to-[#A78BFA] dark:text-white dark:shadow-candy/30",
+    outline: "border border-candy/35 text-ink hover:border-candy hover:bg-candy/5 dark:border-white/25 dark:text-white dark:hover:border-mint dark:hover:bg-white/10",
+    ghost: "text-ink/70 hover:text-candy dark:text-white/70 dark:hover:text-mint"
   };
   return (
-    <LocalLink href={href} className={cn("inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne", styles[variant], className)}>
+    <LocalLink href={href} className={cn("inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-candy", styles[variant], className)}>
       {children}
     </LocalLink>
   );
 }
 
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <span className={cn("text-[11px] font-semibold uppercase tracking-[0.3em] text-champagne", className)}>{children}</span>;
+  return <span className={cn("text-gradient text-[11px] font-semibold uppercase tracking-[0.3em]", className)}>{children}</span>;
 }

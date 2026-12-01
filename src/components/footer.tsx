@@ -36,20 +36,21 @@ export function Footer({ locale }: { locale: Locale }) {
 
   return (
     <footer className="mt-20 border-t border-ink/10 bg-ivory dark:border-white/10 dark:bg-[#0f0f0f]">
+      <div className="h-1 w-full bg-gradient-to-r from-candy via-sun to-mint" />
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <Logo />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted dark:text-white/60">{tr(ui.footer.about, locale)}</p>
             <ul className="mt-5 space-y-2 text-sm text-muted dark:text-white/60">
-              <li className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-champagne" /><span>{site.address}</span></li>
-              <li className="flex items-center gap-2"><Clock className="h-4 w-4 shrink-0 text-champagne" /><span>{pick(site.hours, locale)}</span></li>
-              <li className="flex items-center gap-2"><Mail className="h-4 w-4 shrink-0 text-champagne" /><a href={`mailto:${site.email}`} className="hover:text-ink dark:hover:text-white">{site.email}</a></li>
-              <li className="flex items-center gap-2"><MessageCircle className="h-4 w-4 shrink-0 text-champagne" /><a href={`https://wa.me/${site.whatsapp}`} className="hover:text-ink dark:hover:text-white">WhatsApp</a></li>
+              <li className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-candy" /><span>{site.address}</span></li>
+              <li className="flex items-center gap-2"><Clock className="h-4 w-4 shrink-0 text-grape" /><span>{pick(site.hours, locale)}</span></li>
+              <li className="flex items-center gap-2"><Mail className="h-4 w-4 shrink-0 text-sky" /><a href={`mailto:${site.email}`} className="hover:text-ink dark:hover:text-white">{site.email}</a></li>
+              <li className="flex items-center gap-2"><MessageCircle className="h-4 w-4 shrink-0 text-mint" /><a href={`https://wa.me/${site.whatsapp}`} className="hover:text-ink dark:hover:text-white">WhatsApp</a></li>
             </ul>
             <div className="mt-5 flex items-center gap-3">
-              <a href={site.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-full border border-ink/15 text-ink/70 transition hover:border-champagne hover:text-champagne dark:border-white/15 dark:text-white/70"><Instagram className="h-4 w-4" /></a>
-              <a href={site.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="grid h-9 w-9 place-items-center rounded-full border border-ink/15 text-ink/70 transition hover:border-champagne hover:text-champagne dark:border-white/15 dark:text-white/70"><Facebook className="h-4 w-4" /></a>
+              <a href={site.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-full border border-ink/15 text-ink/70 transition hover:border-transparent hover:bg-gradient-to-br hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF] hover:text-white dark:border-white/15 dark:text-white/70"><Instagram className="h-4 w-4" /></a>
+              <a href={site.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="grid h-9 w-9 place-items-center rounded-full border border-ink/15 text-ink/70 transition hover:border-transparent hover:bg-[#1877F2] hover:text-white dark:border-white/15 dark:text-white/70"><Facebook className="h-4 w-4" /></a>
             </div>
           </div>
 
@@ -62,7 +63,7 @@ export function Footer({ locale }: { locale: Locale }) {
               <h3 className="font-serif text-lg text-ink dark:text-white">{col.title}</h3>
               <ul className="mt-4 space-y-2.5 text-sm text-muted dark:text-white/60">
                 {col.items.map((item) => (
-                  <li key={item.href}><LocalLink href={item.href} className="transition hover:text-champagne">{item.label}</LocalLink></li>
+                  <li key={item.href}><LocalLink href={item.href} className="transition hover:text-candy">{item.label}</LocalLink></li>
                 ))}
               </ul>
             </div>
@@ -81,7 +82,7 @@ export function Footer({ locale }: { locale: Locale }) {
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-ink/10 pt-6 text-xs text-muted sm:flex-row dark:border-white/10 dark:text-white/50">
           <p>© {new Date().getFullYear()} {site.name}. {tr(ui.common.rights, locale)}</p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            {policies.map((p) => <LocalLink key={p.href} href={p.href} className="hover:text-champagne">{p.label}</LocalLink>)}
+            {policies.map((p) => <LocalLink key={p.href} href={p.href} className="hover:text-candy">{p.label}</LocalLink>)}
           </div>
         </div>
         <p className="mt-4 text-center text-[11px] text-muted/80 dark:text-white/35">{tr(ui.footer.payments, locale)}</p>

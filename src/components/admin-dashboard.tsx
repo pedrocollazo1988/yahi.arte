@@ -32,7 +32,7 @@ export function AdminDashboard({ products, locale }: { products: ProductRow[]; l
     <div>
       <div className="flex flex-wrap gap-2">
         {tabs.map((t) => (
-          <button key={t.key} type="button" onClick={() => setTab(t.key)} className={cn("inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm", tab === t.key ? "bg-ink text-white dark:bg-champagne dark:text-ink" : "border border-ink/15 text-ink/70 dark:border-white/15 dark:text-white/60")}>
+          <button key={t.key} type="button" onClick={() => setTab(t.key)} className={cn("inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm", tab === t.key ? "bg-gradient-to-r from-candy via-rose-500 to-grape text-white" : "border border-ink/15 text-ink/70 dark:border-white/15 dark:text-white/60")}>
             <t.icon className="h-4 w-4" />{t.label}
           </button>
         ))}
@@ -47,7 +47,7 @@ export function AdminDashboard({ products, locale }: { products: ProductRow[]; l
             { label: tr(ui.admin.lowStock, locale), value: String(lowStock.length), icon: Package }
           ].map((card) => (
             <div key={card.label} className="rounded-2xl border border-ink/8 bg-white p-5 dark:border-white/10 dark:bg-[#171717]">
-              <card.icon className="h-5 w-5 text-champagne" />
+              <card.icon className="h-5 w-5 text-candy" />
               <p className="mt-3 font-serif text-2xl text-ink dark:text-white">{card.value}</p>
               <p className="text-[11px] uppercase tracking-wide text-muted dark:text-white/40">{card.label}</p>
             </div>
@@ -81,8 +81,8 @@ export function AdminDashboard({ products, locale }: { products: ProductRow[]; l
             <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-ink/8 bg-white px-4 py-3 text-sm dark:border-white/10 dark:bg-[#171717]">
               <span className="font-medium text-ink dark:text-white">{o.id} · {o.customer}</span>
               <span className="text-xs text-muted dark:text-white/50">{o.orderType}</span>
-              <span className="text-champagne">{formatPrice(o.total)}</span>
-              <span className="rounded-full bg-champagne/10 px-2 py-0.5 text-[11px] text-champagne">{o.status}</span>
+              <span className="text-candy">{formatPrice(o.total)}</span>
+              <span className="rounded-full bg-champagne/10 px-2 py-0.5 text-[11px] text-candy">{o.status}</span>
             </div>
           ))}
         </div>
@@ -92,7 +92,7 @@ export function AdminDashboard({ products, locale }: { products: ProductRow[]; l
         <div className="mt-6 space-y-2">
           {events.length === 0 ? <p className="rounded-2xl border border-dashed border-ink/15 p-8 text-center text-sm text-muted dark:border-white/15 dark:text-white/50">{tr(ui.admin.demoNote, locale)}</p> : events.map((e, i) => (
             <div key={`${e.name}-${i}`} className="rounded-xl border border-ink/8 bg-white px-4 py-3 text-sm dark:border-white/10 dark:bg-[#171717]">
-              <p className="font-medium text-ink dark:text-white">{e.name} · <span className="capitalize text-champagne">{e.eventType}</span></p>
+              <p className="font-medium text-ink dark:text-white">{e.name} · <span className="capitalize text-candy">{e.eventType}</span></p>
               <p className="text-xs text-muted dark:text-white/50">{e.date} · {e.place} · {e.guests} {locale === "es" ? "invitados" : "guests"} · ${e.budget}</p>
             </div>
           ))}

@@ -18,15 +18,38 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
 body {
   background-color: var(--background);
+  background-image:
+    radial-gradient(55rem 40rem at 8% -12%, rgba(244, 63, 142, .12), transparent 62%),
+    radial-gradient(48rem 36rem at 100% 4%, rgba(45, 212, 191, .12), transparent 60%),
+    radial-gradient(40rem 30rem at 50% 110%, rgba(139, 92, 246, .08), transparent 60%);
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: var(--font-inter), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-::selection { background: #b08d57; color: #fff; }
+.dark body {
+  background-image:
+    radial-gradient(55rem 40rem at 8% -12%, rgba(244, 63, 142, .22), transparent 62%),
+    radial-gradient(48rem 36rem at 100% 4%, rgba(45, 212, 191, .18), transparent 60%),
+    radial-gradient(40rem 30rem at 50% 110%, rgba(139, 92, 246, .20), transparent 60%);
+}
 
-:focus-visible { outline: 2px solid #b08d57; outline-offset: 2px; }
+.text-gradient {
+  background-image: linear-gradient(90deg, #F43F8E 0%, #8B5CF6 50%, #2DD4BF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .text-gradient {
+  background-image: linear-gradient(90deg, #FF6BB5 0%, #A78BFA 50%, #5EEAD4 100%);
+}
+
+::selection { background: #f43f8e; color: #fff; }
+
+:focus-visible { outline: 2px solid #f43f8e; outline-offset: 2px; }
 
 .skip-link {
   position: absolute; left: -9999px; top: 0; z-index: 100;

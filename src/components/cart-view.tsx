@@ -31,10 +31,10 @@ export function CartView({ locale }: { locale: Locale }) {
   if (cart.length === 0) {
     return (
       <div className="mx-auto max-w-md py-16 text-center">
-        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-champagne/10 text-champagne"><ShoppingBag className="h-7 w-7" /></span>
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-champagne/10 text-candy"><ShoppingBag className="h-7 w-7" /></span>
         <h2 className="mt-4 font-serif text-2xl text-ink dark:text-white">{tr(ui.cart.empty, locale)}</h2>
         <p className="mt-2 text-sm text-muted dark:text-white/60">{tr(ui.cart.emptyText, locale)}</p>
-        <LocalLink href="/catalogo" className="mt-5 inline-flex rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white dark:bg-champagne dark:text-ink">{tr(ui.cart.continueShopping, locale)}</LocalLink>
+        <LocalLink href="/catalogo" className="mt-5 inline-flex rounded-full bg-gradient-to-r from-candy via-rose-500 to-grape px-6 py-3 text-sm font-semibold text-white">{tr(ui.cart.continueShopping, locale)}</LocalLink>
       </div>
     );
   }
@@ -44,10 +44,10 @@ export function CartView({ locale }: { locale: Locale }) {
       <div className="space-y-3">
         {cart.map((item) => (
           <div key={item.key} className="flex gap-4 rounded-2xl border border-ink/8 bg-white p-4 dark:border-white/10 dark:bg-[#171717]">
-            <div className="grid h-20 w-20 shrink-0 place-items-center rounded-xl bg-champagne/10 font-serif text-2xl text-champagne">{item.name.charAt(0)}</div>
+            <div className="grid h-20 w-20 shrink-0 place-items-center rounded-xl bg-champagne/10 font-serif text-2xl text-candy">{item.name.charAt(0)}</div>
             <div className="min-w-0 flex-1">
               <p className="font-serif text-lg leading-snug text-ink dark:text-white">{item.name}</p>
-              {item.tier && <p className="text-[11px] uppercase tracking-wide text-champagne">{item.tier}</p>}
+              {item.tier && <p className="text-[11px] uppercase tracking-wide text-candy">{item.tier}</p>}
               {item.note && <p className="mt-1 line-clamp-2 text-[11px] text-muted dark:text-white/50">{item.note}</p>}
               <div className="mt-2 flex items-center justify-between gap-3">
                 <div className="inline-flex items-center rounded-full border border-ink/15 dark:border-white/15">
@@ -75,14 +75,14 @@ export function CartView({ locale }: { locale: Locale }) {
         <form onSubmit={applyCoupon} className="mt-4 flex gap-2">
           <label className="sr-only" htmlFor="coupon">{tr(ui.common.coupon, locale)}</label>
           <div className="flex flex-1 items-center gap-2 rounded-full border border-ink/15 px-3 dark:border-white/15">
-            <Tag className="h-3.5 w-3.5 text-champagne" />
+            <Tag className="h-3.5 w-3.5 text-candy" />
             <input id="coupon" value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder={tr(ui.common.couponPlaceholder, locale)} className="w-full bg-transparent py-2 text-xs text-ink focus:outline-none dark:text-white" />
           </div>
-          <button type="submit" className="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white dark:bg-champagne dark:text-ink">{tr(ui.common.apply, locale)}</button>
+          <button type="submit" className="rounded-full bg-gradient-to-r from-candy via-rose-500 to-grape px-4 py-2 text-xs font-semibold text-white">{tr(ui.common.apply, locale)}</button>
         </form>
         {invalid && <p className="mt-2 text-[11px] text-red-600">{tr(ui.common.couponInvalid, locale)}</p>}
         {applied && <p className="mt-2 text-[11px] text-green-600 dark:text-green-400">{tr(ui.common.couponApplied, locale)}</p>}
-        <LocalLink href="/checkout" className="mt-5 flex w-full items-center justify-center rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white dark:bg-champagne dark:text-ink">{tr(ui.cart.checkout, locale)}</LocalLink>
+        <LocalLink href="/checkout" className="mt-5 flex w-full items-center justify-center rounded-full bg-gradient-to-r from-candy via-rose-500 to-grape px-6 py-3 text-sm font-semibold text-white">{tr(ui.cart.checkout, locale)}</LocalLink>
         <LocalLink href="/catalogo" className="mt-2 block text-center text-xs text-muted underline dark:text-white/40">{tr(ui.cart.continueShopping, locale)}</LocalLink>
       </aside>
     </div>

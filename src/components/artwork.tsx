@@ -13,12 +13,12 @@ const iconMap = {
 } as const;
 
 const toneMap: Record<Tone, string> = {
-  champagne: "from-[#f6ecdb] via-[#eedcc0] to-[#ddc29a] dark:from-[#2b2319] dark:via-[#241d15] dark:to-[#1b1610]",
-  rose: "from-[#f9e8ec] via-[#f0cfd8] to-[#e2b3c2] dark:from-[#2b1e22] dark:via-[#241a1e] dark:to-[#1b1417]",
-  sage: "from-[#edf1e8] via-[#dbe4d2] to-[#c2d0b5] dark:from-[#20261d] dark:via-[#1b2119] dark:to-[#151a13]",
-  sand: "from-[#f6f0e7] via-[#ecdfcb] to-[#dcc8ad] dark:from-[#28231c] dark:via-[#211d17] dark:to-[#191612]",
-  ink: "from-[#3a3a3a] via-[#262626] to-[#111111] dark:from-[#242424] dark:via-[#1a1a1a] dark:to-[#0d0d0d]",
-  blush: "from-[#fbf0f2] via-[#f4dde2] to-[#e8c6cf] dark:from-[#2b2023] dark:via-[#231a1d] dark:to-[#1a1416]"
+  champagne: "from-[#FFE7A3] via-[#FFC145] to-[#F59E0B] dark:from-[#4A3512] dark:via-[#3A290D] dark:to-[#241A08]",
+  rose: "from-[#FFD1E0] via-[#FF8FB8] to-[#F43F8E] dark:from-[#4A1730] dark:via-[#3A1226] dark:to-[#240A18]",
+  sage: "from-[#C8F7E4] via-[#6EE7C8] to-[#14B8A6] dark:from-[#0B3B35] dark:via-[#082E2A] dark:to-[#051F1C]",
+  sand: "from-[#FFE3C2] via-[#FFB37A] to-[#FF7A59] dark:from-[#4A2612] dark:via-[#3A1D0E] dark:to-[#241208]",
+  ink: "from-[#D9CCFF] via-[#A78BFA] to-[#7C3AED] dark:from-[#2A1B4A] dark:via-[#1F1438] dark:to-[#130C24]",
+  blush: "from-[#FFD9F0] via-[#FF9EDB] to-[#F472B6] dark:from-[#4A1638] dark:via-[#3A112C] dark:to-[#240A1C]"
 };
 
 export function Orchid({ className }: { className?: string }) {

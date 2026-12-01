@@ -35,16 +35,16 @@ export default async function ServicePage({ params }: { params: Params }) {
       <JsonLd data={[jsonLdService({ name: pick(service.name, locale), description: pick(service.description, locale), slug, priceFrom: service.priceFrom }), jsonLdBreadcrumb([{ name: tr(ui.nav.home, locale), path: `/${locale}` }, { name: tr(ui.nav.services, locale), path: `/${locale}/servicios` }, { name: pick(service.name, locale), path: `/${locale}/servicios/${slug}` }])]} />
       <Container className="py-10">
         <nav aria-label="Breadcrumb" className="text-xs text-muted dark:text-white/50">
-          <LocalLink href="/" className="hover:text-champagne">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span>
-          <LocalLink href="/servicios" className="hover:text-champagne"> {tr(ui.nav.services, locale)}</LocalLink> <span aria-hidden>/</span>
+          <LocalLink href="/" className="hover:text-candy">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span>
+          <LocalLink href="/servicios" className="hover:text-candy"> {tr(ui.nav.services, locale)}</LocalLink> <span aria-hidden>/</span>
           <span className="text-ink dark:text-white"> {pick(service.name, locale)}</span>
         </nav>
         <div className="mt-6 grid items-center gap-10 lg:grid-cols-2">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-champagne">{tr(ui.nav.services, locale)}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-candy">{tr(ui.nav.services, locale)}</p>
             <h1 className="mt-2 font-serif text-4xl text-ink dark:text-white">{pick(service.name, locale)}</h1>
             <p className="mt-3 text-sm leading-relaxed text-muted dark:text-white/60">{pick(service.description, locale)}</p>
-            <p className="mt-4 text-sm text-champagne">{tr(ui.services.priceFrom, locale)} <strong className="font-serif text-2xl">${service.priceFrom}</strong></p>
+            <p className="mt-4 text-sm text-candy">{tr(ui.services.priceFrom, locale)} <strong className="font-serif text-2xl">${service.priceFrom}</strong></p>
             <div className="mt-6 flex flex-wrap gap-3">
               <ButtonLink href="/solicitar-evento">{tr(ui.services.requestQuote, locale)} <ArrowRight className="h-4 w-4" /></ButtonLink>
               <ButtonLink href="/portafolio" variant="outline">{tr(ui.nav.portfolio, locale)}</ButtonLink>
@@ -57,10 +57,10 @@ export default async function ServicePage({ params }: { params: Params }) {
           <div>
             <h2 className="font-serif text-2xl text-ink dark:text-white">{tr(ui.services.includes, locale)}</h2>
             <ul className="mt-4 space-y-2.5">
-              {service.includes.map((it) => <li key={pick(it, "es")} className="flex items-center gap-3 text-sm text-ink/80 dark:text-white/70"><span className="grid h-6 w-6 place-items-center rounded-full bg-champagne/10 text-champagne"><Check className="h-3.5 w-3.5" /></span>{pick(it, locale)}</li>)}
+              {service.includes.map((it) => <li key={pick(it, "es")} className="flex items-center gap-3 text-sm text-ink/80 dark:text-white/70"><span className="grid h-6 w-6 place-items-center rounded-full bg-champagne/10 text-candy"><Check className="h-3.5 w-3.5" /></span>{pick(it, locale)}</li>)}
             </ul>
           </div>
-          <div className="rounded-3xl border border-champagne/25 bg-white/60 p-6 dark:bg-white/5">
+          <div className="rounded-3xl border border-candy/25 bg-white/60 p-6 dark:bg-white/5">
             <h2 className="font-serif text-2xl text-ink dark:text-white">{tr(ui.services.howTitle, locale)}</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted dark:text-white/60">{tr(ui.services.howText, locale)}</p>
             <OrchidDivider className="my-5" />

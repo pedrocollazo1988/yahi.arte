@@ -30,7 +30,7 @@ export function AccountView({ products, locale }: { products: WishProduct[]; loc
     <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
       <nav className="flex gap-2 overflow-x-auto lg:flex-col">
         {tabs.map((t) => (
-          <button key={t.key} type="button" onClick={() => setTab(t.key)} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm", tab === t.key ? "bg-champagne/10 font-medium text-champagne" : "text-ink/70 hover:bg-ink/5 dark:text-white/60 dark:hover:bg-white/5")}>
+          <button key={t.key} type="button" onClick={() => setTab(t.key)} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm", tab === t.key ? "bg-champagne/10 font-medium text-candy" : "text-ink/70 hover:bg-ink/5 dark:text-white/60 dark:hover:bg-white/5")}>
             <t.icon className="h-4 w-4" />{t.label}
           </button>
         ))}
@@ -44,7 +44,7 @@ export function AccountView({ products, locale }: { products: WishProduct[]; loc
                 <div key={o.id} className="rounded-2xl border border-ink/8 bg-white p-4 dark:border-white/10 dark:bg-[#171717]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-serif text-lg text-ink dark:text-white">{o.id}</p>
-                    <span className="rounded-full bg-champagne/10 px-3 py-1 text-[11px] font-semibold text-champagne">{tr(ui.admin.pending, locale)}</span>
+                    <span className="rounded-full bg-champagne/10 px-3 py-1 text-[11px] font-semibold text-candy">{tr(ui.admin.pending, locale)}</span>
                   </div>
                   <p className="mt-1 text-xs text-muted dark:text-white/50">{new Date(o.date).toLocaleDateString(locale === "es" ? "es-ES" : "en-GB")} · {o.items.length} {tr(ui.common.items, locale)} · {formatPrice(o.total)}</p>
                   <ul className="mt-2 text-xs text-ink/70 dark:text-white/60">{o.items.map((i) => <li key={i.name}>{i.qty}× {i.name}</li>)}</ul>
@@ -62,7 +62,7 @@ export function AccountView({ products, locale }: { products: WishProduct[]; loc
                   <LocalLink href={`/producto/${p.slug}`}><Artwork icon={p.icon} tone={p.tone} label={p.name} className="aspect-square w-full" /></LocalLink>
                   <div className="p-3">
                     <p className="font-serif text-base text-ink dark:text-white">{p.name}</p>
-                    <p className="text-sm font-semibold text-champagne">{formatPrice(p.price)}</p>
+                    <p className="text-sm font-semibold text-candy">{formatPrice(p.price)}</p>
                     <AddToCart locale={locale} className="mt-2 w-full px-3 py-2 text-xs" item={{ key: `product-w-${p.slug}`, id: p.slug, kind: "product", slug: p.slug, name: p.name, price: p.price }} />
                   </div>
                 </div>
@@ -76,7 +76,7 @@ export function AccountView({ products, locale }: { products: WishProduct[]; loc
             <form onSubmit={(e) => { e.preventDefault(); if (label && date) { addSpecialDate({ label, date }); setLabel(""); setDate(""); } }} className="flex flex-col gap-2 rounded-2xl border border-ink/8 bg-white p-4 sm:flex-row dark:border-white/10 dark:bg-[#171717]">
               <input required value={label} onChange={(e) => setLabel(e.target.value)} placeholder={tr(ui.account.dateLabel, locale)} className="w-full rounded-xl border border-ink/15 bg-transparent px-3 py-2 text-sm dark:border-white/15 dark:text-white" />
               <input required type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-xl border border-ink/15 bg-transparent px-3 py-2 text-sm dark:border-white/15 dark:text-white" />
-              <button type="submit" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white dark:bg-champagne dark:text-ink">{tr(ui.account.addDate, locale)}</button>
+              <button type="submit" className="rounded-full bg-gradient-to-r from-candy via-rose-500 to-grape px-4 py-2 text-sm font-semibold text-white">{tr(ui.account.addDate, locale)}</button>
             </form>
             {specialDates.length === 0 ? <p className="text-sm text-muted dark:text-white/50">{locale === "es" ? "Añade cumpleaños y aniversarios para recibir recordatorios." : "Add birthdays and anniversaries to get reminders."}</p> : (
               <ul className="space-y-2">

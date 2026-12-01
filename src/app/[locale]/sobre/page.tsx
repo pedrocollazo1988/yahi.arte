@@ -38,7 +38,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           <div className="mt-3 space-y-3">
             {ui.about.values.map((v) => (
               <div key={v.title.es} className="flex gap-3 rounded-2xl border border-ink/8 bg-white p-4 dark:border-white/10 dark:bg-[#171717]">
-                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-champagne/10 text-champagne"><Sparkles className="h-4 w-4" /></span>
+                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-champagne/10 text-candy"><Sparkles className="h-4 w-4" /></span>
                 <div><p className="text-sm font-semibold text-ink dark:text-white">{pick(v.title, locale)}</p><p className="text-xs text-muted dark:text-white/55">{pick(v.text, locale)}</p></div>
               </div>
             ))}
@@ -53,7 +53,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           { icon: Leaf, title: locale === "es" ? "Materiales con cuidado" : "Careful materials", text: locale === "es" ? "Elegimos flores de temporada y proveedores locales siempre que es posible." : "We choose seasonal flowers and local suppliers whenever possible." }
         ].map((item) => (
           <div key={item.title} className="rounded-2xl border border-ink/8 bg-white p-5 dark:border-white/10 dark:bg-[#171717]">
-            <item.icon className="h-5 w-5 text-champagne" />
+            <item.icon className="h-5 w-5 text-candy" />
             <p className="mt-3 font-serif text-lg text-ink dark:text-white">{item.title}</p>
             <p className="mt-1 text-xs leading-relaxed text-muted dark:text-white/55">{item.text}</p>
           </div>

@@ -19,8 +19,8 @@ const parisienne = Parisienne({ weight: "400", subsets: ["latin"], variable: "--
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAF7F2" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d0d0d" }
+    { media: "(prefers-color-scheme: light)", color: "#F43F8E" },
+    { media: "(prefers-color-scheme: dark)", color: "#8B5CF6" }
   ],
   width: "device-width",
   initialScale: 1

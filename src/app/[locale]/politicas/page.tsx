@@ -19,7 +19,7 @@ export default async function PoliciesPage({ params }: { params: Promise<{ local
       <SectionHeading eyebrow={tr(ui.footer.policies, locale)} title={tr(ui.policies.title, locale)} />
       <div className="mx-auto grid max-w-3xl gap-3">
         {policies.map((p) => (
-          <LocalLink key={p.slug} href={`/politicas/${p.slug}`} className="rounded-2xl border border-ink/8 bg-white p-5 transition hover:border-champagne dark:border-white/10 dark:bg-[#171717]">
+          <LocalLink key={p.slug} href={`/politicas/${p.slug}`} className="rounded-2xl border border-ink/8 bg-white p-5 transition hover:border-candy dark:border-white/10 dark:bg-[#171717]">
             <p className="font-serif text-lg text-ink dark:text-white">{pick(p.title, locale)}</p>
             <p className="text-xs text-muted dark:text-white/50">{pick(p.sections[0].p, locale).slice(0, 110)}…</p>
           </LocalLink>
