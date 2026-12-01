@@ -30,6 +30,7 @@ import {
   Settings,
   ShieldCheck,
   ShoppingBag,
+  Store,
   Truck,
   User,
   Users,
@@ -78,6 +79,7 @@ export function AdminShell({
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
   const can = (permission?: string) => !permission || user.roleKey === "OWNER" || permissions.includes(permission);
@@ -153,12 +155,14 @@ export function AdminShell({
       if (!typing && !event.metaKey && !event.ctrlKey && event.key.toLowerCase() === "n") {
         window.location.assign("/admin/pedidos/nuevo");
       }
+      if (event.key === "Escape") setUserMenuOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   useEffect(() => setMobileOpen(false), [pathname]);
+  useEffect(() => setUserMenuOpen(false), [pathname]);
   useEffect(() => { document.documentElement.lang = locale === "es" ? "es-CU" : "en"; }, [locale]);
 
   const active = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
@@ -202,7 +206,7 @@ export function AdminShell({
       >
         <div className={cn("flex h-16 items-center border-b border-ink/8 px-4 dark:border-white/10", collapsed ? "lg:justify-center" : "justify-between")}>
           <Link href="/admin" className="flex items-center" aria-label="Yahi@rte panel">
-            <Logo compact={collapsed} />
+            <Logo size={collapsed ? "sm" : "md"} />
           </Link>
           <button type="button" className="lg:hidden" onClick={() => setMobileOpen(false)} aria-label="Cerrar menú">
             <X className="h-5 w-5" />
@@ -311,15 +315,31 @@ export function AdminShell({
                   <FileDown className="h-4 w-4" />
                 </a>
               )}
+              <a
+                href={`/${locale}`}
+                className="flex h-9 items-center gap-2 rounded-full border border-ink/10 bg-white/70 px-2 text-xs font-semibold text-ink/65 transition hover:border-copper/40 hover:text-copper sm:px-3 dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:text-copper"
+                title={adminT(locale, "common.backToStore")}
+                aria-label={adminT(locale, "common.backToStore")}
+              >
+                <Store className="h-4 w-4" />
+                <span className="hidden md:inline">{adminT(locale, "common.backToStore")}</span>
+              </a>
               <AdminLocaleToggle locale={locale} />
               <AdminThemeToggle locale={locale} />
 
-              <details className="relative">
-                <summary className="flex h-9 cursor-pointer list-none items-center gap-2 rounded-full border border-ink/10 bg-white/70 px-1.5 pr-2.5 dark:border-white/10 dark:bg-white/5 [&::-webkit-details-marker]:hidden">
+              <div className="relative" onMouseLeave={() => setUserMenuOpen(false)}>
+                <button
+                  type="button"
+                  onClick={() => setUserMenuOpen((value) => !value)}
+                  aria-expanded={userMenuOpen}
+                  aria-haspopup="menu"
+                  className="flex h-9 items-center gap-2 rounded-full border border-ink/10 bg-white/70 px-1.5 pr-2.5 dark:border-white/10 dark:bg-white/5"
+                >
                   <span className="grid h-7 w-7 place-items-center rounded-full bg-copper-solid text-xs font-bold text-white">{user.name.slice(0, 1).toUpperCase()}</span>
                   <span className="hidden max-w-28 truncate text-xs font-medium md:block">{user.name}</span>
-                </summary>
-                <div className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-ink/10 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#171717]">
+                </button>
+                {userMenuOpen && (
+                <div role="menu" className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-ink/10 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#171717]">
                   <div className="border-b border-ink/8 px-3 py-2 dark:border-white/10">
                     <p className="truncate text-sm font-semibold">{user.name}</p>
                     <p className="truncate text-xs text-muted dark:text-white/55">{user.email}</p>
@@ -331,7 +351,8 @@ export function AdminShell({
                     <button type="submit" className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-900/20"><LogOut className="h-4 w-4" /> {adminT(locale, "common.logout")}</button>
                   </form>
                 </div>
-              </details>
+                )}
+              </div>
             </div>
           </div>
         </header>
