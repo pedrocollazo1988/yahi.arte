@@ -170,7 +170,12 @@ async function seedRoles() {
 
 async function seedUsers(roles: Map<string, string>) {
   const ownerEmail = process.env.ADMIN_EMAIL ?? "admin@yahi-arte.com";
-  const ownerPassword = process.env.ADMIN_PASSWORD ?? "YahiAdmin2026!";
+  const configuredPassword = process.env.ADMIN_PASSWORD;
+  if (process.env.NODE_ENV === "production" && !configuredPassword) {
+    throw new Error("ADMIN_PASSWORD es obligatorio para sembrar en producción");
+  }
+  const ownerPassword = configuredPassword ?? "YahiAdmin2026!";
+  if (ownerPassword.length < 10) throw new Error("ADMIN_PASSWORD debe tener al menos 10 caracteres");
   const ownerRole = roles.get("OWNER");
   if (!ownerRole) throw new Error("Falta el rol OWNER");
 
