@@ -188,7 +188,7 @@ export const ui = {
     related: { es: "También te puede gustar", en: "You may also like" },
     faqTitle: { es: "Preguntas sobre este producto", en: "Questions about this product" },
     deliveryTitle: { es: "Entrega y disponibilidad", en: "Delivery and availability" },
-    zones: { es: "Entregamos en La Habana y provincias seleccionadas. Consulta tu zona al pagar.", en: "We deliver in Havana and selected provinces. Check your area at checkout." },
+    zones: { es: "Entregamos en las 15 provincias de Cuba y en la Isla de la Juventud. Consulta tu zona al pagar.", en: "We deliver to all 15 Cuban provinces and to Isla de la Juventud. Check your area at checkout." },
     outOfStock: { es: "Sin existencias por ahora", en: "Out of stock for now" },
     stockNote: { es: "Preparación en", en: "Ready in" }
   },
@@ -247,7 +247,7 @@ export const ui = {
     teamTitle: { es: "Nuestro equipo", en: "Our team" },
     teamText: { es: "Un equipo pequeño de diseñadores, floristas y montadores que ama lo que hace.", en: "A small team of designers, florists and installers who love what they do." },
     zoneTitle: { es: "Zona de cobertura", en: "Service area" },
-    zoneText: { es: "Trabajamos en La Habana y provincias cercanas. Consúltanos por tu municipio.", en: "We work in Havana and nearby provinces. Ask us about your municipality." }
+    zoneText: { es: "Trabajamos en las 15 provincias de Cuba y en la Isla de la Juventud. La tarifa y el plazo se calculan al elegir tu provincia y municipio.", en: "We work across all 15 Cuban provinces and Isla de la Juventud. The fee and lead time are calculated when you choose your province and municipality." }
   },
   contact: {
     title: { es: "Contacto", en: "Contact" },
@@ -442,3 +442,6 @@ export const ui = {
 
 export type Ui = typeof ui;
 export const tr = <T,>(value: { es: T; en: T }, locale: Locale): T => value[locale];
+
+export const daysLabel = (days: number, locale: Locale) =>
+  days === 1 ? (locale === "es" ? "1 día" : "1 day") : `${days} ${locale === "es" ? "días" : "days"}`;

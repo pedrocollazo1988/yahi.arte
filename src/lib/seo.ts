@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
+import { provinces } from "@/data/zones";
 
 export const absolute = (path: string) => `${site.url}${path.startsWith("/") ? path : `/${path}`}`;
 
@@ -40,7 +41,7 @@ export const jsonLdOrganization = () => ({
   telephone: `+${site.whatsapp}`,
   email: site.email,
   address: { "@type": "PostalAddress", streetAddress: "[DIRECCIÓN]", addressLocality: "La Habana", addressCountry: "CU" },
-  areaServed: ["La Habana", "Matanzas", "Villa Clara", "Camagüey", "Santiago de Cuba", "Pinar del Río"],
+  areaServed: provinces.map((province) => province.name.es),
   openingHours: "Mo-Sa 09:00-18:00",
   sameAs: [site.instagram, site.facebook],
   priceRange: "$$"
