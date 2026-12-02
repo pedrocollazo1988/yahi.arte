@@ -30,7 +30,7 @@ export type SpecialDate = { id: string; label: string; date: string };
 type StoreContextValue = {
   mounted: boolean;
   cart: CartItem[];
-  add: (item: Omit<CartItem, "qty"> & { qty?: number }) => void;
+  add: (item: Omit<CartItem, "qty"> & { qty?: number }) => Promise<boolean>;
   remove: (key: string) => void;
   setQty: (key: string, qty: number) => void;
   clear: () => void;
@@ -86,14 +86,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const { requireAuth } = useCustomer();
-  const add = useCallback((item: Omit<CartItem, "qty"> & { qty?: number }) => {
-    if (!requireAuth()) return;
+  const add = useCallback(async (item: Omit<CartItem, "qty"> & { qty?: number }) => {
+    if (!(await requireAuth())) return false;
     const qty = item.qty ?? 1;
     setCart((current) => {
       const found = current.find((c) => c.key === item.key);
       if (found) return current.map((c) => (c.key === item.key ? { ...c, qty: c.qty + qty } : c));
       return [...current, { ...item, qty }];
     });
+    return true;
   }, [requireAuth]);
 
   const remove = useCallback((key: string) => setCart((c) => c.filter((i) => i.key !== key)), []);

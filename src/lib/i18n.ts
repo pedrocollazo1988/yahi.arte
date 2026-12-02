@@ -34,6 +34,7 @@ export const ui = {
     requestEvent: { es: "Solicita tu evento", en: "Plan your event" },
     addToCart: { es: "Añadir al carrito", en: "Add to cart" },
     added: { es: "Añadido", en: "Added" },
+    wishAdded: { es: "Añadido a la lista de deseos", en: "Added to wishlist" },
     viewAll: { es: "Ver todos", en: "View all" },
     view: { es: "Ver", en: "View" },
     from: { es: "Desde", en: "From" },

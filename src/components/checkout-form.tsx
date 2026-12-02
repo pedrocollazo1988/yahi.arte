@@ -17,6 +17,7 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
   const [receipt, setReceipt] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
   const [orderId, setOrderId] = useState("");
+  const [error, setError] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", phone: "", address: "", date: "", timeSlot: "09-12", notes: "", cardMessage: "", recipientName: "", recipientPhone: "" });
 
   const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
@@ -28,6 +29,7 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setStatus("sending");
+    setError(false);
     const id = `YA-${Date.now().toString().slice(-6)}`;
     const payload = {
       id, orderType, customer: form.name, email: form.email, phone: form.phone, address: form.address,
@@ -37,12 +39,17 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
       items: cart.map((c) => ({ name: c.name, qty: c.qty, price: c.price })), subtotal, shipping, total, status: "pending", locale
     };
     try {
-      await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const response = await fetch("/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      if (response.status === 401) {
+        window.location.assign(`/${locale}/entrar?next=${encodeURIComponent(`/${locale}/checkout`)}`);
+        return;
+      }
+      if (!response.ok) throw new Error("order_failed");
       addOrder({ id, date: new Date().toISOString(), total, items: cart.map((c) => ({ name: c.name, qty: c.qty, price: c.price })), status: "pending", customer: form.name, orderType });
       setOrderId(id);
       clear();
       setStatus("done");
-    } catch { setStatus("idle"); }
+    } catch { setStatus("idle"); setError(true); }
   }
 
   if (!mounted) return <p className="py-16 text-center text-sm text-muted">{tr(ui.common.loading, locale)}</p>;
@@ -140,6 +147,7 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
           <div className="flex justify-between text-ink/70 dark:text-white/60"><dt>{tr(ui.common.shipping, locale)}</dt><dd>{formatPrice(shipping)}</dd></div>
           <div className="flex justify-between font-semibold text-ink dark:text-white"><dt>{tr(ui.common.total, locale)}</dt><dd className="font-serif text-xl">{formatPrice(total)}</dd></div>
         </dl>
+        {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-500/10 dark:text-red-300">{tr(ui.common.error, locale)}</p>}
         <button type="submit" disabled={status === "sending"} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-6 py-3 text-sm font-semibold text-white disabled:opacity-60"><Lock className="h-4 w-4" />{status === "sending" ? tr(ui.common.sending, locale) : tr(ui.checkout.placeOrder, locale)}</button>
         <p className="mt-2 text-center text-[10px] text-muted dark:text-white/55">{locale === "es" ? "No guardamos datos de tarjetas. El pago se verifica manualmente." : "We do not store card data. Payment is verified manually."}</p>
       </aside>
