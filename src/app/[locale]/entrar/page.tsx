@@ -69,9 +69,6 @@ export default async function LoginPage({
           <p className="mt-4 max-w-md text-sm text-muted dark:text-white/60">{t.lead}</p>
         </div>
         <div className="rounded-3xl border border-ink/8 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-[#101010]">
-          <div className="mb-6 lg:hidden">
-            <Logo size="md" />
-          </div>
           {googleError && (
             <p
               role="alert"

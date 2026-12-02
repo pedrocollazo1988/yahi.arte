@@ -1,42 +1,72 @@
 "use client";
 
-import { CalendarPlus, Heart, Package, Trash2 } from "lucide-react";
+import { CalendarPlus, Heart, Package, ShieldCheck, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useStore } from "@/components/store-provider";
 import { Artwork } from "@/components/artwork";
 import { AddToCart } from "@/components/add-to-cart";
+import { AccountSecurity } from "@/components/account-security";
 import { LocalLink } from "@/components/locale";
 import type { IconName, Tone } from "@/data";
 import { ui, tr, type Locale } from "@/lib/i18n";
 import { cn, formatPrice } from "@/lib/utils";
 
 type WishProduct = { slug: string; name: string; price: number; icon: IconName; tone: Tone };
+type AccountTab = "orders" | "wishlist" | "dates" | "security";
 
-export function AccountView({ products, locale }: { products: WishProduct[]; locale: Locale }) {
+export function AccountView({
+  products,
+  locale,
+  security
+}: {
+  products: WishProduct[];
+  locale: Locale;
+  security: { hasPassword: boolean; email: string };
+}) {
   const { orders, wishlist, specialDates, addSpecialDate, removeSpecialDate, mounted } = useStore();
-  const [tab, setTab] = useState<"orders" | "wishlist" | "dates">("orders");
+  const [tab, setTab] = useState<AccountTab>("orders");
   const [label, setLabel] = useState("");
   const [date, setDate] = useState("");
   const wanted = products.filter((p) => wishlist.includes(p.slug));
   const tabs = [
     { key: "orders" as const, label: tr(ui.account.orders, locale), icon: Package },
     { key: "wishlist" as const, label: tr(ui.account.wishlist, locale), icon: Heart },
-    { key: "dates" as const, label: tr(ui.account.specialDates, locale), icon: CalendarPlus }
+    { key: "dates" as const, label: tr(ui.account.specialDates, locale), icon: CalendarPlus },
+    { key: "security" as const, label: tr(ui.account.security, locale), icon: ShieldCheck }
   ];
 
   if (!mounted) return <p className="py-16 text-center text-sm text-muted">{tr(ui.common.loading, locale)}</p>;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
-      <nav className="flex gap-2 overflow-x-auto lg:flex-col">
+      <nav
+        role="tablist"
+        aria-label={locale === "es" ? "Secciones de tu cuenta" : "Account sections"}
+        className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:flex lg:flex-col"
+      >
         {tabs.map((t) => (
-          <button key={t.key} type="button" onClick={() => setTab(t.key)} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm", tab === t.key ? "bg-copper/10 font-medium text-copper" : "text-ink/70 hover:bg-ink/5 dark:text-white/60 dark:hover:bg-white/5")}>
-            <t.icon className="h-4 w-4" />{t.label}
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.key}
+            onClick={() => setTab(t.key)}
+            className={cn(
+              "flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs transition sm:text-sm lg:justify-start",
+              tab === t.key ? "bg-copper/10 font-medium text-copper" : "text-ink/70 hover:bg-ink/5 dark:text-white/60 dark:hover:bg-white/5"
+            )}
+          >
+            <t.icon className="h-4 w-4 shrink-0" />
+            {t.label}
           </button>
         ))}
       </nav>
 
       <div>
+        {tab === "security" && (
+          <AccountSecurity locale={locale} hasPassword={security.hasPassword} email={security.email} />
+        )}
+
         {tab === "orders" && (
           orders.length === 0 ? <p className="rounded-2xl border border-dashed border-ink/15 p-8 text-center text-sm text-muted dark:border-white/15 dark:text-white/50">{tr(ui.account.noOrders, locale)}</p> : (
             <div className="space-y-3">

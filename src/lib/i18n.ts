@@ -377,10 +377,11 @@ export const ui = {
   },
   account: {
     title: { es: "Mi cuenta", en: "My account" },
-    subtitle: { es: "Tus pedidos, fechas especiales y lista de deseos.", en: "Your orders, special dates and wishlist." },
+    subtitle: { es: "Tus pedidos, fechas especiales, lista de deseos y seguridad.", en: "Your orders, special dates, wishlist and security." },
     orders: { es: "Mis pedidos", en: "My orders" },
     noOrders: { es: "Aún no tienes pedidos en este dispositivo.", en: "You have no orders on this device yet." },
     specialDates: { es: "Fechas especiales", en: "Special dates" },
+    security: { es: "Seguridad", en: "Security" },
     wishlist: { es: "Lista de deseos", en: "Wishlist" },
     emptyWishlist: { es: "Tu lista está vacía.", en: "Your list is empty." },
     addDate: { es: "Añadir fecha", en: "Add a date" },

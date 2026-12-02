@@ -7,7 +7,6 @@ import { getCustomer } from "@/lib/customer-auth";
 import { Container, SectionHeading } from "@/components/ui";
 import { AccountView } from "@/components/account-view";
 import { AccountBar } from "@/components/account-bar";
-import { AccountSecurity } from "@/components/account-security";
 
 export const dynamic = "force-dynamic";
 
@@ -28,8 +27,11 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
     <Container className="py-12">
       <SectionHeading align="left" eyebrow={tr(ui.nav.account, locale)} title={tr(ui.account.title, locale)} text={tr(ui.account.subtitle, locale)} />
       <AccountBar locale={locale} email={customer.account.email} name={customer.account.name} avatarUrl={customer.account.avatarUrl} />
-      <AccountSecurity locale={locale} hasPassword={Boolean(customer.account.passwordHash)} email={customer.account.email} />
-      <AccountView products={items} locale={locale} />
+      <AccountView
+        products={items}
+        locale={locale}
+        security={{ hasPassword: Boolean(customer.account.passwordHash), email: customer.account.email }}
+      />
     </Container>
   );
 }
