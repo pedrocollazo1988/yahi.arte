@@ -133,6 +133,10 @@ export function emailConfigured() {
   return Boolean(process.env.RESEND_API_KEY);
 }
 
+export function googleConfigured() {
+  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+}
+
 export function maskEmail(email: string) {
   const [local, domain] = email.split("@");
   if (!domain) return email;
