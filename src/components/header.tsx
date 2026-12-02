@@ -4,6 +4,7 @@ import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useStore } from "@/components/store-provider";
+import { useCustomer } from "@/components/customer-provider";
 import { useLocale, LocalLink } from "@/components/locale";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -16,8 +17,15 @@ export function Header() {
   const locale = useLocale();
   const pathname = usePathname() || `/${locale}`;
   const { count, wishlist, mounted } = useStore();
+  const { authenticated, email, name } = useCustomer();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+
+  const accountName = (name?.trim() || email?.split("@")[0] || "").trim();
+  const accountInitial = accountName.slice(0, 1).toUpperCase();
+  const accountLabel = authenticated && accountName
+    ? locale === "es" ? `Cuenta de ${accountName}` : `${accountName}'s account`
+    : tr(ui.nav.account, locale);
 
   useEffect(() => { setOpen(false); setSearchOpen(false); }, [pathname]);
   useEffect(() => {
@@ -71,8 +79,24 @@ export function Header() {
             <button type="button" onClick={() => setSearchOpen((s) => !s)} className="grid h-10 w-10 place-items-center rounded-full text-ink/70 hover:bg-copper/10 hover:text-copper dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white" aria-label={tr(ui.common.search, locale)} aria-expanded={searchOpen}>
               <Search className="h-[18px] w-[18px]" />
             </button>
-            <LocalLink href="/cuenta" className="hidden h-10 w-10 place-items-center rounded-full text-ink/70 hover:bg-copper/10 hover:text-copper sm:grid dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white" aria-label={tr(ui.nav.account, locale)}>
-              <User className="h-[18px] w-[18px]" />
+            <LocalLink href="/cuenta" aria-label={accountLabel}
+              className={cn(
+                "grid h-10 items-center rounded-full transition",
+                authenticated && accountName
+                  ? "w-10 justify-center border border-copper/30 bg-copper/10 text-ink hover:border-copper/60 dark:border-copper/40 dark:bg-copper/15 dark:text-white lg:w-auto lg:grid-cols-[2rem_minmax(0,auto)] lg:gap-2 lg:px-1 lg:pr-3"
+                  : "w-10 justify-center text-ink/70 hover:bg-copper/10 hover:text-copper dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white"
+              )}>
+              {authenticated && accountName ? (
+                <>
+                  <span className="relative grid h-8 w-8 place-items-center rounded-full bg-copper-solid text-xs font-bold text-white">
+                    {accountInitial}
+                    <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-ivory bg-emerald-500 dark:border-[#121212]" />
+                  </span>
+                  <span className="hidden max-w-[8.5rem] truncate text-xs font-semibold lg:inline">{accountName}</span>
+                </>
+              ) : (
+                <User className="h-[18px] w-[18px]" />
+              )}
             </LocalLink>
             <LocalLink href="/cuenta" className="relative hidden h-10 w-10 place-items-center rounded-full text-ink/70 hover:bg-copper/10 hover:text-copper sm:grid dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white" aria-label={tr(ui.account.wishlist, locale)}>
               <Heart className="h-[18px] w-[18px]" />
@@ -123,7 +147,25 @@ export function Header() {
               ))}
               <LocalLink href="/regalo-ideal" onClick={() => setOpen(false)} className="py-3.5 text-base text-copper">{tr(ui.nav.giftFinder, locale)}</LocalLink>
               <LocalLink href="/solicitar-evento" onClick={() => setOpen(false)} className="py-3.5 text-base text-copper">{tr(ui.nav.event, locale)}</LocalLink>
-              <LocalLink href="/cuenta" onClick={() => setOpen(false)} className="py-3.5 text-base text-ink/70 dark:text-white/70">{tr(ui.nav.account, locale)}</LocalLink>
+              <LocalLink href="/cuenta" onClick={() => setOpen(false)} className="flex items-center gap-3 py-3.5 text-base text-ink/70 dark:text-white/70">
+                {authenticated && accountName ? (
+                  <>
+                    <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-copper-solid text-xs font-bold text-white">
+                      {accountInitial}
+                      <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-ivory bg-emerald-500 dark:border-[#141414]" />
+                    </span>
+                    <span className="flex min-w-0 flex-col">
+                      <span className="text-[10px] uppercase tracking-[0.2em] text-muted">{locale === "es" ? "Hola" : "Hi"}</span>
+                      <span className="truncate font-semibold text-ink dark:text-white">{accountName}</span>
+                    </span>
+                  </>
+                ) : (
+                  <span className="flex items-center gap-3">
+                    <User className="h-4 w-4" />
+                    {tr(ui.nav.account, locale)}
+                  </span>
+                )}
+              </LocalLink>
             </nav>
             <div className="mt-auto flex items-center justify-between pt-6">
               <ThemeToggle locale={locale} />
