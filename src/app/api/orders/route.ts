@@ -1,11 +1,20 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/server-store";
+import { getCustomer } from "@/lib/customer-auth";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return NextResponse.json({ orders: db.orders });
+  const customer = await getCustomer();
+  if (!customer) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const email = customer.account.email.toLowerCase();
+  const orders = db.orders.filter((order) => String(order.email ?? "").toLowerCase() === email);
+  return NextResponse.json({ orders });
 }
 
 export async function POST(request: Request) {
+  const customer = await getCustomer();
+  if (!customer) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   try {
     const body = await request.json();
     if (!body?.id || !body?.customer || !Array.isArray(body?.items) || body.items.length === 0) {
@@ -13,6 +22,8 @@ export async function POST(request: Request) {
     }
     const order = {
       ...body,
+      email: customer.account.email,
+      customerId: customer.account.customerId ?? null,
       createdAt: new Date().toISOString(),
       status: "pending",
       total: Number(body.total) || 0

@@ -8,8 +8,8 @@ type CustomerInfo = { authenticated: boolean; email: string | null; name: string
 
 type CustomerContextValue = CustomerInfo & {
   loaded: boolean;
-  refresh: () => Promise<void>;
-  requireAuth: (nextPath?: string) => boolean;
+  refresh: () => Promise<boolean>;
+  requireAuth: (nextPath?: string) => Promise<boolean>;
   signOut: () => Promise<void>;
 };
 
@@ -26,14 +26,16 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
   const [idleMs, setIdleMs] = useState(45 * 60 * 1000);
   const lastActivity = useRef(Date.now());
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<boolean> => {
     try {
       const response = await fetch("/api/customer/session", { cache: "no-store" });
       const data = (await response.json()) as { authenticated: boolean; email: string | null; name: string | null; idleMs?: number };
       setInfo({ authenticated: data.authenticated, email: data.email, name: data.name });
       if (typeof data.idleMs === "number" && data.idleMs > 0) setIdleMs(data.idleMs);
+      return data.authenticated === true;
     } catch {
       setInfo({ authenticated: false, email: null, name: null });
+      return false;
     } finally {
       setLoaded(true);
     }
@@ -50,13 +52,15 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   const requireAuth = useCallback(
-    (nextPath?: string) => {
+    async (nextPath?: string) => {
       if (info.authenticated) return true;
+      // La sesión puede no haber terminado de cargar al pulsar; confirma antes de expulsar.
+      if (await refresh()) return true;
       const target = nextPath ?? pathname ?? `/${locale}`;
       router.push(`/${locale}/entrar?next=${encodeURIComponent(target)}`);
       return false;
     },
-    [info.authenticated, locale, pathname, router]
+    [info.authenticated, locale, pathname, refresh, router]
   );
 
   useEffect(() => {

@@ -1757,23 +1757,28 @@ model ExchangeRate {
   @@index([base, quote, effectiveAt])
 }
 
-/// Cuenta de cliente de la tienda (login sin contraseña con código de 6 dígitos o Google).
+/// Cuenta de cliente de la tienda (contraseña + código de correo/2FA, código sin contraseña o Google).
 model CustomerAccount {
-  id              String    @id @default(cuid())
-  email           String    @unique
-  name            String?
-  phone           String?
-  avatarUrl       String?
-  googleId        String?   @unique
-  provider        String    @default("code")
-  emailVerifiedAt DateTime?
-  lastLoginAt     DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  customerId      String?   @unique
-  customer        Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
-  sessions        CustomerSession[]
-  codes           CustomerLoginCode[]
+  id                String    @id @default(cuid())
+  email             String    @unique
+  name              String?
+  phone             String?
+  avatarUrl         String?
+  googleId          String?   @unique
+  provider          String    @default("code")
+  emailVerifiedAt   DateTime?
+  lastLoginAt       DateTime?
+  passwordHash      String?
+  passwordUpdatedAt DateTime?
+  failedLoginCount  Int       @default(0)
+  lockedUntil       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  customerId        String?   @unique
+  customer          Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  sessions          CustomerSession[]
+  codes             CustomerLoginCode[]
+  @@index([lockedUntil])
 }
 
 model CustomerSession {
@@ -1796,6 +1801,7 @@ model CustomerLoginCode {
   id         String           @id @default(cuid())
   email      String
   codeHash   String
+  purpose    String           @default("login")
   attempts   Int              @default(0)
   expiresAt  DateTime
   consumedAt DateTime?
@@ -1803,4 +1809,5 @@ model CustomerLoginCode {
   accountId  String?
   account    CustomerAccount? @relation(fields: [accountId], references: [id], onDelete: Cascade)
   @@index([email, createdAt])
+  @@index([email, purpose, createdAt])
 }

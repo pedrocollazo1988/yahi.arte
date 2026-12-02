@@ -2,13 +2,20 @@ import "server-only";
 
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import type { CustomerAccount } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getRequestInfo } from "@/lib/request-info";
 import { sendEmail } from "@/lib/email";
+import { logAudit } from "@/lib/audit";
+import { rateLimit } from "@/lib/rate-limit";
+import { safeRelativePath } from "@/lib/safe-redirect";
+import { DUMMY_PASSWORD_HASH, hashPassword, verifyPassword, validateNewPassword } from "@/lib/password-server";
+import type { PasswordEvaluation } from "@/lib/password-rules";
 
-export const CUSTOMER_COOKIE = "yahi_customer_session";
+const SECURE_COOKIES = process.env.NODE_ENV === "production";
+export const CUSTOMER_COOKIE = SECURE_COOKIES ? "__Host-yahi_customer_session" : "yahi_customer_session";
+const PENDING_COOKIE = SECURE_COOKIES ? "__Host-yahi_customer_2fa" : "yahi_customer_2fa";
 
 const CODE_TTL_MS = 10 * 60 * 1000;
 const CODE_MAX_ATTEMPTS = 5;
@@ -18,18 +25,77 @@ const IDLE_MS = 45 * 60 * 1000;
 const ABSOLUTE_MS = 30 * 24 * 60 * 60 * 1000;
 const TOUCH_EVERY_MS = 60 * 1000;
 
+const PASSWORD_WINDOW_MS = 15 * 60 * 1000;
+const PASSWORD_MAX_FAILURES = 10;
+const PASSWORD_LOCK_MS = 15 * 60 * 1000;
+const PASSWORD_IP_LIMIT = 30;
+
+const PENDING_MS = 10 * 60 * 1000;
+
+function authSecret() {
+  const secret = process.env.AUTH_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === "production") throw new Error("AUTH_SECRET no está configurado.");
+  return "dev-only-change-me";
+}
+
+export type CustomerCodePurpose = "login" | "password" | "2fa" | "create";
+
 export type CustomerCodeResult =
   | { ok: true; devCode?: string; emailConfigured: boolean }
   | { ok: false; error: "invalid-email" | "rate-limited" | "send-failed" | "email-not-configured" };
 
-export type CustomerVerifyResult =
-  | { ok: true; account: CustomerAccount }
-  | { ok: false; error: "invalid-email" | "invalid-code" | "expired" | "too-many-attempts" | "not-found" };
+export type PasswordLoginResult =
+  | { ok: true; maskedEmail: string; devCode?: string; emailConfigured: boolean }
+  | { ok: false; error: "invalid-email" | "invalid" | "rate-limited" | "send-failed" | "email-not-configured" };
+
+export type PasswordRegisterResult =
+  | { ok: true; devCode?: string; emailConfigured?: boolean }
+  | {
+      ok: false;
+      error:
+        | "invalid-email"
+        | "invalid-code"
+        | "expired"
+        | "too-many-attempts"
+        | "not-found"
+        | "weak-password"
+        | "rate-limited"
+        | "send-failed"
+        | "email-not-configured"
+        | "account-exists";
+      evaluation?: PasswordEvaluation;
+    };
+
+export type PasswordResetResult =
+  | { ok: true }
+  | {
+      ok: false;
+      error:
+        | "invalid-email"
+        | "invalid-code"
+        | "expired"
+        | "too-many-attempts"
+        | "not-found"
+        | "weak-password"
+        | "rate-limited";
+      evaluation?: PasswordEvaluation;
+    };
+
+export type PasswordChangeResult =
+  | { ok: true }
+  | {
+      ok: false;
+      error: "missing" | "no-password" | "invalid-current" | "same-password" | "weak-password" | "rate-limited";
+      evaluation?: PasswordEvaluation;
+    };
 
 const hashToken = (value: string) => createHash("sha256").update(value).digest("hex");
 
-const hashCode = (email: string, code: string) =>
-  createHash("sha256").update(`${email}:${code}`).digest("hex");
+const hashCode = (email: string, purpose: CustomerCodePurpose, code: string) =>
+  createHash("sha256").update(`${email}:${purpose}:${code}`).digest("hex");
+
+const sign = (payload: string) => createHmac("sha256", authSecret()).update(payload).digest("base64url");
 
 const safeEqual = (left: string, right: string) => {
   const a = Buffer.from(left);
@@ -40,10 +106,20 @@ const safeEqual = (left: string, right: string) => {
 const cookieOptions = (maxAge: number) => ({
   httpOnly: true,
   sameSite: "lax" as const,
-  secure: process.env.NODE_ENV === "production",
+  secure: SECURE_COOKIES,
   path: "/",
   maxAge
 });
+
+function audit(account: { id: string; email: string }, action: string) {
+  return logAudit({
+    actorEmail: account.email,
+    module: "customer_auth",
+    action,
+    entity: "customer_account",
+    entityId: account.id
+  }).catch((error) => console.error("[customer-auth] No se pudo registrar la auditoría.", error));
+}
 
 export function normalizeEmail(raw: string) {
   return raw.trim().toLowerCase();
@@ -61,14 +137,28 @@ export function googleConfigured() {
   return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 }
 
-export async function requestCustomerCode(rawEmail: string): Promise<CustomerCodeResult> {
+export function maskEmail(email: string) {
+  const [local, domain] = email.split("@");
+  if (!domain) return email;
+  return `${local.slice(0, 2)}${"•".repeat(Math.max(local.length - 2, 2))}@${domain}`;
+}
+
+export async function requestCustomerCode(
+  rawEmail: string,
+  purpose: CustomerCodePurpose = "login"
+): Promise<CustomerCodeResult> {
   const email = normalizeEmail(rawEmail);
   if (!isValidEmail(email)) return { ok: false, error: "invalid-email" };
 
   const recent = await prisma.customerLoginCode.count({
-    where: { email, createdAt: { gte: new Date(Date.now() - CODE_RATE_WINDOW_MS) } }
+    where: { email, purpose, createdAt: { gte: new Date(Date.now() - CODE_RATE_WINDOW_MS) } }
   });
   if (recent >= CODE_RATE_LIMIT) return { ok: false, error: "rate-limited" };
+
+  const { ip } = await getRequestInfo();
+  if (ip && !rateLimit(`customer-code:${ip}`, 30, CODE_RATE_WINDOW_MS)) {
+    return { ok: false, error: "rate-limited" };
+  }
 
   if (process.env.NODE_ENV === "production" && !emailConfigured()) {
     return { ok: false, error: "email-not-configured" };
@@ -78,24 +168,38 @@ export async function requestCustomerCode(rawEmail: string): Promise<CustomerCod
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
 
   await prisma.customerLoginCode.updateMany({
-    where: { email, consumedAt: null },
+    where: { email, purpose, consumedAt: null },
     data: { consumedAt: new Date() }
   });
   await prisma.customerLoginCode.create({
     data: {
       email,
-      codeHash: hashCode(email, code),
+      purpose,
+      codeHash: hashCode(email, purpose, code),
       expiresAt: new Date(Date.now() + CODE_TTL_MS),
       accountId: account?.id ?? null
     }
   });
 
+  const copy = {
+    login: { subject: `Tu código de acceso: ${code}`, intro: "Tu código de acceso a Yahi@rte es" },
+    "2fa": { subject: `Tu código de verificación: ${code}`, intro: "Tu código de verificación de Yahi@rte es" },
+    password: {
+      subject: `Restablece tu contraseña: ${code}`,
+      intro: "El código para crear o restablecer tu contraseña en Yahi@rte es"
+    },
+    create: {
+      subject: `Crea tu cuenta: ${code}`,
+      intro: "El código para crear tu cuenta en Yahi@rte es"
+    }
+  }[purpose];
+
   const sent = await sendEmail({
     to: email,
-    subject: `Tu código de acceso: ${code}`,
-    text: `Tu código de acceso a Yahi@rte es ${code}. Caduca en 10 minutos.`,
+    subject: copy.subject,
+    text: `${copy.intro} ${code}. Caduca en 10 minutos.`,
     html: `<div style="font-family:Georgia,serif;color:#111">
-      <p>Tu código de acceso a Yahi@rte es</p>
+      <p>${copy.intro}</p>
       <p style="font-size:32px;letter-spacing:8px;font-weight:bold">${code}</p>
       <p style="font-size:13px;color:#666">Caduca en 10 minutos. Si no lo pediste, ignora este mensaje.</p>
     </div>`
@@ -106,39 +210,358 @@ export async function requestCustomerCode(rawEmail: string): Promise<CustomerCod
   return { ok: true, devCode, emailConfigured: emailConfigured() };
 }
 
-export async function verifyCustomerCode(rawEmail: string, rawCode: string): Promise<CustomerVerifyResult> {
-  const email = normalizeEmail(rawEmail);
+async function consumeCustomerCode(email: string, rawCode: string, purpose: CustomerCodePurpose) {
   const code = rawCode.replace(/\D/g, "");
-  if (!isValidEmail(email)) return { ok: false, error: "invalid-email" };
-  if (code.length !== 6) return { ok: false, error: "invalid-code" };
+  if (code.length !== 6) return { ok: false as const, error: "invalid-code" as const };
 
   const record = await prisma.customerLoginCode.findFirst({
-    where: { email, consumedAt: null },
+    where: { email, purpose, consumedAt: null },
     orderBy: { createdAt: "desc" }
   });
-  if (!record) return { ok: false, error: "not-found" };
-  if (record.expiresAt.getTime() < Date.now()) return { ok: false, error: "expired" };
-  if (record.attempts >= CODE_MAX_ATTEMPTS) return { ok: false, error: "too-many-attempts" };
+  if (!record) return { ok: false as const, error: "not-found" as const };
+  if (record.expiresAt.getTime() < Date.now()) return { ok: false as const, error: "expired" as const };
+  if (record.attempts >= CODE_MAX_ATTEMPTS) return { ok: false as const, error: "too-many-attempts" as const };
 
-  if (!safeEqual(record.codeHash, hashCode(email, code))) {
+  if (!safeEqual(record.codeHash, hashCode(email, purpose, code))) {
     await prisma.customerLoginCode.update({ where: { id: record.id }, data: { attempts: { increment: 1 } } });
-    return { ok: false, error: "invalid-code" };
+    return { ok: false as const, error: "invalid-code" as const };
   }
 
   await prisma.customerLoginCode.update({
     where: { id: record.id },
     data: { consumedAt: new Date(), attempts: { increment: 1 } }
   });
+  return { ok: true as const };
+}
 
-  const account = await prisma.customerAccount.upsert({
-    where: { email },
-    update: { emailVerifiedAt: new Date(), lastLoginAt: new Date(), provider: "code" },
-    create: { email, emailVerifiedAt: new Date(), lastLoginAt: new Date(), provider: "code" }
+export async function startCustomerRegistration(
+  rawEmail: string,
+  newPassword: string
+): Promise<PasswordRegisterResult> {
+  const email = normalizeEmail(rawEmail);
+  if (!isValidEmail(email)) return { ok: false, error: "invalid-email" };
+
+  const { ip } = await getRequestInfo();
+  if (ip && !rateLimit(`customer-register:${ip}`, 20, PASSWORD_WINDOW_MS)) {
+    return { ok: false, error: "rate-limited" };
+  }
+
+  const validation = await validateNewPassword(newPassword, { email });
+  if (!validation.ok) {
+    return { ok: false, error: "weak-password", evaluation: validation.evaluation };
+  }
+
+  const result = await requestCustomerCode(email, "create");
+  if (!result.ok) return result;
+  return { ok: true, devCode: result.devCode, emailConfigured: result.emailConfigured };
+}
+
+export async function registerCustomer(
+  rawEmail: string,
+  newPassword: string,
+  rawCode: string
+): Promise<PasswordRegisterResult> {
+  const email = normalizeEmail(rawEmail);
+  if (!isValidEmail(email)) return { ok: false, error: "invalid-email" };
+
+  const { ip } = await getRequestInfo();
+  if (ip && !rateLimit(`customer-register:${ip}`, 20, PASSWORD_WINDOW_MS)) {
+    return { ok: false, error: "rate-limited" };
+  }
+
+  const existing = await prisma.customerAccount.findUnique({ where: { email } });
+  const validation = await validateNewPassword(newPassword, {
+    email,
+    name: existing?.name ?? undefined
   });
+  if (!validation.ok) {
+    return { ok: false, error: "weak-password", evaluation: validation.evaluation };
+  }
+
+  const consumed = await consumeCustomerCode(email, rawCode, "create");
+  if (!consumed.ok) return { ok: false, error: consumed.error };
+  if (existing?.passwordHash) return { ok: false, error: "account-exists" };
+
+  const passwordHash = await hashPassword(newPassword);
+  const now = new Date();
+  let account: CustomerAccount;
+  try {
+    account = existing
+      ? await prisma.customerAccount.update({
+          where: { id: existing.id },
+          data: {
+            passwordHash,
+            passwordUpdatedAt: now,
+            emailVerifiedAt: existing.emailVerifiedAt ?? now,
+            lastLoginAt: now,
+            provider: "password",
+            failedLoginCount: 0,
+            lockedUntil: null
+          }
+        })
+      : await prisma.customerAccount.create({
+          data: {
+            email,
+            passwordHash,
+            passwordUpdatedAt: now,
+            emailVerifiedAt: now,
+            lastLoginAt: now,
+            provider: "password"
+          }
+        });
+  } catch (error) {
+    if (typeof error === "object" && error && "code" in error && (error as { code?: string }).code === "P2002") {
+      return { ok: false, error: "account-exists" };
+    }
+    throw error;
+  }
 
   await linkCustomer(account);
-  await createCustomerSession(account.id, "code");
-  return { ok: true, account };
+  await createCustomerSession(account.id, "password");
+  await audit(account, existing ? "password_created" : "account_created");
+  return { ok: true };
+}
+
+type PendingPayload = { accountId: string; exp: number; next: string; locale: string };
+
+async function writePending(payload: PendingPayload) {
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const jar = await cookies();
+  jar.set(PENDING_COOKIE, `${body}.${sign(body)}`, cookieOptions(Math.floor(PENDING_MS / 1000)));
+}
+
+export async function readPendingPasswordTwoFactor(): Promise<PendingPayload | null> {
+  const jar = await cookies();
+  const token = jar.get(PENDING_COOKIE)?.value;
+  if (!token) return null;
+  const [body, signature] = token.split(".");
+  if (!body || !signature || !safeEqual(signature, sign(body))) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(body, "base64url").toString()) as PendingPayload;
+    if (!payload.accountId || !payload.exp || payload.exp <= Date.now()) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+export async function clearPendingPasswordTwoFactor() {
+  const jar = await cookies();
+  jar.set(PENDING_COOKIE, "", { ...cookieOptions(0), maxAge: 0 });
+}
+
+export async function startPasswordLogin(
+  rawEmail: string,
+  password: string,
+  next: string,
+  locale: string
+): Promise<PasswordLoginResult> {
+  const email = normalizeEmail(rawEmail);
+  if (!isValidEmail(email)) return { ok: false, error: "invalid-email" };
+  if (!password) return { ok: false, error: "invalid" };
+
+  const { ip, userAgent } = await getRequestInfo();
+  if (ip && !rateLimit(`customer-password:${ip}`, PASSWORD_IP_LIMIT, PASSWORD_WINDOW_MS)) {
+    return { ok: false, error: "rate-limited" };
+  }
+
+  const account = await prisma.customerAccount.findUnique({ where: { email } });
+  const now = Date.now();
+  const locked = Boolean(account?.lockedUntil && account.lockedUntil.getTime() > now);
+
+  // Se compara igualmente para no filtrar por tiempo si la cuenta no existe.
+  const valid = await verifyPassword(password, account?.passwordHash ?? DUMMY_PASSWORD_HASH).catch(() => false);
+
+  if (!account || !account.passwordHash || !valid || locked) {
+    await prisma.loginAttempt.create({
+      data: { email, ip: ip ?? null, userAgent: userAgent ?? null, success: false }
+    });
+    if (account && !locked) {
+      const failures = account.failedLoginCount + 1;
+      await prisma.customerAccount.update({
+        where: { id: account.id },
+        data: {
+          failedLoginCount: failures,
+          lockedUntil: failures >= PASSWORD_MAX_FAILURES ? new Date(now + PASSWORD_LOCK_MS) : account.lockedUntil
+        }
+      });
+    }
+    return { ok: false, error: "invalid" };
+  }
+
+  await prisma.customerAccount.update({
+    where: { id: account.id },
+    data: { failedLoginCount: 0, lockedUntil: null }
+  });
+  await prisma.loginAttempt.create({ data: { email, ip: ip ?? null, success: true } });
+
+  const code = await requestCustomerCode(email, "2fa");
+  if (!code.ok) return { ok: false, error: code.error };
+
+  const safeNext = safeRelativePath(next);
+  const safeLocale = locale === "en" ? "en" : "es";
+  await writePending({ accountId: account.id, exp: Date.now() + PENDING_MS, next: safeNext, locale: safeLocale });
+  return {
+    ok: true,
+    maskedEmail: maskEmail(email),
+    devCode: code.devCode,
+    emailConfigured: code.emailConfigured
+  };
+}
+
+export async function resendPasswordTwoFactor() {
+  const pending = await readPendingPasswordTwoFactor();
+  if (!pending) return { ok: false as const, error: "expired" as const };
+  const account = await prisma.customerAccount.findUnique({ where: { id: pending.accountId } });
+  if (!account) return { ok: false as const, error: "expired" as const };
+  const code = await requestCustomerCode(account.email, "2fa");
+  if (!code.ok) return code;
+  return { ok: true as const, devCode: code.devCode, emailConfigured: code.emailConfigured };
+}
+
+export async function completePasswordTwoFactor(rawCode: string) {
+  const pending = await readPendingPasswordTwoFactor();
+  if (!pending) return { ok: false as const, error: "expired" as const };
+
+  const account = await prisma.customerAccount.findUnique({ where: { id: pending.accountId } });
+  if (!account) return { ok: false as const, error: "expired" as const };
+
+  const consumed = await consumeCustomerCode(account.email, rawCode, "2fa");
+  if (!consumed.ok) return { ok: false as const, error: consumed.error };
+
+  await prisma.customerAccount.update({
+    where: { id: account.id },
+    data: { lastLoginAt: new Date(), provider: "password", emailVerifiedAt: account.emailVerifiedAt ?? new Date() }
+  });
+  await createCustomerSession(account.id, "password");
+  await clearPendingPasswordTwoFactor();
+  await audit(account, "password_login");
+  const next = safeRelativePath(pending.next);
+  return { ok: true as const, next, locale: pending.locale === "en" ? "en" : "es" };
+}
+
+export async function requestPasswordResetCode(rawEmail: string) {
+  return requestCustomerCode(rawEmail, "password");
+}
+
+export async function resetCustomerPassword(
+  rawEmail: string,
+  rawCode: string,
+  newPassword: string
+): Promise<PasswordResetResult> {
+  const email = normalizeEmail(rawEmail);
+  if (!isValidEmail(email)) return { ok: false, error: "invalid-email" };
+
+  const { ip } = await getRequestInfo();
+  if (ip && !rateLimit(`customer-reset:${ip}`, 20, PASSWORD_WINDOW_MS)) {
+    return { ok: false, error: "rate-limited" };
+  }
+
+  const account = await prisma.customerAccount.findUnique({ where: { email } });
+  const validation = await validateNewPassword(newPassword, { email, name: account?.name ?? undefined });
+  if (!validation.ok) return { ok: false, error: "weak-password", evaluation: validation.evaluation };
+
+  const consumed = await consumeCustomerCode(email, rawCode, "password");
+  if (!consumed.ok) return { ok: false, error: consumed.error };
+
+  const passwordHash = await hashPassword(newPassword);
+  const now = new Date();
+
+  const updated = await prisma.customerAccount.upsert({
+    where: { email },
+    update: {
+      passwordHash,
+      passwordUpdatedAt: now,
+      emailVerifiedAt: account?.emailVerifiedAt ?? now,
+      lastLoginAt: now,
+      provider: "password",
+      failedLoginCount: 0,
+      lockedUntil: null
+    },
+    create: {
+      email,
+      passwordHash,
+      passwordUpdatedAt: now,
+      emailVerifiedAt: now,
+      lastLoginAt: now,
+      provider: "password"
+    }
+  });
+
+  await prisma.customerSession.updateMany({
+    where: { accountId: updated.id, revokedAt: null },
+    data: { revokedAt: now }
+  });
+  await linkCustomer(updated);
+  await createCustomerSession(updated.id, "password");
+  await audit(updated, account?.passwordHash ? "password_reset" : "password_created");
+  return { ok: true };
+}
+
+export async function changeCustomerPassword(
+  accountId: string,
+  sessionId: string,
+  currentPassword: string,
+  newPassword: string
+): Promise<PasswordChangeResult> {
+  const account = await prisma.customerAccount.findUnique({ where: { id: accountId } });
+  if (!account) return { ok: false, error: "missing" };
+  if (!account.passwordHash) return { ok: false, error: "no-password" };
+
+  const { ip } = await getRequestInfo();
+  if (ip && !rateLimit(`customer-change:${ip}`, 20, PASSWORD_WINDOW_MS)) {
+    return { ok: false, error: "rate-limited" };
+  }
+
+  const valid = await verifyPassword(currentPassword, account.passwordHash);
+  if (!valid) return { ok: false, error: "invalid-current" };
+  if (await verifyPassword(newPassword, account.passwordHash)) return { ok: false, error: "same-password" };
+
+  const validation = await validateNewPassword(newPassword, {
+    email: account.email,
+    name: account.name ?? undefined
+  });
+  if (!validation.ok) return { ok: false, error: "weak-password", evaluation: validation.evaluation };
+
+  await prisma.customerAccount.update({
+    where: { id: account.id },
+    data: { passwordHash: await hashPassword(newPassword), passwordUpdatedAt: new Date() }
+  });
+  await prisma.customerSession.updateMany({
+    where: { accountId: account.id, id: { not: sessionId }, revokedAt: null },
+    data: { revokedAt: new Date() }
+  });
+  await audit(account, "password_changed");
+  return { ok: true };
+}
+
+export async function setCustomerPassword(accountId: string, newPassword: string): Promise<PasswordChangeResult> {
+  const account = await prisma.customerAccount.findUnique({ where: { id: accountId } });
+  if (!account) return { ok: false, error: "missing" };
+  if (account.passwordHash) return { ok: false, error: "no-password" };
+
+  const { ip } = await getRequestInfo();
+  if (ip && !rateLimit(`customer-change:${ip}`, 20, PASSWORD_WINDOW_MS)) {
+    return { ok: false, error: "rate-limited" };
+  }
+
+  const validation = await validateNewPassword(newPassword, {
+    email: account.email,
+    name: account.name ?? undefined
+  });
+  if (!validation.ok) return { ok: false, error: "weak-password", evaluation: validation.evaluation };
+
+  await prisma.customerAccount.update({
+    where: { id: account.id },
+    data: {
+      passwordHash: await hashPassword(newPassword),
+      passwordUpdatedAt: new Date(),
+      provider: "password",
+      emailVerifiedAt: account.emailVerifiedAt ?? new Date()
+    }
+  });
+  await audit(account, "password_created");
+  return { ok: true };
 }
 
 export async function linkCustomer(account: CustomerAccount) {
@@ -151,7 +574,7 @@ export async function linkCustomer(account: CustomerAccount) {
   await prisma.customerAccount.update({ where: { id: account.id }, data: { customerId: customer.id } });
 }
 
-export async function createCustomerSession(accountId: string, provider: "code" | "google") {
+export async function createCustomerSession(accountId: string, provider: "code" | "google" | "password") {
   const token = randomBytes(32).toString("base64url");
   const { ip, userAgent } = await getRequestInfo();
   const expiresAt = new Date(Date.now() + ABSOLUTE_MS);
@@ -209,6 +632,7 @@ export async function signOutCustomer() {
     });
   }
   jar.set(CUSTOMER_COOKIE, "", { ...cookieOptions(0), maxAge: 0 });
+  jar.set(PENDING_COOKIE, "", { ...cookieOptions(0), maxAge: 0 });
 }
 
 export const customerIdleMs = IDLE_MS;
