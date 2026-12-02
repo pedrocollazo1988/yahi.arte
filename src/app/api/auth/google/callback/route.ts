@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { createCustomerSession, linkCustomer, normalizeEmail } from "@/lib/customer-auth";
+import { safeRelativePath } from "@/lib/safe-redirect";
+import { requestOrigin } from "@/lib/request-origin";
 
 export const dynamic = "force-dynamic";
 
@@ -20,10 +22,13 @@ const decodeState = (raw: string | null): GoogleState => {
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
+  const origin = requestOrigin(request);
   const code = url.searchParams.get("code");
   const state = decodeState(url.searchParams.get("state"));
   const locale = state.locale === "en" ? "en" : "es";
-  const next = state.next?.startsWith("/") && !state.next.startsWith("//") ? state.next : `/${locale}/cuenta`;
+  const next = safeRelativePath(state.next) || `/${locale}/cuenta`;
+  const redirectUri =
+    process.env.GOOGLE_REDIRECT_URI?.trim() || new URL("/api/auth/google/callback", origin).toString();
 
   const jar = await cookies();
   const expected = jar.get(STATE_COOKIE)?.value;
@@ -32,10 +37,10 @@ export async function GET(request: Request) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
   if (!clientId || !clientSecret) {
-    return NextResponse.redirect(new URL(`/${locale}/entrar?error=google-config`, url.origin));
+    return NextResponse.redirect(new URL(`/${locale}/entrar?error=google-config`, origin));
   }
   if (!code || !state.nonce || state.nonce !== expected) {
-    return NextResponse.redirect(new URL(`/${locale}/entrar?error=google-state`, url.origin));
+    return NextResponse.redirect(new URL(`/${locale}/entrar?error=google-state`, origin));
   }
 
   const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
@@ -45,23 +50,23 @@ export async function GET(request: Request) {
       code,
       client_id: clientId,
       client_secret: clientSecret,
-      redirect_uri: new URL("/api/auth/google/callback", url.origin).toString(),
+      redirect_uri: redirectUri,
       grant_type: "authorization_code"
     })
   });
   if (!tokenResponse.ok) {
-    return NextResponse.redirect(new URL(`/${locale}/entrar?error=google-token`, url.origin));
+    return NextResponse.redirect(new URL(`/${locale}/entrar?error=google-token`, origin));
   }
   const tokens = (await tokenResponse.json()) as { access_token?: string };
   if (!tokens.access_token) {
-    return NextResponse.redirect(new URL(`/${locale}/entrar?error=google-token`, url.origin));
+    return NextResponse.redirect(new URL(`/${locale}/entrar?error=google-token`, origin));
   }
 
   const profileResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
     headers: { Authorization: `Bearer ${tokens.access_token}` }
   });
   if (!profileResponse.ok) {
-    return NextResponse.redirect(new URL(`/${locale}/entrar?error=google-profile`, url.origin));
+    return NextResponse.redirect(new URL(`/${locale}/entrar?error=google-profile`, origin));
   }
   const profile = (await profileResponse.json()) as {
     sub?: string;
@@ -71,7 +76,7 @@ export async function GET(request: Request) {
     picture?: string;
   };
   if (!profile.sub || !profile.email || profile.email_verified === false) {
-    return NextResponse.redirect(new URL(`/${locale}/entrar?error=google-email`, url.origin));
+    return NextResponse.redirect(new URL(`/${locale}/entrar?error=google-email`, origin));
   }
 
   const email = normalizeEmail(profile.email);
@@ -98,5 +103,5 @@ export async function GET(request: Request) {
 
   await linkCustomer(account);
   await createCustomerSession(account.id, "google");
-  return NextResponse.redirect(new URL(next, url.origin));
+  return NextResponse.redirect(new URL(next, origin));
 }
