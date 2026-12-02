@@ -17,15 +17,19 @@ export function ProductBuyBox({
   const [color, setColor] = useState("");
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
+  const [adding, setAdding] = useState(false);
   const active = mounted && hasWish(product.slug);
 
-  function handleAdd() {
+  async function handleAdd() {
+    if (adding) return;
+    setAdding(true);
     const note = [color && `Color: ${color}`, name && `Nombre: ${name}`, message && `Mensaje: ${message}`].filter(Boolean).join(" · ");
-    add({
+    const added = await add({
       key: `product-${product.id}-${color}-${name}-${message}`.slice(0, 120),
       id: product.id, kind: "product", slug: product.slug, name: product.name, price: product.price, qty, note
     });
-    notify(tr(ui.common.added, locale));
+    setAdding(false);
+    if (added) notify(tr(ui.common.added, locale));
   }
 
   const waMessage = locale === "es"
@@ -76,7 +80,7 @@ export function ProductBuyBox({
           <span className="w-8 text-center text-sm font-semibold text-ink dark:text-white">{qty}</span>
           <button type="button" onClick={() => setQty((q) => Math.min(product.stock, q + 1))} className="grid h-10 w-10 place-items-center text-ink/70 dark:text-white/70" aria-label={tr(ui.common.addToCart, locale)}><Plus className="h-4 w-4" /></button>
         </div>
-        <button type="button" onClick={handleAdd} disabled={product.stock <= 0} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-copper-solid px-6 py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
+        <button type="button" onClick={handleAdd} disabled={product.stock <= 0 || adding} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-copper-solid px-6 py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
           <ShoppingBag className="h-4 w-4" aria-hidden /> {product.stock > 0 ? tr(ui.common.addToCart, locale) : tr(ui.product.outOfStock, locale)}
         </button>
         <button type="button" onClick={() => toggleWish(product.slug)} aria-pressed={active} aria-label={tr(ui.account.wishlist, locale)} className={cn("grid h-11 w-11 place-items-center rounded-full border border-ink/15 dark:border-white/15", active && "border-copper-dark")}>

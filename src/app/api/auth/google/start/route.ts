@@ -1,23 +1,25 @@
 import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
+import { safeRelativePath } from "@/lib/safe-redirect";
+import { requestOrigin } from "@/lib/request-origin";
 
 export const dynamic = "force-dynamic";
 
 const STATE_COOKIE = "yahi_google_state";
 
-const safePath = (value: string | null) =>
-  value && value.startsWith("/") && !value.startsWith("//") ? value : "";
-
 export async function GET(request: Request) {
   const url = new URL(request.url);
+  const origin = requestOrigin(request);
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const secret = process.env.GOOGLE_CLIENT_SECRET;
   const locale = url.searchParams.get("locale") === "en" ? "en" : "es";
-  const next = safePath(url.searchParams.get("next"));
+  const next = safeRelativePath(url.searchParams.get("next"));
+  const redirectUri =
+    process.env.GOOGLE_REDIRECT_URI?.trim() || new URL("/api/auth/google/callback", origin).toString();
 
   if (!clientId || !secret) {
-    return NextResponse.redirect(new URL(`/${locale}/entrar?error=google-config`, url.origin));
+    return NextResponse.redirect(new URL(`/${locale}/entrar?error=google-config`, origin));
   }
 
   const nonce = randomBytes(16).toString("base64url");
@@ -33,7 +35,7 @@ export async function GET(request: Request) {
 
   const authorize = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authorize.searchParams.set("client_id", clientId);
-  authorize.searchParams.set("redirect_uri", new URL("/api/auth/google/callback", url.origin).toString());
+  authorize.searchParams.set("redirect_uri", redirectUri);
   authorize.searchParams.set("response_type", "code");
   authorize.searchParams.set("scope", "openid email profile");
   authorize.searchParams.set("state", state);
