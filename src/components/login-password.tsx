@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { ArrowRight, Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck } from "lucide-react";
+import { useActionState, useEffect, useRef, useState, type RefObject } from "react";
+import { Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck } from "lucide-react";
 import {
   passwordFlowAction,
   passwordResetAction,
+  registerFlowAction,
   type PasswordFlowState,
+  type RegisterFlowState,
   type ResetFlowState
 } from "@/app/[locale]/entrar/actions";
 import { PasswordStrength } from "@/components/password-strength";
@@ -13,106 +15,135 @@ import { evaluatePassword } from "@/lib/password-rules";
 import { cn } from "@/lib/utils";
 
 type Locale = "es" | "en";
+type Mode = "login" | "create" | "reset";
 
 const copy = {
   es: {
-    credentialTitle: "Entra con tu contraseña",
-    credentialLead: "Usa tu correo y contraseña. Después te pediremos un código de 6 dígitos.",
+    modeLogin: "Iniciar sesión",
+    modeCreate: "Crear cuenta",
+    loginTitle: "Entra con tu contraseña",
+    loginLead: "Usa tu correo y contraseña. Después confirmaremos con un código de 6 dígitos.",
+    createTitle: "Crea tu cuenta",
+    createLead: "Elige una contraseña larga y única. Te enviaremos un código para confirmar tu correo.",
+    twoFactorTitle: "Confirma con el código",
+    twoFactorLead: "Enviamos un código de 6 dígitos a",
+    createCodeTitle: "Confirma tu correo",
+    createCodeLead: "Enviamos un código de 6 dígitos a",
+    resetTitle: "Recupera tu contraseña",
+    resetLead: "Te enviamos un código para confirmar que el correo es tuyo.",
+    resetCodeTitle: "Tu nueva contraseña",
+    resetCodeLead: "Escribe el código que enviamos a",
     email: "Correo electrónico",
     emailPlaceholder: "tu@correo.com",
     password: "Contraseña",
     passwordPlaceholder: "Tu contraseña",
-    signIn: "Entrar",
-    signingIn: "Comprobando…",
-    forgot: "¿Olvidaste tu contraseña o aún no tienes?",
-    twoFactorTitle: "Confirma con el código",
-    twoFactorLead: "Enviamos un código de 6 dígitos a",
-    code: "Código de 6 dígitos",
-    verify: "Entrar",
-    verifying: "Comprobando…",
-    resend: "Reenviar código",
-    useAnother: "Usar otra cuenta",
-    resetTitle: "Crea o restablece tu contraseña",
-    resetLead: "Te enviamos un código para confirmar que el correo es tuyo.",
-    resetSend: "Enviar código",
-    resetSending: "Enviando…",
-    resetCodeTitle: "Tu nueva contraseña",
-    resetCodeLead: "Escribe el código que enviamos a",
     newPassword: "Nueva contraseña",
     confirm: "Repite la contraseña",
+    continueLabel: "Continuar",
+    signIn: "Entrar",
+    signingIn: "Comprobando…",
+    verifying: "Comprobando…",
+    sendCode: "Enviar código",
+    sending: "Enviando…",
+    create: "Crear cuenta",
+    creating: "Creando…",
     save: "Guardar contraseña",
     saving: "Guardando…",
-    changeEmail: "Usar otro correo",
+    code: "Código de 6 dígitos",
+    resend: "Reenviar código",
+    useAnother: "Usar otra cuenta",
+    changeData: "Cambiar datos",
     backToLogin: "Volver al inicio de sesión",
+    forgot: "¿Olvidaste tu contraseña?",
+    noAccount: "¿No tienes cuenta? Crear una",
+    haveAccount: "¿Ya tienes cuenta? Inicia sesión",
     devHint: "Modo local: tu código es",
+    accountExists: "Ya existe una cuenta con ese correo. Inicia sesión o recupera tu contraseña.",
     errors: {
       "invalid-email": "Ese correo no parece válido.",
-      invalid: "Correo o contraseña incorrectos. Si aún no tienes contraseña, créala con el código de tu correo.",
+      invalid: "Correo o contraseña incorrectos.",
       "rate-limited": "Demasiados intentos. Espera unos minutos.",
       "send-failed": "No pudimos enviar el correo. Inténtalo de nuevo.",
-      "email-not-configured": "El acceso por correo aún no está activo. Escríbenos a hola@yahi-arte.com.",
+      "email-not-configured": "El envío de correos no está configurado. Escríbenos a hola@yahi-arte.com.",
       "invalid-code": "El código no es correcto.",
       expired: "El código caducó. Pide uno nuevo.",
       "too-many-attempts": "Demasiados intentos. Pide un código nuevo.",
       "not-found": "No hay ningún código activo. Pide uno nuevo.",
       "weak-password": "Esa contraseña no cumple los requisitos. Usa una más larga y única.",
-      "password-mismatch": "Las contraseñas no coinciden."
+      "password-mismatch": "Las contraseñas no coinciden.",
+      "account-exists": "Ya existe una cuenta con ese correo. Inicia sesión o recupera tu contraseña."
     } as Record<string, string>
   },
   en: {
-    credentialTitle: "Sign in with your password",
-    credentialLead: "Use your email and password. Then we'll ask for a 6-digit code.",
+    modeLogin: "Sign in",
+    modeCreate: "Create account",
+    loginTitle: "Sign in with your password",
+    loginLead: "Use your email and password. Then we'll confirm with a 6-digit code.",
+    createTitle: "Create your account",
+    createLead: "Choose a long, unique password. We'll email you a code to confirm your address.",
+    twoFactorTitle: "Confirm with the code",
+    twoFactorLead: "We sent a 6-digit code to",
+    createCodeTitle: "Confirm your email",
+    createCodeLead: "We sent a 6-digit code to",
+    resetTitle: "Recover your password",
+    resetLead: "We'll email you a code to confirm the address is yours.",
+    resetCodeTitle: "Your new password",
+    resetCodeLead: "Enter the code we sent to",
     email: "Email address",
     emailPlaceholder: "you@example.com",
     password: "Password",
     passwordPlaceholder: "Your password",
-    signIn: "Sign in",
-    signingIn: "Checking…",
-    forgot: "Forgot your password, or don't have one yet?",
-    twoFactorTitle: "Confirm with the code",
-    twoFactorLead: "We sent a 6-digit code to",
-    code: "6-digit code",
-    verify: "Sign in",
-    verifying: "Checking…",
-    resend: "Resend code",
-    useAnother: "Use another account",
-    resetTitle: "Create or reset your password",
-    resetLead: "We'll email you a code to confirm the address is yours.",
-    resetSend: "Send code",
-    resetSending: "Sending…",
-    resetCodeTitle: "Your new password",
-    resetCodeLead: "Enter the code we sent to",
     newPassword: "New password",
     confirm: "Repeat the password",
+    continueLabel: "Continue",
+    signIn: "Sign in",
+    signingIn: "Checking…",
+    verifying: "Checking…",
+    sendCode: "Send code",
+    sending: "Sending…",
+    create: "Create account",
+    creating: "Creating…",
     save: "Save password",
     saving: "Saving…",
-    changeEmail: "Use another email",
+    code: "6-digit code",
+    resend: "Resend code",
+    useAnother: "Use another account",
+    changeData: "Change details",
     backToLogin: "Back to sign in",
+    forgot: "Forgot your password?",
+    noAccount: "Don't have an account? Create one",
+    haveAccount: "Already have an account? Sign in",
     devHint: "Local mode: your code is",
+    accountExists: "An account with that email already exists. Sign in or recover your password.",
     errors: {
       "invalid-email": "That email doesn't look right.",
-      invalid: "Wrong email or password. If you don't have a password yet, create one with the code sent to your email.",
+      invalid: "Wrong email or password.",
       "rate-limited": "Too many attempts. Try again in a few minutes.",
       "send-failed": "We couldn't send the email. Please try again.",
-      "email-not-configured": "Email sign-in is not live yet. Write to hola@yahi-arte.com.",
+      "email-not-configured": "Email delivery is not configured. Write to hola@yahi-arte.com.",
       "invalid-code": "That code is not correct.",
       expired: "The code expired. Request a new one.",
       "too-many-attempts": "Too many attempts. Request a new code.",
       "not-found": "There is no active code. Request a new one.",
       "weak-password": "That password does not meet the requirements. Use a longer, unique one.",
-      "password-mismatch": "The passwords do not match."
+      "password-mismatch": "The passwords do not match.",
+      "account-exists": "An account with that email already exists. Sign in or recover your password."
     } as Record<string, string>
   }
 } as const;
 
-const initialFlow: PasswordFlowState = { step: "credentials", email: "", status: "idle" };
+type Copy = (typeof copy)["es"] | (typeof copy)["en"];
+
+const initialLogin: PasswordFlowState = { step: "credentials", email: "", status: "idle" };
+const initialCreate: RegisterFlowState = { step: "details", email: "", status: "idle" };
 const initialReset: ResetFlowState = { step: "email", email: "", status: "idle" };
 
 const inputClass =
   "w-full rounded-xl border border-ink/12 bg-white py-3 pl-10 pr-10 text-sm text-ink outline-none transition focus:border-copper dark:border-white/15 dark:bg-[#171717] dark:text-white";
+const readOnlyClass = "bg-ink/[0.03] text-muted dark:bg-white/[0.02]";
 const labelClass = "block text-sm font-medium text-ink/80 dark:text-white/70";
 
-function ErrorAlert({ message, copy: t }: { message: string; copy: (typeof copy)["es"] | (typeof copy)["en"] }) {
+function ErrorAlert({ message, copy: t }: { message: string; copy: Copy }) {
   return (
     <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
       {t.errors[message] ?? t.errors["invalid-code"]}
@@ -120,12 +151,531 @@ function ErrorAlert({ message, copy: t }: { message: string; copy: (typeof copy)
   );
 }
 
-function DevCode({ code, copy: t }: { code?: string; copy: (typeof copy)["es"] | (typeof copy)["en"] }) {
+function DevCode({ code, copy: t }: { code?: string; copy: Copy }) {
   if (!code) return null;
   return (
     <p className="rounded-lg bg-copper/10 px-3 py-2 text-xs text-copper">
       {t.devHint} <strong className="font-mono tracking-[0.3em]">{code}</strong>
     </p>
+  );
+}
+
+function CodeField({
+  id,
+  refValue,
+  value,
+  onChange
+}: {
+  id: string;
+  refValue: RefObject<HTMLInputElement | null>;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="relative">
+      <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
+      <input
+        id={id}
+        ref={refValue}
+        name="code"
+        type="text"
+        required
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        pattern="[0-9]*"
+        maxLength={6}
+        placeholder="000000"
+        value={value}
+        onChange={(event) => onChange(event.target.value.replace(/\D/g, "").slice(0, 6))}
+        className={cn(inputClass, "pr-4 text-center font-mono text-xl tracking-[0.5em]")}
+      />
+    </div>
+  );
+}
+
+function PasswordField({
+  id,
+  name,
+  label,
+  autoComplete,
+  value,
+  onChange,
+  readOnly,
+  show,
+  onToggleShow
+}: {
+  id: string;
+  name: string;
+  label: string;
+  autoComplete: string;
+  value: string;
+  onChange: (value: string) => void;
+  readOnly: boolean;
+  show: boolean;
+  onToggleShow: () => void;
+}) {
+  return (
+    <div>
+      <label className={labelClass} htmlFor={id}>
+        {label}
+      </label>
+      <div className="relative">
+        <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
+        <input
+          id={id}
+          name={name}
+          type={show ? "text" : "password"}
+          required
+          autoComplete={autoComplete}
+          placeholder="••••••••••••"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          readOnly={readOnly}
+          className={cn(inputClass, readOnly && readOnlyClass)}
+        />
+        {!readOnly && (
+          <button
+            type="button"
+            onClick={onToggleShow}
+            aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+          >
+            {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+type PanelProps = {
+  t: Copy;
+  locale: Locale;
+  next: string;
+  emailEnabled: boolean;
+  email: string;
+  setEmail: (value: string) => void;
+  onMode: (mode: Mode) => void;
+};
+
+function LoginPanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: PanelProps) {
+  const [state, action, pending] = useActionState(passwordFlowAction, initialLogin);
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [show, setShow] = useState(false);
+  const codeRef = useRef<HTMLInputElement>(null);
+  const phase = state.step === "2fa";
+
+  useEffect(() => {
+    if (phase) codeRef.current?.focus();
+  }, [phase]);
+
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="next" value={next} />
+      <div>
+        <h2 className="font-serif text-2xl text-ink dark:text-white">{phase ? t.twoFactorTitle : t.loginTitle}</h2>
+        <p className="mt-1 text-sm text-muted dark:text-white/60">
+          {phase ? (
+            <>
+              {t.twoFactorLead} <strong className="text-ink dark:text-white">{state.maskedEmail ?? email}</strong>
+            </>
+          ) : (
+            t.loginLead
+          )}
+        </p>
+      </div>
+
+      <div>
+        <label className={labelClass} htmlFor="login-email">
+          {t.email}
+        </label>
+        <div className="relative">
+          <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
+          <input
+            id="login-email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            inputMode="email"
+            placeholder={t.emailPlaceholder}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            readOnly={phase}
+            className={cn(inputClass, phase && readOnlyClass)}
+          />
+        </div>
+      </div>
+
+      <PasswordField
+        id="login-password"
+        name="password"
+        label={t.password}
+        autoComplete="current-password"
+        value={password}
+        onChange={setPassword}
+        readOnly={phase}
+        show={show}
+        onToggleShow={() => setShow((value) => !value)}
+      />
+
+      {phase && (
+        <>
+          <div>
+            <label className={labelClass} htmlFor="login-code">
+              {t.code}
+            </label>
+            <CodeField id="login-code" refValue={codeRef} value={code} onChange={setCode} />
+          </div>
+          <DevCode code={state.devCode} copy={t} />
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <button
+              type="submit"
+              name="intent"
+              value="resend"
+              formNoValidate
+              disabled={pending}
+              onClick={() => setCode("")}
+              className="font-medium text-copper disabled:opacity-60"
+            >
+              {t.resend}
+            </button>
+            <button
+              type="submit"
+              name="intent"
+              value="cancel"
+              formNoValidate
+              disabled={pending}
+              onClick={() => {
+                setCode("");
+                setPassword("");
+                setEmail("");
+              }}
+              className="text-muted underline disabled:opacity-60"
+            >
+              {t.useAnother}
+            </button>
+          </div>
+        </>
+      )}
+
+      <button
+        type="submit"
+        name="intent"
+        value={phase ? "verify" : "login"}
+        disabled={pending || (phase ? code.length !== 6 : !email || !password)}
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
+      >
+        {phase ? (pending ? t.verifying : t.signIn) : pending ? t.signingIn : t.continueLabel}
+      </button>
+
+      {state.status === "error" && state.message && <ErrorAlert message={state.message} copy={t} />}
+      {!emailEnabled && <p className="text-xs text-copper">{t.errors["email-not-configured"]}</p>}
+
+      {!phase && (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <button type="button" onClick={() => onMode("reset")} className="text-muted underline">
+            {t.forgot}
+          </button>
+          <button type="button" onClick={() => onMode("create")} className="font-medium text-copper">
+            {t.noAccount}
+          </button>
+        </div>
+      )}
+    </form>
+  );
+}
+
+function CreatePanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: PanelProps) {
+  const [state, action, pending] = useActionState(registerFlowAction, initialCreate);
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [code, setCode] = useState("");
+  const [show, setShow] = useState(false);
+  const codeRef = useRef<HTMLInputElement>(null);
+  const phase = state.step === "code";
+  const evaluation = evaluatePassword(password, { email });
+
+  useEffect(() => {
+    if (phase) codeRef.current?.focus();
+  }, [phase]);
+
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="next" value={next} />
+      <div>
+        <h2 className="font-serif text-2xl text-ink dark:text-white">{phase ? t.createCodeTitle : t.createTitle}</h2>
+        <p className="mt-1 text-sm text-muted dark:text-white/60">
+          {phase ? (
+            <>
+              {t.createCodeLead} <strong className="text-ink dark:text-white">{state.email || email}</strong>
+            </>
+          ) : (
+            t.createLead
+          )}
+        </p>
+      </div>
+
+      <div>
+        <label className={labelClass} htmlFor="create-email">
+          {t.email}
+        </label>
+        <div className="relative">
+          <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
+          <input
+            id="create-email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            inputMode="email"
+            placeholder={t.emailPlaceholder}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            readOnly={phase}
+            className={cn(inputClass, phase && readOnlyClass)}
+          />
+        </div>
+      </div>
+
+      <PasswordField
+        id="create-password"
+        name="password"
+        label={t.newPassword}
+        autoComplete="new-password"
+        value={password}
+        onChange={setPassword}
+        readOnly={phase}
+        show={show}
+        onToggleShow={() => setShow((value) => !value)}
+      />
+
+      <div>
+        <label className={labelClass} htmlFor="create-confirm">
+          {t.confirm}
+        </label>
+        <div className="relative">
+          <ShieldCheck className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
+          <input
+            id="create-confirm"
+            name="confirm"
+            type={show ? "text" : "password"}
+            required
+            autoComplete="new-password"
+            placeholder="••••••••••••"
+            value={confirm}
+            onChange={(event) => setConfirm(event.target.value)}
+            readOnly={phase}
+            className={cn(inputClass, "pr-4", phase && readOnlyClass)}
+          />
+        </div>
+      </div>
+
+      <PasswordStrength password={password} email={email} locale={locale} />
+
+      {phase && (
+        <>
+          <div>
+            <label className={labelClass} htmlFor="create-code">
+              {t.code}
+            </label>
+            <CodeField id="create-code" refValue={codeRef} value={code} onChange={setCode} />
+          </div>
+          <DevCode code={state.devCode} copy={t} />
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <button
+              type="submit"
+              name="intent"
+              value="resend"
+              formNoValidate
+              disabled={pending}
+              onClick={() => setCode("")}
+              className="font-medium text-copper disabled:opacity-60"
+            >
+              {t.resend}
+            </button>
+            <button
+              type="submit"
+              name="intent"
+              value="cancel"
+              formNoValidate
+              disabled={pending}
+              onClick={() => setCode("")}
+              className="text-muted underline disabled:opacity-60"
+            >
+              {t.changeData}
+            </button>
+          </div>
+        </>
+      )}
+
+      <button
+        type="submit"
+        name="intent"
+        value={phase ? "verify" : "start"}
+        disabled={
+          pending ||
+          (phase ? code.length !== 6 : !email || !password || password !== confirm || !evaluation.ok)
+        }
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
+      >
+        {phase ? (pending ? t.creating : t.create) : pending ? t.sending : t.sendCode}
+      </button>
+
+      {state.status === "error" && state.message && <ErrorAlert message={state.message} copy={t} />}
+      {state.status === "error" && state.message === "account-exists" && (
+        <button type="button" onClick={() => onMode("login")} className="text-sm font-medium text-copper">
+          {t.haveAccount}
+        </button>
+      )}
+      {!emailEnabled && <p className="text-xs text-copper">{t.errors["email-not-configured"]}</p>}
+
+      {!phase && (
+        <button type="button" onClick={() => onMode("login")} className="text-xs text-muted underline">
+          {t.haveAccount}
+        </button>
+      )}
+    </form>
+  );
+}
+
+function ResetPanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: PanelProps) {
+  const [state, action, pending] = useActionState(passwordResetAction, initialReset);
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [code, setCode] = useState("");
+  const [show, setShow] = useState(false);
+  const codeRef = useRef<HTMLInputElement>(null);
+  const phase = state.step === "code";
+  const evaluation = evaluatePassword(password, { email });
+
+  useEffect(() => {
+    if (phase) codeRef.current?.focus();
+  }, [phase]);
+
+  return (
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="next" value={next} />
+      <div>
+        <h2 className="font-serif text-2xl text-ink dark:text-white">{phase ? t.resetCodeTitle : t.resetTitle}</h2>
+        <p className="mt-1 text-sm text-muted dark:text-white/60">
+          {phase ? (
+            <>
+              {t.resetCodeLead} <strong className="text-ink dark:text-white">{state.email || email}</strong>
+            </>
+          ) : (
+            t.resetLead
+          )}
+        </p>
+      </div>
+
+      <div>
+        <label className={labelClass} htmlFor="reset-email">
+          {t.email}
+        </label>
+        <div className="relative">
+          <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
+          <input
+            id="reset-email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            inputMode="email"
+            placeholder={t.emailPlaceholder}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            readOnly={phase}
+            className={cn(inputClass, phase && readOnlyClass)}
+          />
+        </div>
+      </div>
+
+      {phase && (
+        <>
+          <div>
+            <label className={labelClass} htmlFor="reset-code">
+              {t.code}
+            </label>
+            <CodeField id="reset-code" refValue={codeRef} value={code} onChange={setCode} />
+          </div>
+          <PasswordField
+            id="reset-password"
+            name="password"
+            label={t.newPassword}
+            autoComplete="new-password"
+            value={password}
+            onChange={setPassword}
+            readOnly={false}
+            show={show}
+            onToggleShow={() => setShow((value) => !value)}
+          />
+          <div>
+            <label className={labelClass} htmlFor="reset-confirm">
+              {t.confirm}
+            </label>
+            <div className="relative">
+              <ShieldCheck className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
+              <input
+                id="reset-confirm"
+                name="confirm"
+                type={show ? "text" : "password"}
+                required
+                autoComplete="new-password"
+                placeholder="••••••••••••"
+                value={confirm}
+                onChange={(event) => setConfirm(event.target.value)}
+                className={cn(inputClass, "pr-4")}
+              />
+            </div>
+          </div>
+          <PasswordStrength password={password} email={email} locale={locale} />
+          <DevCode code={state.devCode} copy={t} />
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <button
+              type="submit"
+              name="intent"
+              value="request"
+              formNoValidate
+              disabled={pending}
+              onClick={() => setCode("")}
+              className="font-medium text-copper disabled:opacity-60"
+            >
+              {t.resend}
+            </button>
+            <button type="button" onClick={() => onMode("login")} className="text-muted underline">
+              {t.backToLogin}
+            </button>
+          </div>
+        </>
+      )}
+
+      <button
+        type="submit"
+        name="intent"
+        value={phase ? "reset" : "request"}
+        disabled={
+          pending ||
+          (phase ? code.length !== 6 || !evaluation.ok || password !== confirm : !email)
+        }
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
+      >
+        {phase ? (pending ? t.saving : t.save) : pending ? t.sending : t.sendCode}
+      </button>
+
+      {state.status === "error" && state.message && <ErrorAlert message={state.message} copy={t} />}
+      {!emailEnabled && <p className="text-xs text-copper">{t.errors["email-not-configured"]}</p>}
+
+      {!phase && (
+        <button type="button" onClick={() => onMode("login")} className="text-xs text-muted underline">
+          {t.backToLogin}
+        </button>
+      )}
+    </form>
   );
 }
 
@@ -139,293 +689,82 @@ export function PasswordLogin({
   emailEnabled: boolean;
 }) {
   const t = copy[locale];
-  const [flow, flowAction, flowPending] = useActionState(passwordFlowAction, initialFlow);
-  const [reset, resetAction, resetPending] = useActionState(passwordResetAction, initialReset);
-  const [view, setView] = useState<"login" | "reset">("login");
+  const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [code, setCode] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const codeRef = useRef<HTMLInputElement>(null);
-  const resetCodeRef = useRef<HTMLInputElement>(null);
-
-  const resetEmail = reset.email || email;
-  const evaluation = evaluatePassword(newPassword, { email: resetEmail });
-
-  useEffect(() => {
-    if (view === "login" && flow.step === "2fa") codeRef.current?.focus();
-    if (view === "reset" && reset.step === "code") resetCodeRef.current?.focus();
-  }, [view, flow.step, reset.step]);
-
-  if (view === "reset") {
-    return (
-      <div className="space-y-4">
-        {reset.step === "email" ? (
-          <form action={resetAction} className="space-y-4">
-            <input type="hidden" name="intent" value="request" />
-            <input type="hidden" name="locale" value={locale} />
-            <div>
-              <h2 className="font-serif text-2xl text-ink dark:text-white">{t.resetTitle}</h2>
-              <p className="mt-1 text-sm text-muted dark:text-white/60">{t.resetLead}</p>
-            </div>
-            <label className={labelClass} htmlFor="reset-email">
-              {t.email}
-            </label>
-            <div className="relative">
-              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
-              <input
-                id="reset-email"
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                inputMode="email"
-                placeholder={t.emailPlaceholder}
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                className={inputClass}
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={resetPending}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
-            >
-              {resetPending ? t.resetSending : t.resetSend}
-              <ArrowRight className="h-4 w-4" aria-hidden />
-            </button>
-            {reset.status === "error" && reset.message && <ErrorAlert message={reset.message} copy={t} />}
-            {!emailEnabled && <p className="text-xs text-copper">{t.errors["email-not-configured"]}</p>}
-            <button type="button" onClick={() => setView("login")} className="text-xs text-muted underline">
-              {t.backToLogin}
-            </button>
-          </form>
-        ) : (
-          <form action={resetAction} className="space-y-4">
-            <input type="hidden" name="intent" value="reset" />
-            <input type="hidden" name="locale" value={locale} />
-            <input type="hidden" name="email" value={resetEmail} />
-            <div>
-              <h2 className="font-serif text-2xl text-ink dark:text-white">{t.resetCodeTitle}</h2>
-              <p className="mt-1 text-sm text-muted dark:text-white/60">
-                {t.resetCodeLead} <strong className="text-ink dark:text-white">{resetEmail}</strong>
-              </p>
-            </div>
-            <label className={labelClass} htmlFor="reset-code">
-              {t.code}
-            </label>
-            <div className="relative">
-              <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
-              <input
-                id="reset-code"
-                ref={resetCodeRef}
-                name="code"
-                type="text"
-                required
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]*"
-                maxLength={6}
-                placeholder="000000"
-                value={code}
-                onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                className={cn(inputClass, "pr-4 text-center font-mono text-xl tracking-[0.5em]")}
-              />
-            </div>
-            <label className={labelClass} htmlFor="reset-password">
-              {t.newPassword}
-            </label>
-            <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
-              <input
-                id="reset-password"
-                name="password"
-                type={showNewPassword ? "text" : "password"}
-                required
-                autoComplete="new-password"
-                placeholder={t.passwordPlaceholder}
-                value={newPassword}
-                onChange={(event) => setNewPassword(event.target.value)}
-                className={inputClass}
-              />
-              <button
-                type="button"
-                onClick={() => setShowNewPassword((value) => !value)}
-                aria-label={showNewPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted"
-              >
-                {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-            <PasswordStrength password={newPassword} email={resetEmail} locale={locale} />
-            <label className={labelClass} htmlFor="reset-confirm">
-              {t.confirm}
-            </label>
-            <div className="relative">
-              <ShieldCheck className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
-              <input
-                id="reset-confirm"
-                name="confirm"
-                type={showNewPassword ? "text" : "password"}
-                required
-                autoComplete="new-password"
-                placeholder={t.passwordPlaceholder}
-                value={confirm}
-                onChange={(event) => setConfirm(event.target.value)}
-                className={cn(inputClass, "pr-4")}
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={resetPending || code.length !== 6 || !evaluation.ok || newPassword !== confirm}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
-            >
-              {resetPending ? t.saving : t.save}
-              <ArrowRight className="h-4 w-4" aria-hidden />
-            </button>
-            {reset.status === "error" && reset.message && <ErrorAlert message={reset.message} copy={t} />}
-            <DevCode code={reset.devCode} copy={t} />
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <button type="submit" name="resend" value="1" formNoValidate className="font-medium text-copper">
-                {t.resend}
-              </button>
-              <button type="button" onClick={() => window.location.assign(`/${locale}/entrar`)} className="text-muted underline">
-                {t.changeEmail}
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
-    );
-  }
-
-  if (flow.step === "2fa") {
-    return (
-      <form action={flowAction} className="space-y-4">
-        <input type="hidden" name="locale" value={locale} />
-        <input type="hidden" name="email" value={flow.email} />
-        <input type="hidden" name="next" value={next} />
-        <div>
-          <h2 className="font-serif text-2xl text-ink dark:text-white">{t.twoFactorTitle}</h2>
-          <p className="mt-1 text-sm text-muted dark:text-white/60">
-            {t.twoFactorLead} <strong className="text-ink dark:text-white">{flow.maskedEmail ?? flow.email}</strong>
-          </p>
-        </div>
-        <label className={labelClass} htmlFor="password-2fa">
-          {t.code}
-        </label>
-        <div className="relative">
-          <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
-          <input
-            id="password-2fa"
-            ref={codeRef}
-            name="code"
-            type="text"
-            required
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="[0-9]*"
-            maxLength={6}
-            placeholder="000000"
-            value={code}
-            onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-            className={cn(inputClass, "pr-4 text-center font-mono text-xl tracking-[0.5em]")}
-          />
-        </div>
-        <button
-          type="submit"
-          name="intent"
-          value="verify"
-          disabled={flowPending || code.length !== 6}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
-        >
-          {flowPending ? t.verifying : t.verify}
-          <ArrowRight className="h-4 w-4" aria-hidden />
-        </button>
-        {flow.status === "error" && flow.message && <ErrorAlert message={flow.message} copy={t} />}
-        <DevCode code={flow.devCode} copy={t} />
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <button type="submit" name="intent" value="resend" formNoValidate className="font-medium text-copper">
-            {t.resend}
-          </button>
-          <button type="submit" name="intent" value="cancel" formNoValidate className="text-muted underline">
-            {t.useAnother}
-          </button>
-        </div>
-      </form>
-    );
-  }
 
   return (
-    <div className="space-y-4">
-      <form action={flowAction} className="space-y-4">
-        <input type="hidden" name="intent" value="login" />
-        <input type="hidden" name="locale" value={locale} />
-        <input type="hidden" name="next" value={next} />
-        <div>
-          <h2 className="font-serif text-2xl text-ink dark:text-white">{t.credentialTitle}</h2>
-          <p className="mt-1 text-sm text-muted dark:text-white/60">{t.credentialLead}</p>
-        </div>
-        <label className={labelClass} htmlFor="password-email">
-          {t.email}
-        </label>
-        <div className="relative">
-          <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
-          <input
-            id="password-email"
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            inputMode="email"
-            placeholder={t.emailPlaceholder}
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            className={cn(inputClass, "pr-4")}
-          />
-        </div>
-        <label className={labelClass} htmlFor="password-input">
-          {t.password}
-        </label>
-        <div className="relative">
-          <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
-          <input
-            id="password-input"
-            name="password"
-            type={showPassword ? "text" : "password"}
-            required
-            autoComplete="current-password"
-            placeholder={t.passwordPlaceholder}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className={inputClass}
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((value) => !value)}
-            aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted"
-          >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </button>
-        </div>
+    <div className="space-y-5">
+      <div
+        role="tablist"
+        aria-label={locale === "es" ? "Acceso a tu cuenta" : "Account access"}
+        className="grid grid-cols-2 gap-1 rounded-full bg-ink/[0.04] p-1 dark:bg-white/5"
+      >
         <button
-          type="submit"
-          disabled={flowPending || !email || !password}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
+          type="button"
+          role="tab"
+          aria-selected={mode !== "create"}
+          onClick={() => setMode("login")}
+          className={cn(
+            "rounded-full px-3 py-2 text-sm font-medium transition",
+            mode !== "create"
+              ? "bg-white text-ink shadow-sm dark:bg-[#262626] dark:text-white"
+              : "text-muted hover:text-ink dark:text-white/60 dark:hover:text-white"
+          )}
         >
-          {flowPending ? t.signingIn : t.signIn}
-          <ArrowRight className="h-4 w-4" aria-hidden />
+          {t.modeLogin}
         </button>
-        {flow.status === "error" && flow.message && <ErrorAlert message={flow.message} copy={t} />}
-        {!emailEnabled && <p className="text-xs text-copper">{t.errors["email-not-configured"]}</p>}
-        <button type="button" onClick={() => setView("reset")} className="text-xs font-medium text-copper underline">
-          {t.forgot}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "create"}
+          onClick={() => setMode("create")}
+          className={cn(
+            "rounded-full px-3 py-2 text-sm font-medium transition",
+            mode === "create"
+              ? "bg-white text-ink shadow-sm dark:bg-[#262626] dark:text-white"
+              : "text-muted hover:text-ink dark:text-white/60 dark:hover:text-white"
+          )}
+        >
+          {t.modeCreate}
         </button>
-      </form>
+      </div>
+
+      {mode === "login" && (
+        <LoginPanel
+          key="login"
+          t={t}
+          locale={locale}
+          next={next}
+          emailEnabled={emailEnabled}
+          email={email}
+          setEmail={setEmail}
+          onMode={setMode}
+        />
+      )}
+      {mode === "create" && (
+        <CreatePanel
+          key="create"
+          t={t}
+          locale={locale}
+          next={next}
+          emailEnabled={emailEnabled}
+          email={email}
+          setEmail={setEmail}
+          onMode={setMode}
+        />
+      )}
+      {mode === "reset" && (
+        <ResetPanel
+          key="reset"
+          t={t}
+          locale={locale}
+          next={next}
+          emailEnabled={emailEnabled}
+          email={email}
+          setEmail={setEmail}
+          onMode={setMode}
+        />
+      )}
     </div>
   );
 }
