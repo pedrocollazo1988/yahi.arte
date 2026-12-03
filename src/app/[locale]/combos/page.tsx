@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Check, Package } from "lucide-react";
-import { combos } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb } from "@/lib/seo";
 import { Artwork } from "@/components/artwork";
 import { AddToCart } from "@/components/add-to-cart";
-import { Container, OrchidDivider, SectionHeading } from "@/components/ui";
+import { ButtonLink, Container, OrchidDivider, SectionHeading } from "@/components/ui";
 import { LocalLink } from "@/components/locale";
 import { JsonLd } from "@/components/json-ld";
 import { formatPrice } from "@/lib/utils";
+import { getSiteSections, getStoreCombos, isPageEnabled } from "@/lib/content-store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -24,6 +25,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function CombosPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
+  if (!(await isPageEnabled("combos"))) notFound();
+  const sections = await getSiteSections("combos");
+  const byKey = new Map(sections.map((section) => [section.sectionKey, section]));
+  const hero = byKey.get("hero");
+  const cta = byKey.get("cta");
+  const combos = await getStoreCombos();
   const tiers = [
     { key: "essential" as const, label: tr(ui.combos.essential, locale), text: tr(ui.combos.tierEssentialText, locale) },
     { key: "special" as const, label: tr(ui.combos.special, locale), text: tr(ui.combos.tierSpecialText, locale) },
@@ -33,25 +40,37 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
   return (
     <>
       <JsonLd data={jsonLdBreadcrumb([{ name: tr(ui.nav.home, locale), path: `/${locale}` }, { name: tr(ui.combos.title, locale), path: `/${locale}/combos` }])} />
-      <div className="border-b border-ink/8 bg-white py-12 dark:border-white/10 dark:bg-[#111111]">
-        <Container>
-          <SectionHeading eyebrow={tr(ui.nav.combos, locale)} title={tr(ui.combos.title, locale)} text={tr(ui.combos.subtitle, locale)} />
-          <div className="mx-auto grid max-w-4xl gap-4 sm:grid-cols-3">
-            {tiers.map((t) => (
-              <div key={t.key} className="rounded-2xl border border-copper/25 bg-ivory p-5 text-center dark:bg-white/5">
-                <p className="font-serif text-xl text-ink dark:text-white">{t.label}</p>
-                <p className="mt-1 text-xs text-muted dark:text-white/55">{t.text}</p>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </div>
+      {hero?.visible && (
+        <div className="border-b border-ink/8 bg-white py-12 dark:border-white/10 dark:bg-[#111111]">
+          <Container>
+            <SectionHeading eyebrow={pick(hero.eyebrow, locale)} title={pick(hero.title, locale)} text={pick(hero.text, locale)} />
+            <div className="mx-auto grid max-w-4xl gap-4 sm:grid-cols-3">
+              {tiers.map((t) => (
+                <div key={t.key} className="rounded-2xl border border-copper/25 bg-ivory p-5 text-center dark:bg-white/5">
+                  <p className="font-serif text-xl text-ink dark:text-white">{t.label}</p>
+                  <p className="mt-1 text-xs text-muted dark:text-white/55">{t.text}</p>
+                </div>
+              ))}
+            </div>
+          </Container>
+        </div>
+      )}
 
       <Container className="py-12">
+        {combos.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-ink/15 p-10 text-center text-sm text-muted dark:border-white/15 dark:text-white/55">
+            {locale === "es" ? "No hay combos disponibles en este momento." : "There are no gift sets available right now."}
+          </p>
+        ) : (
         <div className="space-y-8">
           {combos.map((combo) => (
             <article key={combo.id} id={combo.slug} className="grid gap-6 rounded-3xl border border-ink/8 bg-white p-4 sm:p-6 lg:grid-cols-[320px_1fr] dark:border-white/10 dark:bg-[#171717]">
-              <Artwork icon={combo.icon} tone={combo.tone} label={pick(combo.name, locale)} className="aspect-[4/3] w-full rounded-2xl" />
+              {combo.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={combo.imageUrl} alt={pick(combo.name, locale)} className="aspect-[4/3] w-full rounded-2xl object-cover" />
+              ) : (
+                <Artwork icon={combo.icon} tone={combo.tone} label={pick(combo.name, locale)} className="aspect-[4/3] w-full rounded-2xl" />
+              )}
               <div>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
@@ -78,12 +97,17 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
             </article>
           ))}
         </div>
-        <OrchidDivider className="my-12" />
-        <div className="rounded-3xl bg-ink p-8 text-center text-white">
-          <h2 className="font-serif text-2xl">{tr(ui.combos.buildTitle, locale)}</h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-white/70">{tr(ui.combos.buildText, locale)}</p>
-          <LocalLink href="/arma-tu-regalo" className="mt-5 inline-flex rounded-full bg-ivory px-6 py-3 text-sm font-semibold text-ink">{tr(ui.combos.buildTitle, locale)}</LocalLink>
-        </div>
+        )}
+        {cta?.visible && (
+          <>
+            <OrchidDivider className="my-12" />
+            <div className="rounded-3xl bg-ink p-8 text-center text-white">
+              <h2 className="font-serif text-2xl">{pick(cta.title, locale)}</h2>
+              <p className="mx-auto mt-2 max-w-xl text-sm text-white/70">{pick(cta.text, locale)}</p>
+              <LocalLink href={cta.ctaHref || "/arma-tu-regalo"} className="mt-5 inline-flex rounded-full bg-ivory px-6 py-3 text-sm font-semibold text-ink">{pick(cta.ctaLabel, locale) || tr(ui.combos.buildTitle, locale)}</LocalLink>
+            </div>
+          </>
+        )}
       </Container>
     </>
   );

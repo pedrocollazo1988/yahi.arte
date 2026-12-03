@@ -1,16 +1,30 @@
 import type { MetadataRoute } from "next";
-import { combos, guides, policies, products, services } from "@/data";
+import { guides, policies, products } from "@/data";
 import { site } from "@/lib/site";
+import { getStoreCombos, getStorePosts, getStoreServices, isPageEnabled } from "@/lib/content-store";
 
 const paths = [
   "", "/catalogo", "/combos", "/ofertas", "/servicios", "/portafolio", "/sobre",
   "/contacto", "/faq", "/regalo-ideal", "/arma-tu-regalo", "/solicitar-evento",
-  "/guias", "/politicas"
+  "/guias", "/politicas", "/blog"
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];
+  const [posts, services, combos, combosEnabled, servicesEnabled, portfolioEnabled, blogEnabled] = await Promise.all([
+    getStorePosts(),
+    getStoreServices(),
+    getStoreCombos(),
+    isPageEnabled("combos"),
+    isPageEnabled("services"),
+    isPageEnabled("portfolio"),
+    isPageEnabled("blog")
+  ]);
+  const enabled: Record<string, boolean> = { "/combos": combosEnabled, "/servicios": servicesEnabled, "/portafolio": portfolioEnabled, "/blog": blogEnabled };
   for (const path of paths) {
+    if (enabled[path] === false) continue;
     for (const locale of ["es", "en"] as const) {
       entries.push({
         url: `${site.url}/${locale}${path}`,
@@ -26,9 +40,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       entries.push({ url: `${site.url}/${locale}/producto/${product.slug}`, lastModified: new Date(product.createdAt), changeFrequency: "weekly", priority: 0.8 });
     }
   }
-  for (const service of services) {
-    for (const locale of ["es", "en"] as const) {
-      entries.push({ url: `${site.url}/${locale}/servicios/${service.slug}`, lastModified: new Date("2026-12-01"), changeFrequency: "monthly", priority: 0.8 });
+  if (servicesEnabled) {
+    for (const service of services) {
+      for (const locale of ["es", "en"] as const) {
+        entries.push({ url: `${site.url}/${locale}/servicios/${service.slug}`, lastModified: new Date("2026-12-01"), changeFrequency: "monthly", priority: 0.8 });
+      }
     }
   }
   for (const policy of policies) {
@@ -41,9 +57,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       entries.push({ url: `${site.url}/${locale}/guias/${guide.slug}`, lastModified: new Date(guide.date), changeFrequency: "monthly", priority: 0.6 });
     }
   }
-  for (const combo of combos) {
-    for (const locale of ["es", "en"] as const) {
-      entries.push({ url: `${site.url}/${locale}/combos#${combo.slug}`, lastModified: new Date("2026-12-01"), changeFrequency: "weekly", priority: 0.6 });
+  if (blogEnabled) {
+    for (const post of posts) {
+      for (const locale of ["es", "en"] as const) {
+        entries.push({ url: `${site.url}/${locale}/blog/${post.slug}`, lastModified: post.updatedAt, changeFrequency: "monthly", priority: 0.6 });
+      }
+    }
+  }
+  if (combosEnabled) {
+    for (const combo of combos) {
+      for (const locale of ["es", "en"] as const) {
+        entries.push({ url: `${site.url}/${locale}/combos#${combo.slug}`, lastModified: new Date("2026-12-01"), changeFrequency: "weekly", priority: 0.6 });
+      }
     }
   }
   return entries;

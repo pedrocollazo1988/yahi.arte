@@ -6,7 +6,7 @@ import { OrchidDivider } from "@/components/ui";
 import { site } from "@/lib/site";
 import { pick, ui, tr, type Locale } from "@/lib/i18n";
 
-export function Footer({ locale }: { locale: Locale }) {
+export function Footer({ locale, hidden = [] }: { locale: Locale; hidden?: string[] }) {
   const shop = [
     { href: "/catalogo", label: tr(ui.nav.catalog, locale) },
     { href: "/combos", label: tr(ui.nav.combos, locale) },
@@ -18,6 +18,7 @@ export function Footer({ locale }: { locale: Locale }) {
     { href: "/sobre", label: tr(ui.nav.about, locale) },
     { href: "/servicios", label: tr(ui.nav.services, locale) },
     { href: "/portafolio", label: tr(ui.nav.portfolio, locale) },
+    { href: "/blog", label: tr(ui.nav.blog, locale) },
     { href: "/solicitar-evento", label: tr(ui.nav.event, locale) },
     { href: "/guias", label: tr(ui.nav.guides, locale) }
   ];
@@ -28,6 +29,8 @@ export function Footer({ locale }: { locale: Locale }) {
     { href: "/politicas/envios", label: tr(ui.footer.shipping, locale) },
     { href: "/politicas/devoluciones", label: tr(ui.footer.returns, locale) }
   ];
+  const visibleShop = shop.filter((item) => !hidden.includes(item.href));
+  const visibleCompany = company.filter((item) => !hidden.includes(item.href));
   const policies = [
     { href: "/politicas/privacidad", label: tr(ui.footer.privacyPolicy, locale) },
     { href: "/politicas/terminos", label: tr(ui.footer.termsPolicy, locale) },
@@ -55,8 +58,8 @@ export function Footer({ locale }: { locale: Locale }) {
           </div>
 
           {[
-            { title: tr(ui.footer.shop, locale), items: shop },
-            { title: tr(ui.footer.company, locale), items: company },
+            { title: tr(ui.footer.shop, locale), items: visibleShop },
+            { title: tr(ui.footer.company, locale), items: visibleCompany },
             { title: tr(ui.footer.help, locale), items: help }
           ].map((col) => (
             <div key={col.title}>

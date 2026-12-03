@@ -1,0 +1,75 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ArrowLeft, CalendarDays } from "lucide-react";
+import { isLocale, type Locale } from "@/lib/i18n";
+import { buildMetadata, jsonLdBreadcrumb } from "@/lib/seo";
+import { Artwork } from "@/components/artwork";
+import { Container } from "@/components/ui";
+import { LocalLink } from "@/components/locale";
+import { JsonLd } from "@/components/json-ld";
+import { getStorePost, isPageEnabled } from "@/lib/content-store";
+
+type Params = Promise<{ locale: string; slug: string }>;
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const loc = isLocale(locale) ? locale : "es";
+  const post = await getStorePost(slug);
+  if (!post) return {};
+  return buildMetadata({
+    title: post.title,
+    description: post.excerpt,
+    locale: loc,
+    path: `/${loc}/blog/${slug}`,
+    image: post.coverImage ?? undefined
+  });
+}
+
+const formatDate = (date: Date | null, locale: Locale) =>
+  date ? new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en-US", { day: "numeric", month: "long", year: "numeric" }).format(date) : "";
+
+function Body({ body }: { body: string }) {
+  return (
+    <div className="space-y-4 text-[15px] leading-7 text-ink/80 dark:text-white/70">
+      {body.split(/\n{2,}/).map((block, index) => {
+        const trimmed = block.trim();
+        if (!trimmed) return null;
+        if (trimmed.startsWith("## ")) return <h2 key={index} className="pt-2 font-serif text-2xl text-ink dark:text-white">{trimmed.slice(3)}</h2>;
+        if (trimmed.startsWith("# ")) return <h2 key={index} className="pt-2 font-serif text-3xl text-ink dark:text-white">{trimmed.slice(2)}</h2>;
+        return <p key={index}>{trimmed}</p>;
+      })}
+    </div>
+  );
+}
+
+export default async function BlogPostPage({ params }: { params: Params }) {
+  const { locale: raw, slug } = await params;
+  const locale = (isLocale(raw) ? raw : "es") as Locale;
+  if (!(await isPageEnabled("blog"))) notFound();
+  const post = await getStorePost(slug);
+  if (!post) notFound();
+
+  return (
+    <>
+      <JsonLd data={jsonLdBreadcrumb([{ name: locale === "es" ? "Inicio" : "Home", path: `/${locale}` }, { name: "Blog", path: `/${locale}/blog` }, { name: post.title, path: `/${locale}/blog/${slug}` }])} />
+      <Container className="max-w-3xl py-12">
+        <LocalLink href="/blog" className="inline-flex items-center gap-2 text-xs font-semibold text-copper hover:underline"><ArrowLeft className="h-3.5 w-3.5" /> {locale === "es" ? "Volver al blog" : "Back to blog"}</LocalLink>
+        <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-copper">{post.category ?? "Blog"}</p>
+        <h1 className="mt-2 font-serif text-4xl leading-tight text-ink sm:text-5xl dark:text-white">{post.title}</h1>
+        <p className="mt-4 text-base leading-relaxed text-muted dark:text-white/60">{post.excerpt}</p>
+        <p className="mt-4 inline-flex items-center gap-2 text-xs text-muted dark:text-white/50"><CalendarDays className="h-3.5 w-3.5" /> {formatDate(post.publishedAt, locale)}</p>
+        {post.coverImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={post.coverImage} alt="" className="mt-8 aspect-[16/9] w-full rounded-3xl object-cover" />
+        ) : (
+          <Artwork icon="card" tone="champagne" className="mt-8 aspect-[16/9] w-full rounded-3xl" />
+        )}
+        <article className="mt-8"><Body body={post.body} /></article>
+        <div className="mt-10 rounded-3xl border border-copper/25 bg-white/60 p-6 text-center dark:bg-white/5">
+          <p className="font-serif text-xl text-ink dark:text-white">{locale === "es" ? "¿Quieres un detalle así?" : "Would you like a detail like this?"}</p>
+          <LocalLink href="/catalogo" className="mt-3 inline-flex rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-white">{locale === "es" ? "Ver catálogo" : "View catalogue"}</LocalLink>
+        </div>
+      </Container>
+    </>
+  );
+}

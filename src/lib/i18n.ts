@@ -16,6 +16,7 @@ export const ui = {
     offers: { es: "Ofertas", en: "Offers" },
     services: { es: "Servicios", en: "Services" },
     portfolio: { es: "Portafolio", en: "Portfolio" },
+    blog: { es: "Blog", en: "Blog" },
     about: { es: "Sobre Yahi@rte", en: "About" },
     contact: { es: "Contacto", en: "Contact" },
     faq: { es: "Preguntas frecuentes", en: "FAQ" },

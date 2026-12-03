@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { services } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdService } from "@/lib/seo";
 import { Artwork } from "@/components/artwork";
 import { ButtonLink, Container, SectionHeading } from "@/components/ui";
 import { LocalLink } from "@/components/locale";
 import { JsonLd } from "@/components/json-ld";
+import { getSiteSections, getStoreServices, isPageEnabled } from "@/lib/content-store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -22,11 +23,22 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function ServicesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
+  if (!(await isPageEnabled("services"))) notFound();
+  const [sections, services] = await Promise.all([getSiteSections("services"), getStoreServices()]);
+  const byKey = new Map(sections.map((section) => [section.sectionKey, section]));
+  const hero = byKey.get("hero");
+  const cta = byKey.get("cta");
+
   return (
     <>
       <JsonLd data={services.map((s) => jsonLdService({ name: pick(s.name, locale), description: pick(s.description, locale), slug: s.slug, priceFrom: s.priceFrom }))} />
       <Container className="py-12">
-        <SectionHeading eyebrow={tr(ui.nav.services, locale)} title={tr(ui.services.title, locale)} text={tr(ui.services.subtitle, locale)} />
+        {hero?.visible && <SectionHeading eyebrow={pick(hero.eyebrow, locale)} title={pick(hero.title, locale)} text={pick(hero.text, locale)} />}
+        {services.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-ink/15 p-10 text-center text-sm text-muted dark:border-white/15 dark:text-white/55">
+            {locale === "es" ? "No hay servicios publicados en este momento." : "There are no published services right now."}
+          </p>
+        ) : (
         <div className="grid gap-6 md:grid-cols-2">
           {services.map((s) => (
             <article key={s.slug} className="group overflow-hidden rounded-3xl border border-ink/8 bg-white transition hover:shadow-soft dark:border-white/10 dark:bg-[#171717]">
@@ -44,11 +56,14 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
             </article>
           ))}
         </div>
-        <div className="mt-12 rounded-3xl bg-ink p-8 text-center text-white">
-          <h2 className="font-serif text-2xl">{tr(ui.common.requestEvent, locale)}</h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-white/70">{tr(ui.services.howText, locale)}</p>
-          <ButtonLink href="/solicitar-evento" className="mt-5 text-white">{tr(ui.services.requestQuote, locale)} <ArrowRight className="h-4 w-4" /></ButtonLink>
-        </div>
+        )}
+        {cta?.visible && (
+          <div className="mt-12 rounded-3xl bg-ink p-8 text-center text-white">
+            <h2 className="font-serif text-2xl">{pick(cta.title, locale)}</h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm text-white/70">{pick(cta.text, locale)}</p>
+            <ButtonLink href={cta.ctaHref || "/solicitar-evento"} className="mt-5 text-white">{pick(cta.ctaLabel, locale) || tr(ui.services.requestQuote, locale)} <ArrowRight className="h-4 w-4" /></ButtonLink>
+          </div>
+        )}
       </Container>
     </>
   );

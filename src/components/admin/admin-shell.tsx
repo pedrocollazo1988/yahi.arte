@@ -7,6 +7,7 @@ import {
   BarChart3,
   Bell,
   Boxes,
+  CalendarClock,
   CalendarDays,
   ChevronLeft,
   CircleHelp,
@@ -122,6 +123,7 @@ export function AdminShell({
       label: adminT(locale, "group.content"),
       items: [
         { href: "/admin/contenido", label: adminT(locale, "nav.content"), icon: FileText, permission: "content.view" },
+        { href: "/admin/agenda", label: adminT(locale, "nav.agenda"), icon: CalendarClock, permission: "content.view" },
         { href: "/admin/seo", label: adminT(locale, "nav.seo"), icon: Globe2, permission: "seo.view" }
       ]
     },

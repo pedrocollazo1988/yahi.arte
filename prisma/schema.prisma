@@ -698,6 +698,11 @@ model Combo {
   level          String        @default("special")
   pricingMode    String        @default("fixed")
   priceUsd       Decimal?      @db.Decimal(12, 2)
+  priceEssentialUsd Decimal?   @db.Decimal(12, 2)
+  pricePremiumUsd   Decimal?   @db.Decimal(12, 2)
+  imageUrl       String?
+  icon           String?
+  tone           String?
   validFrom      DateTime?
   validTo        DateTime?
   visible        Boolean       @default(true)
@@ -746,6 +751,7 @@ model Service {
   includes       Json?
   priceFromUsd   Decimal @db.Decimal(12, 2)
   icon           String?
+  tone           String?
   position       Int     @default(0)
   visible        Boolean @default(true)
   seoTitle       String?
@@ -767,6 +773,8 @@ model PortfolioItem {
   instagramUrl     String?
   clientPermission Boolean     @default(false)
   featured         Boolean     @default(false)
+  visible          Boolean     @default(true)
+  position         Int         @default(0)
   createdAt        DateTime    @default(now())
   municipality     Municipality? @relation(fields: [municipalityId], references: [id])
 }
@@ -782,6 +790,45 @@ model Testimonial {
   featured   Boolean  @default(false)
   createdAt  DateTime @default(now())
   customer   Customer? @relation(fields: [customerId], references: [id])
+}
+
+model SiteSection {
+  id          String   @id @default(cuid())
+  pageKey     String
+  sectionKey  String
+  eyebrowEs   String?
+  eyebrowEn   String?
+  titleEs     String?
+  titleEn     String?
+  textEs      String?  @db.Text
+  textEn      String?  @db.Text
+  ctaLabelEs  String?
+  ctaLabelEn  String?
+  ctaHref     String?
+  imageUrl    String?
+  settings    Json?
+  position    Int      @default(0)
+  visible     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@unique([pageKey, sectionKey])
+  @@index([pageKey, position])
+}
+
+model GoogleReview {
+  id           String   @id @default(cuid())
+  externalId   String   @unique
+  authorName   String
+  authorUrl    String?
+  authorPhoto  String?
+  rating       Int
+  text         String   @db.Text
+  relativeTime String?
+  publishedAt  DateTime?
+  language     String?
+  visible      Boolean  @default(true)
+  syncedAt     DateTime @default(now())
+  createdAt    DateTime @default(now())
 }
 
 model Review {

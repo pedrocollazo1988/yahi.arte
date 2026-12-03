@@ -45,6 +45,7 @@ export type Combo = {
   tone: Tone;
   stock: number;
   prices: { essential: number; special: number; premium: number };
+  imageUrl?: string | null;
 };
 
 export type Service = {
@@ -66,6 +67,7 @@ export type PortfolioItem = {
   color: string;
   icon: IconName;
   tone: Tone;
+  imageUrl?: string | null;
 };
 
 export type Testimonial = { id: string; name: string; event: LText; quote: LText; rating: number };

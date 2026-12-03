@@ -11,10 +11,13 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { CookieBanner } from "@/components/cookie-banner";
+import { getHiddenPublicPaths } from "@/lib/content-store";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -48,6 +51,7 @@ export default async function LocaleLayout({
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const locale = raw as Locale;
+  const hidden = await getHiddenPublicPaths();
 
   return (
     <ThemeProvider>
@@ -55,9 +59,9 @@ export default async function LocaleLayout({
         <CustomerProvider>
         <StoreProvider>
           <a href="#main" className="skip-link">{tr(ui.common.skipToContent, locale)}</a>
-          <Header />
+          <Header hidden={hidden} />
           <main id="main">{children}</main>
-          <Footer locale={locale} />
+          <Footer locale={locale} hidden={hidden} />
           <WhatsAppFloat locale={locale} />
           <CookieBanner locale={locale} />
         </StoreProvider>

@@ -1,0 +1,87 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ArrowRight, CalendarDays } from "lucide-react";
+import { isLocale, pick, type Locale } from "@/lib/i18n";
+import { buildMetadata, jsonLdBreadcrumb } from "@/lib/seo";
+import { Artwork } from "@/components/artwork";
+import { Container, SectionHeading } from "@/components/ui";
+import { LocalLink } from "@/components/locale";
+import { JsonLd } from "@/components/json-ld";
+import { getSiteSections, getStorePosts, isPageEnabled } from "@/lib/content-store";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const loc = isLocale(locale) ? locale : "es";
+  return buildMetadata({
+    title: loc === "es" ? "Blog de regalos y eventos" : "Gifts and events blog",
+    description: loc === "es" ? "Ideas para regalar, guías de decoración y novedades de Yahi@rte." : "Gift ideas, decor guides and news from Yahi@rte.",
+    locale: loc,
+    path: `/${loc}/blog`
+  });
+}
+
+const formatDate = (date: Date | null, locale: Locale) =>
+  date ? new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en-US", { day: "numeric", month: "long", year: "numeric" }).format(date) : "";
+
+export default async function BlogPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: raw } = await params;
+  const locale = (isLocale(raw) ? raw : "es") as Locale;
+  if (!(await isPageEnabled("blog"))) notFound();
+  const [sections, posts] = await Promise.all([getSiteSections("blog"), getStorePosts()]);
+  const hero = sections.find((section) => section.sectionKey === "hero");
+  const [featured, ...rest] = posts;
+
+  return (
+    <>
+      <JsonLd data={jsonLdBreadcrumb([{ name: locale === "es" ? "Inicio" : "Home", path: `/${locale}` }, { name: "Blog", path: `/${locale}/blog` }])} />
+      <Container className="py-12">
+        {hero?.visible && <SectionHeading eyebrow={pick(hero.eyebrow, locale)} title={pick(hero.title, locale)} text={pick(hero.text, locale)} />}
+        {posts.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-ink/15 p-10 text-center text-sm text-muted dark:border-white/15 dark:text-white/55">
+            {locale === "es" ? "Todavía no hay artículos publicados." : "There are no published posts yet."}
+          </p>
+        ) : (
+          <div className="space-y-8">
+            {featured && (
+              <LocalLink href={`/blog/${featured.slug}`} className="group grid overflow-hidden rounded-3xl border border-ink/8 bg-white md:grid-cols-2 dark:border-white/10 dark:bg-[#171717]">
+                {featured.coverImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={featured.coverImage} alt="" className="aspect-[16/10] h-full w-full object-cover md:aspect-auto" />
+                ) : (
+                  <Artwork icon="card" tone="champagne" className="aspect-[16/10] w-full md:aspect-auto md:h-full" />
+                )}
+                <div className="flex flex-col justify-center p-6 sm:p-8">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-copper">{featured.category ?? "Blog"}</p>
+                  <h2 className="mt-2 font-serif text-3xl text-ink dark:text-white">{featured.title}</h2>
+                  <p className="mt-3 text-sm leading-relaxed text-muted dark:text-white/60">{featured.excerpt}</p>
+                  <span className="mt-4 inline-flex items-center gap-2 text-xs text-muted dark:text-white/50"><CalendarDays className="h-3.5 w-3.5" /> {formatDate(featured.publishedAt, locale)}</span>
+                  <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-copper">{locale === "es" ? "Leer artículo" : "Read article"} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></span>
+                </div>
+              </LocalLink>
+            )}
+            {rest.length > 0 && (
+              <div className="grid gap-5 md:grid-cols-3">
+                {rest.map((post) => (
+                  <LocalLink key={post.id} href={`/blog/${post.slug}`} className="group overflow-hidden rounded-2xl border border-ink/8 bg-white transition hover:-translate-y-1 hover:shadow-soft dark:border-white/10 dark:bg-[#171717]">
+                    {post.coverImage ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={post.coverImage} alt="" className="aspect-[16/10] w-full object-cover" />
+                    ) : (
+                      <Artwork icon="card" tone="blush" className="aspect-[16/10] w-full" />
+                    )}
+                    <div className="p-5">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-copper">{post.category ?? "Blog"}</p>
+                      <h3 className="mt-1 font-serif text-xl text-ink dark:text-white">{post.title}</h3>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted dark:text-white/55">{post.excerpt}</p>
+                      <span className="mt-3 inline-flex items-center gap-2 text-[11px] text-muted dark:text-white/50"><CalendarDays className="h-3 w-3" /> {formatDate(post.publishedAt, locale)}</span>
+                    </div>
+                  </LocalLink>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </Container>
+    </>
+  );
+}

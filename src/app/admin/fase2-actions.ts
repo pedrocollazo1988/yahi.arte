@@ -645,6 +645,11 @@ export async function saveComboAction(formData: FormData) {
     level: str(formData, "level") || "special",
     pricingMode: str(formData, "pricingMode") || "fixed",
     priceUsd: num(formData, "priceUsd") || null,
+    priceEssentialUsd: num(formData, "priceEssentialUsd") || null,
+    pricePremiumUsd: num(formData, "pricePremiumUsd") || null,
+    imageUrl: optional(formData, "imageUrl"),
+    icon: optional(formData, "icon") ?? "gift",
+    tone: optional(formData, "tone") ?? "sand",
     validFrom: noon(str(formData, "validFrom")),
     validTo: noon(str(formData, "validTo")),
     visible: checked(formData, "visible")

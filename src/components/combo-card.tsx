@@ -12,7 +12,12 @@ export function ComboCard({ combo, locale }: { combo: Combo; locale: Locale }) {
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-ink/8 bg-white shadow-card transition hover:-translate-y-1 hover:shadow-[0_24px_60px_-28px_rgba(16,16,16,.35)] dark:border-white/10 dark:bg-[#171717]">
       <span aria-hidden className="absolute inset-x-0 top-0 z-10 h-1 bg-copper" />
       <LocalLink href={`/combos#${combo.slug}`} aria-label={name}>
-        <Artwork icon={combo.icon} tone={combo.tone} label={name} className="aspect-[16/10] w-full" />
+        {combo.imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={combo.imageUrl} alt={name} loading="lazy" className="aspect-[16/10] w-full object-cover" />
+        ) : (
+          <Artwork icon={combo.icon} tone={combo.tone} label={name} className="aspect-[16/10] w-full" />
+        )}
       </LocalLink>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-copper">

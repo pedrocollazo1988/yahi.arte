@@ -20,6 +20,7 @@ const dictionary: Record<string, Entry> = {
   "nav.customers": { es: "Clientes", en: "Customers" },
   "nav.marketing": { es: "Marketing", en: "Marketing" },
   "nav.content": { es: "Contenido", en: "Content" },
+  "nav.agenda": { es: "Agenda", en: "Calendar" },
   "nav.seo": { es: "SEO y analítica", en: "SEO & analytics" },
   "nav.reports": { es: "Reportes", en: "Reports" },
   "nav.communications": { es: "Comunicaciones", en: "Communications" },

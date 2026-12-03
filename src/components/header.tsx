@@ -13,7 +13,7 @@ import { ZonePicker } from "@/components/zone-picker";
 import { ui, tr } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-export function Header() {
+export function Header({ hidden = [] }: { hidden?: string[] }) {
   const locale = useLocale();
   const pathname = usePathname() || `/${locale}`;
   const { count, wishlist, mounted } = useStore();
@@ -39,9 +39,11 @@ export function Header() {
     { href: "/combos", label: tr(ui.nav.combos, locale) },
     { href: "/servicios", label: tr(ui.nav.services, locale) },
     { href: "/portafolio", label: tr(ui.nav.portfolio, locale) },
+    { href: "/blog", label: tr(ui.nav.blog, locale) },
     { href: "/sobre", label: tr(ui.nav.about, locale) },
     { href: "/contacto", label: tr(ui.nav.contact, locale) }
   ];
+  const visibleNav = nav.filter((item) => !hidden.includes(item.href));
   const isActive = (href: string) => {
     const clean = pathname.replace(/^\/(es|en)/, "") || "/";
     return href === "/" ? clean === "/" : clean.startsWith(href);
@@ -67,7 +69,7 @@ export function Header() {
           </LocalLink>
 
           <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Main">
-            {nav.map((item) => (
+            {visibleNav.map((item) => (
               <LocalLink key={item.href} href={item.href}
                 className={cn("whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-medium transition", isActive(item.href) ? "bg-copper/10 text-ink dark:bg-none dark:bg-white/10 dark:text-white" : "text-ink/70 hover:text-copper dark:text-white/60 dark:hover:text-copper")}>
                 {item.label}
@@ -139,7 +141,7 @@ export function Header() {
             </div>
             <div className="mt-6"><ZonePicker /></div>
             <nav className="mt-4 flex flex-col divide-y divide-ink/5 dark:divide-white/5" aria-label="Mobile">
-              {nav.map((item) => (
+              {visibleNav.map((item) => (
                 <LocalLink key={item.href} href={item.href} onClick={() => setOpen(false)}
                   className={cn("py-3.5 text-base", isActive(item.href) ? "font-semibold text-ink dark:text-white" : "text-ink/70 dark:text-white/70")}>
                   {item.label}

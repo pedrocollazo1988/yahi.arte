@@ -1,7 +1,8 @@
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { cubaProvinces } from "../src/data/cuba-geo";
-import { categories, combos, occasions, portfolio, products, recipients, services, testimonials } from "../src/data";
+import { categories, combos, guides, occasions, portfolio, products, recipients, services, testimonials } from "../src/data";
+import { defaultGoogleReviewsConfig, defaultSections, googleReviewsSettingKey } from "../src/lib/site-content";
 
 const prisma = new PrismaClient();
 
@@ -393,7 +394,17 @@ async function seedCatalog() {
   for (const combo of combos) {
     const row = await prisma.combo.upsert({
       where: { slug: combo.slug },
-      update: { nameEs: combo.name.es, nameEn: combo.name.en, priceUsd: combo.prices.special, visible: true, isDemo: true },
+      update: {
+        nameEs: combo.name.es,
+        nameEn: combo.name.en,
+        priceUsd: combo.prices.special,
+        priceEssentialUsd: combo.prices.essential,
+        pricePremiumUsd: combo.prices.premium,
+        icon: combo.icon,
+        tone: combo.tone,
+        visible: true,
+        isDemo: true
+      },
       create: {
         slug: combo.slug,
         nameEs: combo.name.es,
@@ -403,6 +414,10 @@ async function seedCatalog() {
         level: "special",
         pricingMode: "fixed",
         priceUsd: combo.prices.special,
+        priceEssentialUsd: combo.prices.essential,
+        pricePremiumUsd: combo.prices.premium,
+        icon: combo.icon,
+        tone: combo.tone,
         visible: true,
         isDemo: true
       }
@@ -418,7 +433,7 @@ async function seedCatalog() {
   for (const service of services) {
     await prisma.service.upsert({
       where: { slug: service.slug },
-      update: { nameEs: service.name.es, nameEn: service.name.en, priceFromUsd: service.priceFrom },
+      update: { nameEs: service.name.es, nameEn: service.name.en, priceFromUsd: service.priceFrom, icon: service.icon, tone: service.tone },
       create: {
         slug: service.slug,
         nameEs: service.name.es,
@@ -428,7 +443,9 @@ async function seedCatalog() {
         descriptionEs: service.description.es,
         descriptionEn: service.description.en,
         includes: service.includes.map((item) => item.es),
-        priceFromUsd: service.priceFrom
+        priceFromUsd: service.priceFrom,
+        icon: service.icon,
+        tone: service.tone
       }
     });
   }
@@ -444,7 +461,8 @@ async function seedCatalog() {
           style: item.style,
           colors: item.color,
           coverUrl: "/logo-mark.png",
-          clientPermission: true
+          clientPermission: true,
+          visible: true
         }
       });
     }
@@ -457,6 +475,70 @@ async function seedCatalog() {
         data: { name: testimonial.name, event: testimonial.event.es, quote: testimonial.quote.es, rating: testimonial.rating, status: "approved", featured: true }
       });
     }
+  }
+}
+
+async function seedContentSections() {
+  for (const section of defaultSections) {
+    await prisma.siteSection.upsert({
+      where: { pageKey_sectionKey: { pageKey: section.pageKey, sectionKey: section.sectionKey } },
+      update: {},
+      create: {
+        pageKey: section.pageKey,
+        sectionKey: section.sectionKey,
+        eyebrowEs: section.eyebrowEs,
+        eyebrowEn: section.eyebrowEn,
+        titleEs: section.titleEs,
+        titleEn: section.titleEn,
+        textEs: section.textEs,
+        textEn: section.textEn,
+        ctaLabelEs: section.ctaLabelEs,
+        ctaLabelEn: section.ctaLabelEn,
+        ctaHref: section.ctaHref,
+        imageUrl: section.imageUrl,
+        settings: section.settings as Prisma.InputJsonValue,
+        position: section.position,
+        visible: section.visible ?? true
+      }
+    });
+  }
+}
+
+async function seedBlogPosts() {
+  for (const [index, guide] of guides.slice(0, 6).entries()) {
+    const body = guide.sections.map((section) => `## ${section.h.es}\n\n${section.p.es}`).join("\n\n");
+    await prisma.post.upsert({
+      where: { slug: guide.slug },
+      update: {},
+      create: {
+        slug: guide.slug,
+        title: guide.title.es,
+        excerpt: guide.excerpt.es,
+        body,
+        category: "Guías",
+        status: "published",
+        publishedAt: new Date(guide.date),
+        seoTitle: guide.title.es,
+        seoDescription: guide.excerpt.es,
+        coverImage: index % 2 === 0 ? "/logo-mark.png" : null
+      }
+    });
+  }
+}
+
+async function seedGoogleReviewsConfig() {
+  const existing = await prisma.setting.findUnique({ where: { key: googleReviewsSettingKey } });
+  if (!existing) {
+    await prisma.setting.create({
+      data: {
+        key: googleReviewsSettingKey,
+        value: {
+          ...defaultGoogleReviewsConfig,
+          placeName: "Yahi@rte Decoración & Eventos",
+          lastSyncedAt: null
+        }
+      }
+    });
   }
 }
 
@@ -650,6 +732,10 @@ async function main() {
   console.log("Sembrando ajustes, pagos, zonas y catálogo…");
   await seedSettings();
   await seedCatalog();
+  console.log("Sembrando contenido editable, blog y reseñas de Google…");
+  await seedContentSections();
+  await seedBlogPosts();
+  await seedGoogleReviewsConfig();
   if (process.env.SEED_DEMO === "true" && process.env.NODE_ENV !== "production") {
     console.log("Sembrando datos de demostración…");
     await seedDemoData(owner.id);

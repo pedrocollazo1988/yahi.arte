@@ -1,32 +1,29 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
-import { portfolio, services } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb, jsonLdService } from "@/lib/seo";
 import { Artwork } from "@/components/artwork";
 import { ButtonLink, Container, OrchidDivider } from "@/components/ui";
 import { LocalLink } from "@/components/locale";
 import { JsonLd } from "@/components/json-ld";
+import { getStorePortfolio, getStoreService, isPageEnabled } from "@/lib/content-store";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, slug } = await params;
   const loc = isLocale(locale) ? locale : "es";
-  const service = services.find((s) => s.slug === slug);
+  const service = await getStoreService(slug);
   if (!service) return {};
   return buildMetadata({ title: pick(service.name, loc), description: pick(service.short, loc), locale: loc, path: `/${loc}/servicios/${slug}` });
-}
-
-export function generateStaticParams() {
-  return services.map((s) => ({ slug: s.slug }));
 }
 
 export default async function ServicePage({ params }: { params: Params }) {
   const { locale: raw, slug } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
-  const service = services.find((s) => s.slug === slug);
+  if (!(await isPageEnabled("services"))) notFound();
+  const [service, portfolio] = await Promise.all([getStoreService(slug), getStorePortfolio()]);
   if (!service) notFound();
   const gallery = portfolio.slice(0, 4);
 
@@ -72,7 +69,12 @@ export default async function ServicePage({ params }: { params: Params }) {
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {gallery.map((item) => (
             <div key={item.id} className="relative overflow-hidden rounded-2xl">
-              <Artwork icon={item.icon} tone={item.tone} label={pick(item.title, locale)} className="aspect-square w-full" />
+              {item.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={item.imageUrl} alt={pick(item.title, locale)} className="aspect-square w-full object-cover" />
+              ) : (
+                <Artwork icon={item.icon} tone={item.tone} label={pick(item.title, locale)} className="aspect-square w-full" />
+              )}
               <p className="absolute bottom-3 left-3 font-serif text-sm text-white drop-shadow">{pick(item.title, locale)}</p>
             </div>
           ))}
