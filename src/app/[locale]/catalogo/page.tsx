@@ -6,6 +6,7 @@ import { buildMetadata, jsonLdBreadcrumb } from "@/lib/seo";
 import { ButtonLink, Container } from "@/components/ui";
 import { LocalLink } from "@/components/locale";
 import { ProductCard } from "@/components/product-card";
+import { LogoWatermark } from "@/components/logo-watermark";
 import { JsonLd } from "@/components/json-ld";
 import { cn, formatPrice } from "@/lib/utils";
 import { getStoreCategories, getStoreProducts } from "@/lib/store";
@@ -84,8 +85,9 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
         { name: tr(ui.catalog.title, locale), path: `/${locale}/catalogo` }
       ])} />
 
-      <div className="border-b border-ink/8 bg-white py-10 dark:border-white/10 dark:bg-[#111111]">
-        <Container>
+      <div className="relative overflow-hidden border-b border-ink/8 bg-white py-10 dark:border-white/10 dark:bg-[#111111]">
+        <LogoWatermark className="right-0 top-1/2 h-36 -translate-y-1/2 sm:h-56 lg:h-72" />
+        <Container className="relative">
           <nav aria-label="Breadcrumb" className="text-xs text-muted dark:text-white/50">
             <LocalLink href="/" className="hover:text-copper">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span> <span className="text-ink dark:text-white">{tr(ui.catalog.title, locale)}</span>
           </nav>

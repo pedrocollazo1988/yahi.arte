@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdService } from "@/lib/seo";
 import { Artwork } from "@/components/artwork";
+import { LogoWatermark } from "@/components/logo-watermark";
 import { ButtonLink, Container, SectionHeading } from "@/components/ui";
 import { LocalLink } from "@/components/locale";
 import { JsonLd } from "@/components/json-ld";
@@ -32,7 +33,8 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
   return (
     <>
       <JsonLd data={services.map((s) => jsonLdService({ name: pick(s.name, locale), description: pick(s.description, locale), slug: s.slug, priceFrom: s.priceFrom }))} />
-      <Container className="py-12">
+      <Container className="relative py-12">
+        <LogoWatermark className="right-0 top-0 h-40 sm:h-56 lg:h-72" />
         {hero?.visible && <SectionHeading eyebrow={pick(hero.eyebrow, locale)} title={pick(hero.title, locale)} text={pick(hero.text, locale)} />}
         {services.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-ink/15 p-10 text-center text-sm text-muted dark:border-white/15 dark:text-white/55">
