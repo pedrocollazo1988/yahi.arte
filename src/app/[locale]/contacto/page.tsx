@@ -4,7 +4,6 @@ import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { Container, SectionHeading } from "@/components/ui";
 import { ContactForm } from "@/components/contact-form";
-import { LogoWatermark } from "@/components/logo-watermark";
 import { site } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -22,8 +21,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   const { locale: raw } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
   return (
-    <Container className="relative py-12">
-      <LogoWatermark className="left-0 top-0 h-40 sm:h-56 lg:h-72" />
+    <Container className="py-12">
       <SectionHeading eyebrow={tr(ui.nav.contact, locale)} title={tr(ui.contact.title, locale)} text={tr(ui.contact.subtitle, locale)} />
       <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
         <div className="space-y-3">

@@ -4,7 +4,6 @@ import { ArrowRight, Check } from "lucide-react";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb, jsonLdService } from "@/lib/seo";
 import { Artwork } from "@/components/artwork";
-import { LogoWatermark } from "@/components/logo-watermark";
 import { ButtonLink, Container, OrchidDivider } from "@/components/ui";
 import { LocalLink } from "@/components/locale";
 import { JsonLd } from "@/components/json-ld";
@@ -31,8 +30,7 @@ export default async function ServicePage({ params }: { params: Params }) {
   return (
     <>
       <JsonLd data={[jsonLdService({ name: pick(service.name, locale), description: pick(service.description, locale), slug, priceFrom: service.priceFrom }), jsonLdBreadcrumb([{ name: tr(ui.nav.home, locale), path: `/${locale}` }, { name: tr(ui.nav.services, locale), path: `/${locale}/servicios` }, { name: pick(service.name, locale), path: `/${locale}/servicios/${slug}` }])]} />
-      <Container className="relative py-10">
-        <LogoWatermark className="right-0 top-0 h-40 sm:h-56 lg:h-72" />
+      <Container className="py-10">
         <nav aria-label="Breadcrumb" className="text-xs text-muted dark:text-white/50">
           <LocalLink href="/" className="hover:text-copper">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span>
           <LocalLink href="/servicios" className="hover:text-copper"> {tr(ui.nav.services, locale)}</LocalLink> <span aria-hidden>/</span>

@@ -3,7 +3,6 @@ import { HeartHandshake, Leaf, MapPin, Sparkles } from "lucide-react";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { Artwork } from "@/components/artwork";
-import { LogoWatermark } from "@/components/logo-watermark";
 import { Container, OrchidDivider, SectionHeading } from "@/components/ui";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -21,8 +20,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const { locale: raw } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
   return (
-    <Container className="relative py-12">
-      <LogoWatermark className="right-0 top-0 h-40 sm:h-56 lg:h-72" />
+    <Container className="py-12">
       <SectionHeading eyebrow={tr(ui.nav.about, locale)} title={tr(ui.about.title, locale)} text={tr(ui.about.subtitle, locale)} />
       <div className="grid items-center gap-10 lg:grid-cols-2">
         <div className="grid grid-cols-2 gap-3">

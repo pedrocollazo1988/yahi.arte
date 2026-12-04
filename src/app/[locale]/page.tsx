@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { ArrowRight, CalendarHeart, Check, Gift, HeartHandshake, MapPin, Sparkles, Star, Truck } from "lucide-react";
 import { occasions, type IconName, type Tone } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
@@ -8,7 +9,6 @@ import { Icon } from "@/components/icon";
 import { ButtonLink, Container, OrchidDivider, SectionHeading, Stars } from "@/components/ui";
 import { LocalLink } from "@/components/locale";
 import { ProductCard } from "@/components/product-card";
-import { LogoWatermark } from "@/components/logo-watermark";
 import { ComboCard } from "@/components/combo-card";
 import { JsonLd } from "@/components/json-ld";
 import { getSiteSections, getStoreCombos, getStorePortfolio, getStorePosts, getStoreServices, getHomeTestimonials, isPageEnabled, type SiteSection } from "@/lib/content-store";
@@ -110,7 +110,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-copper/20 blur-3xl dark:bg-copper/25" />
           <div className="pointer-events-none absolute right-0 top-1/3 h-64 w-64 rounded-full bg-copper/20 blur-3xl dark:bg-copper/20" />
           <div className="pointer-events-none absolute bottom-0 left-1/3 h-56 w-56 rounded-full bg-copper-deep/15 blur-3xl dark:bg-copper-deep/20" />
-          <LogoWatermark className="-left-16 bottom-0 hidden h-[115%] w-auto lg:block" />
+          <Image src="/logo.png" alt="" width={1000} height={1027} className="pointer-events-none absolute -left-16 bottom-0 hidden h-[115%] w-auto opacity-[0.05] lg:block dark:opacity-[0.05] dark:invert" />
           <Container className="relative grid items-center gap-12 py-14 lg:grid-cols-2 lg:py-24">
             <div className="animate-fade-up">
               <span className="inline-flex items-center gap-2 rounded-full border border-copper/30 bg-copper/8 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-copper dark:border-white/15 dark:bg-white/5 dark:text-copper">

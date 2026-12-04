@@ -4,7 +4,6 @@ import { isLocale, pick, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { Container, SectionHeading } from "@/components/ui";
 import { PortfolioGrid } from "@/components/portfolio-grid";
-import { LogoWatermark } from "@/components/logo-watermark";
 import { getSiteSections, getStorePortfolio, isPageEnabled } from "@/lib/content-store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -35,8 +34,7 @@ export default async function PortfolioPage({ params }: { params: Promise<{ loca
     imageUrl: p.imageUrl
   }));
   return (
-    <Container className="relative py-12">
-      <LogoWatermark className="left-0 top-0 h-40 sm:h-56 lg:h-72" />
+    <Container className="py-12">
       {hero?.visible && <SectionHeading eyebrow={pick(hero.eyebrow, locale)} title={pick(hero.title, locale)} text={pick(hero.text, locale)} />}
       <PortfolioGrid items={items} locale={locale} />
     </Container>

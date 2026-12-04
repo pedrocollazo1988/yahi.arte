@@ -5,7 +5,6 @@ import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb } from "@/lib/seo";
 import { Artwork } from "@/components/artwork";
 import { AddToCart } from "@/components/add-to-cart";
-import { LogoWatermark } from "@/components/logo-watermark";
 import { ButtonLink, Container, OrchidDivider, SectionHeading } from "@/components/ui";
 import { LocalLink } from "@/components/locale";
 import { JsonLd } from "@/components/json-ld";
@@ -42,9 +41,8 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
     <>
       <JsonLd data={jsonLdBreadcrumb([{ name: tr(ui.nav.home, locale), path: `/${locale}` }, { name: tr(ui.combos.title, locale), path: `/${locale}/combos` }])} />
       {hero?.visible && (
-        <div className="relative overflow-hidden border-b border-ink/8 bg-white py-12 dark:border-white/10 dark:bg-[#111111]">
-          <LogoWatermark className="left-0 top-0 h-40 sm:h-56 lg:h-72" />
-          <Container className="relative">
+        <div className="border-b border-ink/8 bg-white py-12 dark:border-white/10 dark:bg-[#111111]">
+          <Container>
             <SectionHeading eyebrow={pick(hero.eyebrow, locale)} title={pick(hero.title, locale)} text={pick(hero.text, locale)} />
             <div className="mx-auto grid max-w-4xl gap-4 sm:grid-cols-3">
               {tiers.map((t) => (
