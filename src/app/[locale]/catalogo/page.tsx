@@ -4,6 +4,7 @@ import { budgetTiers, occasions, recipients } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb } from "@/lib/seo";
 import { ButtonLink, Container } from "@/components/ui";
+import { PageCta, PageIntro } from "@/components/page-intro";
 import { LocalLink } from "@/components/locale";
 import { ProductCard } from "@/components/product-card";
 import { JsonLd } from "@/components/json-ld";
@@ -84,27 +85,27 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
         { name: tr(ui.catalog.title, locale), path: `/${locale}/catalogo` }
       ])} />
 
-      <div className="border-b border-ink/8 bg-white py-10 dark:border-white/10 dark:bg-[#111111]">
-        <Container>
-          <nav aria-label="Breadcrumb" className="text-xs text-muted dark:text-white/50">
-            <LocalLink href="/" className="hover:text-copper">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span> <span className="text-ink dark:text-white">{tr(ui.catalog.title, locale)}</span>
-          </nav>
-          <h1 className="mt-3 font-serif text-3xl text-ink sm:text-4xl dark:text-white">{title}</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted dark:text-white/60">{tr(ui.catalog.subtitle, locale)}</p>
-          <form action={`/${locale}/catalogo`} className="mt-6 flex max-w-xl items-center gap-2 rounded-full border border-ink/15 bg-ivory px-4 py-2 dark:border-white/15 dark:bg-white/5">
-            <Search className="h-4 w-4 text-muted" aria-hidden />
-            <input name="q" defaultValue={q} placeholder={tr(ui.common.searchPlaceholder, locale)} aria-label={tr(ui.catalog.searchLabel, locale)} className="w-full bg-transparent py-1.5 text-sm text-ink placeholder:text-muted focus:outline-none dark:text-white" />
-            {categoria && <input type="hidden" name="categoria" value={categoria} />}
-            {ocasion && <input type="hidden" name="ocasion" value={ocasion} />}
-            {destinatario && <input type="hidden" name="destinatario" value={destinatario} />}
-            {max ? <input type="hidden" name="max" value={max} /> : null}
-            <button type="submit" className="rounded-full bg-copper-solid px-4 py-1.5 text-xs font-semibold text-white">{tr(ui.common.search, locale)}</button>
-          </form>
-        </Container>
-      </div>
+      <PageIntro
+        locale={locale}
+        eyebrow={tr(ui.catalog.title, locale)}
+        title={title}
+        text={tr(ui.catalog.subtitle, locale)}
+        breadcrumb={[{ label: title }]}
+        visual={{ icons: ["gift", "flower"], tones: ["rose", "champagne"], badge: locale === "es" ? "Selección curada" : "Curated selection", stat: String(list.length), statLabel: tr(ui.catalog.results, locale) }}
+      >
+        <form action={`/${locale}/catalogo`} className="flex max-w-xl items-center gap-2 rounded-full border border-ink/15 bg-white/80 px-4 py-2 shadow-soft backdrop-blur dark:border-white/15 dark:bg-white/5">
+          <Search className="h-4 w-4 text-muted" aria-hidden />
+          <input name="q" defaultValue={q} placeholder={tr(ui.common.searchPlaceholder, locale)} aria-label={tr(ui.catalog.searchLabel, locale)} className="w-full bg-transparent py-1.5 text-sm text-ink placeholder:text-muted focus:outline-none dark:text-white" />
+          {categoria && <input type="hidden" name="categoria" value={categoria} />}
+          {ocasion && <input type="hidden" name="ocasion" value={ocasion} />}
+          {destinatario && <input type="hidden" name="destinatario" value={destinatario} />}
+          {max ? <input type="hidden" name="max" value={max} /> : null}
+          <button type="submit" className="rounded-full bg-copper-solid px-4 py-1.5 text-xs font-semibold text-white transition hover:brightness-110">{tr(ui.common.search, locale)}</button>
+        </form>
+      </PageIntro>
 
       <Container className="py-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div data-reveal className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted dark:text-white/50"><strong className="text-ink dark:text-white">{list.length}</strong> {tr(ui.catalog.results, locale)}</p>
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="text-muted dark:text-white/50">{tr(ui.common.sortBy, locale)}:</span>
@@ -123,7 +124,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
         </div>
 
         <div className="mt-6 grid gap-8 lg:grid-cols-[240px_1fr]">
-          <aside className="space-y-6">
+          <aside data-reveal className="space-y-6">
             <div className="flex items-center justify-between lg:hidden">
               <span className="inline-flex items-center gap-2 text-sm font-semibold text-ink dark:text-white"><SlidersHorizontal className="h-4 w-4" /> {tr(ui.common.filters, locale)}</span>
               {hasFilters && <LocalLink href="/catalogo" className="inline-flex items-center gap-1 text-xs text-copper"><X className="h-3 w-3" /> {tr(ui.common.clearFilters, locale)}</LocalLink>}
@@ -160,11 +161,26 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-                {list.map((p) => <ProductCard key={p.id} product={p} locale={locale} />)}
+                {list.map((p, index) => (
+                  <div key={p.id} data-reveal className="h-full" style={{ animationDelay: `${Math.min(index, 12) * 45}ms` }}>
+                    <ProductCard product={p} locale={locale} />
+                  </div>
+                ))}
               </div>
             )}
           </div>
         </div>
+      </Container>
+
+      <Container className="pb-16">
+        <PageCta
+          locale={locale}
+          eyebrow={locale === "es" ? "Asesoría gratuita" : "Free advice"}
+          title={locale === "es" ? "¿No sabes qué regalar?" : "Not sure what to gift?"}
+          text={locale === "es" ? "Responde cuatro preguntas y te proponemos el detalle perfecto según la persona, la ocasión y tu presupuesto." : "Answer four questions and we will suggest the perfect detail for the person, occasion and budget."}
+          primary={{ href: "/regalo-ideal", label: tr(ui.nav.giftFinder, locale) }}
+          secondary={{ href: "/contacto", label: tr(ui.nav.contact, locale) }}
+        />
       </Container>
     </>
   );

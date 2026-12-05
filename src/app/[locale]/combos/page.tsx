@@ -5,8 +5,8 @@ import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb } from "@/lib/seo";
 import { Artwork } from "@/components/artwork";
 import { AddToCart } from "@/components/add-to-cart";
-import { ButtonLink, Container, OrchidDivider, SectionHeading } from "@/components/ui";
-import { LocalLink } from "@/components/locale";
+import { Container } from "@/components/ui";
+import { PageCta, PageIntro } from "@/components/page-intro";
 import { JsonLd } from "@/components/json-ld";
 import { formatPrice } from "@/lib/utils";
 import { getSiteSections, getStoreCombos, isPageEnabled } from "@/lib/content-store";
@@ -41,19 +41,23 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
     <>
       <JsonLd data={jsonLdBreadcrumb([{ name: tr(ui.nav.home, locale), path: `/${locale}` }, { name: tr(ui.combos.title, locale), path: `/${locale}/combos` }])} />
       {hero?.visible && (
-        <div className="border-b border-ink/8 bg-white py-12 dark:border-white/10 dark:bg-[#111111]">
-          <Container>
-            <SectionHeading eyebrow={pick(hero.eyebrow, locale)} title={pick(hero.title, locale)} text={pick(hero.text, locale)} />
-            <div className="mx-auto grid max-w-4xl gap-4 sm:grid-cols-3">
-              {tiers.map((t) => (
-                <div key={t.key} className="rounded-2xl border border-copper/25 bg-ivory p-5 text-center dark:bg-white/5">
-                  <p className="font-serif text-xl text-ink dark:text-white">{t.label}</p>
-                  <p className="mt-1 text-xs text-muted dark:text-white/55">{t.text}</p>
-                </div>
-              ))}
-            </div>
-          </Container>
-        </div>
+        <PageIntro
+          locale={locale}
+          eyebrow={pick(hero.eyebrow, locale)}
+          title={pick(hero.title, locale)}
+          text={pick(hero.text, locale)}
+          breadcrumb={[{ label: tr(ui.combos.title, locale) }]}
+          visual={{ icons: ["gift", "cake"], tones: ["rose", "champagne"], badge: locale === "es" ? "Cajas y cestas" : "Boxes and baskets", stat: String(combos.length), statLabel: locale === "es" ? "combos" : "gift sets" }}
+        >
+          <div className="grid max-w-3xl gap-3 sm:grid-cols-3">
+            {tiers.map((t, index) => (
+              <div key={t.key} data-reveal style={{ animationDelay: `${index * 80}ms` }} className="rounded-2xl border border-copper/20 bg-white/70 p-4 text-center shadow-card transition hover:-translate-y-1 hover:border-copper/50 dark:bg-white/5">
+                <p className="font-serif text-lg text-ink dark:text-white">{t.label}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-muted dark:text-white/55">{t.text}</p>
+              </div>
+            ))}
+          </div>
+        </PageIntro>
       )}
 
       <Container className="py-12">
@@ -63,14 +67,16 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
           </p>
         ) : (
         <div className="space-y-8">
-          {combos.map((combo) => (
-            <article key={combo.id} id={combo.slug} className="grid gap-6 rounded-3xl border border-ink/8 bg-white p-4 sm:p-6 lg:grid-cols-[320px_1fr] dark:border-white/10 dark:bg-[#171717]">
-              {combo.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={combo.imageUrl} alt={pick(combo.name, locale)} className="aspect-[4/3] w-full rounded-2xl object-cover" />
-              ) : (
-                <Artwork icon={combo.icon} tone={combo.tone} label={pick(combo.name, locale)} className="aspect-[4/3] w-full rounded-2xl" />
-              )}
+          {combos.map((combo, index) => (
+            <article key={combo.id} id={combo.slug} data-reveal style={{ animationDelay: `${Math.min(index, 6) * 60}ms` }} className="group grid gap-6 rounded-3xl border border-ink/8 bg-white p-4 shadow-card transition hover:border-copper/25 hover:shadow-soft sm:p-6 lg:grid-cols-[320px_1fr] dark:border-white/10 dark:bg-[#171717]">
+              <div className="overflow-hidden rounded-2xl">
+                {combo.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={combo.imageUrl} alt={pick(combo.name, locale)} className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+                ) : (
+                  <Artwork icon={combo.icon} tone={combo.tone} label={pick(combo.name, locale)} className="aspect-[4/3] w-full transition duration-500 group-hover:scale-[1.03]" />
+                )}
+              </div>
               <div>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
@@ -99,14 +105,16 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
         </div>
         )}
         {cta?.visible && (
-          <>
-            <OrchidDivider className="my-12" />
-            <div className="rounded-3xl bg-ink p-8 text-center text-white">
-              <h2 className="font-serif text-2xl">{pick(cta.title, locale)}</h2>
-              <p className="mx-auto mt-2 max-w-xl text-sm text-white/70">{pick(cta.text, locale)}</p>
-              <LocalLink href={cta.ctaHref || "/arma-tu-regalo"} className="mt-5 inline-flex rounded-full bg-ivory px-6 py-3 text-sm font-semibold text-ink">{pick(cta.ctaLabel, locale) || tr(ui.combos.buildTitle, locale)}</LocalLink>
-            </div>
-          </>
+          <div className="mt-12">
+            <PageCta
+              locale={locale}
+              eyebrow={tr(ui.combos.buildTitle, locale)}
+              title={pick(cta.title, locale)}
+              text={pick(cta.text, locale)}
+              primary={{ href: cta.ctaHref || "/arma-tu-regalo", label: pick(cta.ctaLabel, locale) || tr(ui.combos.buildTitle, locale) }}
+              secondary={{ href: "/contacto", label: tr(ui.nav.contact, locale) }}
+            />
+          </div>
         )}
       </Container>
     </>

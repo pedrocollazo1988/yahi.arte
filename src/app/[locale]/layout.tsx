@@ -11,6 +11,7 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { CookieBanner } from "@/components/cookie-banner";
+import { ScrollReveal } from "@/components/scroll-reveal";
 import { getHiddenPublicPaths } from "@/lib/content-store";
 
 export function generateStaticParams() {
@@ -58,6 +59,8 @@ export default async function LocaleLayout({
       <LocaleProvider locale={locale}>
         <CustomerProvider>
         <StoreProvider>
+          <noscript><style>{`[data-reveal]{opacity:1!important;translate:none!important}`}</style></noscript>
+          <ScrollReveal />
           <a href="#main" className="skip-link">{tr(ui.common.skipToContent, locale)}</a>
           <Header hidden={hidden} />
           <main id="main">{children}</main>

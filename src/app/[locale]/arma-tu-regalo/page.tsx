@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { products } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
-import { Container, SectionHeading } from "@/components/ui";
+import { Container } from "@/components/ui";
+import { PageIntro } from "@/components/page-intro";
 import { ComboBuilder } from "@/components/combo-builder";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -27,9 +28,18 @@ export default async function BuildPage({ params }: { params: Promise<{ locale: 
   const extras = products.map((p) => ({ id: p.id, name: pick(p.name, locale), price: p.price }));
 
   return (
-    <Container className="py-12">
-      <SectionHeading eyebrow={tr(ui.nav.buildCombo, locale)} title={tr(ui.combos.buildTitle, locale)} text={tr(ui.combos.buildText, locale)} />
-      <ComboBuilder bases={bases} extras={extras} locale={locale} />
-    </Container>
+    <>
+      <PageIntro
+        locale={locale}
+        eyebrow={tr(ui.nav.buildCombo, locale)}
+        title={tr(ui.combos.buildTitle, locale)}
+        text={tr(ui.combos.buildText, locale)}
+        breadcrumb={[{ label: tr(ui.nav.buildCombo, locale) }]}
+        visual={{ icons: ["gift", "sparkles"], tones: ["rose", "champagne"], badge: locale === "es" ? "A tu medida" : "Made for you", stat: "3", statLabel: locale === "es" ? "bases para elegir" : "bases to choose" }}
+      />
+      <Container className="py-10">
+        <ComboBuilder bases={bases} extras={extras} locale={locale} />
+      </Container>
+    </>
   );
 }

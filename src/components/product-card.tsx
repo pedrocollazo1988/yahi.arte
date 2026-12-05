@@ -12,7 +12,7 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
   const name = pick(product.name, locale);
   const off = discountPct(product.price, product.compareAt);
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-ink/8 bg-white shadow-card transition hover:-translate-y-1 hover:shadow-[0_24px_60px_-28px_rgba(194,24,91,.38)] dark:border-white/10 dark:bg-[#171717]">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-ink/8 bg-white shadow-card transition hover:-translate-y-1 hover:shadow-[0_24px_60px_-28px_rgba(194,24,91,.38)] dark:border-white/10 dark:bg-[#171717]">
       <span aria-hidden className="absolute inset-x-0 top-0 z-10 h-1 bg-copper" />
       <div className="relative">
         <LocalLink href={`/producto/${product.slug}`} aria-label={name}>
@@ -28,6 +28,7 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
           {product.stock <= 8 && product.stock > 0 && <span className="rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-copper-dark shadow-sm dark:bg-black/50">{tr(ui.common.stockLeft, locale)} {product.stock} {tr(ui.common.stockLeftEnd, locale)}</span>}
         </div>
         <WishButton slug={product.slug} locale={locale} className="absolute right-3 top-3" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/30 via-transparent to-transparent opacity-0 transition duration-500 group-hover:opacity-100" aria-hidden />
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-center justify-between gap-2">

@@ -4,8 +4,7 @@ import { guides } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { Container, OrchidDivider } from "@/components/ui";
-import { LocalLink } from "@/components/locale";
-import { ButtonLink } from "@/components/ui";
+import { PageCta, PageIntro } from "@/components/page-intro";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -27,29 +26,38 @@ export default async function GuidePage({ params }: { params: Params }) {
   const guide = guides.find((g) => g.slug === slug);
   if (!guide) notFound();
   return (
-    <Container className="py-12">
-      <article className="mx-auto max-w-3xl">
-        <nav aria-label="Breadcrumb" className="text-xs text-muted dark:text-white/50">
-          <LocalLink href="/" className="hover:text-copper">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span>
-          <LocalLink href="/guias" className="hover:text-copper"> {tr(ui.nav.guides, locale)}</LocalLink>
-        </nav>
-        <p className="mt-4 text-[11px] uppercase tracking-[0.2em] text-copper">{guide.date}</p>
-        <h1 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-4xl dark:text-white">{pick(guide.title, locale)}</h1>
-        <p className="mt-3 text-base leading-relaxed text-muted dark:text-white/60">{pick(guide.excerpt, locale)}</p>
-        <OrchidDivider className="my-8" />
-        <div className="prose-brand">
-          {guide.sections.map((s) => (
-            <section key={pick(s.h, "es")}>
-              <h2>{pick(s.h, locale)}</h2>
-              <p>{pick(s.p, locale)}</p>
-            </section>
-          ))}
-        </div>
-        <div className="mt-10 rounded-3xl bg-ink p-6 text-center text-white">
-          <p className="font-serif text-xl">{locale === "es" ? "¿Listo para elegir tu regalo?" : "Ready to choose your gift?"}</p>
-          <ButtonLink href="/catalogo" className="mt-4 text-white">{tr(ui.common.buyGift, locale)}</ButtonLink>
-        </div>
-      </article>
-    </Container>
+    <>
+      <PageIntro
+        locale={locale}
+        eyebrow={guide.date}
+        title={pick(guide.title, locale)}
+        text={pick(guide.excerpt, locale)}
+        breadcrumb={[{ label: tr(ui.nav.guides, locale), href: "/guias" }, { label: pick(guide.title, locale) }]}
+        visual={{ icons: ["card", "sparkles"], tones: ["rose", "sage"], badge: locale === "es" ? "Guía práctica" : "Practical guide", stat: `${guide.sections.length}`, statLabel: locale === "es" ? "claves" : "keys" }}
+      />
+      <Container className="py-10">
+        <article className="mx-auto max-w-3xl">
+          <OrchidDivider className="mb-8" />
+          <div className="prose-brand">
+            {guide.sections.map((s, index) => (
+              <section key={pick(s.h, "es")} data-reveal style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}>
+                <h2>{pick(s.h, locale)}</h2>
+                <p>{pick(s.p, locale)}</p>
+              </section>
+            ))}
+          </div>
+          <div className="mt-10">
+            <PageCta
+              locale={locale}
+              eyebrow={locale === "es" ? "Pasa de la idea al regalo" : "From idea to gift"}
+              title={locale === "es" ? "¿Listo para elegir tu regalo?" : "Ready to choose your gift?"}
+              text={locale === "es" ? "Explora el catálogo o cuéntanos qué necesitas." : "Browse the catalogue or tell us what you need."}
+              primary={{ href: "/catalogo", label: tr(ui.common.buyGift, locale) }}
+              secondary={{ href: "/contacto", label: tr(ui.nav.contact, locale) }}
+            />
+          </div>
+        </article>
+      </Container>
+    </>
   );
 }

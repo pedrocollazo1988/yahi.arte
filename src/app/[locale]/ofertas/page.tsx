@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { products } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
-import { Container, SectionHeading } from "@/components/ui";
+import { Container } from "@/components/ui";
+import { PageCta, PageIntro } from "@/components/page-intro";
 import { ProductCard } from "@/components/product-card";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -21,12 +22,35 @@ export default async function OffersPage({ params }: { params: Promise<{ locale:
   const locale = (isLocale(raw) ? raw : "es") as Locale;
   const offers = products.filter((p) => p.compareAt && p.compareAt > p.price);
   return (
-    <Container className="py-12">
-      <SectionHeading eyebrow={tr(ui.nav.offers, locale)} title={tr(ui.nav.offers, locale)} text={locale === "es" ? "Precios especiales por tiempo limitado." : "Special prices for a limited time."} />
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-        {offers.map((p) => <ProductCard key={p.id} product={p} locale={locale} />)}
-      </div>
-      {offers.length === 0 && <p className="text-center text-sm text-muted">{tr(ui.common.noResults, locale)}</p>}
-    </Container>
+    <>
+      <PageIntro
+        locale={locale}
+        eyebrow={tr(ui.nav.offers, locale)}
+        title={tr(ui.nav.offers, locale)}
+        text={locale === "es" ? "Precios especiales por tiempo limitado." : "Special prices for a limited time."}
+        breadcrumb={[{ label: tr(ui.nav.offers, locale) }]}
+        visual={{ icons: ["gift", "sparkles"], tones: ["rose", "champagne"], badge: locale === "es" ? "Ofertas activas" : "Active offers", stat: String(offers.length), statLabel: locale === "es" ? "productos" : "products" }}
+      />
+      <Container className="py-10">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+          {offers.map((p, index) => (
+            <div key={p.id} data-reveal style={{ animationDelay: `${Math.min(index, 12) * 45}ms` }} className="h-full">
+              <ProductCard product={p} locale={locale} />
+            </div>
+          ))}
+        </div>
+        {offers.length === 0 && <p className="text-center text-sm text-muted">{tr(ui.common.noResults, locale)}</p>}
+      </Container>
+      <Container className="pb-16">
+        <PageCta
+          locale={locale}
+          eyebrow={locale === "es" ? "Ahorra con estilo" : "Save in style"}
+          title={locale === "es" ? "Encuentra el regalo ideal sin complicarte" : "Find the ideal gift without the fuss"}
+          text={locale === "es" ? "Responde cuatro preguntas y te mostramos opciones dentro de tu presupuesto." : "Answer four questions and we will show options within your budget."}
+          primary={{ href: "/regalo-ideal", label: tr(ui.nav.giftFinder, locale) }}
+          secondary={{ href: "/catalogo", label: tr(ui.nav.catalog, locale) }}
+        />
+      </Container>
+    </>
   );
 }

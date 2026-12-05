@@ -46,12 +46,13 @@ export function Stars({ rating, className }: { rating: number; className?: strin
 export function ButtonLink({
   href, children, variant = "primary", className
 }: {
-  href: string; children: React.ReactNode; variant?: "primary" | "outline" | "glass" | "ghost"; className?: string;
+  href: string; children: React.ReactNode; variant?: "primary" | "outline" | "glass" | "light" | "ghost"; className?: string;
 }) {
   const styles = {
     primary: "bg-copper-solid text-white shadow-lg shadow-copper/25 hover:brightness-110  dark:text-white dark:shadow-copper/30",
     outline: "border border-copper/35 text-ink hover:border-copper hover:bg-copper/5 dark:border-white/25 dark:text-white dark:hover:border-copper dark:hover:bg-white/10",
     glass: "border border-white/35 bg-white/10 text-white backdrop-blur-md hover:border-white/60 hover:bg-white/20",
+    light: "bg-white text-ink shadow-lg shadow-black/10 hover:bg-copper-glow",
     ghost: "text-ink/70 hover:text-copper dark:text-white/70 dark:hover:text-copper"
   };
   return (

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowRight, CalendarDays } from "lucide-react";
-import { isLocale, pick, type Locale } from "@/lib/i18n";
+import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb } from "@/lib/seo";
 import { Artwork } from "@/components/artwork";
-import { Container, SectionHeading } from "@/components/ui";
+import { ButtonLink, Container } from "@/components/ui";
+import { PageCta, PageIntro } from "@/components/page-intro";
 import { LocalLink } from "@/components/locale";
 import { JsonLd } from "@/components/json-ld";
 import { getSiteSections, getStorePosts, isPageEnabled } from "@/lib/content-store";
@@ -34,8 +35,24 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <JsonLd data={jsonLdBreadcrumb([{ name: locale === "es" ? "Inicio" : "Home", path: `/${locale}` }, { name: "Blog", path: `/${locale}/blog` }])} />
-      <Container className="py-12">
-        {hero?.visible && <SectionHeading eyebrow={pick(hero.eyebrow, locale)} title={pick(hero.title, locale)} text={pick(hero.text, locale)} />}
+      {hero?.visible && (
+        <PageIntro
+          locale={locale}
+          eyebrow={pick(hero.eyebrow, locale)}
+          title={pick(hero.title, locale)}
+          text={pick(hero.text, locale)}
+          breadcrumb={[{ label: "Blog" }]}
+          actions={
+            <>
+              <ButtonLink href="/catalogo">{tr(ui.nav.catalog, locale)}</ButtonLink>
+              <ButtonLink href="/regalo-ideal" variant="outline">{tr(ui.nav.giftFinder, locale)}</ButtonLink>
+            </>
+          }
+          visual={{ icons: ["card", "sparkles"], tones: ["rose", "sage"], badge: locale === "es" ? "Ideas y guías" : "Ideas and guides", stat: String(posts.length), statLabel: locale === "es" ? "artículos" : "articles" }}
+        />
+      )}
+
+      <Container className="py-10">
         {posts.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-ink/15 p-10 text-center text-sm text-muted dark:border-white/15 dark:text-white/55">
             {locale === "es" ? "Todavía no hay artículos publicados." : "There are no published posts yet."}
@@ -43,13 +60,15 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
         ) : (
           <div className="space-y-8">
             {featured && (
-              <LocalLink href={`/blog/${featured.slug}`} className="group grid overflow-hidden rounded-3xl border border-ink/8 bg-white md:grid-cols-2 dark:border-white/10 dark:bg-[#171717]">
-                {featured.coverImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={featured.coverImage} alt="" className="aspect-[16/10] h-full w-full object-cover md:aspect-auto" />
-                ) : (
-                  <Artwork icon="card" tone="champagne" className="aspect-[16/10] w-full md:aspect-auto md:h-full" />
-                )}
+              <LocalLink data-reveal href={`/blog/${featured.slug}`} className="group grid overflow-hidden rounded-3xl border border-ink/8 bg-white shadow-card transition hover:border-copper/25 hover:shadow-soft md:grid-cols-2 dark:border-white/10 dark:bg-[#171717]">
+                <div className="overflow-hidden">
+                  {featured.coverImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={featured.coverImage} alt="" className="aspect-[16/10] h-full w-full object-cover transition duration-500 group-hover:scale-[1.03] md:aspect-auto" />
+                  ) : (
+                    <Artwork icon="card" tone="champagne" className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.03] md:aspect-auto md:h-full" />
+                  )}
+                </div>
                 <div className="flex flex-col justify-center p-6 sm:p-8">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-copper">{featured.category ?? "Blog"}</p>
                   <h2 className="mt-2 font-serif text-3xl text-ink dark:text-white">{featured.title}</h2>
@@ -61,14 +80,16 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
             )}
             {rest.length > 0 && (
               <div className="grid gap-5 md:grid-cols-3">
-                {rest.map((post) => (
-                  <LocalLink key={post.id} href={`/blog/${post.slug}`} className="group overflow-hidden rounded-2xl border border-ink/8 bg-white transition hover:-translate-y-1 hover:shadow-soft dark:border-white/10 dark:bg-[#171717]">
-                    {post.coverImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={post.coverImage} alt="" className="aspect-[16/10] w-full object-cover" />
-                    ) : (
-                      <Artwork icon="card" tone="blush" className="aspect-[16/10] w-full" />
-                    )}
+                {rest.map((post, index) => (
+                  <LocalLink key={post.id} data-reveal style={{ animationDelay: `${index * 65}ms` }} href={`/blog/${post.slug}`} className="group overflow-hidden rounded-2xl border border-ink/8 bg-white shadow-card transition hover:-translate-y-1 hover:border-copper/25 hover:shadow-soft dark:border-white/10 dark:bg-[#171717]">
+                    <div className="overflow-hidden">
+                      {post.coverImage ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={post.coverImage} alt="" className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+                      ) : (
+                        <Artwork icon="card" tone="blush" className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.04]" />
+                      )}
+                    </div>
                     <div className="p-5">
                       <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-copper">{post.category ?? "Blog"}</p>
                       <h3 className="mt-1 font-serif text-xl text-ink dark:text-white">{post.title}</h3>
@@ -81,6 +102,17 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
             )}
           </div>
         )}
+      </Container>
+
+      <Container className="pb-16">
+        <PageCta
+          locale={locale}
+          eyebrow={locale === "es" ? "Del blog a tu mesa" : "From the blog to your table"}
+          title={locale === "es" ? "¿Buscas un detalle para hoy?" : "Looking for a detail for today?"}
+          text={locale === "es" ? "Explora el catálogo o deja que te ayudemos a encontrar el regalo perfecto." : "Browse the catalogue or let us help you find the perfect gift."}
+          primary={{ href: "/catalogo", label: tr(ui.nav.catalog, locale) }}
+          secondary={{ href: "/regalo-ideal", label: tr(ui.nav.giftFinder, locale) }}
+        />
       </Container>
     </>
   );

@@ -26,8 +26,10 @@ export default async function PolicyPage({ params }: { params: Params }) {
   const policy = policies.find((p) => p.slug === slug);
   if (!policy) notFound();
   return (
-    <Container className="py-12">
-      <div className="mx-auto max-w-3xl">
+    <div className="relative overflow-hidden">
+      <div className="pointer-events-none absolute -right-24 top-0 h-72 w-72 rounded-full bg-copper/10 blur-3xl" aria-hidden />
+      <Container className="relative py-12">
+      <div data-reveal className="mx-auto max-w-3xl">
         <nav aria-label="Breadcrumb" className="text-xs text-muted dark:text-white/50">
           <LocalLink href="/" className="hover:text-copper">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span>
           <LocalLink href="/politicas" className="hover:text-copper"> {tr(ui.policies.title, locale)}</LocalLink>
@@ -36,8 +38,8 @@ export default async function PolicyPage({ params }: { params: Params }) {
         <p className="mt-1 text-xs text-muted dark:text-white/55">{tr(ui.policies.updated, locale)}: {policy.updated}</p>
         <p className="mt-4 rounded-xl bg-copper/10 px-4 py-3 text-xs text-copper">{tr(ui.policies.draft, locale)}</p>
         <div className="mt-8 space-y-6">
-          {policy.sections.map((s) => (
-            <section key={pick(s.h, "es")}>
+          {policy.sections.map((s, index) => (
+            <section key={pick(s.h, "es")} data-reveal style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
               <h2 className="font-serif text-xl text-ink dark:text-white">{pick(s.h, locale)}</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted dark:text-white/60">{pick(s.p, locale)}</p>
             </section>
@@ -45,5 +47,6 @@ export default async function PolicyPage({ params }: { params: Params }) {
         </div>
       </div>
     </Container>
+    </div>
   );
 }

@@ -35,9 +35,28 @@ const config: Config = {
       minWidth: { 4: "1rem" },
       keyframes: {
         "fade-up": { "0%": { opacity: "0", transform: "translateY(16px)" }, "100%": { opacity: "1", transform: "translateY(0)" } },
-        shimmer: { "100%": { transform: "translateX(100%)" } }
+        "fade-in": { "0%": { opacity: "0" }, "100%": { opacity: "1" } },
+        shimmer: { "100%": { transform: "translateX(100%)" } },
+        float: {
+          "0%, 100%": { transform: "translateY(0) rotate(0deg)" },
+          "50%": { transform: "translateY(-10px) rotate(1deg)" }
+        },
+        "pulse-soft": {
+          "0%, 100%": { opacity: "0.65", transform: "scale(1)" },
+          "50%": { opacity: "1", transform: "scale(1.04)" }
+        },
+        "gradient-pan": {
+          "0%, 100%": { backgroundPosition: "0% 50%" },
+          "50%": { backgroundPosition: "100% 50%" }
+        }
       },
-      animation: { "fade-up": "fade-up .6s ease-out both" }
+      animation: {
+        "fade-up": "fade-up .6s ease-out both",
+        "fade-in": "fade-in .5s ease-out both",
+        "float-slow": "float 7s ease-in-out infinite",
+        "pulse-soft": "pulse-soft 5s ease-in-out infinite",
+        "gradient-pan": "gradient-pan 14s ease infinite"
+      }
     }
   },
   plugins: []

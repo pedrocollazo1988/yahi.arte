@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays } from "lucide-react";
-import { isLocale, type Locale } from "@/lib/i18n";
+import { isLocale, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb } from "@/lib/seo";
 import { Artwork } from "@/components/artwork";
 import { Container } from "@/components/ui";
+import { PageCta } from "@/components/page-intro";
 import { LocalLink } from "@/components/locale";
 import { JsonLd } from "@/components/json-ld";
 import { getStorePost, isPageEnabled } from "@/lib/content-store";
@@ -48,28 +49,47 @@ export default async function BlogPostPage({ params }: { params: Params }) {
   if (!(await isPageEnabled("blog"))) notFound();
   const post = await getStorePost(slug);
   if (!post) notFound();
+  const readingMinutes = Math.max(1, Math.ceil(post.body.split(/\s+/).length / 190));
 
   return (
     <>
       <JsonLd data={jsonLdBreadcrumb([{ name: locale === "es" ? "Inicio" : "Home", path: `/${locale}` }, { name: "Blog", path: `/${locale}/blog` }, { name: post.title, path: `/${locale}/blog/${slug}` }])} />
-      <Container className="max-w-3xl py-12">
-        <LocalLink href="/blog" className="inline-flex items-center gap-2 text-xs font-semibold text-copper hover:underline"><ArrowLeft className="h-3.5 w-3.5" /> {locale === "es" ? "Volver al blog" : "Back to blog"}</LocalLink>
-        <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-copper">{post.category ?? "Blog"}</p>
-        <h1 className="mt-2 font-serif text-4xl leading-tight text-ink sm:text-5xl dark:text-white">{post.title}</h1>
-        <p className="mt-4 text-base leading-relaxed text-muted dark:text-white/60">{post.excerpt}</p>
-        <p className="mt-4 inline-flex items-center gap-2 text-xs text-muted dark:text-white/50"><CalendarDays className="h-3.5 w-3.5" /> {formatDate(post.publishedAt, locale)}</p>
-        {post.coverImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={post.coverImage} alt="" className="mt-8 aspect-[16/9] w-full rounded-3xl object-cover" />
-        ) : (
-          <Artwork icon="card" tone="champagne" className="mt-8 aspect-[16/9] w-full rounded-3xl" />
-        )}
-        <article className="mt-8"><Body body={post.body} /></article>
-        <div className="mt-10 rounded-3xl border border-copper/25 bg-white/60 p-6 text-center dark:bg-white/5">
-          <p className="font-serif text-xl text-ink dark:text-white">{locale === "es" ? "¿Quieres un detalle así?" : "Would you like a detail like this?"}</p>
-          <LocalLink href="/catalogo" className="mt-3 inline-flex rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-white">{locale === "es" ? "Ver catálogo" : "View catalogue"}</LocalLink>
-        </div>
-      </Container>
+      <div className="relative overflow-hidden">
+        <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-copper/10 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute -left-24 top-52 h-72 w-72 rounded-full bg-copper-deep/10 blur-3xl" aria-hidden />
+        <Container className="relative max-w-3xl py-12">
+          <div data-reveal>
+            <LocalLink href="/blog" className="inline-flex items-center gap-2 text-xs font-semibold text-copper hover:underline"><ArrowLeft className="h-3.5 w-3.5" /> {locale === "es" ? "Volver al blog" : "Back to blog"}</LocalLink>
+            <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-copper">{post.category ?? "Blog"}</p>
+            <h1 className="mt-2 font-serif text-4xl leading-tight text-ink sm:text-5xl dark:text-white">{post.title}</h1>
+            <p className="mt-4 text-base leading-relaxed text-muted dark:text-white/60">{post.excerpt}</p>
+            <p className="mt-4 inline-flex flex-wrap items-center gap-3 text-xs text-muted dark:text-white/50">
+              <span className="inline-flex items-center gap-2"><CalendarDays className="h-3.5 w-3.5" /> {formatDate(post.publishedAt, locale)}</span>
+              <span aria-hidden>·</span>
+              <span>{readingMinutes} {locale === "es" ? "min de lectura" : "min read"}</span>
+            </p>
+          </div>
+          <div data-reveal style={{ animationDelay: "100ms" }} className="group mt-8 overflow-hidden rounded-3xl shadow-soft">
+            {post.coverImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={post.coverImage} alt="" className="aspect-[16/9] w-full object-cover transition duration-700 group-hover:scale-[1.02]" />
+            ) : (
+              <Artwork icon="card" tone="champagne" className="aspect-[16/9] w-full transition duration-700 group-hover:scale-[1.02]" />
+            )}
+          </div>
+          <article data-reveal style={{ animationDelay: "160ms" }} className="mt-8"><Body body={post.body} /></article>
+          <div className="mt-10">
+            <PageCta
+              locale={locale}
+              eyebrow={locale === "es" ? "Del artículo a tu mesa" : "From the article to your table"}
+              title={locale === "es" ? "¿Quieres un detalle así?" : "Would you like a detail like this?"}
+              text={locale === "es" ? "Explora el catálogo o escríbenos y lo hacemos realidad." : "Browse the catalogue or write to us and we will make it happen."}
+              primary={{ href: "/catalogo", label: tr(ui.nav.catalog, locale) }}
+              secondary={{ href: "/contacto", label: tr(ui.nav.contact, locale) }}
+            />
+          </div>
+        </Container>
+      </div>
     </>
   );
 }

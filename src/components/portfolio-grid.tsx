@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { Artwork } from "@/components/artwork";
 import type { IconName, Tone } from "@/data";
 import { ui, tr, type Locale } from "@/lib/i18n";
@@ -24,14 +25,20 @@ export function PortfolioGrid({ items, locale }: { items: Item[]; locale: Locale
         <p className="rounded-2xl border border-dashed border-ink/15 p-10 text-center text-sm text-muted dark:border-white/15 dark:text-white/55">{tr(ui.common.noResults, locale)}</p>
       ) : (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {list.map((item) => (
-          <figure key={item.id} className="group overflow-hidden rounded-2xl border border-ink/8 bg-white dark:border-white/10 dark:bg-[#171717]">
-            {item.imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={item.imageUrl} alt={item.title} className="aspect-square w-full object-cover transition duration-500 group-hover:scale-105" />
-            ) : (
-              <Artwork icon={item.icon} tone={item.tone} label={item.title} className="aspect-square w-full transition duration-500 group-hover:scale-105" />
-            )}
+        {list.map((item, index) => (
+          <figure key={item.id} style={{ animationDelay: `${Math.min(index, 8) * 55}ms` }} className="group animate-fade-in overflow-hidden rounded-2xl border border-ink/8 bg-white shadow-card transition hover:-translate-y-1 hover:border-copper/25 hover:shadow-soft dark:border-white/10 dark:bg-[#171717]">
+            <div className="relative overflow-hidden">
+              {item.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={item.imageUrl} alt={item.title} className="aspect-square w-full object-cover transition duration-500 group-hover:scale-105" />
+              ) : (
+                <Artwork icon={item.icon} tone={item.tone} label={item.title} className="aspect-square w-full transition duration-500 group-hover:scale-105" />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/0 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" aria-hidden />
+              <span className="absolute bottom-3 right-3 grid h-9 w-9 translate-y-2 place-items-center rounded-full bg-white/90 text-ink opacity-0 shadow-sm backdrop-blur transition duration-500 group-hover:translate-y-0 group-hover:opacity-100 dark:bg-black/60 dark:text-white">
+                <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </span>
+            </div>
             <figcaption className="p-4">
               <p className="font-serif text-lg text-ink dark:text-white">{item.title}</p>
               <p className="mt-0.5 text-[11px] uppercase tracking-wide text-muted dark:text-white/55">{item.style} · {item.color}</p>

@@ -60,7 +60,10 @@ export default async function ProductPage({ params }: { params: Params }) {
     <>
       <JsonLd data={[jsonLdProduct({ name, description: pick(product.description, locale), slug, price: product.price, stock: product.stock, rating: product.rating, reviews: product.reviews, code: product.code }), jsonLdBreadcrumb([{ name: tr(ui.nav.home, locale), path: `/${locale}` }, { name: tr(ui.catalog.title, locale), path: `/${locale}/catalogo` }, { name, path: `/${locale}/producto/${slug}` }]), jsonLdFaq(faqs)]} />
 
-      <Container className="py-8">
+      <div className="relative overflow-hidden">
+        <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-copper/10 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute -left-24 top-40 h-72 w-72 rounded-full bg-copper-deep/10 blur-3xl" aria-hidden />
+      <Container className="relative py-8">
         <nav aria-label="Breadcrumb" className="text-xs text-muted dark:text-white/50">
           <LocalLink href="/" className="hover:text-copper">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span>
           <LocalLink href="/catalogo" className="hover:text-copper"> {tr(ui.product.breadcrumb, locale)}</LocalLink> <span aria-hidden>/</span>
@@ -68,13 +71,13 @@ export default async function ProductPage({ params }: { params: Params }) {
         </nav>
 
         <div className="mt-6 grid gap-10 lg:grid-cols-2">
-          <div>
-            <div className="relative overflow-hidden rounded-3xl bg-ivory dark:bg-white/5">
+          <div data-reveal>
+            <div className="group relative overflow-hidden rounded-3xl bg-ivory shadow-soft dark:bg-white/5">
               {product.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={product.imageUrl} alt={name} className="aspect-square w-full object-cover" />
+                <img src={product.imageUrl} alt={name} className="aspect-square w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
               ) : (
-                <Artwork icon={product.icon} tone={product.tone} label={name} className="aspect-square w-full" />
+                <Artwork icon={product.icon} tone={product.tone} label={name} className="aspect-square w-full transition duration-700 group-hover:scale-[1.03]" />
               )}
               {product.compareAt && <span className="absolute left-4 top-4 rounded-full bg-copper-solid px-3 py-1 text-xs font-bold text-white">-{Math.round((1 - product.price / product.compareAt) * 100)}%</span>}
               <WishButton slug={product.slug} locale={locale} className="absolute right-4 top-4 h-11 w-11" />
@@ -83,13 +86,13 @@ export default async function ProductPage({ params }: { params: Params }) {
               <div className="mt-3 grid grid-cols-4 gap-3">
                 {product.images!.slice(1, 5).map((image) => (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img key={image.url} src={image.url} alt={image.alt || name} loading="lazy" className="aspect-square rounded-xl object-cover" />
+                  <img key={image.url} src={image.url} alt={image.alt || name} loading="lazy" className="aspect-square rounded-xl object-cover ring-1 ring-ink/5 transition hover:-translate-y-0.5 hover:shadow-card dark:ring-white/10" />
                 ))}
               </div>
             )}
           </div>
 
-          <div>
+          <div data-reveal style={{ animationDelay: "100ms" }} className="lg:sticky lg:top-24 lg:self-start">
             <div className="flex items-center gap-2 text-xs text-muted dark:text-white/50">
               <span className="uppercase tracking-[0.18em]">{product.code}</span>
               <span aria-hidden>·</span>
@@ -116,7 +119,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         </div>
 
         <div className="mt-14 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
-          <div>
+          <div data-reveal>
             <h2 className="font-serif text-2xl text-ink dark:text-white">{tr(ui.product.description, locale)}</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted dark:text-white/60">{pick(product.description, locale)}</p>
             <h2 className="mt-8 font-serif text-2xl text-ink dark:text-white">{tr(ui.product.faqTitle, locale)}</h2>
@@ -131,7 +134,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               ))}
             </div>
           </div>
-          <aside className="rounded-3xl border border-copper/25 bg-white/60 p-6 dark:bg-white/5">
+          <aside data-reveal style={{ animationDelay: "120ms" }} className="rounded-3xl border border-copper/25 bg-white/60 p-6 shadow-card dark:bg-white/5">
             <h2 className="font-serif text-xl text-ink dark:text-white">{tr(ui.product.processTitle, locale)}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted dark:text-white/60">{tr(ui.product.processText, locale)}</p>
             <OrchidDivider className="my-5" />
@@ -140,11 +143,18 @@ export default async function ProductPage({ params }: { params: Params }) {
           </aside>
         </div>
       </Container>
+      </div>
 
       {related.length > 0 && (
         <Container className="pb-16">
           <h2 className="mb-6 font-serif text-2xl text-ink dark:text-white">{tr(ui.product.related, locale)}</h2>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{related.map((p) => <ProductCard key={p.id} product={p} locale={locale} />)}</div>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {related.map((p, index) => (
+              <div key={p.id} data-reveal style={{ animationDelay: `${index * 55}ms` }} className="h-full">
+                <ProductCard product={p} locale={locale} />
+              </div>
+            ))}
+          </div>
         </Container>
       )}
     </>

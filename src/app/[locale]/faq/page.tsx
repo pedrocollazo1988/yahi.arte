@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { faqs } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdFaq } from "@/lib/seo";
-import { Container, SectionHeading } from "@/components/ui";
+import { Container } from "@/components/ui";
+import { PageIntro } from "@/components/page-intro";
 import { JsonLd } from "@/components/json-ld";
 import { LocalLink } from "@/components/locale";
 
@@ -24,11 +25,18 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
   return (
     <>
       <JsonLd data={jsonLdFaq(items)} />
-      <Container className="py-12">
-        <SectionHeading eyebrow={tr(ui.nav.faq, locale)} title={tr(ui.faq.title, locale)} text={tr(ui.faq.subtitle, locale)} />
+      <PageIntro
+        locale={locale}
+        eyebrow={tr(ui.nav.faq, locale)}
+        title={tr(ui.faq.title, locale)}
+        text={tr(ui.faq.subtitle, locale)}
+        breadcrumb={[{ label: tr(ui.nav.faq, locale) }]}
+        visual={{ icons: ["sparkles", "card"], tones: ["rose", "champagne"], badge: locale === "es" ? "Respuestas claras" : "Clear answers", stat: String(items.length), statLabel: locale === "es" ? "preguntas" : "questions" }}
+      />
+      <Container className="py-10">
         <div className="mx-auto max-w-3xl divide-y divide-ink/8 dark:divide-white/10">
-          {items.map((f) => (
-            <details key={f.q} className="group py-4">
+          {items.map((f, index) => (
+            <details key={f.q} data-reveal style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }} className="group py-4">
               <summary className="flex items-center justify-between gap-4 text-base font-medium text-ink dark:text-white">
                 {f.q}<span className="faq-plus text-xl text-copper transition">+</span>
               </summary>

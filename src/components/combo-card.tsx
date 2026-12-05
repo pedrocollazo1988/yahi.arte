@@ -9,15 +9,16 @@ import { pick, ui, tr, type Locale } from "@/lib/i18n";
 export function ComboCard({ combo, locale }: { combo: Combo; locale: Locale }) {
   const name = pick(combo.name, locale);
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-ink/8 bg-white shadow-card transition hover:-translate-y-1 hover:shadow-[0_24px_60px_-28px_rgba(16,16,16,.35)] dark:border-white/10 dark:bg-[#171717]">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-ink/8 bg-white shadow-card transition hover:-translate-y-1 hover:shadow-[0_24px_60px_-28px_rgba(194,24,91,.35)] dark:border-white/10 dark:bg-[#171717]">
       <span aria-hidden className="absolute inset-x-0 top-0 z-10 h-1 bg-copper" />
-      <LocalLink href={`/combos#${combo.slug}`} aria-label={name}>
+      <LocalLink href={`/combos#${combo.slug}`} aria-label={name} className="relative block overflow-hidden">
         {combo.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={combo.imageUrl} alt={name} loading="lazy" className="aspect-[16/10] w-full object-cover" />
+          <img src={combo.imageUrl} alt={name} loading="lazy" className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
         ) : (
-          <Artwork icon={combo.icon} tone={combo.tone} label={name} className="aspect-[16/10] w-full" />
+          <Artwork icon={combo.icon} tone={combo.tone} label={name} className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.03]" />
         )}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/30 via-transparent to-transparent opacity-0 transition duration-500 group-hover:opacity-100" aria-hidden />
       </LocalLink>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-copper">

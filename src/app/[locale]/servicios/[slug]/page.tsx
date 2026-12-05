@@ -5,7 +5,7 @@ import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb, jsonLdService } from "@/lib/seo";
 import { Artwork } from "@/components/artwork";
 import { ButtonLink, Container, OrchidDivider } from "@/components/ui";
-import { LocalLink } from "@/components/locale";
+import { PageCta, PageIntro } from "@/components/page-intro";
 import { JsonLd } from "@/components/json-ld";
 import { getStorePortfolio, getStoreService, isPageEnabled } from "@/lib/content-store";
 
@@ -30,27 +30,25 @@ export default async function ServicePage({ params }: { params: Params }) {
   return (
     <>
       <JsonLd data={[jsonLdService({ name: pick(service.name, locale), description: pick(service.description, locale), slug, priceFrom: service.priceFrom }), jsonLdBreadcrumb([{ name: tr(ui.nav.home, locale), path: `/${locale}` }, { name: tr(ui.nav.services, locale), path: `/${locale}/servicios` }, { name: pick(service.name, locale), path: `/${locale}/servicios/${slug}` }])]} />
-      <Container className="py-10">
-        <nav aria-label="Breadcrumb" className="text-xs text-muted dark:text-white/50">
-          <LocalLink href="/" className="hover:text-copper">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span>
-          <LocalLink href="/servicios" className="hover:text-copper"> {tr(ui.nav.services, locale)}</LocalLink> <span aria-hidden>/</span>
-          <span className="text-ink dark:text-white"> {pick(service.name, locale)}</span>
-        </nav>
-        <div className="mt-6 grid items-center gap-10 lg:grid-cols-2">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-copper">{tr(ui.nav.services, locale)}</p>
-            <h1 className="mt-2 font-serif text-4xl text-ink dark:text-white">{pick(service.name, locale)}</h1>
-            <p className="mt-3 text-sm leading-relaxed text-muted dark:text-white/60">{pick(service.description, locale)}</p>
-            <p className="mt-4 text-sm text-copper">{tr(ui.services.priceFrom, locale)} <strong className="font-serif text-2xl">${service.priceFrom}</strong></p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <ButtonLink href="/solicitar-evento">{tr(ui.services.requestQuote, locale)} <ArrowRight className="h-4 w-4" /></ButtonLink>
-              <ButtonLink href="/portafolio" variant="outline">{tr(ui.nav.portfolio, locale)}</ButtonLink>
-            </div>
-          </div>
-          <Artwork icon={service.icon} tone={service.tone} label={pick(service.name, locale)} className="aspect-[4/3] rounded-3xl shadow-soft" />
-        </div>
+      <PageIntro
+        locale={locale}
+        eyebrow={tr(ui.nav.services, locale)}
+        title={pick(service.name, locale)}
+        text={pick(service.description, locale)}
+        breadcrumb={[{ label: tr(ui.nav.services, locale), href: "/servicios" }, { label: pick(service.name, locale) }]}
+        actions={
+          <>
+            <ButtonLink href="/solicitar-evento">{tr(ui.services.requestQuote, locale)} <ArrowRight className="h-4 w-4" /></ButtonLink>
+            <ButtonLink href="/portafolio" variant="outline">{tr(ui.nav.portfolio, locale)}</ButtonLink>
+          </>
+        }
+        visual={{ icons: [service.icon, "sparkles"], tones: [service.tone, "champagne"], badge: tr(ui.nav.services, locale), stat: `$${service.priceFrom}`, statLabel: tr(ui.services.priceFrom, locale) }}
+      >
+        <p className="inline-flex items-baseline gap-2 text-sm text-copper">{tr(ui.services.priceFrom, locale)} <strong className="font-serif text-3xl">${service.priceFrom}</strong></p>
+      </PageIntro>
 
-        <div className="mt-14 grid gap-10 lg:grid-cols-2">
+      <Container className="py-12">
+        <div className="grid gap-10 lg:grid-cols-2">
           <div>
             <h2 className="font-serif text-2xl text-ink dark:text-white">{tr(ui.services.includes, locale)}</h2>
             <ul className="mt-4 space-y-2.5">
@@ -67,17 +65,29 @@ export default async function ServicePage({ params }: { params: Params }) {
 
         <h2 className="mt-14 font-serif text-2xl text-ink dark:text-white">{tr(ui.services.gallery, locale)}</h2>
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {gallery.map((item) => (
-            <div key={item.id} className="relative overflow-hidden rounded-2xl">
+          {gallery.map((item, index) => (
+            <div key={item.id} data-reveal style={{ animationDelay: `${index * 60}ms` }} className="group relative overflow-hidden rounded-2xl shadow-card">
               {item.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={item.imageUrl} alt={pick(item.title, locale)} className="aspect-square w-full object-cover" />
+                <img src={item.imageUrl} alt={pick(item.title, locale)} className="aspect-square w-full object-cover transition duration-500 group-hover:scale-105" />
               ) : (
-                <Artwork icon={item.icon} tone={item.tone} label={pick(item.title, locale)} className="aspect-square w-full" />
+                <Artwork icon={item.icon} tone={item.tone} label={pick(item.title, locale)} className="aspect-square w-full transition duration-500 group-hover:scale-105" />
               )}
+              <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/0 to-transparent opacity-80 transition group-hover:opacity-100" aria-hidden />
               <p className="absolute bottom-3 left-3 font-serif text-sm text-white drop-shadow">{pick(item.title, locale)}</p>
             </div>
           ))}
+        </div>
+
+        <div className="mt-12">
+          <PageCta
+            locale={locale}
+            eyebrow={locale === "es" ? "Diseñemos tu evento" : "Let's design your event"}
+            title={locale === "es" ? "Hagamos que tu celebración se sienta como tú" : "Let's make your celebration feel like you"}
+            text={locale === "es" ? "Cuéntanos la fecha y el lugar. Te enviamos una propuesta con disponibilidad y presupuesto." : "Tell us the date and place. We will send a proposal with availability and a quote."}
+            primary={{ href: "/solicitar-evento", label: tr(ui.services.requestQuote, locale) }}
+            secondary={{ href: "/portafolio", label: tr(ui.nav.portfolio, locale) }}
+          />
         </div>
       </Container>
     </>
