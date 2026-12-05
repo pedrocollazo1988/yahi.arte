@@ -46,6 +46,14 @@ function buildSectionSettings(formData: FormData, pageKey: string, sectionKey: s
         labelEn: str(formData, `statLabelEn${index}`)
       }))
       .filter((stat) => stat.value || stat.labelEs || stat.labelEn);
+    if (formData.has("heroSlides")) {
+      settings.slides = lines(formData, "heroSlides")
+        .map((line) => {
+          const [src, altEs, altEn, position] = line.split("|").map((part) => part.trim());
+          return { src, altEs, altEn, position };
+        })
+        .filter((slide) => slide.src);
+    }
   }
 
   if (sectionKey === "trust") {

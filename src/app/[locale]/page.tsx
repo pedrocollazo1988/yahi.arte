@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { ArrowRight, CalendarHeart, Check, Gift, HeartHandshake, MapPin, Sparkles, Star, Truck } from "lucide-react";
+import { ArrowRight, CalendarHeart, Check, Gift, MapPin, Star, Truck } from "lucide-react";
 import { occasions, type IconName, type Tone } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdOrganization, jsonLdWebsite } from "@/lib/seo";
@@ -11,6 +10,7 @@ import { LocalLink } from "@/components/locale";
 import { ProductCard } from "@/components/product-card";
 import { ComboCard } from "@/components/combo-card";
 import { JsonLd } from "@/components/json-ld";
+import { HeroSlideshow, type HeroSlide } from "@/components/hero-slideshow";
 import { getSiteSections, getStoreCombos, getStorePortfolio, getStorePosts, getStoreServices, getHomeTestimonials, isPageEnabled, type SiteSection } from "@/lib/content-store";
 import { getStoreProducts } from "@/lib/store";
 
@@ -28,9 +28,18 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 type HeroStat = { value?: string; labelEs?: string; labelEn?: string };
+type HeroSlideSetting = { src?: string; altEs?: string; altEn?: string; position?: string };
 type TrustItem = { textEs?: string; textEn?: string };
 type HomeCard = { titleEs?: string; titleEn?: string; textEs?: string; textEn?: string; href?: string; icon?: string; tone?: string };
 type ProcessStep = { es?: string; en?: string };
+
+const defaultHeroSlides: (HeroSlideSetting & { altEs: string; altEn: string })[] = [
+  { src: "/hero/flores.jpg", altEs: "Ramo de flores artesanal", altEn: "Handmade flower bouquet", position: "center 45%" },
+  { src: "/hero/mesa.jpg", altEs: "Mesa decorada para una celebración", altEn: "Table set for a celebration", position: "center" },
+  { src: "/hero/regalos.jpg", altEs: "Regalo con lazo dorado", altEn: "Gift with a gold ribbon", position: "center" },
+  { src: "/hero/globos.jpg", altEs: "Globos para una fiesta", altEn: "Party balloons", position: "center" },
+  { src: "/hero/pastel.jpg", altEs: "Pastel artesanal de chocolate", altEn: "Handmade chocolate cake", position: "center" }
+];
 
 const asArray = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 const valueOr = (value: string | undefined, fallback: string) => (value?.trim() ? value : fallback);
@@ -92,7 +101,18 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const blogPosts = posts.slice(0, Math.max(1, Number(blogSection?.settings.limit) || 3));
   const testimonials = testimonialsSection?.visible ? await getHomeTestimonials(testimonialsSection.settings) : null;
 
-  const heroStats = asArray<HeroStat>(hero?.settings.stats);
+  const heroStats = asArray<HeroStat>(hero?.settings.stats)
+    .map((stat) => ({ value: valueOr(stat.value, "—"), label: (es ? stat.labelEs : stat.labelEn) || "" }))
+    .filter((stat) => stat.label);
+  const configuredSlides = asArray<HeroSlideSetting>(hero?.settings.slides).filter((slide) => slide.src);
+  const heroImageSlide = hero?.imageUrl
+    ? [{ src: hero.imageUrl, altEs: "Yahi@rte", altEn: "Yahi@rte", position: "center" }, ...defaultHeroSlides]
+    : defaultHeroSlides;
+  const heroSlides: HeroSlide[] = (configuredSlides.length ? configuredSlides : heroImageSlide).map((slide) => ({
+    src: String(slide.src),
+    alt: (es ? slide.altEs : slide.altEn) || (es ? "Detalle artesanal de Yahi@rte" : "Handmade detail by Yahi@rte"),
+    position: slide.position
+  }));
   const trustItems = asArray<TrustItem>(trust?.settings.items);
   const homeCards = asArray<HomeCard>(cards?.settings.cards);
   const processSteps = asArray<ProcessStep>(processSection?.settings.steps);
@@ -105,52 +125,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <JsonLd data={[jsonLdOrganization(), jsonLdWebsite()]} />
 
       {isVisible("hero") && hero && (
-        <section className="relative overflow-hidden bg-ivory dark:bg-[#0d0d0d]">
-          <div className="pointer-events-none absolute -right-24 top-0 hidden h-full w-[46%] bg-gradient-to-l from-copper/10 to-transparent lg:block" />
-          <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-copper/20 blur-3xl dark:bg-copper/25" />
-          <div className="pointer-events-none absolute right-0 top-1/3 h-64 w-64 rounded-full bg-copper/20 blur-3xl dark:bg-copper/20" />
-          <div className="pointer-events-none absolute bottom-0 left-1/3 h-56 w-56 rounded-full bg-copper-deep/15 blur-3xl dark:bg-copper-deep/20" />
-          <Image src="/logo.png" alt="" width={1000} height={1027} className="pointer-events-none absolute -left-16 bottom-0 hidden h-[115%] w-auto opacity-[0.05] lg:block dark:opacity-[0.05] dark:invert" />
-          <Container className="relative grid items-center gap-12 py-14 lg:grid-cols-2 lg:py-24">
-            <div className="animate-fade-up">
-              <span className="inline-flex items-center gap-2 rounded-full border border-copper/30 bg-copper/8 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-copper dark:border-white/15 dark:bg-white/5 dark:text-copper">
-                <Sparkles className="h-3.5 w-3.5" /> {pick(hero.eyebrow, locale) || tr(ui.home.heroEyebrow, locale)}
-              </span>
-              <h1 className="mt-5 font-serif text-4xl leading-[1.05] text-ink sm:text-6xl dark:text-white">
-                {pick(hero.title, locale) || tr(ui.home.heroTitle, locale)}
-              </h1>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-muted dark:text-white/60">{pick(hero.text, locale) || tr(ui.home.heroText, locale)}</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <ButtonLink href={hero.ctaHref || "/catalogo"} className="px-7 py-3.5">{pick(hero.ctaLabel, locale) || tr(ui.common.buyGift, locale)} <ArrowRight className="h-4 w-4" /></ButtonLink>
-                <ButtonLink href={heroSecondaryHref} variant="outline" className="px-7 py-3.5">{heroSecondaryLabel}</ButtonLink>
-              </div>
-              <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-                {heroStats.map((stat, index) => (
-                  <div key={`${stat.value}-${index}`}>
-                    <p className="flex items-center gap-1 font-serif text-2xl text-copper">{valueOr(stat.value, "—")} {index === 1 && <Stars rating={5} />}</p>
-                    <p className="text-[11px] uppercase tracking-wide text-muted dark:text-white/50">{es ? stat.labelEs : stat.labelEn}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="relative grid grid-cols-2 gap-3 sm:gap-4">
-              {hero.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={hero.imageUrl} alt="" className="aspect-[4/5] w-full rounded-3xl object-cover shadow-[0_20px_50px_-20px_rgba(169,80,47,.45)]" />
-              ) : (
-                <Artwork icon="flower" tone="rose" className="aspect-[4/5] rounded-3xl shadow-[0_20px_50px_-20px_rgba(169,80,47,.45)]" />
-              )}
-              <div className="mt-10 space-y-3 sm:space-y-4">
-                <Artwork icon="gift" tone="champagne" className="aspect-square rounded-3xl shadow-[0_20px_50px_-20px_rgba(169,80,47,.30)]" />
-                <Artwork icon="cake" tone="sage" className="aspect-square rounded-3xl shadow-[0_20px_50px_-20px_rgba(169,80,47,.25)]" />
-              </div>
-              <div className="absolute -bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-white px-4 py-2 text-xs font-medium text-ink shadow-soft dark:bg-[#1a1a1a] dark:text-white">
-                <HeartHandshake className="h-4 w-4 text-copper" /> {heroBadge}
-              </div>
-            </div>
-          </Container>
-        </section>
+        <HeroSlideshow
+          locale={locale}
+          eyebrow={pick(hero.eyebrow, locale) || tr(ui.home.heroEyebrow, locale)}
+          title={pick(hero.title, locale) || tr(ui.home.heroTitle, locale)}
+          text={pick(hero.text, locale) || tr(ui.home.heroText, locale)}
+          primaryLabel={pick(hero.ctaLabel, locale) || tr(ui.common.buyGift, locale)}
+          primaryHref={hero.ctaHref || "/catalogo"}
+          secondaryLabel={heroSecondaryLabel}
+          secondaryHref={heroSecondaryHref}
+          badge={heroBadge}
+          stats={heroStats}
+          slides={heroSlides}
+        />
       )}
 
       {isVisible("trust") && trustItems.length > 0 && (

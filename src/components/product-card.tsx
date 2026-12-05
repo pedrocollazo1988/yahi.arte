@@ -12,7 +12,7 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
   const name = pick(product.name, locale);
   const off = discountPct(product.price, product.compareAt);
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-ink/8 bg-white shadow-card transition hover:-translate-y-1 hover:shadow-[0_24px_60px_-28px_rgba(169,80,47,.45)] dark:border-white/10 dark:bg-[#171717]">
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-ink/8 bg-white shadow-card transition hover:-translate-y-1 hover:shadow-[0_24px_60px_-28px_rgba(194,24,91,.38)] dark:border-white/10 dark:bg-[#171717]">
       <span aria-hidden className="absolute inset-x-0 top-0 z-10 h-1 bg-copper" />
       <div className="relative">
         <LocalLink href={`/producto/${product.slug}`} aria-label={name}>

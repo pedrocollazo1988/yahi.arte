@@ -14,7 +14,7 @@ const iconMap = {
 
 const toneMap: Record<Tone, string> = {
   champagne: "from-[#F0E0C8] via-[#D9BE97] to-[#B08D57] dark:from-[#3A2C1E] dark:via-[#2B2016] dark:to-[#1B130D]",
-  rose: "from-[#E8C9BC] via-[#CE9A82] to-[#A9502F] dark:from-[#3B2924] dark:via-[#2C1E1A] dark:to-[#1C120F]",
+  rose: "from-[#F3D3E1] via-[#D98BAF] to-[#C2185B] dark:from-[#3A1E2A] dark:via-[#2B1620] dark:to-[#1B0D14]",
   sage: "from-[#E4E2D8] via-[#C4C1AE] to-[#96917B] dark:from-[#2E2D26] dark:via-[#22211B] dark:to-[#161510]",
   sand: "from-[#F0E3D4] via-[#D9BFA8] to-[#BC8E68] dark:from-[#3A2A1D] dark:via-[#2B1F15] dark:to-[#1B130C]",
   ink: "from-[#D8D3CB] via-[#A79E93] to-[#6B6259] dark:from-[#302C27] dark:via-[#24211D] dark:to-[#171411]",

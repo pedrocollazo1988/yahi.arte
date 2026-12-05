@@ -5,17 +5,17 @@
 :root {
   --background: #f7f4ee;
   --foreground: #111111;
-  --copper: 169 80 47;
-  --copper-soft: 231 199 181;
-  --copper-deep: 124 58 32;
+  --copper: 194 24 91;
+  --copper-soft: 248 215 227;
+  --copper-deep: 142 14 69;
 }
 
 .dark {
   --background: #0d0d0d;
   --foreground: #f5f2ec;
-  --copper: 216 142 103;
-  --copper-soft: 61 42 33;
-  --copper-deep: 232 169 140;
+  --copper: 232 121 166;
+  --copper-soft: 74 29 45;
+  --copper-deep: 242 160 191;
 }
 
 * { border-color: color-mix(in srgb, currentColor 12%, transparent); }
@@ -25,7 +25,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   background-color: var(--background);
   background-image:
-    radial-gradient(55rem 40rem at 8% -12%, rgba(169, 80, 47, .07), transparent 62%),
+    radial-gradient(55rem 40rem at 8% -12%, rgba(194, 24, 91, .08), transparent 62%),
     radial-gradient(48rem 36rem at 100% 4%, rgba(17, 17, 17, .035), transparent 60%);
   background-attachment: fixed;
   color: var(--foreground);
@@ -36,7 +36,7 @@ body {
 
 .dark body {
   background-image:
-    radial-gradient(55rem 40rem at 8% -12%, rgba(216, 142, 103, .10), transparent 62%),
+    radial-gradient(55rem 40rem at 8% -12%, rgba(232, 121, 166, .12), transparent 62%),
     radial-gradient(48rem 36rem at 100% 4%, rgba(255, 255, 255, .035), transparent 60%);
 }
 

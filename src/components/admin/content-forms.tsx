@@ -24,6 +24,7 @@ export function SectionForm({
   const spanish = es(locale);
   const settings = section?.settings ?? {};
   const stats = arr<{ value?: string; labelEs?: string; labelEn?: string }>(setting(settings, "stats"));
+  const slides = arr<{ src?: string; altEs?: string; altEn?: string; position?: string }>(setting(settings, "slides"));
   const trust = arr<{ textEs?: string; textEn?: string }>(setting(settings, "items"));
   const cards = arr<{ titleEs?: string; titleEn?: string; textEs?: string; textEn?: string; href?: string; icon?: string; tone?: string }>(setting(settings, "cards"));
   const steps = arr<{ es?: string; en?: string }>(setting(settings, "steps"));
@@ -75,6 +76,18 @@ export function SectionForm({
               </div>
             );
           })}
+          <Field
+            label={spanish ? "Slides del hero (una por línea)" : "Hero slides (one per line)"}
+            hint={spanish ? "Formato: URL | alt ES | alt EN | posición. Si lo dejas vacío se usan las imágenes por defecto." : "Format: URL | alt ES | alt EN | position. Leave empty to use the default images."}
+            className="sm:col-span-2"
+          >
+            <Textarea
+              name="heroSlides"
+              defaultValue={slides.map((slide) => [slide.src, slide.altEs, slide.altEn, slide.position].filter(Boolean).join(" | ")).join("\n")}
+              className="min-h-28 font-mono text-xs"
+              placeholder="/hero/flores.jpg | Ramo de flores | Flower bouquet | center 45%"
+            />
+          </Field>
         </div>
       )}
 

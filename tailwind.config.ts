@@ -12,10 +12,10 @@ const config: Config = {
         muted: "#6F6A63",
         copper: {
           DEFAULT: "rgb(var(--copper) / <alpha-value>)",
-          solid: "#A9502F",
+          solid: "#C2185B",
           soft: "rgb(var(--copper-soft) / <alpha-value>)",
           deep: "rgb(var(--copper-deep) / <alpha-value>)",
-          glow: "#E7C7B5",
+          glow: "#F4B8D0",
           light: "rgb(var(--copper-soft) / <alpha-value>)",
           dark: "rgb(var(--copper-deep) / <alpha-value>)"
         }

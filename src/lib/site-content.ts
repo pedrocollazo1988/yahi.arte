@@ -49,6 +49,13 @@ export const defaultSections: SiteSectionSeed[] = [
       secondaryCtaHref: "/solicitar-evento",
       badgeEs: "Hecho a mano en Cuba",
       badgeEn: "Handmade in Cuba",
+      slides: [
+        { src: "/hero/flores.jpg", altEs: "Ramo de flores artesanal", altEn: "Handmade flower bouquet", position: "center 45%" },
+        { src: "/hero/mesa.jpg", altEs: "Mesa decorada para una celebración", altEn: "Table set for a celebration", position: "center" },
+        { src: "/hero/regalos.jpg", altEs: "Regalo con lazo dorado", altEn: "Gift with a gold ribbon", position: "center" },
+        { src: "/hero/globos.jpg", altEs: "Globos para una fiesta", altEn: "Party balloons", position: "center" },
+        { src: "/hero/pastel.jpg", altEs: "Pastel artesanal de chocolate", altEn: "Handmade chocolate cake", position: "center" }
+      ],
       stats: [
         { value: "500+", labelEs: "regalos entregados", labelEn: "gifts delivered" },
         { value: "4.9", labelEs: "valoración media", labelEn: "average rating" },

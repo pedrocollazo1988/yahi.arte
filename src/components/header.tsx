@@ -51,7 +51,7 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
 
   return (
     <>
-      <div className="bg-copper text-white dark:text-ink">
+      <div className="bg-gradient-to-r from-copper-deep via-copper to-[#D81B60] text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 text-xs sm:px-6 lg:px-8">
           <p className="truncate font-medium">{tr(ui.home.firstPurchase, locale)}</p>
           <div className="hidden sm:block"><ZonePicker compact onCopper /></div>
