@@ -67,10 +67,10 @@ export default async function LoginPage({
         <div data-reveal className="hidden lg:block">
           <Logo size="lg" />
           <p className="mt-8 text-xs uppercase tracking-[0.3em] text-copper">{t.eyebrow}</p>
-          <h1 className="mt-3 font-serif text-4xl leading-tight text-ink dark:text-white">{t.title}</h1>
-          <p className="mt-4 max-w-md text-sm text-muted dark:text-white/60">{t.lead}</p>
+          <h1 className="mt-3 font-serif text-4xl leading-tight text-ink dark:text-ivory">{t.title}</h1>
+          <p className="mt-4 max-w-md text-sm text-muted dark:text-ivory/60">{t.lead}</p>
         </div>
-        <div data-reveal style={{ animationDelay: "100ms" }} className="rounded-3xl border border-ink/8 bg-white p-6 shadow-soft sm:p-8 dark:border-white/10 dark:bg-[#101010]">
+        <div data-reveal style={{ animationDelay: "100ms" }} className="rounded-3xl border border-ink/8 bg-paper p-6 shadow-soft sm:p-8 dark:border-ivory/10 dark:bg-night-soft">
           {googleError && (
             <p
               role="alert"

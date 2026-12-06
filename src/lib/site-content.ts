@@ -281,7 +281,16 @@ export const defaultSections: SiteSectionSeed[] = [
   },
   {
     pageKey: "combos",
+    sectionKey: "list",
+    titleEs: "Nuestros combos",
+    titleEn: "Our gift sets",
+    position: 20
+  },
+  {
+    pageKey: "combos",
     sectionKey: "cta",
+    eyebrowEs: "Hablemos de tu combo",
+    eyebrowEn: "Let's talk about your gift set",
     titleEs: pair(ui.combos.buildTitle).es,
     titleEn: pair(ui.combos.buildTitle).en,
     textEs: pair(ui.combos.buildText).es,
@@ -308,6 +317,29 @@ export const defaultSections: SiteSectionSeed[] = [
     textEs: pair(ui.services.subtitle).es,
     textEn: pair(ui.services.subtitle).en,
     position: 10
+  },
+  {
+    pageKey: "services",
+    sectionKey: "list",
+    titleEs: "Servicios",
+    titleEn: "Services",
+    position: 20
+  },
+  {
+    pageKey: "services",
+    sectionKey: "steps",
+    eyebrowEs: "Cómo trabajamos",
+    eyebrowEn: "How we work",
+    titleEs: "Tu evento, paso a paso",
+    titleEn: "Your event, step by step",
+    settings: {
+      steps: [
+        { es: "Cuéntanos tu idea", en: "Tell us your idea", textEs: "Comparte fecha, lugar, invitados y el estilo que imaginas.", textEn: "Share the date, place, guests and the style you imagine." },
+        { es: "Diseñamos la propuesta", en: "We design the proposal", textEs: "Creamos una propuesta visual y un presupuesto claro, sin sorpresas.", textEn: "We create a visual proposal and a clear quote, with no surprises." },
+        { es: "Montamos tu evento", en: "We set up your event", textEs: "Nuestro equipo coordina y monta cada detalle el día señalado.", textEn: "Our team coordinates and sets up every detail on the day." }
+      ]
+    },
+    position: 30
   },
   {
     pageKey: "services",
@@ -340,6 +372,27 @@ export const defaultSections: SiteSectionSeed[] = [
     position: 10
   },
   {
+    pageKey: "portfolio",
+    sectionKey: "list",
+    titleEs: "Trabajos realizados",
+    titleEn: "Selected work",
+    position: 20
+  },
+  {
+    pageKey: "portfolio",
+    sectionKey: "cta",
+    eyebrowEs: "Tu evento, tu historia",
+    eyebrowEn: "Your event, your story",
+    titleEs: "¿Imaginas tu celebración con nuestro sello?",
+    titleEn: "Can you picture your celebration with our signature?",
+    textEs: "Cuéntanos qué tienes en mente y diseñamos una propuesta a tu medida.",
+    textEn: "Tell us what you have in mind and we will design a proposal made for you.",
+    ctaLabelEs: pair(ui.nav.event).es,
+    ctaLabelEn: pair(ui.nav.event).en,
+    ctaHref: "/solicitar-evento",
+    position: 90
+  },
+  {
     pageKey: "blog",
     sectionKey: "page",
     titleEs: "Blog",
@@ -356,6 +409,27 @@ export const defaultSections: SiteSectionSeed[] = [
     textEs: "Inspiración para regalar, decorar y celebrar mejor.",
     textEn: "Inspiration to gift, decorate and celebrate better.",
     position: 10
+  },
+  {
+    pageKey: "blog",
+    sectionKey: "list",
+    titleEs: "Últimos artículos",
+    titleEn: "Latest posts",
+    position: 20
+  },
+  {
+    pageKey: "blog",
+    sectionKey: "cta",
+    eyebrowEs: "Del blog a tu mesa",
+    eyebrowEn: "From the blog to your table",
+    titleEs: "¿Buscas un detalle para hoy?",
+    titleEn: "Looking for a detail for today?",
+    textEs: "Explora el catálogo o deja que te ayudemos a encontrar el regalo perfecto.",
+    textEn: "Browse the catalogue or let us help you find the perfect gift.",
+    ctaLabelEs: pair(ui.nav.catalog).es,
+    ctaLabelEn: pair(ui.nav.catalog).en,
+    ctaHref: "/catalogo",
+    position: 90
   }
 ];
 
@@ -378,16 +452,29 @@ export const sectionCatalog: Record<ContentPageKey, { key: string; labelEs: stri
   ],
   combos: [
     { key: "page", labelEs: "Página activa", labelEn: "Page enabled" },
-    { key: "hero", labelEs: "Portada", labelEn: "Hero" },
+    { key: "hero", labelEs: "Portada y niveles", labelEn: "Hero and tiers" },
+    { key: "list", labelEs: "Listado de combos", labelEn: "Gift set list" },
     { key: "cta", labelEs: "Llamada final", labelEn: "Final call to action" }
   ],
   services: [
     { key: "page", labelEs: "Página activa", labelEn: "Page enabled" },
     { key: "hero", labelEs: "Portada", labelEn: "Hero" },
+    { key: "list", labelEs: "Listado de servicios", labelEn: "Service list" },
+    { key: "steps", labelEs: "Pasos del proceso", labelEn: "Process steps" },
     { key: "cta", labelEs: "Llamada final", labelEn: "Final call to action" }
   ],
-  portfolio: [{ key: "page", labelEs: "Página activa", labelEn: "Page enabled" }, { key: "hero", labelEs: "Portada", labelEn: "Hero" }],
-  blog: [{ key: "page", labelEs: "Página activa", labelEn: "Page enabled" }, { key: "hero", labelEs: "Portada", labelEn: "Hero" }]
+  portfolio: [
+    { key: "page", labelEs: "Página activa", labelEn: "Page enabled" },
+    { key: "hero", labelEs: "Portada", labelEn: "Hero" },
+    { key: "list", labelEs: "Galería de trabajos", labelEn: "Portfolio grid" },
+    { key: "cta", labelEs: "Llamada final", labelEn: "Final call to action" }
+  ],
+  blog: [
+    { key: "page", labelEs: "Página activa", labelEn: "Page enabled" },
+    { key: "hero", labelEs: "Portada", labelEn: "Hero" },
+    { key: "list", labelEs: "Listado de artículos", labelEn: "Post list" },
+    { key: "cta", labelEs: "Llamada final", labelEn: "Final call to action" }
+  ]
 };
 
 export const contentPageLabel = (key: string, locale: "es" | "en") =>

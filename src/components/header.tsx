@@ -51,48 +51,52 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
 
   return (
     <>
-      <div className="bg-gradient-to-r from-copper-deep via-copper to-[#D81B60] text-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 text-xs sm:px-6 lg:px-8">
-          <p className="truncate font-medium">{tr(ui.home.firstPurchase, locale)}</p>
-          <div className="hidden sm:block"><ZonePicker compact onCopper /></div>
+      <div className="min-h-9 bg-ink text-ivory">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 text-[12px] sm:px-6 lg:px-8">
+          <p className="min-w-0 flex-1 truncate font-medium tracking-[0.01em]">
+            <span className="sm:hidden">{locale === "es" ? "5% con el código HOLA5" : "5% off with code HOLA5"}</span>
+            <span className="hidden sm:inline">{tr(ui.home.firstPurchase, locale)}</span>
+          </p>
+          <div className="shrink-0"><ZonePicker compact onCopper /></div>
         </div>
       </div>
 
-      <header className="sticky top-0 z-50 border-b border-ink/10 bg-ivory/90 backdrop-blur-md after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-copper after:content-[''] dark:border-white/10 dark:bg-[#121212]/90">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
-          <button type="button" onClick={() => setOpen(true)} className="grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-copper/10 lg:hidden dark:text-white dark:hover:bg-white/10" aria-label={tr(ui.common.menu, locale)}>
-            <Menu className="h-5 w-5" />
+      <header className="sticky top-0 z-50 border-b border-line/90 bg-ivory/90 backdrop-blur-xl after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-gradient-to-r after:from-transparent after:via-champagne/60 after:to-transparent after:content-[''] dark:border-ivory/10 dark:bg-night/90">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
+          <button type="button" onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center rounded-full text-ink transition hover:bg-orchid-soft/60 lg:hidden dark:text-ivory dark:hover:bg-ivory/10" aria-label={tr(ui.common.menu, locale)}>
+            <Menu className="h-5 w-5" strokeWidth={1.5} />
           </button>
 
           <LocalLink href="/" className="shrink-0" aria-label={`Yahi@rte ${tr(ui.nav.home, locale)}`}>
-            <Logo size="lg" />
+            <Logo size="lg" className="h-11 sm:h-14" />
           </LocalLink>
 
-          <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Main">
+          <nav className="ml-5 hidden items-center gap-0.5 lg:flex" aria-label="Main">
             {visibleNav.map((item) => (
-              <LocalLink key={item.href} href={item.href}
-                className={cn("whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-medium transition", isActive(item.href) ? "bg-copper/10 text-ink dark:bg-none dark:bg-white/10 dark:text-white" : "text-ink/70 hover:text-copper dark:text-white/60 dark:hover:text-copper")}>
+              <LocalLink key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined}
+                className={cn("group relative whitespace-nowrap px-3 py-3 text-[13px] font-medium tracking-[0.01em] transition", isActive(item.href) ? "text-ink dark:text-ivory" : "text-ink/65 hover:text-ink dark:text-ivory/65 dark:hover:text-ivory")}>
                 {item.label}
+                <span className={cn("absolute inset-x-3 -bottom-0.5 h-px origin-left bg-orchid transition-transform duration-200", isActive(item.href) ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100")} />
               </LocalLink>
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-1">
-            <button type="button" onClick={() => setSearchOpen((s) => !s)} className="grid h-10 w-10 place-items-center rounded-full text-ink/70 hover:bg-copper/10 hover:text-copper dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white" aria-label={tr(ui.common.search, locale)} aria-expanded={searchOpen}>
-              <Search className="h-[18px] w-[18px]" />
+          <div className="ml-auto flex items-center gap-0.5">
+            <button type="button" onClick={() => setSearchOpen((s) => !s)} className="grid h-11 w-11 place-items-center rounded-full text-ink/70 transition hover:bg-orchid-soft/60 hover:text-orchid dark:text-ivory/70 dark:hover:bg-ivory/10 dark:hover:text-ivory" aria-label={tr(ui.common.search, locale)} aria-expanded={searchOpen}>
+              <Search className="h-[18px] w-[18px]" strokeWidth={1.5} />
             </button>
             <LocalLink href="/cuenta" aria-label={accountLabel}
               className={cn(
-                "grid h-10 items-center rounded-full transition",
+                "grid h-11 items-center rounded-full transition",
                 authenticated && accountName
-                  ? "w-10 justify-center border border-copper/30 bg-copper/10 text-ink hover:border-copper/60 dark:border-copper/40 dark:bg-copper/15 dark:text-white lg:w-auto lg:grid-cols-[2rem_minmax(0,auto)] lg:gap-2 lg:px-1 lg:pr-3"
-                  : "w-10 justify-center text-ink/70 hover:bg-copper/10 hover:text-copper dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white"
+                  ? "w-11 justify-center border border-orchid/30 bg-orchid-soft/40 text-ink hover:border-orchid/60 dark:border-ivory/20 dark:bg-ivory/10 dark:text-ivory lg:w-auto lg:grid-cols-[2rem_minmax(0,auto)] lg:gap-2 lg:px-1 lg:pr-3"
+                  : "w-11 justify-center text-ink/70 hover:bg-orchid-soft/60 hover:text-orchid dark:text-ivory/70 dark:hover:bg-ivory/10 dark:hover:text-ivory"
               )}>
               {authenticated && accountName ? (
                 <>
-                  <span className="relative grid h-8 w-8 place-items-center rounded-full bg-copper-solid text-xs font-bold text-white">
+                  <span className="relative grid h-8 w-8 place-items-center rounded-full bg-orchid text-xs font-bold text-ivory">
                     {accountInitial}
-                    <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-ivory bg-emerald-500 dark:border-[#121212]" />
+                    <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-ivory bg-sage dark:border-night-soft" />
                   </span>
                   <span className="hidden max-w-[8.5rem] truncate text-xs font-semibold lg:inline">{accountName}</span>
                 </>
@@ -100,14 +104,14 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
                 <User className="h-[18px] w-[18px]" />
               )}
             </LocalLink>
-            <LocalLink href="/cuenta" className="relative hidden h-10 w-10 place-items-center rounded-full text-ink/70 hover:bg-copper/10 hover:text-copper sm:grid dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white" aria-label={tr(ui.account.wishlist, locale)}>
-              <Heart className="h-[18px] w-[18px]" />
-              {mounted && wishlist.length > 0 && <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-copper-dark" />}
+            <LocalLink href="/cuenta" className="relative hidden h-11 w-11 place-items-center rounded-full text-ink/70 transition hover:bg-orchid-soft/60 hover:text-orchid sm:grid dark:text-ivory/70 dark:hover:bg-ivory/10 dark:hover:text-ivory" aria-label={tr(ui.account.wishlist, locale)}>
+              <Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />
+              {mounted && wishlist.length > 0 && <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-orchid" />}
             </LocalLink>
-            <LocalLink href="/carrito" className="relative grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-copper/10 dark:text-white dark:hover:bg-white/10" aria-label={tr(ui.nav.cart, locale)}>
-              <ShoppingBag className="h-[18px] w-[18px]" />
+            <LocalLink href="/carrito" className="relative grid h-11 w-11 place-items-center rounded-full text-ink transition hover:bg-orchid-soft/60 dark:text-ivory dark:hover:bg-ivory/10" aria-label={tr(ui.nav.cart, locale)}>
+              <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
               {mounted && count > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-copper-solid px-1 text-[10px] font-bold text-white">{count}</span>
+                <span key={count} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 animate-bump place-items-center rounded-full bg-orchid px-1 text-[10px] font-bold text-ivory">{count}</span>
               )}
             </LocalLink>
             <div className="ml-1 hidden items-center gap-1 md:flex">
@@ -118,12 +122,12 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
         </div>
 
         {searchOpen && (
-          <div className="border-t border-ink/10 bg-ivory px-4 py-3 dark:border-white/10 dark:bg-[#121212]">
+          <div className="border-t border-line bg-ivory px-4 py-3 dark:border-ivory/10 dark:bg-night-soft">
             <form action={`/${locale}/catalogo`} className="mx-auto flex max-w-3xl items-center gap-2">
               <Search className="h-4 w-4 text-muted" aria-hidden />
               <input name="q" autoFocus placeholder={tr(ui.common.searchPlaceholder, locale)} aria-label={tr(ui.common.search, locale)}
-                className="w-full bg-transparent py-2 text-sm text-ink placeholder:text-muted focus:outline-none dark:text-white" />
-              <button type="submit" className="rounded-full bg-copper-solid px-4 py-2 text-xs font-semibold text-white">{tr(ui.common.search, locale)}</button>
+                className="w-full bg-transparent py-2 text-base text-ink placeholder:text-muted focus:outline-none dark:text-ivory" />
+              <button type="submit" className="rounded-full bg-orchid px-4 py-2 text-xs font-semibold text-ivory transition hover:bg-orchid-hover">{tr(ui.common.search, locale)}</button>
             </form>
           </div>
         )}
@@ -131,34 +135,34 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
 
       {open && (
         <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true">
-          <div className="absolute inset-0 bg-ink/50 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col overflow-y-auto bg-ivory p-5 shadow-soft dark:bg-[#141414]">
+          <div className="absolute inset-0 bg-ink/55 backdrop-blur-sm" onClick={() => setOpen(false)} />
+          <div className="absolute inset-0 flex w-full flex-col overflow-y-auto bg-ivory p-5 shadow-soft sm:p-8 dark:bg-night">
             <div className="flex items-center justify-between">
               <Logo size="md" />
-              <button type="button" onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-copper/10 dark:text-white dark:hover:bg-white/10" aria-label={tr(ui.common.close, locale)}>
+              <button type="button" onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center rounded-full text-ink transition hover:bg-orchid-soft/60 dark:text-ivory dark:hover:bg-ivory/10" aria-label={tr(ui.common.close, locale)}>
                 <X className="h-5 w-5" />
               </button>
             </div>
             <div className="mt-6"><ZonePicker /></div>
-            <nav className="mt-4 flex flex-col divide-y divide-ink/5 dark:divide-white/5" aria-label="Mobile">
+            <nav className="mt-6 grid flex-1 content-start gap-x-8 sm:grid-cols-2" aria-label="Mobile">
               {visibleNav.map((item) => (
-                <LocalLink key={item.href} href={item.href} onClick={() => setOpen(false)}
-                  className={cn("py-3.5 text-base", isActive(item.href) ? "font-semibold text-ink dark:text-white" : "text-ink/70 dark:text-white/70")}>
+                <LocalLink key={item.href} href={item.href} onClick={() => setOpen(false)} aria-current={isActive(item.href) ? "page" : undefined}
+                  className={cn("flex min-h-11 items-center border-b border-line/80 py-3 font-serif text-xl transition dark:border-ivory/10", isActive(item.href) ? "text-orchid" : "text-ink/80 hover:text-orchid dark:text-ivory/80 dark:hover:text-champagne")}>
                   {item.label}
                 </LocalLink>
               ))}
-              <LocalLink href="/regalo-ideal" onClick={() => setOpen(false)} className="py-3.5 text-base text-copper">{tr(ui.nav.giftFinder, locale)}</LocalLink>
-              <LocalLink href="/solicitar-evento" onClick={() => setOpen(false)} className="py-3.5 text-base text-copper">{tr(ui.nav.event, locale)}</LocalLink>
-              <LocalLink href="/cuenta" onClick={() => setOpen(false)} className="flex items-center gap-3 py-3.5 text-base text-ink/70 dark:text-white/70">
+              <LocalLink href="/regalo-ideal" onClick={() => setOpen(false)} className="flex min-h-11 items-center border-b border-line/80 py-3 font-serif text-xl text-orchid dark:border-ivory/10 dark:text-champagne">{tr(ui.nav.giftFinder, locale)}</LocalLink>
+              <LocalLink href="/solicitar-evento" onClick={() => setOpen(false)} className="flex min-h-11 items-center border-b border-line/80 py-3 font-serif text-xl text-orchid dark:border-ivory/10 dark:text-champagne">{tr(ui.nav.event, locale)}</LocalLink>
+              <LocalLink href="/cuenta" onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-3 border-b border-line/80 py-3 font-serif text-xl text-ink/80 dark:border-ivory/10 dark:text-ivory/80">
                 {authenticated && accountName ? (
                   <>
-                    <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-copper-solid text-xs font-bold text-white">
+                    <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-orchid text-xs font-bold text-ivory">
                       {accountInitial}
-                      <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-ivory bg-emerald-500 dark:border-[#141414]" />
+                      <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-ivory bg-sage dark:border-night-soft" />
                     </span>
                     <span className="flex min-w-0 flex-col">
-                      <span className="text-[10px] uppercase tracking-[0.2em] text-muted">{locale === "es" ? "Hola" : "Hi"}</span>
-                      <span className="truncate font-semibold text-ink dark:text-white">{accountName}</span>
+                      <span className="text-[10px] uppercase tracking-[0.2em] text-muted dark:text-ivory/55">{locale === "es" ? "Hola" : "Hi"}</span>
+                      <span className="truncate font-semibold text-ink dark:text-ivory">{accountName}</span>
                     </span>
                   </>
                 ) : (

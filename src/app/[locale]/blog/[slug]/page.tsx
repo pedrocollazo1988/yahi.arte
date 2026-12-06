@@ -31,12 +31,12 @@ const formatDate = (date: Date | null, locale: Locale) =>
 
 function Body({ body }: { body: string }) {
   return (
-    <div className="space-y-4 text-[15px] leading-7 text-ink/80 dark:text-white/70">
+    <div className="space-y-4 text-[15px] leading-7 text-ink/80 dark:text-ivory/70">
       {body.split(/\n{2,}/).map((block, index) => {
         const trimmed = block.trim();
         if (!trimmed) return null;
-        if (trimmed.startsWith("## ")) return <h2 key={index} className="pt-2 font-serif text-2xl text-ink dark:text-white">{trimmed.slice(3)}</h2>;
-        if (trimmed.startsWith("# ")) return <h2 key={index} className="pt-2 font-serif text-3xl text-ink dark:text-white">{trimmed.slice(2)}</h2>;
+        if (trimmed.startsWith("## ")) return <h2 key={index} className="pt-2 font-serif text-2xl text-ink dark:text-ivory">{trimmed.slice(3)}</h2>;
+        if (trimmed.startsWith("# ")) return <h2 key={index} className="pt-2 font-serif text-3xl text-ink dark:text-ivory">{trimmed.slice(2)}</h2>;
         return <p key={index}>{trimmed}</p>;
       })}
     </div>
@@ -61,9 +61,9 @@ export default async function BlogPostPage({ params }: { params: Params }) {
           <div data-reveal>
             <LocalLink href="/blog" className="inline-flex items-center gap-2 text-xs font-semibold text-copper hover:underline"><ArrowLeft className="h-3.5 w-3.5" /> {locale === "es" ? "Volver al blog" : "Back to blog"}</LocalLink>
             <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-copper">{post.category ?? "Blog"}</p>
-            <h1 className="mt-2 font-serif text-4xl leading-tight text-ink sm:text-5xl dark:text-white">{post.title}</h1>
-            <p className="mt-4 text-base leading-relaxed text-muted dark:text-white/60">{post.excerpt}</p>
-            <p className="mt-4 inline-flex flex-wrap items-center gap-3 text-xs text-muted dark:text-white/50">
+            <h1 className="mt-2 font-serif text-4xl leading-tight text-ink sm:text-5xl dark:text-ivory">{post.title}</h1>
+            <p className="mt-4 text-base leading-relaxed text-muted dark:text-ivory/60">{post.excerpt}</p>
+            <p className="mt-4 inline-flex flex-wrap items-center gap-3 text-xs text-muted dark:text-ivory/50">
               <span className="inline-flex items-center gap-2"><CalendarDays className="h-3.5 w-3.5" /> {formatDate(post.publishedAt, locale)}</span>
               <span aria-hidden>·</span>
               <span>{readingMinutes} {locale === "es" ? "min de lectura" : "min read"}</span>

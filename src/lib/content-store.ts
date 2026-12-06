@@ -2,6 +2,7 @@ import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import {
   combos as fallbackCombos,
+  guides as fallbackGuides,
   portfolio as fallbackPortfolio,
   services as fallbackServices,
   testimonials as fallbackTestimonials,
@@ -320,6 +321,18 @@ export type StorePost = {
   updatedAt: Date;
 };
 
+const fallbackPosts = (): StorePost[] => fallbackGuides.map((guide, index) => ({
+  id: `guide-${guide.slug}`,
+  slug: guide.slug,
+  title: guide.title.es,
+  excerpt: guide.excerpt.es,
+  body: guide.sections.map((section) => `## ${section.h.es}\n\n${section.p.es}`).join("\n\n"),
+  category: "Guías",
+  coverImage: index % 2 === 0 ? "/logo-mark.png" : null,
+  publishedAt: new Date(`${guide.date}T12:00:00.000Z`),
+  updatedAt: new Date(`${guide.date}T12:00:00.000Z`)
+}));
+
 export const getStorePosts = cache(async (limit?: number): Promise<StorePost[]> => {
   try {
     const rows = await prisma.post.findMany({
@@ -327,6 +340,7 @@ export const getStorePosts = cache(async (limit?: number): Promise<StorePost[]> 
       orderBy: { publishedAt: "desc" },
       ...(limit ? { take: limit } : {})
     });
+    if (rows.length === 0) return fallbackPosts().slice(0, limit);
     return rows.map((row) => ({
       id: row.id,
       slug: row.slug,
@@ -340,14 +354,14 @@ export const getStorePosts = cache(async (limit?: number): Promise<StorePost[]> 
     }));
   } catch (error) {
     console.error("No se pudieron cargar los artículos del blog.", error);
-    return [];
+    return fallbackPosts().slice(0, limit);
   }
 });
 
 export async function getStorePost(slug: string) {
   try {
     const row = await prisma.post.findFirst({ where: { slug, status: "published", publishedAt: { lte: new Date() } } });
-    if (!row) return null;
+    if (!row) return fallbackPosts().find((post) => post.slug === slug) ?? null;
     return {
       id: row.id,
       slug: row.slug,
@@ -360,7 +374,7 @@ export async function getStorePost(slug: string) {
       updatedAt: row.updatedAt
     } satisfies StorePost;
   } catch {
-    return null;
+    return fallbackPosts().find((post) => post.slug === slug) ?? null;
   }
 }
 

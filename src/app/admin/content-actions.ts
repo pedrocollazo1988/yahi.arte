@@ -76,10 +76,21 @@ function buildSectionSettings(formData: FormData, pageKey: string, sectionKey: s
       .filter((card) => card.titleEs || card.titleEn || card.textEs || card.textEn);
   }
 
-  if (sectionKey === "process") {
+  if (sectionKey === "process" || (pageKey === "services" && sectionKey === "steps")) {
     settings.steps = [1, 2, 3, 4, 5]
-      .map((index) => ({ es: str(formData, `stepEs${index}`), en: str(formData, `stepEn${index}`) }))
-      .filter((step) => step.es || step.en);
+      .map((index) => ({ es: str(formData, `stepEs${index}`), en: str(formData, `stepEn${index}`), textEs: str(formData, `stepTextEs${index}`), textEn: str(formData, `stepTextEn${index}`) }))
+      .filter((step) => step.es || step.en || step.textEs || step.textEn);
+  }
+
+  if (pageKey === "combos" && sectionKey === "hero") {
+    settings.tiers = [1, 2, 3]
+      .map((index) => ({
+        labelEs: str(formData, `tierLabelEs${index}`),
+        labelEn: str(formData, `tierLabelEn${index}`),
+        textEs: str(formData, `tierTextEs${index}`),
+        textEn: str(formData, `tierTextEn${index}`)
+      }))
+      .filter((tier) => tier.labelEs || tier.labelEn || tier.textEs || tier.textEn);
   }
 
   if (sectionKey === "testimonials") {

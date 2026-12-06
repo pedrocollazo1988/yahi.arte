@@ -19,8 +19,8 @@ export function ZonePicker({ compact = false, onCopper = false }: { compact?: bo
   const province = provinces[index];
 
   return (
-    <label className={cn("inline-flex items-center gap-1.5 text-xs", compact && "text-[11px]", onCopper ? "text-white/90 dark:text-ink/85" : "text-ink/70 dark:text-white/70")}>
-      <MapPin className={cn("h-3.5 w-3.5", onCopper ? "text-white dark:text-ink" : "text-copper")} aria-hidden />
+    <label className={cn("inline-flex items-center gap-1.5 text-xs", compact && "text-[11px]", onCopper ? "text-ivory/90" : "text-ink/70 dark:text-ivory/70")}>
+      <MapPin className={cn("h-3.5 w-3.5", onCopper ? "text-champagne" : "text-orchid")} aria-hidden />
       <span className="hidden sm:inline">{tr(ui.common.address, locale) === "Address" ? "Deliver to" : "Entregar en"}:</span>
       <select
         value={index}
@@ -29,7 +29,7 @@ export function ZonePicker({ compact = false, onCopper = false }: { compact?: bo
           setIndex(value);
           localStorage.setItem("yahi-zone", String(value));
         }}
-        className={cn("cursor-pointer appearance-none bg-transparent font-medium underline-offset-2 hover:underline focus:outline-none", onCopper ? "text-white dark:text-ink" : "text-ink dark:text-white")}
+        className={cn("cursor-pointer appearance-none bg-transparent font-medium underline-offset-2 hover:underline focus:outline-none", onCopper ? "text-ivory" : "text-ink dark:text-ivory")}
         aria-label={locale === "es" ? "Elige tu provincia" : "Choose your province"}
       >
         {provinces.map((p, i) => (
@@ -38,7 +38,7 @@ export function ZonePicker({ compact = false, onCopper = false }: { compact?: bo
           </option>
         ))}
       </select>
-      <span className={cn("hidden text-[10px] md:inline", onCopper ? "text-white/80 dark:text-ink/75" : "text-muted dark:text-white/55")}>
+      <span className={cn("text-[10px]", onCopper ? "text-ivory/70" : "text-muted dark:text-ivory/55")}>
         {province.fee === 0 ? tr(ui.common.free, locale) : `$${province.fee}`} · {daysLabel(province.days, locale)}
       </span>
     </label>

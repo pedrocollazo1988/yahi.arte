@@ -30,6 +30,7 @@ export function ScrollReveal() {
       if (node.getBoundingClientRect().top < window.innerHeight) {
         node.classList.add("is-visible");
       } else {
+        node.classList.add("will-reveal");
         observer.observe(node);
       }
     });

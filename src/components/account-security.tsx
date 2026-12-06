@@ -56,7 +56,7 @@ const copy = {
 
 const initial: SecurityState = { status: "idle" };
 const inputClass =
-  "w-full rounded-xl border border-ink/12 bg-white py-3 pl-10 pr-10 text-sm text-ink outline-none transition focus:border-copper dark:border-white/15 dark:bg-[#171717] dark:text-white";
+  "w-full rounded-xl border border-ink/12 bg-paper py-3 pl-10 pr-10 text-sm text-ink outline-none transition focus:border-copper dark:border-ivory/15 dark:bg-night-raised dark:text-ivory";
 
 export function AccountSecurity({ locale, hasPassword, email }: { locale: Locale; hasPassword: boolean; email: string }) {
   const t = copy[locale];
@@ -76,14 +76,14 @@ export function AccountSecurity({ locale, hasPassword, email }: { locale: Locale
   }, [state.status]);
 
   return (
-    <section className="mt-8 rounded-3xl border border-ink/10 bg-white/70 p-6 dark:border-white/10 dark:bg-white/[0.03]">
+    <section className="mt-8 rounded-3xl border border-ink/10 bg-paper/70 p-6 dark:border-ivory/10 dark:bg-paper/[0.03]">
       <div className="flex items-start gap-3">
         <span className="grid h-10 w-10 place-items-center rounded-full bg-copper/10 text-copper">
           <ShieldCheck className="h-5 w-5" aria-hidden />
         </span>
         <div>
-          <h2 className="font-serif text-xl text-ink dark:text-white">{t.title}</h2>
-          <p className="mt-1 text-sm text-muted dark:text-white/60">{hasPassword ? t.textPassword : t.textCreate}</p>
+          <h2 className="font-serif text-xl text-ink dark:text-ivory">{t.title}</h2>
+          <p className="mt-1 text-sm text-muted dark:text-ivory/60">{hasPassword ? t.textPassword : t.textCreate}</p>
         </div>
       </div>
 
@@ -91,7 +91,7 @@ export function AccountSecurity({ locale, hasPassword, email }: { locale: Locale
         <input type="hidden" name="locale" value={locale} />
         {hasPassword && (
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-sm font-medium text-ink/80 dark:text-white/70" htmlFor="security-current">
+            <label className="mb-1 block text-sm font-medium text-ink/80 dark:text-ivory/70" htmlFor="security-current">
               {t.current}
             </label>
             <div className="relative">
@@ -110,7 +110,7 @@ export function AccountSecurity({ locale, hasPassword, email }: { locale: Locale
           </div>
         )}
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink/80 dark:text-white/70" htmlFor="security-password">
+          <label className="mb-1 block text-sm font-medium text-ink/80 dark:text-ivory/70" htmlFor="security-password">
             {t.password}
           </label>
           <div className="relative">
@@ -136,7 +136,7 @@ export function AccountSecurity({ locale, hasPassword, email }: { locale: Locale
           </div>
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-ink/80 dark:text-white/70" htmlFor="security-confirm">
+          <label className="mb-1 block text-sm font-medium text-ink/80 dark:text-ivory/70" htmlFor="security-confirm">
             {t.confirm}
           </label>
           <div className="relative">
@@ -160,11 +160,11 @@ export function AccountSecurity({ locale, hasPassword, email }: { locale: Locale
           <button
             type="submit"
             disabled={pending || !evaluation.ok || password !== confirm || (hasPassword && !current)}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-3 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
           >
             {pending ? t.saving : t.save}
           </button>
-          <p className="text-[11px] text-muted dark:text-white/45">{t.hint}</p>
+          <p className="text-[11px] text-muted dark:text-ivory/45">{t.hint}</p>
         </div>
         {state.status === "error" && state.message && (
           <p role="alert" className="sm:col-span-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">

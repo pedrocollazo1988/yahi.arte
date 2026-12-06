@@ -13,12 +13,12 @@ const iconMap = {
 } as const;
 
 const toneMap: Record<Tone, string> = {
-  champagne: "from-[#F0E0C8] via-[#D9BE97] to-[#B08D57] dark:from-[#3A2C1E] dark:via-[#2B2016] dark:to-[#1B130D]",
-  rose: "from-[#F3D3E1] via-[#D98BAF] to-[#C2185B] dark:from-[#3A1E2A] dark:via-[#2B1620] dark:to-[#1B0D14]",
-  sage: "from-[#E4E2D8] via-[#C4C1AE] to-[#96917B] dark:from-[#2E2D26] dark:via-[#22211B] dark:to-[#161510]",
-  sand: "from-[#F0E3D4] via-[#D9BFA8] to-[#BC8E68] dark:from-[#3A2A1D] dark:via-[#2B1F15] dark:to-[#1B130C]",
-  ink: "from-[#D8D3CB] via-[#A79E93] to-[#6B6259] dark:from-[#302C27] dark:via-[#24211D] dark:to-[#171411]",
-  blush: "from-[#EBDBD5] via-[#D6BDB2] to-[#B08C7D] dark:from-[#3A2A25] dark:via-[#2B1F1B] dark:to-[#1B1310]"
+  champagne: "from-[#F6EBDD] via-[#E3C99F] to-[#C9A66B] dark:from-[#3A2E1F] dark:via-[#2C2118] dark:to-[#1F1424]",
+  rose: "from-[#F6DDE8] via-[#E7A9C4] to-[#A8326D] dark:from-[#3D2032] dark:via-[#321A2A] dark:to-[#1F1424]",
+  sage: "from-[#E4EFE8] via-[#BFD5C8] to-[#4F7A63] dark:from-[#22332A] dark:via-[#1B2922] dark:to-[#1F1424]",
+  sand: "from-[#F6EBDD] via-[#E5CDB4] to-[#C9A66B] dark:from-[#382B20] dark:via-[#2A2019] dark:to-[#1F1424]",
+  ink: "from-[#E5DEE8] via-[#B8A7BF] to-[#2B1A33] dark:from-[#35263D] dark:via-[#291B30] dark:to-[#1F1424]",
+  blush: "from-[#FBEEF2] via-[#F3D6DF] to-[#C98BA5] dark:from-[#3A2530] dark:via-[#2E1C26] dark:to-[#1F1424]"
 };
 
 export function Orchid({ className }: { className?: string }) {
@@ -53,10 +53,10 @@ export function Artwork({
   return (
     <div className={cn("relative isolate overflow-hidden bg-gradient-to-br", toneMap[tone], className)} role="img" aria-label={label}>
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_28%_18%,rgba(255,255,255,.6),transparent_58%)] dark:bg-[radial-gradient(circle_at_28%_18%,rgba(255,255,255,.10),transparent_58%)]" />
-      <Icon aria-hidden className="absolute left-1/2 top-1/2 h-[42%] w-[42%] -translate-x-1/2 -translate-y-1/2 text-ink/55 dark:text-white/55" strokeWidth={0.85} />
-      <Icon aria-hidden className="absolute -bottom-8 -right-8 h-2/3 w-2/3 text-white/25 dark:text-white/10" strokeWidth={0.6} />
-      <Orchid className="absolute -bottom-10 -left-6 h-2/3 w-auto text-white/35 dark:text-white/15" />
-      <div className="absolute inset-0 ring-1 ring-inset ring-black/5 dark:ring-white/10" />
+      <Icon aria-hidden className="absolute left-1/2 top-1/2 h-[42%] w-[42%] -translate-x-1/2 -translate-y-1/2 text-ink/55 dark:text-ivory/55" strokeWidth={0.85} />
+      <Icon aria-hidden className="absolute -bottom-8 -right-8 h-2/3 w-2/3 text-ivory/25 dark:text-ivory/10" strokeWidth={0.6} />
+      <Orchid className="absolute -bottom-10 -left-6 h-2/3 w-auto text-ivory/35 dark:text-ivory/15" />
+      <div className="absolute inset-0 ring-1 ring-inset ring-ink/5 dark:ring-white/10" />
     </div>
   );
 }

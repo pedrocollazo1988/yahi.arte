@@ -47,15 +47,15 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           </div>
         </div>
         <div data-reveal style={{ animationDelay: "100ms" }}>
-          <h2 className="font-serif text-2xl text-ink dark:text-white">{tr(ui.about.storyTitle, locale)}</h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted dark:text-white/60">{tr(ui.about.story, locale)}</p>
+          <h2 className="font-serif text-2xl text-ink dark:text-ivory">{tr(ui.about.storyTitle, locale)}</h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted dark:text-ivory/60">{tr(ui.about.story, locale)}</p>
           <OrchidDivider className="my-6" />
-          <h2 className="font-serif text-2xl text-ink dark:text-white">{tr(ui.about.valuesTitle, locale)}</h2>
+          <h2 className="font-serif text-2xl text-ink dark:text-ivory">{tr(ui.about.valuesTitle, locale)}</h2>
           <div className="mt-3 space-y-3">
             {ui.about.values.map((v, index) => (
-              <div key={v.title.es} data-reveal style={{ animationDelay: `${index * 70}ms` }} className="flex gap-3 rounded-2xl border border-ink/8 bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-copper/25 dark:border-white/10 dark:bg-[#171717]">
+              <div key={v.title.es} data-reveal style={{ animationDelay: `${index * 70}ms` }} className="flex gap-3 rounded-2xl border border-ink/8 bg-paper p-4 shadow-card transition hover:-translate-y-0.5 hover:border-copper/25 dark:border-ivory/10 dark:bg-night-raised">
                 <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-copper/10 text-copper"><Sparkles className="h-4 w-4" /></span>
-                <div><p className="text-sm font-semibold text-ink dark:text-white">{pick(v.title, locale)}</p><p className="text-xs text-muted dark:text-white/55">{pick(v.text, locale)}</p></div>
+                <div><p className="text-sm font-semibold text-ink dark:text-ivory">{pick(v.title, locale)}</p><p className="text-xs text-muted dark:text-ivory/55">{pick(v.text, locale)}</p></div>
               </div>
             ))}
           </div>
@@ -68,15 +68,15 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           { icon: MapPin, title: tr(ui.about.zoneTitle, locale), text: tr(ui.about.zoneText, locale) },
           { icon: Leaf, title: locale === "es" ? "Materiales con cuidado" : "Careful materials", text: locale === "es" ? "Elegimos flores de temporada y proveedores locales siempre que es posible." : "We choose seasonal flowers and local suppliers whenever possible." }
         ].map((item, index) => (
-          <div key={item.title} data-reveal style={{ animationDelay: `${index * 80}ms` }} className="rounded-2xl border border-ink/8 bg-white p-5 shadow-card transition hover:-translate-y-1 hover:border-copper/25 dark:border-white/10 dark:bg-[#171717]">
+          <div key={item.title} data-reveal style={{ animationDelay: `${index * 80}ms` }} className="rounded-2xl border border-ink/8 bg-paper p-5 shadow-card transition hover:-translate-y-1 hover:border-copper/25 dark:border-ivory/10 dark:bg-night-raised">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-copper/10 text-copper"><item.icon className="h-5 w-5" /></span>
-            <p className="mt-3 font-serif text-lg text-ink dark:text-white">{item.title}</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted dark:text-white/55">{item.text}</p>
+            <p className="mt-3 font-serif text-lg text-ink dark:text-ivory">{item.title}</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted dark:text-ivory/55">{item.text}</p>
           </div>
         ))}
       </div>
 
-      <div className="mt-12 grid gap-3 rounded-3xl border border-copper/20 bg-white/60 p-6 sm:grid-cols-3 dark:bg-white/5">
+      <div className="mt-12 grid gap-3 rounded-3xl border border-copper/20 bg-paper/60 p-6 sm:grid-cols-3 dark:bg-paper/5">
         {[
           { value: "500+", label: locale === "es" ? "regalos entregados" : "gifts delivered", icon: HeartHandshake },
           { value: "15", label: locale === "es" ? "provincias" : "provinces", icon: MapPin },
@@ -84,7 +84,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         ].map((stat) => (
           <div key={stat.label} className="flex items-center gap-3">
             <stat.icon className="h-5 w-5 text-copper" aria-hidden />
-            <div><p className="font-serif text-2xl text-ink dark:text-white">{stat.value}</p><p className="text-[10px] uppercase tracking-[0.16em] text-muted dark:text-white/50">{stat.label}</p></div>
+            <div><p className="font-serif text-2xl text-ink dark:text-ivory">{stat.value}</p><p className="text-[10px] uppercase tracking-[0.16em] text-muted dark:text-ivory/50">{stat.label}</p></div>
           </div>
         ))}
       </div>

@@ -33,7 +33,7 @@ export function AccountBar({
   }
 
   return (
-    <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink/8 bg-white px-4 py-3 dark:border-white/10 dark:bg-[#171717]">
+    <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink/8 bg-paper px-4 py-3 dark:border-ivory/10 dark:bg-night-raised">
       <div className="flex items-center gap-3">
         {avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -45,14 +45,14 @@ export function AccountBar({
         )}
         <div className="text-sm">
           <p className="text-xs uppercase tracking-[0.2em] text-muted">{t.hi}</p>
-          <p className="font-medium text-ink dark:text-white">{name ?? email}</p>
+          <p className="font-medium text-ink dark:text-ivory">{name ?? email}</p>
         </div>
       </div>
       <button
         type="button"
         onClick={signOut}
         disabled={busy}
-        className="inline-flex items-center gap-2 rounded-full border border-ink/12 px-4 py-2 text-sm font-medium text-ink transition hover:bg-ink/5 disabled:opacity-60 dark:border-white/15 dark:text-white dark:hover:bg-white/5"
+        className="inline-flex items-center gap-2 rounded-full border border-ink/12 px-4 py-2 text-sm font-medium text-ink transition hover:bg-ink/5 disabled:opacity-60 dark:border-ivory/15 dark:text-ivory dark:hover:bg-paper/5"
       >
         <LogOut className="h-4 w-4" aria-hidden />
         {busy ? t.closing : t.signOut}

@@ -50,20 +50,20 @@ export default async function ServicePage({ params }: { params: Params }) {
       <Container className="py-12">
         <div className="grid gap-10 lg:grid-cols-2">
           <div>
-            <h2 className="font-serif text-2xl text-ink dark:text-white">{tr(ui.services.includes, locale)}</h2>
+            <h2 className="font-serif text-2xl text-ink dark:text-ivory">{tr(ui.services.includes, locale)}</h2>
             <ul className="mt-4 space-y-2.5">
-              {service.includes.map((it) => <li key={pick(it, "es")} className="flex items-center gap-3 text-sm text-ink/80 dark:text-white/70"><span className="grid h-6 w-6 place-items-center rounded-full bg-copper/10 text-copper"><Check className="h-3.5 w-3.5" /></span>{pick(it, locale)}</li>)}
+              {service.includes.map((it) => <li key={pick(it, "es")} className="flex items-center gap-3 text-sm text-ink/80 dark:text-ivory/70"><span className="grid h-6 w-6 place-items-center rounded-full bg-copper/10 text-copper"><Check className="h-3.5 w-3.5" /></span>{pick(it, locale)}</li>)}
             </ul>
           </div>
-          <div className="rounded-3xl border border-copper/25 bg-white/60 p-6 dark:bg-white/5">
-            <h2 className="font-serif text-2xl text-ink dark:text-white">{tr(ui.services.howTitle, locale)}</h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted dark:text-white/60">{tr(ui.services.howText, locale)}</p>
+          <div className="rounded-3xl border border-copper/25 bg-paper/60 p-6 dark:bg-paper/5">
+            <h2 className="font-serif text-2xl text-ink dark:text-ivory">{tr(ui.services.howTitle, locale)}</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted dark:text-ivory/60">{tr(ui.services.howText, locale)}</p>
             <OrchidDivider className="my-5" />
             <ButtonLink href="/solicitar-evento" variant="outline">{tr(ui.services.availability, locale)}</ButtonLink>
           </div>
         </div>
 
-        <h2 className="mt-14 font-serif text-2xl text-ink dark:text-white">{tr(ui.services.gallery, locale)}</h2>
+        <h2 className="mt-14 font-serif text-2xl text-ink dark:text-ivory">{tr(ui.services.gallery, locale)}</h2>
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {gallery.map((item, index) => (
             <div key={item.id} data-reveal style={{ animationDelay: `${index * 60}ms` }} className="group relative overflow-hidden rounded-2xl shadow-card">
@@ -74,7 +74,7 @@ export default async function ServicePage({ params }: { params: Params }) {
                 <Artwork icon={item.icon} tone={item.tone} label={pick(item.title, locale)} className="aspect-square w-full transition duration-500 group-hover:scale-105" />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/0 to-transparent opacity-80 transition group-hover:opacity-100" aria-hidden />
-              <p className="absolute bottom-3 left-3 font-serif text-sm text-white drop-shadow">{pick(item.title, locale)}</p>
+              <p className="absolute bottom-3 left-3 font-serif text-sm text-ivory drop-shadow">{pick(item.title, locale)}</p>
             </div>
           ))}
         </div>

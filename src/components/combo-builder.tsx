@@ -42,24 +42,24 @@ export function ComboBuilder({ bases, extras, locale }: { bases: Base[]; extras:
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
       <div className="space-y-6">
         <section>
-          <h2 className="mb-3 font-serif text-xl text-ink dark:text-white">{tr(ui.combos.base, locale)}</h2>
+          <h2 className="mb-3 font-serif text-xl text-ink dark:text-ivory">{tr(ui.combos.base, locale)}</h2>
           <div className="grid gap-3 sm:grid-cols-3">
             {bases.map((b) => (
-              <button key={b.id} type="button" onClick={() => setBase(b)} className={cn("rounded-2xl border p-4 text-left transition", base.id === b.id ? "border-copper bg-copper/10" : "border-ink/10 hover:border-copper/40 dark:border-white/10")}>
-                <p className="text-sm font-semibold text-ink dark:text-white">{b.name}</p>
+              <button key={b.id} type="button" onClick={() => setBase(b)} className={cn("rounded-2xl border p-4 text-left transition", base.id === b.id ? "border-copper bg-copper/10" : "border-ink/10 hover:border-copper/40 dark:border-ivory/10")}>
+                <p className="text-sm font-semibold text-ink dark:text-ivory">{b.name}</p>
                 <p className="mt-1 font-serif text-lg text-copper">{formatPrice(b.price)}</p>
               </button>
             ))}
           </div>
         </section>
         <section>
-          <h2 className="mb-3 font-serif text-xl text-ink dark:text-white">{tr(ui.combos.extras, locale)}</h2>
+          <h2 className="mb-3 font-serif text-xl text-ink dark:text-ivory">{tr(ui.combos.extras, locale)}</h2>
           <div className="grid gap-2 sm:grid-cols-2">
             {extras.map((e) => {
               const active = chosen.includes(e.id);
               return (
-                <button key={e.id} type="button" onClick={() => toggle(e.id)} className={cn("flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition", active ? "border-copper bg-copper/10" : "border-ink/10 hover:border-copper/40 dark:border-white/10")}>
-                  <span className="flex items-center gap-2 text-sm text-ink dark:text-white">{active ? <Check className="h-4 w-4 text-copper" /> : <Plus className="h-4 w-4 text-muted" />}{e.name}</span>
+                <button key={e.id} type="button" onClick={() => toggle(e.id)} className={cn("flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition", active ? "border-copper bg-copper/10" : "border-ink/10 hover:border-copper/40 dark:border-ivory/10")}>
+                  <span className="flex items-center gap-2 text-sm text-ink dark:text-ivory">{active ? <Check className="h-4 w-4 text-copper" /> : <Plus className="h-4 w-4 text-muted" />}{e.name}</span>
                   <span className="text-xs font-semibold text-copper">{formatPrice(e.price)}</span>
                 </button>
               );
@@ -68,18 +68,18 @@ export function ComboBuilder({ bases, extras, locale }: { bases: Base[]; extras:
         </section>
       </div>
 
-      <aside className="h-fit rounded-3xl border border-copper/25 bg-white/70 p-6 lg:sticky lg:top-24 dark:bg-white/5">
-        <h2 className="font-serif text-xl text-ink dark:text-white">{tr(ui.combos.summary, locale)}</h2>
+      <aside className="h-fit rounded-3xl border border-copper/25 bg-paper/70 p-6 lg:sticky lg:top-24 dark:bg-paper/5">
+        <h2 className="font-serif text-xl text-ink dark:text-ivory">{tr(ui.combos.summary, locale)}</h2>
         <ul className="mt-3 space-y-1.5 text-sm">
-          <li className="flex justify-between text-ink dark:text-white"><span>{base.name}</span><span>{formatPrice(base.price)}</span></li>
-          {chosenExtras.map((e) => <li key={e.id} className="flex justify-between text-muted dark:text-white/60"><span>+ {e.name}</span><span>{formatPrice(e.price)}</span></li>)}
-          {chosenExtras.length === 0 && <li className="text-xs text-muted dark:text-white/55">{tr(ui.combos.empty, locale)}</li>}
+          <li className="flex justify-between text-ink dark:text-ivory"><span>{base.name}</span><span>{formatPrice(base.price)}</span></li>
+          {chosenExtras.map((e) => <li key={e.id} className="flex justify-between text-muted dark:text-ivory/60"><span>+ {e.name}</span><span>{formatPrice(e.price)}</span></li>)}
+          {chosenExtras.length === 0 && <li className="text-xs text-muted dark:text-ivory/55">{tr(ui.combos.empty, locale)}</li>}
         </ul>
-        <div className="mt-4 flex items-center justify-between border-t border-ink/10 pt-4 dark:border-white/10">
-          <span className="text-sm font-medium text-ink dark:text-white">{tr(ui.common.total, locale)}</span>
-          <span className="font-serif text-2xl text-ink dark:text-white">{formatPrice(total)}</span>
+        <div className="mt-4 flex items-center justify-between border-t border-ink/10 pt-4 dark:border-ivory/10">
+          <span className="text-sm font-medium text-ink dark:text-ivory">{tr(ui.common.total, locale)}</span>
+          <span className="font-serif text-2xl text-ink dark:text-ivory">{formatPrice(total)}</span>
         </div>
-        <button type="button" onClick={handleAdd} disabled={adding} className="mt-4 w-full rounded-full bg-copper-solid px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">{tr(ui.combos.addCombo, locale)}</button>
+        <button type="button" onClick={handleAdd} disabled={adding} className="mt-4 w-full rounded-full bg-copper-solid px-5 py-3 text-sm font-semibold text-ivory disabled:opacity-60">{tr(ui.combos.addCombo, locale)}</button>
       </aside>
     </div>
   );

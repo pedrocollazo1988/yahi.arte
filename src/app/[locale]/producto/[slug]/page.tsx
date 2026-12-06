@@ -64,22 +64,22 @@ export default async function ProductPage({ params }: { params: Params }) {
         <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-copper/10 blur-3xl" aria-hidden />
         <div className="pointer-events-none absolute -left-24 top-40 h-72 w-72 rounded-full bg-copper-deep/10 blur-3xl" aria-hidden />
       <Container className="relative py-8">
-        <nav aria-label="Breadcrumb" className="text-xs text-muted dark:text-white/50">
+        <nav aria-label="Breadcrumb" className="text-xs text-muted dark:text-ivory/50">
           <LocalLink href="/" className="hover:text-copper">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span>
           <LocalLink href="/catalogo" className="hover:text-copper"> {tr(ui.product.breadcrumb, locale)}</LocalLink> <span aria-hidden>/</span>
-          <span className="text-ink dark:text-white"> {name}</span>
+          <span className="text-ink dark:text-ivory"> {name}</span>
         </nav>
 
         <div className="mt-6 grid gap-10 lg:grid-cols-2">
           <div data-reveal>
-            <div className="group relative overflow-hidden rounded-3xl bg-ivory shadow-soft dark:bg-white/5">
+            <div className="group relative overflow-hidden rounded-3xl bg-ivory shadow-soft dark:bg-paper/5">
               {product.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={product.imageUrl} alt={name} className="aspect-square w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
               ) : (
                 <Artwork icon={product.icon} tone={product.tone} label={name} className="aspect-square w-full transition duration-700 group-hover:scale-[1.03]" />
               )}
-              {product.compareAt && <span className="absolute left-4 top-4 rounded-full bg-copper-solid px-3 py-1 text-xs font-bold text-white">-{Math.round((1 - product.price / product.compareAt) * 100)}%</span>}
+              {product.compareAt && <span className="absolute left-4 top-4 rounded-full bg-copper-solid px-3 py-1 text-xs font-bold text-ivory">-{Math.round((1 - product.price / product.compareAt) * 100)}%</span>}
               <WishButton slug={product.slug} locale={locale} className="absolute right-4 top-4 h-11 w-11" />
             </div>
             {(product.images?.length ?? 0) > 1 && (
@@ -93,7 +93,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           </div>
 
           <div data-reveal style={{ animationDelay: "100ms" }} className="lg:sticky lg:top-24 lg:self-start">
-            <div className="flex items-center gap-2 text-xs text-muted dark:text-white/50">
+            <div className="flex items-center gap-2 text-xs text-muted dark:text-ivory/50">
               <span className="uppercase tracking-[0.18em]">{product.code}</span>
               <span aria-hidden>·</span>
               {product.reviews > 0 ? (
@@ -102,14 +102,14 @@ export default async function ProductPage({ params }: { params: Params }) {
                 <span>{tr(ui.common.new, locale)}</span>
               )}
             </div>
-            <h1 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-4xl dark:text-white">{name}</h1>
-            <p className="mt-3 text-sm leading-relaxed text-muted dark:text-white/60">{pick(product.short, locale)}</p>
+            <h1 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-4xl dark:text-ivory">{name}</h1>
+            <p className="mt-3 text-sm leading-relaxed text-muted dark:text-ivory/60">{pick(product.short, locale)}</p>
 
             <div className="mt-6">
               <ProductBuyBox locale={locale} product={{ id: product.id, slug: product.slug, name, price: product.price, stock: product.stock, colors: Boolean(product.personalization?.includes("color")), message: Boolean(product.personalization?.includes("message") || product.personalization?.includes("photo") || product.personalization?.includes("logo")), prepDays: product.prepDays }} />
             </div>
 
-            <div className="mt-6 grid gap-3 rounded-2xl border border-ink/10 p-4 text-xs sm:grid-cols-2 dark:border-white/10">
+            <div className="mt-6 grid gap-3 rounded-2xl border border-ink/10 p-4 text-xs sm:grid-cols-2 dark:border-ivory/10">
               <p className="flex items-start gap-2"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-copper" /><span>{tr(ui.common.prepTime, locale)}: <strong>{daysLabel(product.prepDays, locale)}</strong></span></p>
               <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-copper" /><span>{tr(ui.product.zones, locale)}</span></p>
               <p className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-copper" /><span>{pick(product.measures, locale)}</span></p>
@@ -120,26 +120,26 @@ export default async function ProductPage({ params }: { params: Params }) {
 
         <div className="mt-14 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
           <div data-reveal>
-            <h2 className="font-serif text-2xl text-ink dark:text-white">{tr(ui.product.description, locale)}</h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted dark:text-white/60">{pick(product.description, locale)}</p>
-            <h2 className="mt-8 font-serif text-2xl text-ink dark:text-white">{tr(ui.product.faqTitle, locale)}</h2>
-            <div className="mt-3 divide-y divide-ink/8 dark:divide-white/10">
+            <h2 className="font-serif text-2xl text-ink dark:text-ivory">{tr(ui.product.description, locale)}</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted dark:text-ivory/60">{pick(product.description, locale)}</p>
+            <h2 className="mt-8 font-serif text-2xl text-ink dark:text-ivory">{tr(ui.product.faqTitle, locale)}</h2>
+            <div className="mt-3 divide-y divide-ink/8 dark:divide-ivory/10">
               {faqs.map((f) => (
                 <details key={f.q} className="group py-3">
-                  <summary className="flex items-center justify-between gap-4 text-sm font-medium text-ink dark:text-white">
+                  <summary className="flex items-center justify-between gap-4 text-sm font-medium text-ink dark:text-ivory">
                     {f.q}<span className="faq-plus text-copper transition">+</span>
                   </summary>
-                  <p className="mt-2 text-sm leading-relaxed text-muted dark:text-white/60">{f.a}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted dark:text-ivory/60">{f.a}</p>
                 </details>
               ))}
             </div>
           </div>
-          <aside data-reveal style={{ animationDelay: "120ms" }} className="rounded-3xl border border-copper/25 bg-white/60 p-6 shadow-card dark:bg-white/5">
-            <h2 className="font-serif text-xl text-ink dark:text-white">{tr(ui.product.processTitle, locale)}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted dark:text-white/60">{tr(ui.product.processText, locale)}</p>
+          <aside data-reveal style={{ animationDelay: "120ms" }} className="rounded-3xl border border-copper/25 bg-paper/60 p-6 shadow-card dark:bg-paper/5">
+            <h2 className="font-serif text-xl text-ink dark:text-ivory">{tr(ui.product.processTitle, locale)}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted dark:text-ivory/60">{tr(ui.product.processText, locale)}</p>
             <OrchidDivider className="my-5" />
-            <p className="text-xs text-muted dark:text-white/50">{locale === "es" ? "Precio de referencia en USD. El equivalente en CUP se calcula con la tasa del día." : "Reference price in USD. The CUP equivalent is calculated at the daily rate."}</p>
-            <p className="mt-2 font-serif text-2xl text-ink dark:text-white">{formatPrice(product.price)} <span className="text-xs font-sans text-muted">USD</span></p>
+            <p className="text-xs text-muted dark:text-ivory/50">{locale === "es" ? "Precio de referencia en USD. El equivalente en CUP se calcula con la tasa del día." : "Reference price in USD. The CUP equivalent is calculated at the daily rate."}</p>
+            <p className="mt-2 font-serif text-2xl text-ink dark:text-ivory">{formatPrice(product.price)} <span className="text-xs font-sans text-muted">USD</span></p>
           </aside>
         </div>
       </Container>
@@ -147,7 +147,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
       {related.length > 0 && (
         <Container className="pb-16">
-          <h2 className="mb-6 font-serif text-2xl text-ink dark:text-white">{tr(ui.product.related, locale)}</h2>
+          <h2 className="mb-6 font-serif text-2xl text-ink dark:text-ivory">{tr(ui.product.related, locale)}</h2>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {related.map((p, index) => (
               <div key={p.id} data-reveal style={{ animationDelay: `${index * 55}ms` }} className="h-full">

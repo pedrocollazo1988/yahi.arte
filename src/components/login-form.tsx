@@ -40,17 +40,17 @@ export function LoginForm({
       <PasswordLogin locale={locale} next={next} emailEnabled={emailEnabled} />
 
       <div className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-muted">
-        <span className="h-px flex-1 bg-ink/10 dark:bg-white/15" />
+        <span className="h-px flex-1 bg-ink/10 dark:bg-paper/15" />
         {t.or}
-        <span className="h-px flex-1 bg-ink/10 dark:bg-white/15" />
+        <span className="h-px flex-1 bg-ink/10 dark:bg-paper/15" />
       </div>
 
       {googleEnabled ? (
         <Link
           href={googleHref}
           className={cn(
-            "inline-flex w-full items-center justify-center gap-3 rounded-full border border-ink/12 bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:bg-ink/[0.03]",
-            "dark:border-white/15 dark:bg-[#171717] dark:text-white dark:hover:bg-white/5"
+            "inline-flex w-full items-center justify-center gap-3 rounded-full border border-ink/12 bg-paper px-5 py-3 text-sm font-semibold text-ink transition hover:bg-ink/[0.03]",
+            "dark:border-ivory/15 dark:bg-night-raised dark:text-ivory dark:hover:bg-paper/5"
           )}
         >
           <GoogleIcon />
@@ -61,7 +61,7 @@ export function LoginForm({
           <button
             type="button"
             disabled
-            className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-ink/12 bg-white px-5 py-3 text-sm font-semibold text-ink/50 dark:border-white/15 dark:bg-[#171717] dark:text-white/40"
+            className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-ink/12 bg-paper px-5 py-3 text-sm font-semibold text-ink/50 dark:border-ivory/15 dark:bg-night-raised dark:text-ivory/40"
           >
             <GoogleIcon />
             {t.google}
@@ -70,7 +70,7 @@ export function LoginForm({
         </div>
       )}
 
-      <p className="text-center text-[11px] text-muted dark:text-white/40">{t.terms}</p>
+      <p className="text-center text-[11px] text-muted dark:text-ivory/40">{t.terms}</p>
     </div>
   );
 }

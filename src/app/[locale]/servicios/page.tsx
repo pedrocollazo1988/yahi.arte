@@ -4,7 +4,7 @@ import { ArrowRight, CalendarCheck, MessageCircle, Sparkles } from "lucide-react
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdService } from "@/lib/seo";
 import { Artwork } from "@/components/artwork";
-import { ButtonLink, Container } from "@/components/ui";
+import { ButtonLink, Container, SectionHeading } from "@/components/ui";
 import { PageCta, PageIntro } from "@/components/page-intro";
 import { LocalLink } from "@/components/locale";
 import { JsonLd } from "@/components/json-ld";
@@ -28,12 +28,19 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
   const [sections, services] = await Promise.all([getSiteSections("services"), getStoreServices()]);
   const byKey = new Map(sections.map((section) => [section.sectionKey, section]));
   const hero = byKey.get("hero");
+  const list = byKey.get("list");
+  const stepsSection = byKey.get("steps");
   const cta = byKey.get("cta");
+  const customSteps = Array.isArray(stepsSection?.settings.steps) ? (stepsSection.settings.steps as { es?: string; en?: string; textEs?: string; textEn?: string }[]) : [];
   const steps = [
     { icon: MessageCircle, title: locale === "es" ? "Cuéntanos tu idea" : "Tell us your idea", text: locale === "es" ? "Comparte fecha, lugar, invitados y el estilo que imaginas." : "Share the date, place, guests and the style you imagine." },
     { icon: Sparkles, title: locale === "es" ? "Diseñamos la propuesta" : "We design the proposal", text: locale === "es" ? "Creamos una propuesta visual y un presupuesto claro, sin sorpresas." : "We create a visual proposal and a clear quote, with no surprises." },
     { icon: CalendarCheck, title: locale === "es" ? "Montamos tu evento" : "We set up your event", text: locale === "es" ? "Nuestro equipo coordina y monta cada detalle el día señalado." : "Our team coordinates and sets up every detail on the day." }
-  ];
+  ].map((step, index) => ({
+    ...step,
+    title: (locale === "es" ? customSteps[index]?.es : customSteps[index]?.en) || step.title,
+    text: (locale === "es" ? customSteps[index]?.textEs : customSteps[index]?.textEn) || step.text
+  }));
 
   return (
     <>
@@ -56,41 +63,46 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
       )}
 
       <Container className="py-12">
-        {services.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-ink/15 p-10 text-center text-sm text-muted dark:border-white/15 dark:text-white/55">
+        {(!list || list.visible) && (services.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-ink/15 p-10 text-center text-sm text-muted dark:border-ivory/15 dark:text-ivory/55">
             {locale === "es" ? "No hay servicios publicados en este momento." : "There are no published services right now."}
           </p>
         ) : (
         <div className="grid gap-6 md:grid-cols-2">
           {services.map((s, index) => (
-            <article key={s.slug} data-reveal style={{ animationDelay: `${Math.min(index, 6) * 70}ms` }} className="group overflow-hidden rounded-3xl border border-ink/8 bg-white shadow-card transition hover:-translate-y-1 hover:border-copper/25 hover:shadow-soft dark:border-white/10 dark:bg-[#171717]">
+            <article key={s.slug} data-reveal style={{ animationDelay: `${Math.min(index, 6) * 70}ms` }} className="group overflow-hidden rounded-3xl border border-ink/8 bg-paper shadow-card transition hover:-translate-y-1 hover:border-copper/25 hover:shadow-soft dark:border-ivory/10 dark:bg-night-raised">
               <LocalLink href={`/servicios/${s.slug}`} className="relative block overflow-hidden">
                 <Artwork icon={s.icon} tone={s.tone} label={pick(s.name, locale)} className="aspect-[16/9] w-full transition duration-500 group-hover:scale-[1.04]" />
-                <span className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink shadow-sm backdrop-blur dark:bg-black/50 dark:text-white">{locale === "es" ? "Ver servicio" : "View service"}</span>
+                <span className="absolute bottom-4 left-4 rounded-full bg-paper/90 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink shadow-sm backdrop-blur dark:bg-night/50 dark:text-ivory">{locale === "es" ? "Ver servicio" : "View service"}</span>
               </LocalLink>
               <div className="p-6">
-                <h2 className="font-serif text-2xl text-ink dark:text-white"><LocalLink href={`/servicios/${s.slug}`} className="transition hover:text-copper">{pick(s.name, locale)}</LocalLink></h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted dark:text-white/60">{pick(s.short, locale)}</p>
+                <h2 className="font-serif text-2xl text-ink dark:text-ivory"><LocalLink href={`/servicios/${s.slug}`} className="transition hover:text-copper">{pick(s.name, locale)}</LocalLink></h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted dark:text-ivory/60">{pick(s.short, locale)}</p>
                 <div className="mt-4 flex items-center justify-between">
                   <span className="text-sm text-copper">{tr(ui.common.from, locale)} <strong className="font-serif text-xl">${s.priceFrom}</strong></span>
-                  <LocalLink href={`/servicios/${s.slug}`} className="inline-flex items-center gap-1 text-sm font-medium text-ink transition group-hover:text-copper dark:text-white">{tr(ui.common.view, locale)} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></LocalLink>
+                  <LocalLink href={`/servicios/${s.slug}`} className="inline-flex items-center gap-1 text-sm font-medium text-ink transition group-hover:text-copper dark:text-ivory">{tr(ui.common.view, locale)} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></LocalLink>
                 </div>
               </div>
             </article>
           ))}
         </div>
-        )}
+        ))}
 
-        <div className="mt-14 grid gap-4 sm:grid-cols-3">
-          {steps.map((step, index) => (
-            <div key={step.title} data-reveal style={{ animationDelay: `${index * 80}ms` }} className="relative rounded-2xl border border-ink/8 bg-white/70 p-5 dark:border-white/10 dark:bg-white/5">
-              <span className="absolute right-4 top-4 font-serif text-4xl text-copper/15">0{index + 1}</span>
-              <step.icon className="h-5 w-5 text-copper" aria-hidden />
-              <p className="mt-3 font-serif text-lg text-ink dark:text-white">{step.title}</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted dark:text-white/55">{step.text}</p>
+        {stepsSection?.visible && (
+          <div className="mt-14">
+            <SectionHeading eyebrow={pick(stepsSection.eyebrow, locale)} title={pick(stepsSection.title, locale)} text={pick(stepsSection.text, locale)} />
+            <div className="grid gap-4 sm:grid-cols-3">
+              {steps.map((step, index) => (
+                <div key={step.title} data-reveal style={{ animationDelay: `${index * 80}ms` }} className="relative rounded-2xl border border-ink/8 bg-paper/70 p-5 dark:border-ivory/10 dark:bg-paper/5">
+                  <span className="absolute right-4 top-4 font-serif text-4xl text-copper/15">0{index + 1}</span>
+                  <step.icon className="h-5 w-5 text-copper" aria-hidden />
+                  <p className="mt-3 font-serif text-lg text-ink dark:text-ivory">{step.title}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted dark:text-ivory/55">{step.text}</p>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </div>
+        )}
 
         {cta?.visible && (
           <div className="mt-12">

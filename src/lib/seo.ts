@@ -40,7 +40,7 @@ export const jsonLdOrganization = () => ({
   url: site.url,
   telephone: `+${site.whatsapp}`,
   email: site.email,
-  address: { "@type": "PostalAddress", streetAddress: "[DIRECCIÓN]", addressLocality: "La Habana", addressCountry: "CU" },
+  address: { "@type": "PostalAddress", addressLocality: "La Habana", addressCountry: "CU" },
   areaServed: provinces.map((province) => province.name.es),
   openingHours: "Mo-Sa 09:00-18:00",
   sameAs: [site.instagram, site.facebook],

@@ -11,7 +11,7 @@ const map = {
   card: Mail, crown: Crown, ring: CircleDot
 } as const;
 
-export function Icon({ name, className, strokeWidth = 1.4 }: { name: IconName; className?: string; strokeWidth?: number }) {
+export function Icon({ name, className, strokeWidth = 1.5 }: { name: IconName; className?: string; strokeWidth?: number }) {
   const Component = map[name] ?? Sparkles;
   return <Component className={className} strokeWidth={strokeWidth} aria-hidden />;
 }

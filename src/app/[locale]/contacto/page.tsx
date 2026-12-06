@@ -40,20 +40,20 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
             { icon: MapPin, label: tr(ui.common.address, locale), value: site.address },
             { icon: Clock, label: tr(ui.common.hours, locale), value: pick(site.hours, locale) }
           ].map((item, index) => (
-            <div key={item.label} data-reveal style={{ animationDelay: `${index * 60}ms` }} className="flex items-start gap-3 rounded-2xl border border-ink/8 bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-copper/25 dark:border-white/10 dark:bg-[#171717]">
+            <div key={item.label} data-reveal style={{ animationDelay: `${index * 60}ms` }} className="flex items-start gap-3 rounded-2xl border border-ink/8 bg-paper p-4 shadow-card transition hover:-translate-y-0.5 hover:border-copper/25 dark:border-ivory/10 dark:bg-night-raised">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-copper/10 text-copper"><item.icon className="h-4 w-4" /></span>
               <div>
-                <p className="text-[11px] uppercase tracking-wide text-muted dark:text-white/55">{item.label}</p>
-                {item.href ? <a href={item.href} className="text-sm text-ink transition hover:text-copper dark:text-white">{item.value}</a> : <p className="text-sm text-ink dark:text-white">{item.value}</p>}
+                <p className="text-[11px] uppercase tracking-wide text-muted dark:text-ivory/55">{item.label}</p>
+                {item.href ? <a href={item.href} className="text-sm text-ink transition hover:text-copper dark:text-ivory">{item.value}</a> : <p className="text-sm text-ink dark:text-ivory">{item.value}</p>}
               </div>
             </div>
           ))}
-          <div className="relative overflow-hidden rounded-2xl border border-ink/8 dark:border-white/10">
+          <div className="relative overflow-hidden rounded-2xl border border-ink/8 dark:border-ivory/10">
             <iframe title="Mapa" src="https://www.openstreetmap.org/export/embed.html?bbox=-82.45%2C23.08%2C-82.30%2C23.17&layer=mapnik" className="h-56 w-full" loading="lazy" />
-            <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-semibold text-ink shadow-sm backdrop-blur dark:bg-black/60 dark:text-white">{locale === "es" ? "La Habana, Cuba" : "Havana, Cuba"}</span>
+            <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-paper/90 px-3 py-1.5 text-[10px] font-semibold text-ink shadow-sm backdrop-blur dark:bg-night/60 dark:text-ivory">{locale === "es" ? "La Habana, Cuba" : "Havana, Cuba"}</span>
           </div>
         </div>
-        <div data-reveal style={{ animationDelay: "100ms" }} className="rounded-3xl border border-ink/8 bg-white p-6 shadow-card dark:border-white/10 dark:bg-[#171717]">
+        <div data-reveal style={{ animationDelay: "100ms" }} className="rounded-3xl border border-ink/8 bg-paper p-6 shadow-card dark:border-ivory/10 dark:bg-night-raised">
           <ContactForm locale={locale} />
         </div>
       </div>

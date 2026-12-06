@@ -34,17 +34,17 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
         visual={{ icons: ["sparkles", "card"], tones: ["rose", "champagne"], badge: locale === "es" ? "Respuestas claras" : "Clear answers", stat: String(items.length), statLabel: locale === "es" ? "preguntas" : "questions" }}
       />
       <Container className="py-10">
-        <div className="mx-auto max-w-3xl divide-y divide-ink/8 dark:divide-white/10">
+        <div className="mx-auto max-w-3xl divide-y divide-ink/8 dark:divide-ivory/10">
           {items.map((f, index) => (
             <details key={f.q} data-reveal style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }} className="group py-4">
-              <summary className="flex items-center justify-between gap-4 text-base font-medium text-ink dark:text-white">
+              <summary className="flex items-center justify-between gap-4 text-base font-medium text-ink dark:text-ivory">
                 {f.q}<span className="faq-plus text-xl text-copper transition">+</span>
               </summary>
-              <p className="mt-2 text-sm leading-relaxed text-muted dark:text-white/60">{f.a}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted dark:text-ivory/60">{f.a}</p>
             </details>
           ))}
         </div>
-        <p className="mt-10 text-center text-sm text-muted dark:text-white/50">
+        <p className="mt-10 text-center text-sm text-muted dark:text-ivory/50">
           {locale === "es" ? "¿No encuentras tu respuesta?" : "Can't find your answer?"}{" "}
           <LocalLink href="/contacto" className="font-medium text-copper">{tr(ui.nav.contact, locale)}</LocalLink>
         </p>

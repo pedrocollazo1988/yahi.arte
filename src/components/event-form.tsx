@@ -18,7 +18,7 @@ export function EventForm({ locale }: { locale: Locale }) {
 
   const set = (key: keyof typeof form, value: string | string[]) => setForm((f) => ({ ...f, [key]: value }));
   const steps = [tr(ui.event.step1, locale), tr(ui.event.step2, locale), tr(ui.event.step3, locale), tr(ui.event.step4, locale)];
-  const input = "mt-1 w-full rounded-xl border border-ink/15 bg-white px-4 py-2.5 text-sm text-ink focus:border-copper focus:outline-none dark:border-white/15 dark:bg-[#1a1a1a] dark:text-white";
+  const input = "mt-1 w-full rounded-xl border border-ink/15 bg-paper px-4 py-2.5 text-sm text-ink focus:border-copper focus:outline-none dark:border-ivory/15 dark:bg-night-raised dark:text-ivory";
 
   function checkDate(value: string) {
     set("date", value);
@@ -42,44 +42,44 @@ export function EventForm({ locale }: { locale: Locale }) {
 
   if (done) {
     return (
-      <div className="mx-auto max-w-xl rounded-3xl border border-copper/30 bg-white p-8 text-center dark:bg-[#171717]">
+      <div className="mx-auto max-w-xl rounded-3xl border border-copper/30 bg-paper p-8 text-center dark:bg-night-raised">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-copper/10 text-copper"><Check className="h-7 w-7" /></span>
-        <h2 className="mt-4 font-serif text-2xl text-ink dark:text-white">{tr(ui.event.successTitle, locale)}</h2>
-        <p className="mt-2 text-sm text-muted dark:text-white/60">{tr(ui.event.successText, locale)}</p>
+        <h2 className="mt-4 font-serif text-2xl text-ink dark:text-ivory">{tr(ui.event.successTitle, locale)}</h2>
+        <p className="mt-2 text-sm text-muted dark:text-ivory/60">{tr(ui.event.successText, locale)}</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-2xl rounded-3xl border border-ink/8 bg-white p-6 sm:p-8 dark:border-white/10 dark:bg-[#171717]">
+    <form onSubmit={submit} className="mx-auto max-w-2xl rounded-3xl border border-ink/8 bg-paper p-6 sm:p-8 dark:border-ivory/10 dark:bg-night-raised">
       <div className="mb-6 flex items-center gap-2">
         {steps.map((s, i) => (
           <div key={s} className="flex flex-1 items-center gap-2">
-            <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold", i <= step ? "bg-copper-solid text-white" : "bg-ink/5 text-muted dark:bg-white/10 dark:text-white/55")}>{i + 1}</span>
-            <span className={cn("hidden text-[11px] font-medium sm:block", i <= step ? "text-ink dark:text-white" : "text-muted dark:text-white/55")}>{s}</span>
-            {i < steps.length - 1 && <span className={cn("h-px flex-1", i < step ? "bg-copper" : "bg-ink/10 dark:bg-white/10")} />}
+            <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold", i <= step ? "bg-copper-solid text-ivory" : "bg-ink/5 text-muted dark:bg-paper/10 dark:text-ivory/55")}>{i + 1}</span>
+            <span className={cn("hidden text-[11px] font-medium sm:block", i <= step ? "text-ink dark:text-ivory" : "text-muted dark:text-ivory/55")}>{s}</span>
+            {i < steps.length - 1 && <span className={cn("h-px flex-1", i < step ? "bg-copper" : "bg-ink/10 dark:bg-paper/10")} />}
           </div>
         ))}
       </div>
 
       {step === 0 && (
         <div className="space-y-4">
-          <label className="block text-xs text-muted dark:text-white/60">{tr(ui.event.name, locale)}<input required value={form.name} onChange={(e) => set("name", e.target.value)} className={input} /></label>
+          <label className="block text-xs text-muted dark:text-ivory/60">{tr(ui.event.name, locale)}<input required value={form.name} onChange={(e) => set("name", e.target.value)} className={input} /></label>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-xs text-muted dark:text-white/60">{tr(ui.event.phone, locale)}<input required value={form.phone} onChange={(e) => set("phone", e.target.value)} className={input} /></label>
-            <label className="text-xs text-muted dark:text-white/60">{tr(ui.event.email, locale)}<input type="email" required value={form.email} onChange={(e) => set("email", e.target.value)} className={input} /></label>
+            <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.phone, locale)}<input required value={form.phone} onChange={(e) => set("phone", e.target.value)} className={input} /></label>
+            <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.email, locale)}<input type="email" required value={form.email} onChange={(e) => set("email", e.target.value)} className={input} /></label>
           </div>
         </div>
       )}
 
       {step === 1 && (
         <div className="space-y-4">
-          <label className="block text-xs text-muted dark:text-white/60">{tr(ui.event.eventType, locale)}
+          <label className="block text-xs text-muted dark:text-ivory/60">{tr(ui.event.eventType, locale)}
             <select value={form.eventType} onChange={(e) => set("eventType", e.target.value)} className={input}>
               {Object.entries(ui.event.typeOptions).map(([value, label]) => <option key={value} value={value}>{pick(label, locale)}</option>)}
             </select>
           </label>
-          <label className="block text-xs text-muted dark:text-white/60">{tr(ui.event.date, locale)}
+          <label className="block text-xs text-muted dark:text-ivory/60">{tr(ui.event.date, locale)}
             <input type="date" required value={form.date} onChange={(e) => checkDate(e.target.value)} className={input} />
           </label>
           {available !== null && (
@@ -88,8 +88,8 @@ export function EventForm({ locale }: { locale: Locale }) {
             </p>
           )}
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-xs text-muted dark:text-white/60">{tr(ui.event.place, locale)}<input required value={form.place} onChange={(e) => set("place", e.target.value)} className={input} /></label>
-            <label className="text-xs text-muted dark:text-white/60">{tr(ui.event.guests, locale)}<input type="number" min={1} value={form.guests} onChange={(e) => set("guests", e.target.value)} className={input} /></label>
+            <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.place, locale)}<input required value={form.place} onChange={(e) => set("place", e.target.value)} className={input} /></label>
+            <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.guests, locale)}<input type="number" min={1} value={form.guests} onChange={(e) => set("guests", e.target.value)} className={input} /></label>
           </div>
         </div>
       )}
@@ -97,14 +97,14 @@ export function EventForm({ locale }: { locale: Locale }) {
       {step === 2 && (
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-xs text-muted dark:text-white/60">{tr(ui.event.theme, locale)}<input value={form.theme} onChange={(e) => set("theme", e.target.value)} className={input} /></label>
-            <label className="text-xs text-muted dark:text-white/60">{tr(ui.event.colors, locale)}<input value={form.colors} onChange={(e) => set("colors", e.target.value)} className={input} /></label>
+            <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.theme, locale)}<input value={form.theme} onChange={(e) => set("theme", e.target.value)} className={input} /></label>
+            <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.colors, locale)}<input value={form.colors} onChange={(e) => set("colors", e.target.value)} className={input} /></label>
           </div>
           <fieldset>
-            <legend className="text-xs text-muted dark:text-white/60">{tr(ui.event.servicesWanted, locale)}</legend>
+            <legend className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.servicesWanted, locale)}</legend>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {Object.entries(ui.event.servicesOptions).map(([value, label]) => (
-                <button key={value} type="button" onClick={() => toggleService(value)} className={cn("flex items-center justify-between rounded-xl border px-3 py-2.5 text-left text-sm", form.services.includes(value) ? "border-copper bg-copper/10 text-ink dark:text-white" : "border-ink/10 text-ink/70 dark:border-white/10 dark:text-white/60")}>
+                <button key={value} type="button" onClick={() => toggleService(value)} className={cn("flex items-center justify-between rounded-xl border px-3 py-2.5 text-left text-sm", form.services.includes(value) ? "border-copper bg-copper/10 text-ink dark:text-ivory" : "border-ink/10 text-ink/70 dark:border-ivory/10 dark:text-ivory/60")}>
                   {pick(label, locale)}{form.services.includes(value) && <Check className="h-4 w-4 text-copper" />}
                 </button>
               ))}
@@ -115,19 +115,19 @@ export function EventForm({ locale }: { locale: Locale }) {
 
       {step === 3 && (
         <div className="space-y-4">
-          <label className="block text-xs text-muted dark:text-white/60">{tr(ui.event.budget, locale)}<input type="number" min={0} value={form.budget} onChange={(e) => set("budget", e.target.value)} className={input} /></label>
-          <label className="block text-xs text-muted dark:text-white/60">{tr(ui.event.inspiration, locale)}<input value={form.inspiration} onChange={(e) => set("inspiration", e.target.value)} className={input} /></label>
-          <label className="block text-xs text-muted dark:text-white/60">{tr(ui.event.notes, locale)}<textarea rows={4} value={form.notes} onChange={(e) => set("notes", e.target.value)} className={input} /></label>
+          <label className="block text-xs text-muted dark:text-ivory/60">{tr(ui.event.budget, locale)}<input type="number" min={0} value={form.budget} onChange={(e) => set("budget", e.target.value)} className={input} /></label>
+          <label className="block text-xs text-muted dark:text-ivory/60">{tr(ui.event.inspiration, locale)}<input value={form.inspiration} onChange={(e) => set("inspiration", e.target.value)} className={input} /></label>
+          <label className="block text-xs text-muted dark:text-ivory/60">{tr(ui.event.notes, locale)}<textarea rows={4} value={form.notes} onChange={(e) => set("notes", e.target.value)} className={input} /></label>
           <input type="text" tabIndex={-1} autoComplete="off" value={form.company} onChange={(e) => set("company", e.target.value)} className="hidden" aria-hidden />
         </div>
       )}
 
       <div className="mt-6 flex items-center justify-between gap-3">
-        <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className="inline-flex items-center gap-1 rounded-full border border-ink/15 px-4 py-2 text-xs font-medium text-ink disabled:opacity-40 dark:border-white/15 dark:text-white"><ChevronLeft className="h-4 w-4" />{tr(ui.common.back, locale)}</button>
+        <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className="inline-flex items-center gap-1 rounded-full border border-ink/15 px-4 py-2 text-xs font-medium text-ink disabled:opacity-40 dark:border-ivory/15 dark:text-ivory"><ChevronLeft className="h-4 w-4" />{tr(ui.common.back, locale)}</button>
         {step < 3 ? (
-          <button type="button" onClick={() => setStep((s) => Math.min(3, s + 1))} className="inline-flex items-center gap-1 rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-white">{tr(ui.common.continue, locale)}<ChevronRight className="h-4 w-4" /></button>
+          <button type="button" onClick={() => setStep((s) => Math.min(3, s + 1))} className="inline-flex items-center gap-1 rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory">{tr(ui.common.continue, locale)}<ChevronRight className="h-4 w-4" /></button>
         ) : (
-          <button type="submit" disabled={sending} className="inline-flex items-center gap-2 rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{sending ? tr(ui.common.sending, locale) : tr(ui.event.submit, locale)}<Send className="h-4 w-4" /></button>
+          <button type="submit" disabled={sending} className="inline-flex items-center gap-2 rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory disabled:opacity-60">{sending ? tr(ui.common.sending, locale) : tr(ui.event.submit, locale)}<Send className="h-4 w-4" /></button>
         )}
       </div>
     </form>

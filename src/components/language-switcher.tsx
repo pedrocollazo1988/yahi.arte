@@ -10,7 +10,7 @@ export function LanguageSwitcher({ locale }: { locale: "es" | "en" }) {
     pathname.replace(/^\/(es|en)(?=\/|$)/, `/${value}`) || `/${value}`;
 
   return (
-    <div className="flex items-center rounded-full border border-ink/10 bg-white/60 p-1 text-[11px] font-semibold uppercase tracking-wider dark:border-white/10 dark:bg-white/5" aria-label={locale === "es" ? "Idioma" : "Language"}>
+    <div className="flex items-center rounded-full border border-line bg-paper/70 p-1 text-[11px] font-semibold uppercase tracking-wider dark:border-ivory/10 dark:bg-ivory/5" aria-label={locale === "es" ? "Idioma" : "Language"}>
       {(["es", "en"] as const).map((value) => (
         <Link
           key={value}
@@ -18,8 +18,8 @@ export function LanguageSwitcher({ locale }: { locale: "es" | "en" }) {
           hrefLang={value}
           aria-current={locale === value ? "page" : undefined}
           className={cn(
-            "rounded-full px-2 py-1 transition",
-            locale === value ? "bg-copper-solid text-white" : "text-ink/60 hover:text-ink dark:text-white/60 dark:hover:text-white"
+            "grid min-h-8 min-w-9 place-items-center rounded-full px-2 py-1 transition",
+            locale === value ? "bg-orchid text-ivory" : "text-ink/60 hover:bg-orchid-soft/50 hover:text-ink dark:text-ivory/60 dark:hover:bg-ivory/10 dark:hover:text-ivory"
           )}
         >
           {value.toUpperCase()}

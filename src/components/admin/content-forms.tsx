@@ -3,6 +3,7 @@ import { Save, X } from "lucide-react";
 import Link from "next/link";
 import type { SiteSection } from "@/lib/content-store";
 import { contentPages, sectionCatalog, type ContentPageKey } from "@/lib/site-content";
+import { tr, ui } from "@/lib/i18n";
 import { buttonClass, buttonGhostClass, Checkbox, Field, Input, Select, Textarea } from "@/components/admin/forms";
 import { saveBlogPostAction, savePortfolioItemAction, saveSectionAction, saveServiceAction, saveTestimonialAction } from "@/app/admin/content-actions";
 
@@ -27,12 +28,14 @@ export function SectionForm({
   const slides = arr<{ src?: string; altEs?: string; altEn?: string; position?: string }>(setting(settings, "slides"));
   const trust = arr<{ textEs?: string; textEn?: string }>(setting(settings, "items"));
   const cards = arr<{ titleEs?: string; titleEn?: string; textEs?: string; textEn?: string; href?: string; icon?: string; tone?: string }>(setting(settings, "cards"));
-  const steps = arr<{ es?: string; en?: string }>(setting(settings, "steps"));
+  const steps = arr<{ es?: string; en?: string; textEs?: string; textEn?: string }>(setting(settings, "steps"));
+  const tiers = arr<{ labelEs?: string; labelEn?: string; textEs?: string; textEn?: string }>(setting(settings, "tiers"));
   const sectionKey = section?.sectionKey ?? "";
   const showStats = sectionKey === "hero";
   const showTrust = sectionKey === "trust";
   const showCards = sectionKey === "cards";
-  const showSteps = sectionKey === "process";
+  const showSteps = sectionKey === "process" || (pageKey === "services" && sectionKey === "steps");
+  const showTiers = pageKey === "combos" && sectionKey === "hero";
   const showSource = sectionKey === "testimonials";
   const showLimit = ["featured", "combos", "services", "portfolio", "blog", "testimonials"].includes(sectionKey);
   const options = sectionCatalog[pageKey] ?? [];
@@ -137,6 +140,30 @@ export function SectionForm({
               <div key={index} className="grid gap-2 rounded-xl bg-ivory/60 p-3 dark:bg-white/5">
                 <Field label={`Paso ES ${index}`}><Input name={`stepEs${index}`} defaultValue={item.es ?? ""} /></Field>
                 <Field label={`Paso EN ${index}`}><Input name={`stepEn${index}`} defaultValue={item.en ?? ""} /></Field>
+                <Field label={`Texto ES ${index}`}><Input name={`stepTextEs${index}`} defaultValue={item.textEs ?? ""} /></Field>
+                <Field label={`Texto EN ${index}`}><Input name={`stepTextEn${index}`} defaultValue={item.textEn ?? ""} /></Field>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {showTiers && (
+        <div className="grid gap-3 rounded-2xl border border-ink/10 p-3 sm:col-span-2 sm:grid-cols-3 dark:border-white/10">
+          <p className="text-xs font-semibold sm:col-span-3">{spanish ? "Niveles de combo" : "Gift set tiers"}</p>
+          {[1, 2, 3].map((index) => {
+            const fallback = [
+              { label: tr(ui.combos.essential, locale), text: tr(ui.combos.tierEssentialText, locale) },
+              { label: tr(ui.combos.special, locale), text: tr(ui.combos.tierSpecialText, locale) },
+              { label: tr(ui.combos.premium, locale), text: tr(ui.combos.tierPremiumText, locale) }
+            ][index - 1];
+            const item = tiers[index - 1] ?? {};
+            return (
+              <div key={index} className="grid gap-2 rounded-xl bg-ivory/60 p-3 dark:bg-white/5">
+                <Field label={`Nivel ES ${index}`}><Input name={`tierLabelEs${index}`} defaultValue={item.labelEs ?? fallback.label} /></Field>
+                <Field label={`Nivel EN ${index}`}><Input name={`tierLabelEn${index}`} defaultValue={item.labelEn ?? fallback.label} /></Field>
+                <Field label={`Texto ES ${index}`}><Input name={`tierTextEs${index}`} defaultValue={item.textEs ?? fallback.text} /></Field>
+                <Field label={`Texto EN ${index}`}><Input name={`tierTextEn${index}`} defaultValue={item.textEn ?? fallback.text} /></Field>
               </div>
             );
           })}

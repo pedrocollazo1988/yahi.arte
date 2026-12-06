@@ -17,20 +17,20 @@ export function ContactForm({ locale }: { locale: Locale }) {
     } catch { setStatus("error"); }
   }
   if (status === "done") return <p className="flex items-center gap-2 rounded-2xl bg-copper/10 p-5 text-sm text-copper"><Check className="h-5 w-5" />{tr(ui.contact.sent, locale)}</p>;
-  const input = "mt-1 w-full rounded-xl border border-ink/15 bg-white px-4 py-2.5 text-sm text-ink focus:border-copper focus:outline-none dark:border-white/15 dark:bg-[#1a1a1a] dark:text-white";
+  const input = "mt-1 w-full rounded-xl border border-ink/15 bg-paper px-4 py-2.5 text-sm text-ink focus:border-copper focus:outline-none dark:border-ivory/15 dark:bg-night-raised dark:text-ivory";
   return (
     <form onSubmit={submit} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="text-xs text-muted dark:text-white/60">{tr(ui.contact.name, locale)}<input name="name" required className={input} /></label>
-        <label className="text-xs text-muted dark:text-white/60">{tr(ui.contact.email, locale)}<input name="email" type="email" required className={input} /></label>
+        <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.contact.name, locale)}<input name="name" required className={input} /></label>
+        <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.contact.email, locale)}<input name="email" type="email" required className={input} /></label>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="text-xs text-muted dark:text-white/60">{tr(ui.contact.phone, locale)}<input name="phone" className={input} /></label>
-        <label className="text-xs text-muted dark:text-white/60">{tr(ui.contact.subject, locale)}<input name="subject" className={input} /></label>
+        <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.contact.phone, locale)}<input name="phone" className={input} /></label>
+        <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.contact.subject, locale)}<input name="subject" className={input} /></label>
       </div>
-      <label className="block text-xs text-muted dark:text-white/60">{tr(ui.contact.message, locale)}<textarea name="message" required rows={5} className={input} /></label>
+      <label className="block text-xs text-muted dark:text-ivory/60">{tr(ui.contact.message, locale)}<textarea name="message" required rows={5} className={input} /></label>
       <input type="text" name="company" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-      <button type="submit" disabled={status === "sending"} className="rounded-full bg-copper-solid px-6 py-3 text-sm font-semibold text-white disabled:opacity-60">{status === "sending" ? tr(ui.common.sending, locale) : tr(ui.contact.send, locale)}</button>
+      <button type="submit" disabled={status === "sending"} className="rounded-full bg-copper-solid px-6 py-3 text-sm font-semibold text-ivory disabled:opacity-60">{status === "sending" ? tr(ui.common.sending, locale) : tr(ui.contact.send, locale)}</button>
       {status === "error" && <p className="text-xs text-red-600">{tr(ui.common.error, locale)}</p>}
     </form>
   );

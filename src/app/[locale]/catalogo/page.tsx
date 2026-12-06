@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Search } from "lucide-react";
 import { budgetTiers, occasions, recipients } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb } from "@/lib/seo";
@@ -7,6 +7,7 @@ import { ButtonLink, Container } from "@/components/ui";
 import { PageCta, PageIntro } from "@/components/page-intro";
 import { LocalLink } from "@/components/locale";
 import { ProductCard } from "@/components/product-card";
+import { MobileFilterDrawer } from "@/components/mobile-filter-drawer";
 import { JsonLd } from "@/components/json-ld";
 import { cn, formatPrice } from "@/lib/utils";
 import { getStoreCategories, getStoreProducts } from "@/lib/store";
@@ -93,22 +94,22 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
         breadcrumb={[{ label: title }]}
         visual={{ icons: ["gift", "flower"], tones: ["rose", "champagne"], badge: locale === "es" ? "Selección curada" : "Curated selection", stat: String(list.length), statLabel: tr(ui.catalog.results, locale) }}
       >
-        <form action={`/${locale}/catalogo`} className="flex max-w-xl items-center gap-2 rounded-full border border-ink/15 bg-white/80 px-4 py-2 shadow-soft backdrop-blur dark:border-white/15 dark:bg-white/5">
+        <form action={`/${locale}/catalogo`} className="flex max-w-xl items-center gap-2 rounded-full border border-ink/15 bg-paper/80 px-4 py-2 shadow-soft backdrop-blur dark:border-ivory/15 dark:bg-paper/5">
           <Search className="h-4 w-4 text-muted" aria-hidden />
-          <input name="q" defaultValue={q} placeholder={tr(ui.common.searchPlaceholder, locale)} aria-label={tr(ui.catalog.searchLabel, locale)} className="w-full bg-transparent py-1.5 text-sm text-ink placeholder:text-muted focus:outline-none dark:text-white" />
+          <input name="q" defaultValue={q} placeholder={tr(ui.common.searchPlaceholder, locale)} aria-label={tr(ui.catalog.searchLabel, locale)} className="w-full bg-transparent py-1.5 text-sm text-ink placeholder:text-muted focus:outline-none dark:text-ivory" />
           {categoria && <input type="hidden" name="categoria" value={categoria} />}
           {ocasion && <input type="hidden" name="ocasion" value={ocasion} />}
           {destinatario && <input type="hidden" name="destinatario" value={destinatario} />}
           {max ? <input type="hidden" name="max" value={max} /> : null}
-          <button type="submit" className="rounded-full bg-copper-solid px-4 py-1.5 text-xs font-semibold text-white transition hover:brightness-110">{tr(ui.common.search, locale)}</button>
+          <button type="submit" className="rounded-full bg-copper-solid px-4 py-1.5 text-xs font-semibold text-ivory transition hover:brightness-110">{tr(ui.common.search, locale)}</button>
         </form>
       </PageIntro>
 
       <Container className="py-8">
         <div data-reveal className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted dark:text-white/50"><strong className="text-ink dark:text-white">{list.length}</strong> {tr(ui.catalog.results, locale)}</p>
+          <p className="text-sm text-muted dark:text-ivory/50"><strong className="text-ink dark:text-ivory">{list.length}</strong> {tr(ui.catalog.results, locale)}</p>
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-muted dark:text-white/50">{tr(ui.common.sortBy, locale)}:</span>
+            <span className="text-muted dark:text-ivory/50">{tr(ui.common.sortBy, locale)}:</span>
             {[
               { key: "nuevo", label: tr(ui.catalog.sortNewest, locale) },
               { key: "popular", label: tr(ui.catalog.sortPopular, locale) },
@@ -116,7 +117,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
               { key: "precio-desc", label: tr(ui.catalog.sortPriceDesc, locale) }
             ].map((s) => (
               <LocalLink key={s.key} href={build({ sort: s.key === "nuevo" ? undefined : s.key })}
-                className={cn("rounded-full border px-3 py-1.5 transition", sort === s.key ? "border-copper bg-copper-solid text-white" : "border-ink/15 text-ink/70 hover:border-copper dark:border-white/15 dark:text-white/60")}>
+                className={cn("rounded-full border px-3 py-1.5 transition", sort === s.key ? "border-orchid bg-orchid text-ivory" : "border-ink/15 text-ink/70 hover:border-orchid dark:border-ivory/15 dark:text-ivory/60")}>
                 {s.label}
               </LocalLink>
             ))}
@@ -124,12 +125,13 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
         </div>
 
         <div className="mt-6 grid gap-8 lg:grid-cols-[240px_1fr]">
-          <aside data-reveal className="space-y-6">
-            <div className="flex items-center justify-between lg:hidden">
-              <span className="inline-flex items-center gap-2 text-sm font-semibold text-ink dark:text-white"><SlidersHorizontal className="h-4 w-4" /> {tr(ui.common.filters, locale)}</span>
-              {hasFilters && <LocalLink href="/catalogo" className="inline-flex items-center gap-1 text-xs text-copper"><X className="h-3 w-3" /> {tr(ui.common.clearFilters, locale)}</LocalLink>}
-            </div>
 
+          <MobileFilterDrawer
+            label={tr(ui.common.filters, locale)}
+            clearLabel={tr(ui.common.clearFilters, locale)}
+            clearHref="/catalogo"
+            showClear={hasFilters}
+          >
             <FilterGroup title={tr(ui.common.category, locale)}>
               <FilterItem href={build({ categoria: undefined })} active={!categoria}>{tr(ui.catalog.allCategories, locale)}</FilterItem>
               {categories.map((c) => <FilterItem key={c.slug} href={build({ categoria: c.slug })} active={categoria === c.slug}>{pick(c.name, locale)}</FilterItem>)}
@@ -149,14 +151,12 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
               <FilterItem href={build({ max: undefined })} active={!max}>{tr(ui.common.all, locale)}</FilterItem>
               {budgetTiers.map((b) => <FilterItem key={b} href={build({ max: String(b) })} active={max === b}>{tr(ui.common.upTo, locale)} {formatPrice(b)}</FilterItem>)}
             </FilterGroup>
-
-            {hasFilters && <LocalLink href="/catalogo" className="inline-flex items-center gap-1 text-xs font-medium text-copper"><X className="h-3 w-3" /> {tr(ui.common.clearFilters, locale)}</LocalLink>}
-          </aside>
+          </MobileFilterDrawer>
 
           <div>
             {list.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-ink/15 p-12 text-center dark:border-white/15">
-                <p className="font-serif text-xl text-ink dark:text-white">{tr(ui.common.noResults, locale)}</p>
+              <div className="rounded-2xl border border-dashed border-ink/15 p-12 text-center dark:border-ivory/15">
+                <p className="font-serif text-xl text-ink dark:text-ivory">{tr(ui.common.noResults, locale)}</p>
                 <ButtonLink href="/catalogo" variant="outline" className="mt-4">{tr(ui.common.clearFilters, locale)}</ButtonLink>
               </div>
             ) : (
@@ -189,7 +189,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
 function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-copper">{title}</h2>
+      <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-orchid">{title}</h2>
       <ul className="space-y-1">{children}</ul>
     </div>
   );
@@ -198,7 +198,7 @@ function FilterGroup({ title, children }: { title: string; children: React.React
 function FilterItem({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
   return (
     <li>
-      <LocalLink href={href} className={cn("block rounded-lg px-2 py-1.5 text-sm transition", active ? "bg-copper/10 font-medium text-copper" : "text-ink/70 hover:bg-ink/5 hover:text-ink dark:text-white/60 dark:hover:bg-white/5 dark:hover:text-white")}>
+      <LocalLink href={href} className={cn("block rounded-lg px-2 py-1.5 text-sm transition", active ? "bg-orchid-soft/60 font-medium text-orchid" : "text-ink/70 hover:bg-orchid-soft/40 hover:text-ink dark:text-ivory/60 dark:hover:bg-paper/5 dark:hover:text-ivory")}>
         {children}
       </LocalLink>
     </li>

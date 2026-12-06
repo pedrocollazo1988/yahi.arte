@@ -28,10 +28,10 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
       <Container className="py-10">
         <div className="mx-auto grid max-w-4xl gap-4 md:grid-cols-3">
           {guides.map((g, index) => (
-            <LocalLink key={g.slug} data-reveal style={{ animationDelay: `${index * 65}ms` }} href={`/guias/${g.slug}`} className="group rounded-2xl border border-ink/8 bg-white p-5 shadow-card transition hover:-translate-y-1 hover:border-copper/30 hover:shadow-soft dark:border-white/10 dark:bg-[#171717]">
+            <LocalLink key={g.slug} data-reveal style={{ animationDelay: `${index * 65}ms` }} href={`/guias/${g.slug}`} className="group rounded-2xl border border-ink/8 bg-paper p-5 shadow-card transition hover:-translate-y-1 hover:border-copper/30 hover:shadow-soft dark:border-ivory/10 dark:bg-night-raised">
               <p className="text-[11px] uppercase tracking-wide text-copper">{g.date}</p>
-              <h2 className="mt-2 font-serif text-lg leading-snug text-ink transition group-hover:text-copper dark:text-white">{pick(g.title, locale)}</h2>
-              <p className="mt-2 text-xs leading-relaxed text-muted dark:text-white/55">{pick(g.excerpt, locale)}</p>
+              <h2 className="mt-2 font-serif text-lg leading-snug text-ink transition group-hover:text-copper dark:text-ivory">{pick(g.title, locale)}</h2>
+              <p className="mt-2 text-xs leading-relaxed text-muted dark:text-ivory/55">{pick(g.excerpt, locale)}</p>
               <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-copper">{locale === "es" ? "Leer guía" : "Read guide"} →</span>
             </LocalLink>
           ))}

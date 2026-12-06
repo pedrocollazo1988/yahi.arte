@@ -30,6 +30,8 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
   if (!(await isPageEnabled("blog"))) notFound();
   const [sections, posts] = await Promise.all([getSiteSections("blog"), getStorePosts()]);
   const hero = sections.find((section) => section.sectionKey === "hero");
+  const list = sections.find((section) => section.sectionKey === "list");
+  const cta = sections.find((section) => section.sectionKey === "cta");
   const [featured, ...rest] = posts;
 
   return (
@@ -52,15 +54,17 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
         />
       )}
 
+      {(!list || list.visible) && (
       <Container className="py-10">
+        {list?.visible && pick(list.title, locale) && <h2 className="mb-6 font-serif text-3xl text-ink dark:text-ivory">{pick(list.title, locale)}</h2>}
         {posts.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-ink/15 p-10 text-center text-sm text-muted dark:border-white/15 dark:text-white/55">
+          <p className="rounded-2xl border border-dashed border-ink/15 p-10 text-center text-sm text-muted dark:border-ivory/15 dark:text-ivory/55">
             {locale === "es" ? "Todavía no hay artículos publicados." : "There are no published posts yet."}
           </p>
         ) : (
           <div className="space-y-8">
             {featured && (
-              <LocalLink data-reveal href={`/blog/${featured.slug}`} className="group grid overflow-hidden rounded-3xl border border-ink/8 bg-white shadow-card transition hover:border-copper/25 hover:shadow-soft md:grid-cols-2 dark:border-white/10 dark:bg-[#171717]">
+              <LocalLink data-reveal href={`/blog/${featured.slug}`} className="group grid overflow-hidden rounded-3xl border border-ink/8 bg-paper shadow-card transition hover:border-copper/25 hover:shadow-soft md:grid-cols-2 dark:border-ivory/10 dark:bg-night-raised">
                 <div className="overflow-hidden">
                   {featured.coverImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -71,9 +75,9 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                 </div>
                 <div className="flex flex-col justify-center p-6 sm:p-8">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-copper">{featured.category ?? "Blog"}</p>
-                  <h2 className="mt-2 font-serif text-3xl text-ink dark:text-white">{featured.title}</h2>
-                  <p className="mt-3 text-sm leading-relaxed text-muted dark:text-white/60">{featured.excerpt}</p>
-                  <span className="mt-4 inline-flex items-center gap-2 text-xs text-muted dark:text-white/50"><CalendarDays className="h-3.5 w-3.5" /> {formatDate(featured.publishedAt, locale)}</span>
+                  <h2 className="mt-2 font-serif text-3xl text-ink dark:text-ivory">{featured.title}</h2>
+                  <p className="mt-3 text-sm leading-relaxed text-muted dark:text-ivory/60">{featured.excerpt}</p>
+                  <span className="mt-4 inline-flex items-center gap-2 text-xs text-muted dark:text-ivory/50"><CalendarDays className="h-3.5 w-3.5" /> {formatDate(featured.publishedAt, locale)}</span>
                   <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-copper">{locale === "es" ? "Leer artículo" : "Read article"} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></span>
                 </div>
               </LocalLink>
@@ -81,7 +85,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
             {rest.length > 0 && (
               <div className="grid gap-5 md:grid-cols-3">
                 {rest.map((post, index) => (
-                  <LocalLink key={post.id} data-reveal style={{ animationDelay: `${index * 65}ms` }} href={`/blog/${post.slug}`} className="group overflow-hidden rounded-2xl border border-ink/8 bg-white shadow-card transition hover:-translate-y-1 hover:border-copper/25 hover:shadow-soft dark:border-white/10 dark:bg-[#171717]">
+                  <LocalLink key={post.id} data-reveal style={{ animationDelay: `${index * 65}ms` }} href={`/blog/${post.slug}`} className="group overflow-hidden rounded-2xl border border-ink/8 bg-paper shadow-card transition hover:-translate-y-1 hover:border-copper/25 hover:shadow-soft dark:border-ivory/10 dark:bg-night-raised">
                     <div className="overflow-hidden">
                       {post.coverImage ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -92,9 +96,9 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                     </div>
                     <div className="p-5">
                       <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-copper">{post.category ?? "Blog"}</p>
-                      <h3 className="mt-1 font-serif text-xl text-ink dark:text-white">{post.title}</h3>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted dark:text-white/55">{post.excerpt}</p>
-                      <span className="mt-3 inline-flex items-center gap-2 text-[11px] text-muted dark:text-white/50"><CalendarDays className="h-3 w-3" /> {formatDate(post.publishedAt, locale)}</span>
+                      <h3 className="mt-1 font-serif text-xl text-ink dark:text-ivory">{post.title}</h3>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted dark:text-ivory/55">{post.excerpt}</p>
+                      <span className="mt-3 inline-flex items-center gap-2 text-[11px] text-muted dark:text-ivory/50"><CalendarDays className="h-3 w-3" /> {formatDate(post.publishedAt, locale)}</span>
                     </div>
                   </LocalLink>
                 ))}
@@ -103,17 +107,20 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
           </div>
         )}
       </Container>
+      )}
 
-      <Container className="pb-16">
-        <PageCta
-          locale={locale}
-          eyebrow={locale === "es" ? "Del blog a tu mesa" : "From the blog to your table"}
-          title={locale === "es" ? "¿Buscas un detalle para hoy?" : "Looking for a detail for today?"}
-          text={locale === "es" ? "Explora el catálogo o deja que te ayudemos a encontrar el regalo perfecto." : "Browse the catalogue or let us help you find the perfect gift."}
-          primary={{ href: "/catalogo", label: tr(ui.nav.catalog, locale) }}
-          secondary={{ href: "/regalo-ideal", label: tr(ui.nav.giftFinder, locale) }}
-        />
-      </Container>
+      {cta?.visible && (
+        <Container className="pb-16">
+          <PageCta
+            locale={locale}
+            eyebrow={pick(cta.eyebrow, locale) || (locale === "es" ? "Del blog a tu mesa" : "From the blog to your table")}
+            title={pick(cta.title, locale) || (locale === "es" ? "¿Buscas un detalle para hoy?" : "Looking for a detail for today?")}
+            text={pick(cta.text, locale)}
+            primary={{ href: cta.ctaHref || "/catalogo", label: pick(cta.ctaLabel, locale) || tr(ui.nav.catalog, locale) }}
+            secondary={{ href: "/regalo-ideal", label: tr(ui.nav.giftFinder, locale) }}
+          />
+        </Container>
+      )}
     </>
   );
 }

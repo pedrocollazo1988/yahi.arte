@@ -5,7 +5,7 @@ import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb } from "@/lib/seo";
 import { Artwork } from "@/components/artwork";
 import { AddToCart } from "@/components/add-to-cart";
-import { Container } from "@/components/ui";
+import { Container, SectionHeading } from "@/components/ui";
 import { PageCta, PageIntro } from "@/components/page-intro";
 import { JsonLd } from "@/components/json-ld";
 import { formatPrice } from "@/lib/utils";
@@ -29,13 +29,19 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
   const sections = await getSiteSections("combos");
   const byKey = new Map(sections.map((section) => [section.sectionKey, section]));
   const hero = byKey.get("hero");
+  const list = byKey.get("list");
   const cta = byKey.get("cta");
   const combos = await getStoreCombos();
+  const customTiers = Array.isArray(hero?.settings.tiers) ? (hero.settings.tiers as { labelEs?: string; labelEn?: string; textEs?: string; textEn?: string }[]) : [];
   const tiers = [
     { key: "essential" as const, label: tr(ui.combos.essential, locale), text: tr(ui.combos.tierEssentialText, locale) },
     { key: "special" as const, label: tr(ui.combos.special, locale), text: tr(ui.combos.tierSpecialText, locale) },
     { key: "premium" as const, label: tr(ui.combos.premium, locale), text: tr(ui.combos.tierPremiumText, locale) }
-  ];
+  ].map((tier, index) => ({
+    ...tier,
+    label: (locale === "es" ? customTiers[index]?.labelEs : customTiers[index]?.labelEn) || tier.label,
+    text: (locale === "es" ? customTiers[index]?.textEs : customTiers[index]?.textEn) || tier.text
+  }));
 
   return (
     <>
@@ -51,9 +57,9 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
         >
           <div className="grid max-w-3xl gap-3 sm:grid-cols-3">
             {tiers.map((t, index) => (
-              <div key={t.key} data-reveal style={{ animationDelay: `${index * 80}ms` }} className="rounded-2xl border border-copper/20 bg-white/70 p-4 text-center shadow-card transition hover:-translate-y-1 hover:border-copper/50 dark:bg-white/5">
-                <p className="font-serif text-lg text-ink dark:text-white">{t.label}</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-muted dark:text-white/55">{t.text}</p>
+              <div key={t.key} data-reveal style={{ animationDelay: `${index * 80}ms` }} className="rounded-2xl border border-copper/20 bg-paper/70 p-4 text-center shadow-card transition hover:-translate-y-1 hover:border-copper/50 dark:bg-paper/5">
+                <p className="font-serif text-lg text-ink dark:text-ivory">{t.label}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-muted dark:text-ivory/55">{t.text}</p>
               </div>
             ))}
           </div>
@@ -61,14 +67,19 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
       )}
 
       <Container className="py-12">
-        {combos.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-ink/15 p-10 text-center text-sm text-muted dark:border-white/15 dark:text-white/55">
+        {list?.visible && pick(list.title, locale) && (
+          <div className="mb-8">
+            <SectionHeading eyebrow={pick(list.eyebrow, locale)} title={pick(list.title, locale)} text={pick(list.text, locale)} />
+          </div>
+        )}
+        {(!list || list.visible) && (combos.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-ink/15 p-10 text-center text-sm text-muted dark:border-ivory/15 dark:text-ivory/55">
             {locale === "es" ? "No hay combos disponibles en este momento." : "There are no gift sets available right now."}
           </p>
         ) : (
         <div className="space-y-8">
           {combos.map((combo, index) => (
-            <article key={combo.id} id={combo.slug} data-reveal style={{ animationDelay: `${Math.min(index, 6) * 60}ms` }} className="group grid gap-6 rounded-3xl border border-ink/8 bg-white p-4 shadow-card transition hover:border-copper/25 hover:shadow-soft sm:p-6 lg:grid-cols-[320px_1fr] dark:border-white/10 dark:bg-[#171717]">
+            <article key={combo.id} id={combo.slug} data-reveal style={{ animationDelay: `${Math.min(index, 6) * 60}ms` }} className="group grid gap-6 rounded-3xl border border-ink/8 bg-paper p-4 shadow-card transition hover:border-copper/25 hover:shadow-soft sm:p-6 lg:grid-cols-[320px_1fr] dark:border-ivory/10 dark:bg-night-raised">
               <div className="overflow-hidden rounded-2xl">
                 {combo.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -80,35 +91,35 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
               <div>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h2 className="font-serif text-2xl text-ink dark:text-white">{pick(combo.name, locale)}</h2>
-                    <p className="mt-1 text-sm text-muted dark:text-white/60">{pick(combo.description, locale)}</p>
+                    <h2 className="font-serif text-2xl text-ink dark:text-ivory">{pick(combo.name, locale)}</h2>
+                    <p className="mt-1 text-sm text-muted dark:text-ivory/60">{pick(combo.description, locale)}</p>
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-copper/10 px-3 py-1 text-[11px] font-semibold text-copper"><Package className="h-3 w-3" /> {combo.items.length} {tr(ui.common.items, locale)}</span>
                 </div>
                 <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
-                  {combo.items.map((it) => <li key={pick(it, "es")} className="flex items-center gap-2 text-xs text-ink/70 dark:text-white/60"><Check className="h-3.5 w-3.5 text-copper" />{pick(it, locale)}</li>)}
+                  {combo.items.map((it) => <li key={pick(it, "es")} className="flex items-center gap-2 text-xs text-ink/70 dark:text-ivory/60"><Check className="h-3.5 w-3.5 text-copper" />{pick(it, locale)}</li>)}
                 </ul>
                 <div className="mt-5 grid gap-3 sm:grid-cols-3">
                   {tiers.map((t) => (
-                    <div key={t.key} className="rounded-2xl border border-ink/10 p-3 text-center dark:border-white/10">
+                    <div key={t.key} className="rounded-2xl border border-ink/10 p-3 text-center dark:border-ivory/10">
                       <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-copper">{t.label}</p>
-                      <p className="mt-1 font-serif text-xl text-ink dark:text-white">{formatPrice(combo.prices[t.key])}</p>
+                      <p className="mt-1 font-serif text-xl text-ink dark:text-ivory">{formatPrice(combo.prices[t.key])}</p>
                       <AddToCart locale={locale} className="mt-2 w-full px-3 py-2 text-xs" label={tr(ui.common.addToCart, locale)}
                         item={{ key: `combo-${combo.id}-${t.key}`, id: combo.id, kind: "combo", slug: combo.slug, name: `${pick(combo.name, locale)} · ${t.label}`, price: combo.prices[t.key], tier: t.label }} />
                     </div>
                   ))}
                 </div>
-                <p className="mt-3 text-[11px] text-muted dark:text-white/55">{tr(ui.combos.stockNote, locale)} · {combo.stock} {tr(ui.common.units, locale)}</p>
+                <p className="mt-3 text-[11px] text-muted dark:text-ivory/55">{tr(ui.combos.stockNote, locale)} · {combo.stock} {tr(ui.common.units, locale)}</p>
               </div>
             </article>
           ))}
         </div>
-        )}
+        ))}
         {cta?.visible && (
           <div className="mt-12">
             <PageCta
               locale={locale}
-              eyebrow={tr(ui.combos.buildTitle, locale)}
+              eyebrow={pick(cta.eyebrow, locale) || tr(ui.combos.buildTitle, locale)}
               title={pick(cta.title, locale)}
               text={pick(cta.text, locale)}
               primary={{ href: cta.ctaHref || "/arma-tu-regalo", label: pick(cta.ctaLabel, locale) || tr(ui.combos.buildTitle, locale) }}

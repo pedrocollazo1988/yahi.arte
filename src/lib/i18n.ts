@@ -262,7 +262,7 @@ export const ui = {
     send: { es: "Enviar mensaje", en: "Send message" },
     sent: { es: "Mensaje enviado. ¡Gracias!", en: "Message sent. Thank you!" },
     hoursText: { es: "Lunes a sábado, 9:00 – 18:00", en: "Monday to Saturday, 9:00 – 18:00" },
-    addressText: { es: "[DIRECCIÓN] La Habana, Cuba", en: "[ADDRESS] Havana, Cuba" }
+    addressText: { es: "La Habana, Cuba", en: "Havana, Cuba" }
   },
   faq: {
     title: { es: "Preguntas frecuentes", en: "Frequently asked questions" },
