@@ -97,7 +97,7 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
             </button>
             <LocalLink href="/cuenta" aria-label={accountLabel}
               className={cn(
-                "grid h-11 items-center rounded-full transition",
+                "hidden h-11 items-center rounded-full transition sm:grid",
                 authenticated && accountName
                   ? "w-11 justify-center border border-orchid/30 bg-orchid-soft/40 text-ink hover:border-orchid/60 dark:border-ivory/20 dark:bg-ivory/10 dark:text-ivory lg:w-auto lg:grid-cols-[2rem_minmax(0,auto)] lg:gap-2 lg:px-1 lg:pr-3"
                   : "w-11 justify-center text-ink/70 hover:bg-orchid-soft/60 hover:text-orchid dark:text-ivory/70 dark:hover:bg-ivory/10 dark:hover:text-ivory"
@@ -124,6 +124,10 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
                 <span key={count} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 animate-bump place-items-center rounded-full bg-orchid px-1 text-[10px] font-bold text-ivory">{count}</span>
               )}
             </LocalLink>
+            <div className="ml-1 flex items-center gap-0.5 md:hidden">
+              <ThemeToggle locale={locale} compact />
+              <LanguageSwitcher locale={locale} compact />
+            </div>
             <div className="ml-1 hidden items-center gap-1 md:flex">
               <ThemeToggle locale={locale} />
               <LanguageSwitcher locale={locale} />
