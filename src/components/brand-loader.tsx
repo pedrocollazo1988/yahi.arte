@@ -2,7 +2,7 @@
 
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Logo } from "@/components/logo";
+import { LogoAnimado } from "@/components/LogoAnimado";
 
 const KEY = "yahi-brand-loaded";
 
@@ -16,7 +16,7 @@ export function BrandLoader() {
     const timer = window.setTimeout(() => {
       window.sessionStorage.setItem(KEY, "1");
       setShow(false);
-    }, reduce ? 250 : 700);
+    }, reduce ? 250 : 1150);
     return () => window.clearTimeout(timer);
   }, [reduce]);
 
@@ -33,11 +33,11 @@ export function BrandLoader() {
         >
           <div className="relative flex flex-col items-center">
             <m.div
-              initial={reduce ? false : { opacity: 0, scale: 0.9, y: 8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              initial={reduce ? false : { opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             >
-              <Logo variant="emblem" size="lg" className="h-24" imageClassName="h-24 w-24" />
+              <LogoAnimado size={132} speed={2.1} drawColor="var(--color-primary)" ink="var(--color-primary)" title="Yahi@rte Decoración & Eventos" />
             </m.div>
             <m.span
               aria-hidden

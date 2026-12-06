@@ -16,7 +16,7 @@ export function ProductCard({ product, locale, variant = "default" }: { product:
   const feature = variant === "feature";
 
   return (
-    <article data-reveal className={cn("group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-paper shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised")}>
+    <article data-reveal className={cn("group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-paper shadow-card transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised")}>
       <div className="relative">
         <LocalLink href={`/producto/${product.slug}`} aria-label={name} className="block overflow-hidden">
           {product.imageUrl ? (

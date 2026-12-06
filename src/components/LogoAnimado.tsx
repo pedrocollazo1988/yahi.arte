@@ -27,7 +27,7 @@ export function LogoAnimado({
   const pace = Number.isFinite(speed) && speed > 0 ? speed : 1;
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setReady(true), 220);
+    const timer = window.setTimeout(() => setReady(true), 120);
     return () => window.clearTimeout(timer);
   }, []);
 

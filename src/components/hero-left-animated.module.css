@@ -1,30 +1,60 @@
-.emblem {
-  --emblem-size: clamp(44px, 5.5vw, 84px);
-  position: absolute;
-  top: calc(var(--emblem-size) * -1.15);
-  left: 0;
-  z-index: 0;
-  width: var(--emblem-size);
-  pointer-events: none;
-  opacity: 1;
+.logoWrap {
+  --logo-size: clamp(150px, 18vw, 240px);
+  position: relative;
+  z-index: 2;
+  width: var(--logo-size);
+  margin-bottom: clamp(1.5rem, 2.4vw, 2.25rem);
 }
 
 .content {
   position: relative;
-  z-index: 2;
+  z-index: 3;
+}
+
+.petals {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.petal {
+  position: absolute;
+  top: -10%;
+  width: var(--petal-size);
+  height: calc(var(--petal-size) * 1.45);
+  border-radius: 62% 38% 55% 45% / 58% 42% 58% 42%;
+  background: rgb(200 22 123 / 0.42);
+  background: color-mix(in srgb, var(--mauve) 42%, transparent);
+  opacity: 0;
+  animation: petal-fall var(--petal-duration) linear var(--petal-delay) infinite;
+  animation-delay: calc(2.5s + var(--petal-delay));
+  will-change: transform, opacity;
+}
+
+@keyframes petal-fall {
+  0% { opacity: 0; transform: translate3d(0, -12%, 0) rotate(0deg); }
+  9% { opacity: 0.42; }
+  72% { opacity: 0.32; }
+  100% { opacity: 0; transform: translate3d(var(--petal-drift), 720px, 0) rotate(var(--petal-spin)); }
 }
 
 @media (max-width: 1023px) {
-  .emblem {
-    left: 50%;
-    margin-left: calc(var(--emblem-size) / -2);
+  .logoWrap {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 639px) {
+  .petal:nth-child(n + 4) {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .emblem {
-    opacity: 1;
-    animation: none;
+  .petals {
+    display: none;
   }
-
 }

@@ -22,6 +22,15 @@ type Props = {
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
+const petals = [
+  { left: "6%", delay: "0s", duration: "15s", drift: "26px", size: "18px", spin: "84deg" },
+  { left: "22%", delay: "1.8s", duration: "17s", drift: "-18px", size: "13px", spin: "-62deg" },
+  { left: "48%", delay: "0.9s", duration: "16s", drift: "32px", size: "16px", spin: "110deg" },
+  { left: "66%", delay: "3.1s", duration: "18s", drift: "-26px", size: "20px", spin: "-96deg" },
+  { left: "82%", delay: "2.4s", duration: "14s", drift: "14px", size: "12px", spin: "72deg" },
+  { left: "37%", delay: "4.2s", duration: "19s", drift: "-34px", size: "15px", spin: "-118deg" }
+] as const;
+
 export function HeroLeftAnimated({
   locale,
   eyebrow,
@@ -65,11 +74,28 @@ export function HeroLeftAnimated({
       animate="show"
       variants={container}
     >
-      <div className={styles.emblem} aria-hidden="true">
+      <div className={styles.petals} aria-hidden="true">
+        {petals.map((petal, index) => (
+          <span
+            key={index}
+            className={styles.petal}
+            style={{
+              left: petal.left,
+              "--petal-delay": petal.delay,
+              "--petal-duration": petal.duration,
+              "--petal-drift": petal.drift,
+              "--petal-size": petal.size,
+              "--petal-spin": petal.spin
+            } as React.CSSProperties}
+          />
+        ))}
+      </div>
+
+      <div className={styles.logoWrap} aria-hidden="true">
         <LogoAnimado
-          size="var(--emblem-size)"
+          size="var(--logo-size)"
           speed={1.2}
-          drawColor="var(--color-mauve)"
+          drawColor="var(--mauve)"
           ink="var(--color-primary)"
         />
       </div>
