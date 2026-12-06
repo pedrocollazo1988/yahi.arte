@@ -75,7 +75,7 @@ export function GiftFinder({
       </div>
 
       {!done ? (
-        <div className="border border-line bg-paper p-6 sm:p-10 dark:border-ivory/10 dark:bg-night-raised">
+        <div className="rounded-card border border-line bg-paper p-6 shadow-card sm:p-10 dark:border-ivory/10 dark:bg-night-raised">
           <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-mauve-deep dark:text-champagne">{tr(ui.common.step, locale)} {step + 1} {tr(ui.common.of, locale)} {steps.length}</p>
           <h2 className="mt-2 font-serif text-2xl text-ink dark:text-ivory">{steps[step].q}</h2>
           <div className="mt-5 grid gap-2 sm:grid-cols-2">
@@ -89,11 +89,11 @@ export function GiftFinder({
         </div>
       ) : (
         <div>
-          <div className="border border-line bg-paper p-6 sm:p-8 dark:border-ivory/10 dark:bg-night-raised">
+          <div className="rounded-card border border-line bg-paper p-6 shadow-card sm:p-8 dark:border-ivory/10 dark:bg-night-raised">
             <h2 className="font-serif text-2xl text-ink dark:text-ivory">{tr(ui.giftFinder.resultTitle, locale)}</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-3">
               {results.map((item) => (
-                <div key={item.id} className="overflow-hidden border border-line dark:border-ivory/10">
+                <div key={item.id} className="overflow-hidden rounded-field border border-line dark:border-ivory/10">
                   <Artwork icon={item.icon} tone={item.tone} label={item.name} className="aspect-square w-full" />
                   <div className="p-3">
                     <p className="font-serif text-base text-ink dark:text-ivory">{item.name}</p>
@@ -109,7 +109,7 @@ export function GiftFinder({
             </div>
           </div>
 
-          <div className="mt-6 border border-line bg-sage-soft/50 p-6 dark:border-ivory/10 dark:bg-night-raised">
+          <div className="mt-6 rounded-card border border-line bg-clay/50 p-6 shadow-card dark:border-ivory/10 dark:bg-night-raised">
             <p className="text-sm text-ink dark:text-ivory">{tr(ui.giftFinder.emailCapture, locale)}</p>
             {sent ? (
               <p className="mt-3 inline-flex items-center gap-2 text-sm text-forest dark:text-champagne"><Check className="h-4 w-4" />{tr(ui.common.subscribed, locale)}</p>

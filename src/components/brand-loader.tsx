@@ -37,7 +37,7 @@ export function BrandLoader() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             >
-              <Logo size="lg" className="h-24" />
+              <Logo variant="emblem" size="lg" className="h-24" />
             </m.div>
             <m.span
               aria-hidden
@@ -46,7 +46,7 @@ export function BrandLoader() {
               animate={{ scaleX: 1 }}
               transition={{ duration: reduce ? 0.1 : 0.9, ease: "easeInOut" }}
             />
-            <span className="mt-3 font-script text-lg text-mauve-deep dark:text-champagne">Detalles con alma</span>
+            <span className="mt-3 font-script text-lg text-primary dark:text-champagne">Detalles con alma</span>
           </div>
         </m.div>
       )}

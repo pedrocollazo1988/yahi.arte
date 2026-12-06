@@ -20,8 +20,11 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pathname", pathname);
+
   const hasLocale = locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
-  if (hasLocale) return NextResponse.next();
+  if (hasLocale) return NextResponse.next({ request: { headers: requestHeaders } });
 
   const cookieLocale = request.cookies.get("NEXT_LOCALE")?.value;
   const headerLocale = request.headers.get("accept-language")?.toLowerCase().startsWith("en") ? "en" : null;
@@ -29,6 +32,7 @@ export function middleware(request: NextRequest) {
 
   const url = request.nextUrl.clone();
   url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
+  url.search = request.nextUrl.search;
   return NextResponse.redirect(url);
 }
 

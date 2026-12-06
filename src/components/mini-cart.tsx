@@ -49,7 +49,7 @@ export function MiniCart({ locale }: { locale: Locale }) {
                 <p className="eyebrow text-mauve-deep dark:text-champagne">{locale === "es" ? "Tu selección" : "Your selection"}</p>
                 <h2 className="mt-1 font-serif text-2xl text-ink dark:text-ivory">{tr(ui.cart.title, locale)} <span className="text-sm text-muted">({count})</span></h2>
               </div>
-              <button type="button" onClick={closeCart} className="grid h-11 w-11 place-items-center border border-line text-ink/60 transition hover:border-forest/40 hover:text-ink dark:border-ivory/15 dark:text-ivory/60 dark:hover:text-ivory" aria-label={tr(ui.common.close, locale)}>
+              <button type="button" onClick={closeCart} className="grid h-11 w-11 place-items-center rounded-full border border-line text-ink/60 transition hover:border-primary/40 hover:bg-clay/60 hover:text-primary dark:border-ivory/15 dark:text-ivory/60 dark:hover:text-ivory" aria-label={tr(ui.common.close, locale)}>
                 <X className="h-5 w-5" />
               </button>
             </header>
@@ -67,12 +67,12 @@ export function MiniCart({ locale }: { locale: Locale }) {
                 <ul className="space-y-3">
                   {cart.map((item) => (
                     <m.li key={item.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3 border-b border-line py-3 dark:border-ivory/10">
-                      <span className="grid h-16 w-16 shrink-0 place-items-center border border-line bg-sand font-serif text-xl text-forest dark:border-ivory/10 dark:bg-night-raised dark:text-champagne">{item.name.charAt(0)}</span>
+                      <span className="grid h-16 w-16 shrink-0 place-items-center rounded-field border border-line bg-sand font-serif text-xl text-primary dark:border-ivory/10 dark:bg-night-raised dark:text-champagne">{item.name.charAt(0)}</span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-serif text-lg leading-tight text-ink dark:text-ivory">{item.name}</p>
                         {item.tier && <p className="text-[10px] uppercase tracking-wide text-mauve-deep dark:text-champagne">{item.tier}</p>}
                         <div className="mt-2 flex items-center justify-between gap-2">
-                          <div className="inline-flex items-center border border-line dark:border-ivory/15">
+                          <div className="inline-flex items-center rounded-pill border border-line dark:border-ivory/15">
                             <button type="button" onClick={() => setQty(item.key, item.qty - 1)} className="grid h-8 w-8 place-items-center" aria-label={tr(ui.common.remove, locale)}><Minus className="h-3 w-3" /></button>
                             <span className="w-6 text-center text-xs font-semibold text-ink dark:text-ivory">{item.qty}</span>
                             <button type="button" onClick={() => setQty(item.key, item.qty + 1)} className="grid h-8 w-8 place-items-center" aria-label={tr(ui.common.addToCart, locale)}><Plus className="h-3 w-3" /></button>
@@ -80,7 +80,7 @@ export function MiniCart({ locale }: { locale: Locale }) {
                           <span className="text-sm font-semibold tabular-nums text-ink dark:text-ivory">{formatPrice(item.price * item.qty)}</span>
                         </div>
                       </div>
-                      <button type="button" onClick={() => remove(item.key)} className="self-start text-muted transition hover:text-[#A33A3A]" aria-label={tr(ui.common.remove, locale)}><Trash2 className="h-4 w-4" /></button>
+                      <button type="button" onClick={() => remove(item.key)} className="self-start text-muted transition hover:text-error" aria-label={tr(ui.common.remove, locale)}><Trash2 className="h-4 w-4" /></button>
                     </m.li>
                   ))}
                 </ul>

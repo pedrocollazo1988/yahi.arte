@@ -139,7 +139,7 @@ const initialCreate: RegisterFlowState = { step: "details", email: "", status: "
 const initialReset: ResetFlowState = { step: "email", email: "", status: "idle" };
 
 const inputClass =
-  "w-full rounded-xl border border-ink/12 bg-paper py-2.5 pl-10 pr-10 text-sm text-ink outline-none transition focus:border-copper dark:border-ivory/15 dark:bg-night-raised dark:text-ivory";
+  "w-full rounded-field border border-ink/12 bg-paper py-2.5 pl-10 pr-10 text-sm text-ink outline-none transition focus:border-copper dark:border-ivory/15 dark:bg-night-raised dark:text-ivory";
 const readOnlyClass = "bg-ink/[0.03] text-muted dark:bg-paper/[0.02]";
 const labelClass = "block text-sm font-medium text-ink/80 dark:text-ivory/70";
 
@@ -366,7 +366,7 @@ function LoginPanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: 
         name="intent"
         value={phase ? "verify" : "login"}
         disabled={pending || (phase ? code.length !== 6 : !email || !password)}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-btn bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
       >
         {phase ? (pending ? t.verifying : t.signIn) : pending ? t.signingIn : t.continueLabel}
       </button>
@@ -520,7 +520,7 @@ function CreatePanel({ t, locale, next, emailEnabled, email, setEmail, onMode }:
           pending ||
           (phase ? code.length !== 6 : !email || !password || password !== confirm || !evaluation.ok)
         }
-        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-btn bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
       >
         {phase ? (pending ? t.creating : t.create) : pending ? t.sending : t.sendCode}
       </button>
@@ -662,7 +662,7 @@ function ResetPanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: 
           pending ||
           (phase ? code.length !== 6 || !evaluation.ok || password !== confirm : !email)
         }
-        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-btn bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
       >
         {phase ? (pending ? t.saving : t.save) : pending ? t.sending : t.sendCode}
       </button>

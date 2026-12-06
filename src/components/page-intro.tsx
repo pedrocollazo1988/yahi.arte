@@ -95,10 +95,10 @@ function PageIntroMedia({
     return (
       <div className="relative mx-auto hidden w-full max-w-md lg:block">
         <div className="grid grid-cols-2 gap-4">
-          <Artwork icon={visual.icons[0]} tone={visual.tones[0]} label={visual.badge} className="aspect-[4/5] border border-line" />
+          <Artwork icon={visual.icons[0]} tone={visual.tones[0]} label={visual.badge} className="aspect-[4/5] overflow-hidden rounded-card border border-line shadow-card" />
           <div className="mt-10 space-y-4">
-            <Artwork icon={visual.icons[1]} tone={visual.tones[1]} label={visual.badge} className="aspect-square border border-line" />
-            <div className="border border-line bg-forest p-4 text-ivory">
+            <Artwork icon={visual.icons[1]} tone={visual.tones[1]} label={visual.badge} className="aspect-square overflow-hidden rounded-card border border-line shadow-card" />
+            <div className="rounded-card border border-line bg-plum p-4 text-ivory shadow-card">
               <p className="eyebrow-plain text-ivory/60">{visual.badge}</p>
               {visual.stat && <p className="mt-2 font-serif text-3xl leading-none">{visual.stat}</p>}
               {visual.statLabel && <p className="mt-1 text-[10px] uppercase leading-tight tracking-[0.14em] text-ivory/60">{visual.statLabel}</p>}
@@ -112,7 +112,7 @@ function PageIntroMedia({
   return (
     <div className="relative mx-auto w-full max-w-[32rem] lg:max-w-none">
       <span className="pointer-events-none absolute -left-3 -top-3 hidden h-20 w-20 border-l border-t border-champagne/60 sm:block" aria-hidden />
-      <div className="relative aspect-[5/4] overflow-hidden border border-line bg-sand lg:aspect-[5/4] dark:border-ivory/10 dark:bg-night-raised">
+      <div className="relative aspect-[5/4] overflow-hidden rounded-card border border-line bg-sand shadow-card lg:aspect-[5/4] dark:border-ivory/10 dark:bg-night-raised">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={imageUrl}
@@ -121,7 +121,7 @@ function PageIntroMedia({
           decoding="async"
           className="absolute inset-0 h-full w-full photo-warm object-cover"
         />
-        <span className="absolute inset-0 bg-gradient-to-t from-forest/90 via-forest/40 to-transparent" aria-hidden />
+        <span className="absolute inset-0 bg-gradient-to-t from-plum/90 via-plum/40 to-transparent" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-ivory">
           <div>
             {visual?.badge && <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ivory/85">{visual.badge}</p>}
@@ -152,7 +152,7 @@ export function PageCta({
   secondary?: { href: string; label: string };
 }) {
   return (
-    <section data-reveal lang={locale} className="relative overflow-hidden bg-forest px-6 py-10 text-ivory sm:px-10 lg:px-12">
+    <section data-reveal lang={locale} className="relative overflow-hidden bg-plum px-6 py-10 text-ivory sm:px-10 lg:px-12">
       <Orchid className="pointer-events-none absolute -bottom-12 right-8 h-52 w-auto text-ivory/[0.07]" strokeWidth={1} />
       <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-2xl">

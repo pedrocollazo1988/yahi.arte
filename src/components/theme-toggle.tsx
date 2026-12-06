@@ -19,7 +19,7 @@ export function ThemeToggle({ locale, compact = false }: { locale: Locale; compa
         onClick={() => setTheme(dark ? "light" : "dark")}
         aria-label={dark ? tr(ui.common.light, locale) : tr(ui.common.dark, locale)}
         title={dark ? tr(ui.common.light, locale) : tr(ui.common.dark, locale)}
-        className="grid h-11 w-11 place-items-center rounded-full text-ink/70 transition hover:bg-orchid-soft/60 hover:text-orchid dark:text-ivory/70 dark:hover:bg-ivory/10 dark:hover:text-ivory"
+        className="grid h-11 w-11 place-items-center rounded-full text-ink/70 transition hover:bg-orchid-soft/60 hover:text-mauve-deep dark:text-ivory/70 dark:hover:bg-ivory/10 dark:hover:text-ivory"
       >
         {dark ? <Sun className="h-[18px] w-[18px]" strokeWidth={1.6} /> : <Moon className="h-[18px] w-[18px]" strokeWidth={1.6} />}
       </button>

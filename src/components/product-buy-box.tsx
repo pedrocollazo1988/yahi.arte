@@ -48,7 +48,7 @@ export function ProductBuyBox({
       </div>
 
       {(product.colors || product.message) && (
-        <div className="space-y-4 border border-line bg-clay/45 p-4 dark:border-ivory/10 dark:bg-night-raised">
+        <div className="space-y-4 rounded-card border border-line bg-clay/45 p-4 dark:border-ivory/10 dark:bg-night-raised">
           <p className="text-sm font-semibold text-ink dark:text-ivory">{tr(ui.product.personalization, locale)}</p>
           {product.colors && (
             <label className="block text-xs text-muted dark:text-ivory/60">
@@ -70,7 +70,7 @@ export function ProductBuyBox({
                 <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={180} rows={3} placeholder={tr(ui.product.messagePlaceholder, locale)} className="mt-1 w-full resize-none rounded-btn border border-line bg-paper px-3 py-2.5 text-sm text-ink outline-none transition focus:border-mauve focus:ring-1 focus:ring-mauve/30 dark:border-ivory/15 dark:bg-night dark:text-ivory" />
               </label>
               <div className="border border-champagne/40 bg-ivory p-4 text-center dark:bg-night">
-                <p className="font-script text-3xl text-forest dark:text-champagne">{name || (locale === "es" ? "Tu nombre" : "Your name")}</p>
+                <p className="font-script text-3xl text-primary dark:text-champagne">{name || (locale === "es" ? "Tu nombre" : "Your name")}</p>
                 <p className="mt-1 text-xs italic text-muted dark:text-ivory/60">{message || (locale === "es" ? "Tu dedicatoria aparecerá aquí." : "Your message will appear here.")}</p>
               </div>
             </>
@@ -92,7 +92,7 @@ export function ProductBuyBox({
         </button>
       </div>
 
-      <a href={whatsappLink(waMessage)} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click", { item_id: product.id, item_name: product.name, placement: "product" })} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-btn border border-forest/40 px-6 py-3 text-sm font-medium text-forest transition hover:bg-sage-soft dark:border-champagne/40 dark:text-champagne dark:hover:bg-ivory/5">
+      <a href={whatsappLink(waMessage)} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click", { item_id: product.id, item_name: product.name, placement: "product" })} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-btn border border-primary/40 px-6 py-3 text-sm font-medium text-primary transition hover:bg-clay dark:border-champagne/40 dark:text-champagne dark:hover:bg-ivory/5">
         {tr(ui.checkout.whatsappOrder, locale)}
       </a>
 

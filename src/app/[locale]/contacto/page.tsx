@@ -79,12 +79,12 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
                 </div>
               </div>
             ))}
-            <div className="relative overflow-hidden border border-line dark:border-ivory/10">
+            <div className="relative overflow-hidden rounded-card border border-line shadow-card dark:border-ivory/10">
               <iframe title="Mapa" src={mapUrl} className="h-56 w-full" loading="lazy" />
               <span className="pointer-events-none absolute bottom-3 left-3 bg-ivory/95 px-3 py-1.5 text-[10px] font-semibold text-forest dark:bg-night/85 dark:text-ivory">{address}</span>
             </div>
           </div>
-          <div data-reveal style={{ animationDelay: "100ms" }} className="border border-line bg-paper p-5 sm:p-6 dark:border-ivory/10 dark:bg-night-raised">
+          <div data-reveal style={{ animationDelay: "100ms" }} className="rounded-card border border-line bg-paper p-5 shadow-card sm:p-6 dark:border-ivory/10 dark:bg-night-raised">
             {formSection?.visible !== false && (
               <div className="mb-4">
                 <h2 className="font-serif text-2xl text-ink dark:text-ivory">{txt(formSection, "title", locale)}</h2>

@@ -188,7 +188,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <SectionHeading align="left" index="01" eyebrow={copy.categoriesEyebrow} title={copy.categories} />
             <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
               {categoryCards.map((card, index) => (
-                <LocalLink key={`${card.href}-${index}`} href={card.href || "/catalogo"} className={cn("group flex flex-col border border-line bg-paper transition duration-300 hover:border-forest/35 dark:border-ivory/10 dark:bg-night-raised", index === 0 && "col-span-2 lg:col-span-1")}>
+                <LocalLink key={`${card.href}-${index}`} href={card.href || "/catalogo"} className={cn("group flex flex-col overflow-hidden rounded-card border border-line bg-paper shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised", index === 0 && "col-span-2 lg:col-span-1")}>
                   <div className="relative overflow-hidden">
                     {card.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -231,14 +231,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <section className="py-14 sm:py-16">
           <Container>
             <SectionHeading eyebrow={pick(occasionsSection.eyebrow, locale) || (es ? "Por ocasión" : "By occasion")} title={pick(occasionsSection.title, locale)} text={pick(occasionsSection.text, locale)} />
-            <div className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-3 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
+            <div className="flex flex-wrap justify-center gap-2.5 pb-3">
               {occasions.map((o) => (
-                <LocalLink key={o.slug} href={`/catalogo?ocasion=${o.slug}`} className="group inline-flex min-h-11 shrink-0 snap-start items-center gap-2.5 rounded-full border border-line bg-paper px-4 py-2.5 text-xs font-medium text-ink transition hover:-translate-y-0.5 hover:border-forest/40 hover:shadow-card dark:border-ivory/15 dark:bg-night-raised dark:text-ivory">
+                <LocalLink key={o.slug} href={`/catalogo?ocasion=${o.slug}`} className="group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-line bg-paper px-4 py-2.5 text-xs font-medium text-ink transition hover:-translate-y-0.5 hover:border-forest/40 hover:shadow-card dark:border-ivory/15 dark:bg-night-raised dark:text-ivory">
                   <Icon name={o.icon} className="h-4 w-4 text-champagne-deep" />
                   {pick(o.name, locale)}
                 </LocalLink>
               ))}
-              <LocalLink href="/catalogo" className="inline-flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-full border border-forest bg-forest px-4 py-2.5 text-xs font-semibold text-ivory transition hover:bg-forest-deep">
+              <LocalLink href="/catalogo" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-forest bg-forest px-4 py-2.5 text-xs font-semibold text-ivory transition hover:bg-forest-deep">
                 {tr(ui.common.viewAll, locale)} <ArrowRight className="h-3.5 w-3.5" />
               </LocalLink>
             </div>
@@ -291,7 +291,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <div className="relative lg:col-span-6">
                 <span className="pointer-events-none absolute -left-3 -top-3 h-24 w-24 border-l border-t border-champagne/60" aria-hidden />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={pageImage("about")} alt={es ? "Detalle de un regalo hecho a mano" : "A handmade gift detail"} loading="lazy" className="aspect-[5/4] w-full photo-warm object-cover" />
+                <img src={pageImage("about")} alt={es ? "Detalle de un regalo hecho a mano" : "A handmade gift detail"} loading="lazy" className="aspect-[5/4] w-full rounded-card photo-warm object-cover shadow-card" />
                 <span className="pointer-events-none absolute -bottom-3 -right-3 h-24 w-24 border-b border-r border-champagne/60" aria-hidden />
               </div>
               <div className="lg:col-span-6 lg:pl-6">
@@ -309,7 +309,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("services") && servicesEnabled && servicesSection && topServices.length > 0 && (
-        <section className="relative overflow-hidden bg-forest py-16 text-ivory sm:py-20">
+        <section className="relative overflow-hidden bg-plum py-16 text-ivory sm:py-20">
           <Orchid className="pointer-events-none absolute -bottom-16 -left-10 h-72 w-auto text-ivory/[0.06]" />
           <Container className="relative">
             <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
@@ -328,10 +328,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </div>
               <div className="grid gap-4 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3">
                 {topServices.map((s, index) => (
-                  <LocalLink key={s.slug} href={`/servicios/${s.slug}`} className="group relative block overflow-hidden border border-ivory/15">
+                  <LocalLink key={s.slug} href={`/servicios/${s.slug}`} className="group relative block overflow-hidden rounded-card border border-ivory/15 shadow-card">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={serviceImage(s.slug, index)} alt="" loading="lazy" className="aspect-square w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
-                    <span className="absolute inset-0 bg-gradient-to-t from-forest-deep/90 via-forest/20 to-transparent" aria-hidden />
+                    <span className="absolute inset-0 bg-gradient-to-t from-plum-deep/90 via-plum/20 to-transparent" aria-hidden />
                     <div className="absolute inset-x-0 bottom-0 p-4">
                       <span className="tag bg-champagne text-forest-deep">{tr(ui.common.from, locale)} ${s.priceFrom}</span>
                       <h3 className="mt-2 font-serif text-xl leading-tight">{pick(s.name, locale)}</h3>
@@ -351,9 +351,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <Container>
             <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div data-reveal className="relative mx-auto w-full max-w-md lg:col-span-5">
-                <div className="relative overflow-hidden border border-line bg-paper p-3 dark:border-ivory/10 dark:bg-night-raised">
+                <div className="relative overflow-hidden rounded-card border border-line bg-paper p-3 shadow-card dark:border-ivory/10 dark:bg-night-raised">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={aboutSection.imageUrl || pageImage("about")} alt={es ? "Orquídeas hechas a mano" : "Handmade orchids"} loading="lazy" className="aspect-[4/5] w-full photo-warm object-cover" />
+                  <img src={aboutSection.imageUrl || pageImage("about")} alt={es ? "Orquídeas hechas a mano" : "Handmade orchids"} loading="lazy" className="aspect-[4/5] w-full rounded-field photo-warm object-cover" />
                 </div>
                 <span className="absolute -bottom-5 -right-4 grid h-24 w-24 place-items-center rounded-full border border-champagne/50 bg-ivory text-ink shadow-card dark:bg-night dark:text-ivory">
                   <span className="logo-emblem h-16 w-16" aria-hidden />
@@ -439,7 +439,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             />
             <div className="grid gap-5 md:grid-cols-3">
               {blogPosts.map((post, index) => (
-                <LocalLink key={post.id} href={`/blog/${post.slug}`} className="group flex flex-col border border-line bg-paper transition duration-300 hover:border-forest/35 dark:border-ivory/10 dark:bg-night-raised">
+                <LocalLink key={post.id} href={`/blog/${post.slug}`} className="group flex flex-col overflow-hidden rounded-card border border-line bg-paper shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised">
                   <div className="overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={post.coverImage || postFallbackImage(index)} alt="" loading="lazy" className="aspect-[4/3] w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
@@ -466,7 +466,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {customSections.map((item) => <GenericSection key={item.sectionKey} section={item} locale={locale} />)}
 
       {isVisible("cta") && cta && (
-        <section className="relative overflow-hidden bg-forest py-16 text-ivory sm:py-20">
+        <section className="relative overflow-hidden bg-plum py-16 text-ivory sm:py-20">
           <Orchid className="pointer-events-none absolute -left-16 -top-16 h-80 w-auto text-ivory/[0.07]" />
           <Orchid className="pointer-events-none absolute -bottom-20 right-[6%] h-72 w-auto rotate-12 text-ivory/[0.05]" />
           <Container className="relative text-center">

@@ -29,7 +29,7 @@ export function PortfolioCarousel({ items, locale }: { items: Item[]; locale: Lo
               // eslint-disable-next-line @next/next/no-img-element
               <img src={portfolioFallbackImage(index)} alt={pick(item.title, locale)} loading="lazy" className="aspect-[4/5] w-full photo-warm object-cover transition duration-700 group-hover:scale-105" />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/80 via-forest/10 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-plum-deep/80 via-plum/10 to-transparent" />
             <p className="absolute bottom-4 left-4 right-4 font-serif text-lg text-ivory">{pick(item.title, locale)}</p>
           </LocalLink>
         ))}

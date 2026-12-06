@@ -73,8 +73,8 @@ export function ProfilePanel({ locale, name, phone, email }: { locale: Locale; n
         <label className="space-y-1 text-sm"><span className="text-ink/75 dark:text-ivory/65">{t.phone}</span><input name="phone" defaultValue={phone ?? ""} inputMode="tel" autoComplete="tel" className={inputClass} /></label>
         <label className="space-y-1 text-sm sm:col-span-2"><span className="text-ink/75 dark:text-ivory/65">{t.email}</span><input value={email} readOnly className={`${inputClass} bg-ink/[0.03] text-muted dark:bg-paper/[0.02]`} /></label>
       </div>
-      {state.status === "error" && <p role="alert" className="rounded-lg border border-[#A33A3A]/30 bg-[#A33A3A]/10 px-3 py-2 text-sm text-[#A33A3A] dark:text-[#E29B9B]">{state.message === "invalid-name" ? t.invalidName : state.message === "invalid-phone" ? t.invalidPhone : t.invalidName}</p>}
-      {state.status === "ok" && <p className="rounded-lg border border-[#2F6B4A]/30 bg-[#2F6B4A]/10 px-3 py-2 text-sm text-[#2F6B4A] dark:text-[#7FC29B]">{t.saved}</p>}
+      {state.status === "error" && <p role="alert" className="rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-sm text-error dark:text-error-soft">{state.message === "invalid-name" ? t.invalidName : state.message === "invalid-phone" ? t.invalidPhone : t.invalidName}</p>}
+      {state.status === "ok" && <p className="rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-sm text-success dark:text-success-soft">{t.saved}</p>}
       <button type="submit" disabled={pending} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-forest px-5 py-2 text-sm font-semibold text-ivory disabled:opacity-60"><Save className="h-4 w-4" /> {pending ? t.saving : t.save}</button>
     </form>
   );

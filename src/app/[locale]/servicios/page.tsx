@@ -66,13 +66,13 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
 
       <Container className="py-12">
         {(!list || list.visible) && (services.length === 0 ? (
-          <p className="border border-line bg-paper p-10 text-center text-sm text-muted dark:border-ivory/10 dark:bg-night-raised dark:text-ivory/55">
+          <p className="rounded-card border border-line bg-paper p-10 text-center text-sm text-muted dark:border-ivory/10 dark:bg-night-raised dark:text-ivory/55">
             {locale === "es" ? "No hay servicios publicados en este momento." : "There are no published services right now."}
           </p>
         ) : (
         <div className="grid gap-6 md:grid-cols-2">
           {services.map((s, index) => (
-            <article key={s.slug} data-reveal style={{ animationDelay: `${Math.min(index, 6) * 70}ms` }} className="group overflow-hidden border border-line bg-paper transition hover:border-forest/35 dark:border-ivory/10 dark:bg-night-raised">
+            <article key={s.slug} data-reveal style={{ animationDelay: `${Math.min(index, 6) * 70}ms` }} className="group overflow-hidden rounded-card border border-line bg-paper shadow-card transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised">
               <LocalLink href={`/servicios/${s.slug}`} className="relative block overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={serviceImage(s.slug, index)} alt="" loading="lazy" className="aspect-[16/10] w-full photo-warm object-cover transition duration-700 group-hover:scale-[1.03]" />

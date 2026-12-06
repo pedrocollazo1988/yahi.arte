@@ -36,7 +36,7 @@ export default async function PolicyPage({ params }: { params: Params }) {
         </nav>
         <h1 className="mt-3 font-serif text-3xl text-ink dark:text-ivory">{pick(policy.title, locale)}</h1>
         <p className="mt-1 text-xs text-muted dark:text-ivory/55">{tr(ui.policies.updated, locale)}: {policy.updated}</p>
-        <p className="mt-4 rounded-xl bg-copper/10 px-4 py-3 text-xs text-copper">{tr(ui.policies.draft, locale)}</p>
+        <p className="mt-4 rounded-field bg-copper/10 px-4 py-3 text-xs text-copper">{tr(ui.policies.draft, locale)}</p>
         <div className="mt-8 space-y-6">
           {policy.sections.map((s, index) => (
             <section key={pick(s.h, "es")} data-reveal style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>

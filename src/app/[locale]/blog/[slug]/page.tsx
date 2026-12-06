@@ -68,7 +68,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
               <span>{readingMinutes} {locale === "es" ? "min de lectura" : "min read"}</span>
             </p>
           </div>
-          <div data-reveal style={{ animationDelay: "100ms" }} className="group mt-8 overflow-hidden border border-line dark:border-ivory/10">
+          <div data-reveal style={{ animationDelay: "100ms" }} className="group mt-8 overflow-hidden rounded-card border border-line shadow-card dark:border-ivory/10">
             {post.coverImage ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={post.coverImage} alt="" className="aspect-[16/9] w-full photo-warm object-cover transition duration-700 group-hover:scale-[1.02]" />

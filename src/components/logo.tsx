@@ -1,37 +1,50 @@
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-const wordSizes = { sm: "h-7", md: "h-8", lg: "h-9 sm:h-10" } as const;
-const emblemSizes = { sm: "h-8", md: "h-12", lg: "h-20" } as const;
+const wordSizes = { sm: "h-9", md: "h-10", lg: "h-11" } as const;
+const emblemSizes = { sm: "h-12", md: "h-13", lg: "h-13 sm:h-16" } as const;
 
 export function Logo({
   className,
+  imageClassName,
   size = "md",
   onDark = false,
   variant = "wordmark",
-  withTagline = true
+  withTagline = true,
+  priority = false
 }: {
   className?: string;
+  imageClassName?: string;
   size?: keyof typeof wordSizes;
   onDark?: boolean;
   variant?: "wordmark" | "emblem";
   withTagline?: boolean;
+  priority?: boolean;
 }) {
   if (variant === "emblem") {
     return (
-      <span
-        role="img"
-        aria-label="Yahi@rte Decoración & Eventos"
-        className={cn("logo-emblem shrink-0", emblemSizes[size], onDark ? "text-ivory" : "text-ink dark:text-ivory", className)}
+      <Image
+        src={onDark ? "/logo-cream.png" : "/logo.png"}
+        alt="Yahi@rte Decoración & Eventos"
+        width={1000}
+        height={1027}
+        priority={priority}
+        sizes="(max-width: 640px) 52px, 64px"
+        className={cn("w-auto shrink-0 object-contain", emblemSizes[size], className, imageClassName)}
       />
     );
   }
 
   return (
     <span className={cn("inline-flex items-center gap-2.5", onDark ? "text-ivory" : "text-ink dark:text-ivory", className)}>
-      <span
-        role="img"
-        aria-label="Yahi@rte"
-        className={cn("logo-wordmark shrink-0", wordSizes[size])}
+      <Image
+        src={onDark ? "/logo-wordmark-cream.png" : "/logo-wordmark.png"}
+        alt="Yahi@rte"
+        width={1600}
+        height={453}
+        priority={priority}
+        sizes="(max-width: 640px) 120px, 160px"
+        className={cn("w-auto shrink-0 object-contain", wordSizes[size], imageClassName)}
       />
       {withTagline && (
         <span aria-hidden className="hidden flex-col border-l border-current/20 pl-2.5 leading-none sm:flex">

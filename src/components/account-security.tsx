@@ -167,12 +167,12 @@ export function AccountSecurity({ locale, hasPassword, email }: { locale: Locale
           <p className="text-[11px] text-muted dark:text-ivory/45">{t.hint}</p>
         </div>
         {state.status === "error" && state.message && (
-          <p role="alert" className="sm:col-span-2 rounded-lg border border-[#A33A3A]/30 bg-[#A33A3A]/10 px-3 py-2 text-sm text-[#A33A3A] dark:text-[#E29B9B]">
+          <p role="alert" className="sm:col-span-2 rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-sm text-error dark:text-error-soft">
             {t.errors[state.message] ?? t.errors["no-password"]}
           </p>
         )}
         {state.status === "ok" && (
-          <p role="status" className="sm:col-span-2 rounded-lg border border-[#2F6B4A]/30 bg-[#2F6B4A]/10 px-3 py-2 text-sm text-[#2F6B4A] dark:text-[#7FC29B]">
+          <p role="status" className="sm:col-span-2 rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-sm text-success dark:text-success-soft">
             {t.ok}
           </p>
         )}

@@ -71,7 +71,7 @@ export default async function TeamPage() {
                 <td className="px-4 py-3">
                   <details className="relative">
                     <summary className="cursor-pointer list-none text-[10px] font-semibold text-copper">{locale === "es" ? "Gestionar" : "Manage"}</summary>
-                    <div className="mt-2 min-w-64 rounded-xl border border-ink/10 bg-white p-3 shadow-lg dark:border-white/10 dark:bg-[#1E2A23]">
+                    <div className="mt-2 min-w-64 rounded-xl border border-ink/10 bg-white p-3 shadow-lg dark:border-white/10 dark:bg-night-raised">
                       <form action={saveUserAction} className="space-y-2">
                         <input type="hidden" name="id" value={user.id} />
                         <Field label={locale === "es" ? "Nombre" : "Name"}><Input name="name" defaultValue={user.name} required /></Field>

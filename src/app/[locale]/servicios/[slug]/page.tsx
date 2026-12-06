@@ -69,7 +69,7 @@ export default async function ServicePage({ params }: { params: Params }) {
         <h2 className="mt-14 font-serif text-2xl text-ink dark:text-ivory">{tr(ui.services.gallery, locale)}</h2>
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {gallery.map((item, index) => (
-            <div key={item.id} data-reveal style={{ animationDelay: `${index * 60}ms` }} className="group relative overflow-hidden rounded-2xl shadow-card">
+            <div key={item.id} data-reveal style={{ animationDelay: `${index * 60}ms` }} className="group relative overflow-hidden rounded-card shadow-card">
               {item.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={item.imageUrl} alt={pick(item.title, locale)} className="aspect-square w-full object-cover transition duration-500 group-hover:scale-105" />

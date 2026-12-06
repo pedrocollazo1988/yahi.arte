@@ -32,7 +32,7 @@ export function EventInquiry({ locale, title, text }: { locale: Locale; title: s
 
   if (status === "done") {
     return (
-      <div className="grid min-h-[24rem] place-items-center border border-line bg-paper p-8 text-center dark:border-ivory/10 dark:bg-night-raised">
+      <div className="grid min-h-[24rem] place-items-center rounded-card border border-line bg-paper p-8 text-center shadow-card dark:border-ivory/10 dark:bg-night-raised">
         <div>
           <span className="mx-auto grid h-16 w-16 place-items-center rounded-full border border-forest/25 bg-sage-soft text-forest dark:border-champagne/30 dark:bg-champagne/10 dark:text-champagne">
             <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" aria-hidden><path d="m5 12.5 4.2 4.2L19 6.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="draw-check" /></svg>
@@ -45,8 +45,8 @@ export function EventInquiry({ locale, title, text }: { locale: Locale; title: s
   }
 
   return (
-    <div className="grid overflow-hidden border border-line bg-paper lg:grid-cols-[0.9fr_1.1fr] dark:border-ivory/10 dark:bg-night-raised">
-      <div className="relative overflow-hidden bg-forest p-8 text-ivory sm:p-10">
+    <div className="grid overflow-hidden rounded-card border border-line bg-paper shadow-card lg:grid-cols-[0.9fr_1.1fr] dark:border-ivory/10 dark:bg-night-raised">
+      <div className="relative overflow-hidden bg-plum p-8 text-ivory sm:p-10">
         <Orchid className="pointer-events-none absolute -bottom-14 -right-10 h-64 w-auto text-ivory/[0.07]" strokeWidth={1} />
         <div className="relative">
           <span className="eyebrow text-champagne">{es ? "Hablemos de tu evento" : "Let's talk about your event"}</span>
@@ -77,7 +77,7 @@ export function EventInquiry({ locale, title, text }: { locale: Locale; title: s
           <label className="text-xs text-muted dark:text-ivory/60">{es ? "Cuéntanos tu idea" : "Tell us your idea"}<input value={form.notes} onChange={(e) => set("notes", e.target.value)} className={input} /></label>
         </div>
         <input type="text" tabIndex={-1} autoComplete="off" value={form.company} onChange={(e) => set("company", e.target.value)} className="hidden" aria-hidden />
-        {status === "error" && <p role="alert" className="mt-4 rounded-btn border border-[#A33A3A]/30 bg-[#A33A3A]/10 px-3 py-2 text-xs text-[#E29B9B]">{es ? "No pudimos enviar la solicitud. Inténtalo otra vez." : "We could not send the request. Please try again."}</p>}
+        {status === "error" && <p role="alert" className="mt-4 rounded-btn border border-error/30 bg-error/10 px-3 py-2 text-xs text-[#E29B9B]">{es ? "No pudimos enviar la solicitud. Inténtalo otra vez." : "We could not send the request. Please try again."}</p>}
         <button type="submit" disabled={status === "sending"} className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-btn bg-forest px-6 py-3 text-sm font-semibold text-ivory transition hover:bg-forest-deep disabled:opacity-60">
           {status === "sending" ? (es ? "Enviando…" : "Sending…") : (es ? "Solicitar propuesta" : "Request a proposal")} <Send className="h-4 w-4" />
         </button>

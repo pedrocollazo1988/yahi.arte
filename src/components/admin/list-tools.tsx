@@ -14,7 +14,7 @@ export function ListSearch({
   children?: ReactNode;
 }) {
   return (
-    <form action={action} method="get" className="mb-4 flex flex-col gap-2 rounded-2xl border border-ink/8 bg-white p-3 dark:border-white/10 dark:bg-[#1E2A23] sm:flex-row sm:items-center">
+    <form action={action} method="get" className="mb-4 flex flex-col gap-2 rounded-2xl border border-ink/8 bg-white p-3 dark:border-white/10 dark:bg-night-raised sm:flex-row sm:items-center">
       <div className="relative min-w-0 flex-1">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted dark:text-white/50" />
         <input name="q" defaultValue={q} placeholder={placeholder} className="h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 pl-9 pr-3 text-sm outline-none ring-copper/20 focus:ring-4 dark:border-white/10 dark:bg-white/5" />

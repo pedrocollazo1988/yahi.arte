@@ -58,7 +58,7 @@ export function SessionGuard({ locale }: { locale: Locale }) {
 
   return (
     <div className="fixed inset-0 z-[80] grid place-items-center bg-ink/55 p-4-sm" role="dialog" aria-modal="true" aria-labelledby="idle-title">
-      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white p-6 shadow-2xl dark:bg-[#1E2A23]">
+      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white p-6 shadow-2xl dark:bg-night-raised">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-copper">Yahi@rte · 2FA</p>
         <h2 id="idle-title" className="mt-2 font-serif text-2xl text-ink dark:text-white">{adminT(locale, "auth.idleTitle")}</h2>
         <p className="mt-2 text-sm text-muted dark:text-white/60">{adminT(locale, "auth.idleText")}</p>

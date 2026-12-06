@@ -67,7 +67,7 @@ export default async function GeographyPage({ searchParams }: { searchParams: Pr
       {provinces.length === 0 ? <EmptyState title={adminT(locale, "common.noResults")} /> : (
         <div className="space-y-3">
           {provinces.map((province) => (
-            <details key={province.id} className="group rounded-2xl border border-ink/8 bg-white dark:border-white/10 dark:bg-[#1E2A23]">
+            <details key={province.id} className="group rounded-2xl border border-ink/8 bg-white dark:border-white/10 dark:bg-night-raised">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
                 <div>
                   <p className="font-serif text-xl">{province.name}</p>

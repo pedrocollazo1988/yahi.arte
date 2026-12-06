@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { locale, slug } = await params;
   const loc = isLocale(locale) ? locale : "es";
   const product = await getStoreProduct(slug);
-  if (!product) return {};
+  if (!product) notFound();
   return buildMetadata({
     title: pick(product.name, loc),
     description: pick(product.short, loc),

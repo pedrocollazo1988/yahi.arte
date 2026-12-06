@@ -21,7 +21,7 @@ export function ProductGallery({
 
   return (
     <div>
-      <div className="group relative overflow-hidden border border-line bg-paper dark:border-ivory/10 dark:bg-night-raised">
+      <div className="group relative overflow-hidden rounded-card border border-line bg-paper shadow-card dark:border-ivory/10 dark:bg-night-raised">
         <AnimatePresence mode="wait" initial={false}>
           <m.div
             key={current?.url ?? "artwork"}
@@ -32,13 +32,13 @@ export function ProductGallery({
           >
             {current?.url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={current.url} alt={current.alt || name} className="aspect-square w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
+              <img src={current.url} alt={current.alt || name} className="aspect-[4/5] w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
             ) : (
-              <Artwork icon={icon} tone={tone} label={name} className="aspect-square w-full transition duration-700 group-hover:scale-[1.03]" />
+              <Artwork icon={icon} tone={tone} label={name} className="aspect-[4/5] w-full transition duration-700 group-hover:scale-[1.03]" />
             )}
           </m.div>
         </AnimatePresence>
-        {off > 0 && <span className="tag absolute left-4 top-4 bg-mauve text-ivory">-{off}%</span>}
+        {off > 0 && <span className="tag absolute left-4 top-4 bg-mauve-deep text-ivory">-{off}%</span>}
         <WishButton slug={slug} locale={locale} className="absolute right-4 top-4 h-11 w-11" />
       </div>
 
@@ -52,7 +52,7 @@ export function ProductGallery({
               aria-selected={selected === index}
               aria-label={`${locale === "es" ? "Ver imagen" : "View image"} ${index + 1}`}
               onClick={() => setSelected(index)}
-              className={cn("overflow-hidden border bg-paper p-0.5 transition dark:bg-night", selected === index ? "border-mauve" : "border-line hover:border-forest/40 dark:border-ivory/10")}
+              className={cn("overflow-hidden rounded-sm border bg-paper p-0.5 transition dark:bg-night", selected === index ? "border-primary" : "border-line hover:border-primary/40 dark:border-ivory/10")}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={image.url} alt="" loading="lazy" className="aspect-square w-full object-cover" />

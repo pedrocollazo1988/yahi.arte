@@ -1,9 +1,11 @@
+import { headers } from "next/headers";
 import { ui, tr } from "@/lib/i18n";
 import { ButtonLink } from "@/components/ui";
 import { Orchid } from "@/components/artwork";
 
-export default function NotFound() {
-  const locale = "es" as const;
+export default async function NotFound() {
+  const pathname = (await headers()).get("x-pathname") ?? "";
+  const locale = pathname.startsWith("/en") ? "en" : "es";
   return (
     <div className="relative mx-auto flex max-w-xl flex-col items-center overflow-hidden px-4 py-24 text-center">
       <Orchid className="h-28 w-auto text-champagne/80" strokeWidth={1} />

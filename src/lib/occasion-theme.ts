@@ -1,11 +1,11 @@
 export const occasionTheme: Record<string, string> = {
-  cumpleanos: "border-[#F2C9A8] bg-[#FFF1E8] text-[#A63A24] hover:border-[#E7A878]",
-  aniversario: "border-[#E2C0CA] bg-[#F7E9ED] text-[#7B2D44] hover:border-[#C98FA2]",
-  "san-valentin": "border-[#F2B8CD] bg-[#FCE8F0] text-[#C2185B] hover:border-[#DE7EA5]",
-  "dia-de-las-madres": "border-[#DCC8E8] bg-[#F7EDF7] text-[#6D4A86] hover:border-[#BFA0D2]",
-  "dia-de-los-padres": "border-[#BFD4DC] bg-[#E8F0F3] text-[#2F5668] hover:border-[#8FB1BD]",
-  graduacion: "border-[#C3D0E3] bg-[#E9EEF6] text-[#1F3A5F] hover:border-[#8FA6C6]",
-  bautizo: "border-[#C9E0EE] bg-[#EEF6FB] text-[#35627D] hover:border-[#9BC5DD]",
-  navidad: "border-[#BED8C8] bg-[#E8F2EC] text-[#1F4D3A] hover:border-[#86B398]",
-  empresarial: "border-[#D3CED7] bg-[#EFEDF0] text-[#3A3440] hover:border-[#AAA2B2]"
+  cumpleanos: "border-champagne/40 bg-champagne-soft text-champagne-deep hover:border-champagne",
+  aniversario: "border-mauve/30 bg-mauve-soft text-mauve-deep hover:border-mauve/60",
+  "san-valentin": "border-mauve/30 bg-mauve-soft text-mauve-deep hover:border-mauve/60",
+  "dia-de-las-madres": "border-sage/40 bg-sage-soft text-sage-deep hover:border-sage",
+  "dia-de-los-padres": "border-sage/40 bg-sage-soft text-sage-deep hover:border-sage",
+  graduacion: "border-line bg-sand text-ink/75 hover:border-champagne/60",
+  bautizo: "border-sage/40 bg-sage-soft text-sage-deep hover:border-sage",
+  navidad: "border-forest/25 bg-sage-soft text-forest hover:border-forest/50",
+  empresarial: "border-line bg-paper text-ink/70 hover:border-ink/30"
 };

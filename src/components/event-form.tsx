@@ -80,7 +80,7 @@ export function EventForm({ locale }: { locale: Locale }) {
 
   if (done) {
     return (
-      <div className="mx-auto max-w-xl border border-line bg-paper p-8 text-center dark:border-ivory/10 dark:bg-night-raised">
+      <div className="mx-auto max-w-xl rounded-card border border-line bg-paper p-8 text-center shadow-card dark:border-ivory/10 dark:bg-night-raised">
         <Orchid className="mx-auto h-20 w-auto text-champagne/80" strokeWidth={1} />
         <span className="mx-auto mt-5 grid h-12 w-12 place-items-center rounded-full border border-forest/25 bg-sage-soft text-forest dark:border-champagne/30 dark:bg-champagne/10 dark:text-champagne"><Check className="h-6 w-6" strokeWidth={1.5} /></span>
         <h2 className="mt-4 font-serif text-2xl text-ink dark:text-ivory">{tr(ui.event.successTitle, locale)}</h2>
@@ -90,7 +90,7 @@ export function EventForm({ locale }: { locale: Locale }) {
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-2xl border border-line bg-paper p-6 sm:p-8 dark:border-ivory/10 dark:bg-night-raised">
+    <form onSubmit={submit} className="mx-auto max-w-2xl rounded-card border border-line bg-paper p-6 shadow-card sm:p-8 dark:border-ivory/10 dark:bg-night-raised">
       <div className="mb-6 flex items-center gap-2">
         {steps.map((s, i) => (
           <div key={s} className="flex flex-1 items-center gap-2">
@@ -122,7 +122,7 @@ export function EventForm({ locale }: { locale: Locale }) {
             <input type="date" required value={form.date} onChange={(e) => checkDate(e.target.value)} className={input} />
           </label>
           {available !== null && (
-            <p className={cn("flex items-center gap-2 rounded-btn border px-3 py-2 text-xs", available ? "border-[#2F6B4A]/30 bg-[#2F6B4A]/10 text-[#2F6B4A] dark:text-[#7FC29B]" : "border-[#A33A3A]/30 bg-[#A33A3A]/10 text-[#A33A3A] dark:text-[#E29B9B]")}>
+            <p className={cn("flex items-center gap-2 rounded-btn border px-3 py-2 text-xs", available ? "border-success/30 bg-success/10 text-success dark:text-success-soft" : "border-error/30 bg-error/10 text-error dark:text-error-soft")}>
               <CalendarCheck className="h-4 w-4" />{available ? tr(ui.event.available, locale) : tr(ui.event.unavailable, locale)}
             </p>
           )}
@@ -161,8 +161,8 @@ export function EventForm({ locale }: { locale: Locale }) {
         </div>
       )}
 
-      {stepError && <p role="alert" className="mt-4 rounded-btn border border-[#A33A3A]/30 bg-[#A33A3A]/10 px-3 py-2 text-xs text-[#A33A3A] dark:text-[#E29B9B]">{stepError}</p>}
-      {submitError && <p role="alert" className="mt-4 rounded-btn border border-[#A33A3A]/30 bg-[#A33A3A]/10 px-3 py-2 text-xs text-[#A33A3A] dark:text-[#E29B9B]">{locale === "es" ? "No pudimos enviar la solicitud. Inténtalo de nuevo." : "We could not send the request. Please try again."}</p>}
+      {stepError && <p role="alert" className="mt-4 rounded-field border border-error/30 bg-error/10 px-3 py-2 text-xs text-error dark:text-error-soft">{stepError}</p>}
+      {submitError && <p role="alert" className="mt-4 rounded-field border border-error/30 bg-error/10 px-3 py-2 text-xs text-error dark:text-error-soft">{locale === "es" ? "No pudimos enviar la solicitud. Inténtalo de nuevo." : "We could not send the request. Please try again."}</p>}
       <div className="mt-6 flex items-center justify-between gap-3">
         <button type="button" onClick={() => { setStepError(""); setStep((s) => Math.max(0, s - 1)); }} disabled={step === 0} className="inline-flex items-center gap-1 rounded-btn border border-line px-4 py-2 text-xs font-medium text-ink transition hover:border-forest/40 disabled:opacity-40 dark:border-ivory/15 dark:text-ivory"><ChevronLeft className="h-4 w-4" />{tr(ui.common.back, locale)}</button>
         {step < 3 ? (

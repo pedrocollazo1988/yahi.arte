@@ -102,14 +102,14 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
         imageAlt={locale === "es" ? "Selección de regalos artesanales de Yahi@rte" : "Yahi@rte handmade gift selection"}
         visual={{ icons: ["gift", "flower"], tones: ["rose", "champagne"], badge: locale === "es" ? "Selección curada" : "Curated selection", stat: String(list.length), statLabel: tr(ui.catalog.results, locale) }}
       >
-        <form action={`/${locale}/catalogo`} className="flex max-w-xl items-center gap-2 border border-line bg-paper px-3 py-1.5 transition focus-within:border-mauve dark:border-ivory/15 dark:bg-night-raised">
+        <form action={`/${locale}/catalogo`} className="flex max-w-xl items-center gap-2 overflow-hidden rounded-pill border border-line bg-paper px-3 py-1.5 transition focus-within:border-primary dark:border-ivory/15 dark:bg-night-raised">
           <Search className="h-4 w-4 text-muted" aria-hidden />
           <input name="q" defaultValue={q} placeholder={tr(ui.common.searchPlaceholder, locale)} aria-label={tr(ui.catalog.searchLabel, locale)} className="w-full bg-transparent py-1.5 text-sm text-ink placeholder:text-muted focus:outline-none dark:text-ivory" />
           {categoria && <input type="hidden" name="categoria" value={categoria} />}
           {ocasion && <input type="hidden" name="ocasion" value={ocasion} />}
           {destinatario && <input type="hidden" name="destinatario" value={destinatario} />}
           {max ? <input type="hidden" name="max" value={max} /> : null}
-          <button type="submit" className="min-h-9 bg-forest px-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-ivory transition hover:bg-forest-deep">{tr(ui.common.search, locale)}</button>
+          <button type="submit" className="min-h-10 rounded-pill bg-primary px-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-primary-dark">{tr(ui.common.search, locale)}</button>
         </form>
       </PageIntro>}
 
@@ -139,7 +139,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
             {ocasion && <FilterChip label={pick(occasions.find((o) => o.slug === ocasion)?.name ?? { es: ocasion, en: ocasion }, locale)} href={build({ ocasion: undefined })} />}
             {destinatario && <FilterChip label={pick(recipients.find((r) => r.slug === destinatario)?.name ?? { es: destinatario, en: destinatario }, locale)} href={build({ destinatario: undefined })} />}
             {max > 0 && <FilterChip label={`${tr(ui.common.upTo, locale)} ${formatPrice(max)}`} href={build({ max: undefined })} />}
-            <LocalLink href="/catalogo" className="text-[11px] font-semibold text-muted underline-offset-2 hover:text-orchid hover:underline dark:text-ivory/50">{tr(ui.common.clearFilters, locale)}</LocalLink>
+            <LocalLink href="/catalogo" className="text-[11px] font-semibold text-muted underline-offset-2 hover:text-mauve-deep hover:underline dark:text-ivory/50">{tr(ui.common.clearFilters, locale)}</LocalLink>
           </div>
         )}
 

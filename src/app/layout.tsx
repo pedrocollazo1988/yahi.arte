@@ -12,13 +12,13 @@ export const metadata: Metadata = {
   applicationName: site.name,
   authors: [{ name: site.name }],
   creator: site.name,
-  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icon.png", type: "image/png" }], apple: "/apple-icon.png" },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icon-192.png", type: "image/png" }], apple: "/apple-icon.png" },
   manifest: "/manifest.webmanifest",
   formatDetection: { telephone: true, address: true, email: true }
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F7F2EA",
+  themeColor: "#1F3A2E",
   width: "device-width",
   initialScale: 1
 };

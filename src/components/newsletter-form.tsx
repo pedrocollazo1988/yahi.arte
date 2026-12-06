@@ -27,7 +27,7 @@ export function NewsletterForm({ locale, compact = false, tone = "dark" }: { loc
 
   if (status === "done") {
     return (
-      <p className={cn("flex items-center gap-2 text-sm", tone === "dark" ? "text-champagne" : "text-forest", compact && "text-xs")}>
+      <p className={cn("flex items-center gap-2 text-sm", tone === "dark" ? "text-champagne" : "text-primary", compact && "text-xs")}>
         <Check className="h-4 w-4" />{tr(ui.common.subscribed, locale)}
       </p>
     );
@@ -52,8 +52,8 @@ export function NewsletterForm({ locale, compact = false, tone = "dark" }: { loc
         type="submit"
         disabled={status === "sending"}
         className={cn(
-          "inline-flex min-h-11 items-center justify-center gap-2 px-5 py-3 text-sm font-semibold transition disabled:opacity-60",
-          tone === "dark" ? "bg-ivory text-forest hover:bg-white" : "bg-forest text-ivory hover:bg-forest-deep",
+          "inline-flex min-h-11 items-center justify-center gap-2 rounded-pill px-5 py-3 text-sm font-semibold transition disabled:opacity-60",
+          tone === "dark" ? "bg-ivory text-primary hover:bg-white" : "bg-primary text-white hover:bg-primary-dark",
           compact && "py-2.5 text-xs"
         )}
       >

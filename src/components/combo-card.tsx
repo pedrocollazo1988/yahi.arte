@@ -9,7 +9,7 @@ import { pick, ui, tr, type Locale } from "@/lib/i18n";
 export function ComboCard({ combo, locale }: { combo: Combo; locale: Locale }) {
   const name = pick(combo.name, locale);
   return (
-    <article data-reveal className="group relative flex h-full flex-col overflow-hidden border border-line bg-paper transition duration-300 hover:border-forest/35 dark:border-ivory/10 dark:bg-night-raised">
+    <article data-reveal className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-paper shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised">
       <LocalLink href={`/combos#${combo.slug}`} aria-label={name} className="relative block overflow-hidden">
         {combo.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -17,7 +17,7 @@ export function ComboCard({ combo, locale }: { combo: Combo; locale: Locale }) {
         ) : (
           <Artwork icon={combo.icon} tone={combo.tone} label={name} className="aspect-[4/3] w-full transition duration-500 [@media(hover:hover)]:group-hover:scale-[1.03]" />
         )}
-        <span className="tag absolute left-3 top-3 bg-mauve text-ivory">{locale === "es" ? "Combo" : "Set"}</span>
+        <span className="tag absolute left-3 top-3 bg-mauve-deep text-ivory">{locale === "es" ? "Combo" : "Set"}</span>
       </LocalLink>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted dark:text-ivory/50">

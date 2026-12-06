@@ -85,7 +85,7 @@ export function HeroSlideshow({
         >
           <span className="eyebrow text-mauve-deep dark:text-champagne">{eyebrow}</span>
           <h1 className="mt-5 text-pretty font-serif text-[clamp(2.5rem,7.4vw,4.5rem)] font-medium leading-[1.02] tracking-[-0.022em] text-ink dark:text-ivory">
-            {lead}{accent ? <>{" "}<span className="font-script font-normal leading-[0.9] text-champagne-deep dark:text-champagne">{accent}</span></> : null}
+            {lead}{accent ? <>{" "}<span className="font-script font-normal leading-[0.9] text-primary dark:text-champagne">{accent}</span></> : null}
           </h1>
           <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted sm:text-base dark:text-ivory/65">{text}</p>
 
@@ -120,7 +120,7 @@ export function HeroSlideshow({
             <span className="pointer-events-none absolute -left-3 -top-3 hidden h-24 w-24 border-l border-t border-champagne/50 sm:block" aria-hidden />
             <span className="pointer-events-none absolute -bottom-3 -right-3 hidden h-24 w-24 border-b border-r border-champagne/50 sm:block" aria-hidden />
             <figure className="relative">
-              <div className="relative aspect-[4/5] overflow-hidden bg-sand sm:aspect-[16/11] lg:aspect-[6/5]">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-sand shadow-card sm:aspect-[16/11] lg:aspect-[6/5]">
                 {slides.map((slide, slideIndex) => (
                   <div
                     key={`${slide.src}-${slideIndex}`}
@@ -140,8 +140,8 @@ export function HeroSlideshow({
                     />
                   </div>
                 ))}
-                <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest/35 via-transparent to-transparent" aria-hidden />
-                <span className="absolute left-4 top-4 inline-flex items-center border border-ivory/50 bg-forest/55 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-ivory">{badge || (locale === "es" ? "Hecho a mano" : "Handmade")}</span>
+                <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-plum/35 via-transparent to-transparent" aria-hidden />
+                <span className="absolute left-4 top-4 inline-flex items-center rounded-pill border border-ivory/40 bg-plum/80 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-ivory">{badge || (locale === "es" ? "Hecho a mano" : "Handmade")}</span>
 
                 <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
                   <div className="flex items-center gap-1.5" role="tablist" aria-label={title}>
@@ -166,14 +166,14 @@ export function HeroSlideshow({
                       onClick={() => setPaused((value) => !value)}
                       aria-label={paused ? (locale === "es" ? "Reproducir carrusel" : "Play carousel") : (locale === "es" ? "Pausar carrusel" : "Pause carousel")}
                       aria-pressed={paused}
-                      className="grid h-9 w-9 place-items-center border border-ivory/40 bg-forest/40 text-ivory transition hover:bg-forest/70"
+                      className="grid h-11 w-11 place-items-center border border-ivory/40 bg-forest/80 text-ivory transition hover:bg-forest"
                     >
                       {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
                     </button>
-                    <button type="button" onClick={previous} aria-label={locale === "es" ? "Slide anterior" : "Previous slide"} className="grid h-9 w-9 place-items-center border border-ivory/40 bg-forest/40 text-ivory transition hover:bg-forest/70">
+                    <button type="button" onClick={previous} aria-label={locale === "es" ? "Slide anterior" : "Previous slide"} className="grid h-11 w-11 place-items-center border border-ivory/40 bg-forest/80 text-ivory transition hover:bg-forest">
                       <ChevronLeft className="h-4 w-4" />
                     </button>
-                    <button type="button" onClick={next} aria-label={locale === "es" ? "Slide siguiente" : "Next slide"} className="grid h-9 w-9 place-items-center border border-ivory/40 bg-forest/40 text-ivory transition hover:bg-forest/70">
+                    <button type="button" onClick={next} aria-label={locale === "es" ? "Slide siguiente" : "Next slide"} className="grid h-11 w-11 place-items-center border border-ivory/40 bg-forest/80 text-ivory transition hover:bg-forest">
                       <ChevronRight className="h-4 w-4" />
                     </button>
                   </div>

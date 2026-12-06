@@ -74,7 +74,7 @@ export default async function LoginPage({
           {googleError && (
             <p
               role="alert"
-              className="mb-4 rounded-btn border border-[#A33A3A]/30 bg-[#A33A3A]/10 px-4 py-3 text-sm text-[#A33A3A] dark:text-[#E29B9B]"
+              className="mb-4 rounded-btn border border-error/30 bg-error/10 px-4 py-3 text-sm text-error dark:text-error-soft"
             >
               {googleError}
             </p>

@@ -55,15 +55,15 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       <Container className="py-12">
         <div className="grid items-center gap-10 lg:grid-cols-2">
         <div data-reveal className="grid grid-cols-2 gap-3">
-          <div className="relative col-span-2 aspect-[4/3] overflow-hidden border border-line bg-paper p-2 dark:border-ivory/10 dark:bg-night-raised">
+          <div className="relative col-span-2 aspect-[4/3] overflow-hidden rounded-card border border-line bg-paper p-2 shadow-card dark:border-ivory/10 dark:bg-night-raised">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={hero?.imageUrl || pageImage("about")} alt={locale === "es" ? "Taller artesanal de Yahi@rte" : "Yahi@rte artisan studio"} loading="lazy" className="h-full w-full photo-warm object-cover" />
           </div>
-          <div className="relative aspect-square overflow-hidden border border-line bg-paper p-2 dark:border-ivory/10 dark:bg-night-raised">
+          <div className="relative aspect-square overflow-hidden rounded-card border border-line bg-paper p-2 shadow-card dark:border-ivory/10 dark:bg-night-raised">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/hero/flores.jpg" alt={locale === "es" ? "Flores frescas preparadas a mano" : "Fresh flowers arranged by hand"} loading="lazy" className="h-full w-full photo-warm object-cover" />
           </div>
-          <div className="relative aspect-square overflow-hidden border border-line bg-paper p-2 dark:border-ivory/10 dark:bg-night-raised">
+          <div className="relative aspect-square overflow-hidden rounded-card border border-line bg-paper p-2 shadow-card dark:border-ivory/10 dark:bg-night-raised">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/hero/mesa.jpg" alt={locale === "es" ? "Mesa decorada para una celebración" : "Table set for a celebration"} loading="lazy" className="h-full w-full photo-warm object-cover" />
           </div>

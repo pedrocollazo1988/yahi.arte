@@ -60,13 +60,13 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
       <Container className="py-10">
         {list?.visible && pick(list.title, locale) && <h2 className="mb-6 font-serif text-3xl text-ink dark:text-ivory">{pick(list.title, locale)}</h2>}
         {posts.length === 0 ? (
-          <p className="border border-line bg-paper p-10 text-center text-sm text-muted dark:border-ivory/10 dark:bg-night-raised dark:text-ivory/55">
+          <p className="rounded-card border border-line bg-paper p-10 text-center text-sm text-muted dark:border-ivory/10 dark:bg-night-raised dark:text-ivory/55">
             {locale === "es" ? "Todavía no hay artículos publicados." : "There are no published posts yet."}
           </p>
         ) : (
           <div className="space-y-8">
             {featured && (
-              <LocalLink data-reveal href={`/blog/${featured.slug}`} className="group grid overflow-hidden border border-line bg-paper transition hover:border-forest/35 md:h-[26rem] md:grid-cols-2 dark:border-ivory/10 dark:bg-night-raised">
+              <LocalLink data-reveal href={`/blog/${featured.slug}`} className="group grid overflow-hidden rounded-card border border-line bg-paper shadow-card transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lift md:h-[26rem] md:grid-cols-2 dark:border-ivory/10 dark:bg-night-raised">
                 <div className="overflow-hidden">
                   {featured.coverImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -88,7 +88,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
             {rest.length > 0 && (
               <div className="grid gap-5 md:grid-cols-3">
                 {rest.map((post, index) => (
-                  <LocalLink key={post.id} data-reveal style={{ animationDelay: `${index * 65}ms` }} href={`/blog/${post.slug}`} className="group overflow-hidden border border-line bg-paper transition hover:border-forest/35 dark:border-ivory/10 dark:bg-night-raised">
+                  <LocalLink key={post.id} data-reveal style={{ animationDelay: `${index * 65}ms` }} href={`/blog/${post.slug}`} className="group overflow-hidden rounded-card border border-line bg-paper shadow-card transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised">
                     <div className="overflow-hidden">
                       {post.coverImage ? (
                         // eslint-disable-next-line @next/next/no-img-element

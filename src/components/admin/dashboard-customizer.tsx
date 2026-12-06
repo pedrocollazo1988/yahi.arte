@@ -40,7 +40,7 @@ export function DashboardCustomizer() {
       <summary className="flex h-9 cursor-pointer list-none items-center gap-2 rounded-full border border-ink/10 bg-white px-3 text-xs font-semibold text-ink/70 dark:border-white/10 dark:bg-white/5 dark:text-white/65 [&::-webkit-details-marker]:hidden">
         <SlidersHorizontal className="h-3.5 w-3.5" /> Personalizar
       </summary>
-      <div className="absolute right-0 z-40 mt-2 w-56 rounded-2xl border border-ink/10 bg-white p-2 shadow-xl dark:border-white/10 dark:bg-[#1E2A23]">
+      <div className="absolute right-0 z-40 mt-2 w-56 rounded-2xl border border-ink/10 bg-white p-2 shadow-xl dark:border-white/10 dark:bg-night-raised">
         {widgets.map(([id, label]) => (
           <button
             key={id}

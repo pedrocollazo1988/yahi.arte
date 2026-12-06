@@ -39,7 +39,7 @@ export function Footer({ locale, hidden = [] }: { locale: Locale; hidden?: strin
   ];
 
   return (
-    <footer className="relative mt-20 overflow-hidden bg-forest text-ivory sm:mt-24">
+    <footer className="relative mt-20 overflow-hidden bg-plum text-ivory sm:mt-24">
       {/* Newsletter band */}
       <div className="relative border-b border-forest/10 bg-clay text-forest">
         <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
@@ -54,8 +54,8 @@ export function Footer({ locale, hidden = [] }: { locale: Locale; hidden?: strin
           <div className="relative hidden min-h-[18rem] lg:block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/pages/sobre.webp" alt={locale === "es" ? "Detalle de un montaje de Yahi@rte" : "A Yahi@rte styling detail"} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-            <span className="absolute inset-0 bg-forest/20" aria-hidden />
-            <span className="absolute inset-0 ring-1 ring-inset ring-forest/10" aria-hidden />
+            <span className="absolute inset-0 bg-plum/20" aria-hidden />
+            <span className="absolute inset-0 ring-1 ring-inset ring-plum/10" aria-hidden />
           </div>
         </div>
       </div>
@@ -72,9 +72,9 @@ export function Footer({ locale, hidden = [] }: { locale: Locale; hidden?: strin
               <li className="flex items-center gap-2.5"><MessageCircle className="h-4 w-4 shrink-0 text-champagne" strokeWidth={1.5} /><a href={`https://wa.me/${site.whatsapp}`} className="inline-flex items-center gap-1 transition hover:text-ivory">WhatsApp <ArrowUpRight className="h-3 w-3" aria-hidden /></a></li>
             </ul>
             <div className="mt-6 flex items-center gap-2">
-              <a href={site.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-10 w-10 place-items-center border border-ivory/20 text-ivory/70 transition hover:border-champagne hover:bg-champagne hover:text-forest"><Instagram className="h-4 w-4" strokeWidth={1.5} /></a>
-              <a href={site.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="grid h-10 w-10 place-items-center border border-ivory/20 text-ivory/70 transition hover:border-champagne hover:bg-champagne hover:text-forest"><Facebook className="h-4 w-4" strokeWidth={1.5} /></a>
-              <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid h-10 w-10 place-items-center border border-ivory/20 text-ivory/70 transition hover:border-champagne hover:bg-champagne hover:text-forest"><MessageCircle className="h-4 w-4" strokeWidth={1.5} /></a>
+              <a href={site.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-10 w-10 place-items-center rounded-full border border-ivory/20 text-ivory/70 transition hover:border-champagne hover:bg-champagne hover:text-forest"><Instagram className="h-4 w-4" strokeWidth={1.5} /></a>
+              <a href={site.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="grid h-10 w-10 place-items-center rounded-full border border-ivory/20 text-ivory/70 transition hover:border-champagne hover:bg-champagne hover:text-forest"><Facebook className="h-4 w-4" strokeWidth={1.5} /></a>
+              <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid h-10 w-10 place-items-center rounded-full border border-ivory/20 text-ivory/70 transition hover:border-champagne hover:bg-champagne hover:text-forest"><MessageCircle className="h-4 w-4" strokeWidth={1.5} /></a>
             </div>
           </div>
 
@@ -91,7 +91,7 @@ export function Footer({ locale, hidden = [] }: { locale: Locale; hidden?: strin
             {policies.map((p) => <LocalLink key={p.href} href={p.href} className="transition hover:text-champagne">{p.label}</LocalLink>)}
           </div>
         </div>
-        <div className="mt-5 flex flex-wrap items-center gap-2 text-[11px] text-ivory/55">
+        <div className="mt-5 flex flex-wrap items-center gap-2 text-[11px] text-ivory/70">
           <span className="tag border border-ivory/15 text-ivory/70">{locale === "es" ? "Pagos" : "Payments"}</span>
           <p>{tr(ui.footer.payments, locale)}</p>
         </div>
