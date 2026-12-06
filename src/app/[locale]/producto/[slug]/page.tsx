@@ -8,6 +8,7 @@ import { ProductCard } from "@/components/product-card";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductViewTracker } from "@/components/product-view-tracker";
 import { Container, OrchidDivider, Stars } from "@/components/ui";
+import { Orchid } from "@/components/artwork";
 import { LocalLink } from "@/components/locale";
 import { JsonLd } from "@/components/json-ld";
 import { formatPrice } from "@/lib/utils";
@@ -62,16 +63,15 @@ export default async function ProductPage({ params }: { params: Params }) {
 
       <ProductViewTracker id={product.id} name={name} price={product.price} />
       <div className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-copper/10 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute -left-24 top-40 h-72 w-72 rounded-full bg-copper-deep/10 blur-3xl" aria-hidden />
+        <Orchid className="pointer-events-none absolute -right-20 top-10 h-80 w-auto text-forest/[0.05] dark:text-ivory/[0.05]" strokeWidth={0.9} />
       <Container className="relative py-8">
         <nav aria-label="Breadcrumb" className="text-xs text-muted dark:text-ivory/50">
-          <LocalLink href="/" className="hover:text-copper">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span>
-          <LocalLink href="/catalogo" className="hover:text-copper"> {tr(ui.product.breadcrumb, locale)}</LocalLink> <span aria-hidden>/</span>
+          <LocalLink href="/" className="transition hover:text-mauve-deep dark:hover:text-champagne">{tr(ui.nav.home, locale)}</LocalLink> <span aria-hidden>/</span>
+          <LocalLink href="/catalogo" className="transition hover:text-mauve-deep dark:hover:text-champagne"> {tr(ui.product.breadcrumb, locale)}</LocalLink> <span aria-hidden>/</span>
           <span className="text-ink dark:text-ivory"> {name}</span>
         </nav>
 
-        <div className="mt-6 grid gap-10 lg:grid-cols-2">
+        <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-14">
           <div data-reveal>
             <ProductGallery
               name={name}
@@ -102,16 +102,16 @@ export default async function ProductPage({ params }: { params: Params }) {
               <ProductBuyBox locale={locale} product={{ id: product.id, slug: product.slug, name, price: product.price, stock: product.stock, colors: Boolean(product.personalization?.includes("color")), message: Boolean(product.personalization?.includes("message") || product.personalization?.includes("photo") || product.personalization?.includes("logo")), prepDays: product.prepDays }} />
             </div>
 
-            <div className="mt-6 grid gap-3 rounded-2xl border border-ink/10 p-4 text-xs sm:grid-cols-2 dark:border-ivory/10">
-              <p className="flex items-start gap-2"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-copper" /><span>{tr(ui.common.prepTime, locale)}: <strong>{daysLabel(product.prepDays, locale)}</strong></span></p>
-              <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-copper" /><span>{tr(ui.product.zones, locale)}</span></p>
-              <p className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-copper" /><span>{pick(product.measures, locale)}</span></p>
-              <p className="flex items-start gap-2"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-copper" /><span>{pick(product.contents, locale)}</span></p>
+            <div className="mt-6 grid gap-3 border-y border-line py-4 text-xs sm:grid-cols-2 dark:border-ivory/10">
+              <p className="flex items-start gap-2"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-champagne-deep dark:text-champagne" /><span>{tr(ui.common.prepTime, locale)}: <strong>{daysLabel(product.prepDays, locale)}</strong></span></p>
+              <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-champagne-deep dark:text-champagne" /><span>{tr(ui.product.zones, locale)}</span></p>
+              <p className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-champagne-deep dark:text-champagne" /><span>{pick(product.measures, locale)}</span></p>
+              <p className="flex items-start gap-2"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-champagne-deep dark:text-champagne" /><span>{pick(product.contents, locale)}</span></p>
             </div>
           </div>
         </div>
 
-        <div className="mt-14 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
+        <div className="mt-14 grid gap-10 border-t border-line pt-10 lg:grid-cols-[1.4fr_1fr] dark:border-ivory/10">
           <div data-reveal>
             <h2 className="font-serif text-2xl text-ink dark:text-ivory">{tr(ui.product.description, locale)}</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted dark:text-ivory/60">{pick(product.description, locale)}</p>
@@ -120,14 +120,14 @@ export default async function ProductPage({ params }: { params: Params }) {
               {faqs.map((f) => (
                 <details key={f.q} className="group py-3">
                   <summary className="flex items-center justify-between gap-4 text-sm font-medium text-ink dark:text-ivory">
-                    {f.q}<span className="faq-plus text-copper transition">+</span>
+                    {f.q}<span className="faq-plus text-champagne-deep transition">+</span>
                   </summary>
                   <p className="mt-2 text-sm leading-relaxed text-muted dark:text-ivory/60">{f.a}</p>
                 </details>
               ))}
             </div>
           </div>
-          <aside data-reveal style={{ animationDelay: "120ms" }} className="rounded-3xl border border-copper/25 bg-paper/60 p-6 shadow-card dark:bg-paper/5">
+          <aside data-reveal style={{ animationDelay: "120ms" }} className="border border-line bg-sage-soft/60 p-6 dark:border-ivory/10 dark:bg-night-raised">
             <h2 className="font-serif text-xl text-ink dark:text-ivory">{tr(ui.product.processTitle, locale)}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted dark:text-ivory/60">{tr(ui.product.processText, locale)}</p>
             <OrchidDivider className="my-5" />
@@ -141,7 +141,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       {related.length > 0 && (
         <Container className="pb-16">
           <h2 className="mb-6 font-serif text-2xl text-ink dark:text-ivory">{tr(ui.product.related, locale)}</h2>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             {related.map((p, index) => (
               <div key={p.id} data-reveal style={{ animationDelay: `${index * 55}ms` }} className="h-full">
                 <ProductCard product={p} locale={locale} />

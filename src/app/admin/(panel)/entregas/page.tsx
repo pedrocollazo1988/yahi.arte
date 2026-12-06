@@ -177,7 +177,7 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
                               <td className="px-3 py-2">
                                 <details className="relative">
                                   <summary className="cursor-pointer list-none rounded-full border border-ink/10 px-2 py-1 text-[10px] font-semibold dark:border-white/10">{es ? "Gestionar" : "Manage"}</summary>
-                                  <div className="mt-2 min-w-64 rounded-xl border border-ink/10 bg-white p-3 shadow-lg dark:border-white/10 dark:bg-[#171717]">
+                                  <div className="mt-2 min-w-64 rounded-xl border border-ink/10 bg-white p-3 shadow-lg dark:border-white/10 dark:bg-[#1E2A23]">
                                     <form action={updateRouteOrderAction} className="space-y-2">
                                       <input type="hidden" name="id" value={entry.id} />
                                       <Field label={es ? "Resultado" : "Result"}>
@@ -231,7 +231,7 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
                     <div className="flex items-center gap-2">
                       <details className="relative">
                         <summary className="cursor-pointer list-none text-[10px] font-semibold text-copper">{es ? "Editar" : "Edit"}</summary>
-                        <div className="absolute right-0 z-20 mt-2 w-64 rounded-xl border border-ink/10 bg-white p-3 shadow-lg dark:border-white/10 dark:bg-[#171717]">
+                        <div className="absolute right-0 z-20 mt-2 w-64 rounded-xl border border-ink/10 bg-white p-3 shadow-lg dark:border-white/10 dark:bg-[#1E2A23]">
                           <form action={saveCourierAction} className="space-y-2">
                             <input type="hidden" name="id" value={courier.id} />
                             <Field label={es ? "Nombre" : "Name"}><Input name="name" defaultValue={courier.name} required /></Field>

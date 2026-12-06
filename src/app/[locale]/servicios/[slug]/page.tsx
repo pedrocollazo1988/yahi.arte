@@ -58,7 +58,7 @@ export default async function ServicePage({ params }: { params: Params }) {
               {service.includes.map((it) => <li key={pick(it, "es")} className="flex items-center gap-3 text-sm text-ink/80 dark:text-ivory/70"><span className="grid h-6 w-6 place-items-center rounded-full bg-copper/10 text-copper"><Check className="h-3.5 w-3.5" /></span>{pick(it, locale)}</li>)}
             </ul>
           </div>
-          <div className="rounded-3xl border border-copper/25 bg-paper/60 p-6 dark:bg-paper/5">
+          <div className="rounded-card border border-copper/25 bg-paper/60 p-6 dark:bg-paper/5">
             <h2 className="font-serif text-2xl text-ink dark:text-ivory">{tr(ui.services.howTitle, locale)}</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted dark:text-ivory/60">{tr(ui.services.howText, locale)}</p>
             <OrchidDivider className="my-5" />

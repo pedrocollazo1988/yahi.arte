@@ -66,24 +66,24 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
 
       <Container className="py-12">
         {(!list || list.visible) && (services.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-ink/15 p-10 text-center text-sm text-muted dark:border-ivory/15 dark:text-ivory/55">
+          <p className="border border-line bg-paper p-10 text-center text-sm text-muted dark:border-ivory/10 dark:bg-night-raised dark:text-ivory/55">
             {locale === "es" ? "No hay servicios publicados en este momento." : "There are no published services right now."}
           </p>
         ) : (
         <div className="grid gap-6 md:grid-cols-2">
           {services.map((s, index) => (
-            <article key={s.slug} data-reveal style={{ animationDelay: `${Math.min(index, 6) * 70}ms` }} className="group overflow-hidden rounded-[1.35rem] border border-ink/8 bg-paper shadow-card transition hover:-translate-y-1 hover:border-copper/25 hover:shadow-soft dark:border-ivory/10 dark:bg-night-raised">
+            <article key={s.slug} data-reveal style={{ animationDelay: `${Math.min(index, 6) * 70}ms` }} className="group overflow-hidden border border-line bg-paper transition hover:border-forest/35 dark:border-ivory/10 dark:bg-night-raised">
               <LocalLink href={`/servicios/${s.slug}`} className="relative block overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={serviceImage(s.slug, index)} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
-                <span className="absolute bottom-4 left-4 rounded-full bg-paper/90 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink shadow-sm backdrop-blur dark:bg-night/50 dark:text-ivory">{locale === "es" ? "Ver servicio" : "View service"}</span>
+                <img src={serviceImage(s.slug, index)} alt="" loading="lazy" className="aspect-[16/10] w-full photo-warm object-cover transition duration-700 group-hover:scale-[1.03]" />
+                <span className="absolute bottom-4 left-4 bg-ivory/95 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-forest dark:bg-night/85 dark:text-ivory">{locale === "es" ? "Ver servicio" : "View service"}</span>
               </LocalLink>
               <div className="p-6">
-                <h2 className="font-serif text-2xl text-ink dark:text-ivory"><LocalLink href={`/servicios/${s.slug}`} className="transition hover:text-copper">{pick(s.name, locale)}</LocalLink></h2>
+                <h2 className="font-serif text-2xl text-ink dark:text-ivory"><LocalLink href={`/servicios/${s.slug}`} className="transition hover:text-mauve-deep dark:hover:text-champagne">{pick(s.name, locale)}</LocalLink></h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted dark:text-ivory/60">{pick(s.short, locale)}</p>
                 <div className="mt-4 flex items-center justify-between">
-                  <span className="text-sm text-copper">{tr(ui.common.from, locale)} <strong className="font-serif text-xl">${s.priceFrom}</strong></span>
-                  <LocalLink href={`/servicios/${s.slug}`} className="inline-flex items-center gap-1 text-sm font-medium text-ink transition group-hover:text-copper dark:text-ivory">{tr(ui.common.view, locale)} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></LocalLink>
+                  <span className="text-sm text-forest dark:text-champagne">{tr(ui.common.from, locale)} <strong className="font-serif text-xl">${s.priceFrom}</strong></span>
+                  <LocalLink href={`/servicios/${s.slug}`} className="inline-flex items-center gap-1 text-sm font-medium text-ink transition group-hover:text-mauve-deep dark:text-ivory">{tr(ui.common.view, locale)} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></LocalLink>
                 </div>
               </div>
             </article>
@@ -96,9 +96,9 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
             <SectionHeading eyebrow={pick(stepsSection.eyebrow, locale)} title={pick(stepsSection.title, locale)} text={pick(stepsSection.text, locale)} />
             <div className="grid gap-4 sm:grid-cols-3">
               {steps.map((step, index) => (
-                <div key={step.title} data-reveal style={{ animationDelay: `${index * 80}ms` }} className="relative rounded-2xl border border-ink/8 bg-paper/70 p-5 dark:border-ivory/10 dark:bg-paper/5">
-                  <span className="absolute right-4 top-4 font-serif text-4xl text-copper/15">0{index + 1}</span>
-                  <step.icon className="h-5 w-5 text-copper" aria-hidden />
+                <div key={step.title} data-reveal style={{ animationDelay: `${index * 80}ms` }} className="border-t border-line pt-5 dark:border-ivory/15">
+                  <span className="font-serif text-3xl leading-none text-champagne-deep dark:text-champagne">0{index + 1}</span>
+                  <step.icon className="mt-3 h-5 w-5 text-champagne-deep dark:text-champagne" strokeWidth={1.5} aria-hidden />
                   <p className="mt-3 font-serif text-lg text-ink dark:text-ivory">{step.title}</p>
                   <p className="mt-1 text-xs leading-relaxed text-muted dark:text-ivory/55">{step.text}</p>
                 </div>

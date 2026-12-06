@@ -194,13 +194,13 @@ export function AdminShell({
   })();
 
   return (
-    <div className="min-h-screen bg-ivory text-ink dark:bg-[#0d0d0d] dark:text-white">
+    <div className="min-h-screen bg-ivory text-ink dark:bg-[#121A16] dark:text-white">
       <SessionGuard locale={locale} />
       {mobileOpen && <button type="button" aria-label="Cerrar menú" className="fixed inset-0 z-40 bg-ink/50 lg:hidden" onClick={() => setMobileOpen(false)} />}
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex flex-col border-r border-ink/8 bg-white transition-transform duration-200 dark:border-white/10 dark:bg-[#111]",
+          "fixed inset-y-0 left-0 z-50 flex flex-col border-r border-ink/8 bg-white transition-transform duration-200 dark:border-white/10 dark:bg-[#17211C]",
           collapsed ? "lg:w-20" : "lg:w-72",
           "w-72",
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
@@ -263,7 +263,7 @@ export function AdminShell({
       </aside>
 
       <div className={cn("transition-[padding] duration-200", collapsed ? "lg:pl-20" : "lg:pl-72")}>
-        <header className="sticky top-0 z-30 border-b border-ink/8 bg-ivory/85 backdrop-blur-xl dark:border-white/10 dark:bg-[#0d0d0d]/85">
+        <header className="sticky top-0 z-30 border-b border-ink/8 bg-ivory/85 dark:border-white/10 dark:bg-[#121A16]/85">
           <div className="flex h-16 items-center gap-2 px-3 sm:gap-3 sm:px-5">
             <button type="button" className="grid h-9 w-9 place-items-center rounded-full border border-ink/10 lg:hidden dark:border-white/10" onClick={() => setMobileOpen(true)} aria-label="Abrir menú">
               <Menu className="h-5 w-5" />
@@ -287,7 +287,7 @@ export function AdminShell({
                 <summary className="flex h-9 cursor-pointer list-none items-center gap-2 rounded-full bg-copper-solid px-3 text-xs font-semibold text-white [&::-webkit-details-marker]:hidden">
                   <Plus className="h-4 w-4" /> <span className="hidden sm:inline">{adminT(locale, "common.create")}</span>
                 </summary>
-                <div className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-ink/10 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#171717]">
+                <div className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-ink/10 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#1E2A23]">
                   {[
                     ["/admin/pedidos/nuevo", adminT(locale, "orders.new")],
                     ["/admin/eventos", adminT(locale, "events.new")],
@@ -341,7 +341,7 @@ export function AdminShell({
                   <span className="hidden max-w-28 truncate text-xs font-medium md:block">{user.name}</span>
                 </button>
                 {userMenuOpen && (
-                <div role="menu" className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-ink/10 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#171717]">
+                <div role="menu" className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-ink/10 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#1E2A23]">
                   <div className="border-b border-ink/8 px-3 py-2 dark:border-white/10">
                     <p className="truncate text-sm font-semibold">{user.name}</p>
                     <p className="truncate text-xs text-muted dark:text-white/55">{user.email}</p>
@@ -362,7 +362,7 @@ export function AdminShell({
         <main className="mx-auto w-full max-w-[1500px] px-3 py-5 pb-24 sm:px-5 lg:px-8 lg:pb-10">{children}</main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-white/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 backdrop-blur-lg dark:border-white/10 dark:bg-[#111]/95 lg:hidden" aria-label="Acciones principales">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-white/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 dark:border-white/10 dark:bg-[#17211C]/95 lg:hidden" aria-label="Acciones principales">
         <div className="mx-auto grid max-w-md grid-cols-4">
           {[
             ["/admin", adminT(locale, "nav.dashboard"), LayoutDashboard],

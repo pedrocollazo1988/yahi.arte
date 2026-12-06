@@ -28,8 +28,8 @@ export default async function PoliciesPage({ params }: { params: Promise<{ local
       <Container className="py-10">
         <div className="mx-auto grid max-w-3xl gap-3">
           {policies.map((p, index) => (
-            <LocalLink key={p.slug} data-reveal style={{ animationDelay: `${index * 55}ms` }} href={`/politicas/${p.slug}`} className="group rounded-2xl border border-ink/8 bg-paper p-5 shadow-card transition hover:-translate-y-0.5 hover:border-copper/30 hover:shadow-soft dark:border-ivory/10 dark:bg-night-raised">
-              <p className="font-serif text-lg text-ink transition group-hover:text-copper dark:text-ivory">{pick(p.title, locale)}</p>
+            <LocalLink key={p.slug} data-reveal style={{ animationDelay: `${index * 55}ms` }} href={`/politicas/${p.slug}`} className="group border border-line bg-paper p-5 transition hover:border-forest/35 dark:border-ivory/10 dark:bg-night-raised">
+              <p className="font-serif text-lg text-ink transition group-hover:text-mauve-deep dark:text-ivory">{pick(p.title, locale)}</p>
               <p className="text-xs text-muted dark:text-ivory/50">{pick(p.sections[0].p, locale).slice(0, 110)}…</p>
             </LocalLink>
           ))}

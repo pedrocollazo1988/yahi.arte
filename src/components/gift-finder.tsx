@@ -70,34 +70,34 @@ export function GiftFinder({
     <div className="mx-auto max-w-4xl">
       <div className="mb-6 flex items-center justify-center gap-2">
         {steps.map((s, i) => (
-          <span key={s.key} className={cn("h-1.5 flex-1 rounded-full transition", i <= step ? "bg-copper" : "bg-ink/10 dark:bg-paper/10")} />
+          <span key={s.key} className={cn("h-1.5 flex-1 transition", i <= step ? "bg-forest" : "bg-line dark:bg-ivory/15")} />
         ))}
       </div>
 
       {!done ? (
-        <div className="rounded-3xl border border-ink/8 bg-paper p-6 sm:p-10 dark:border-ivory/10 dark:bg-night-raised">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-copper">{tr(ui.common.step, locale)} {step + 1} {tr(ui.common.of, locale)} {steps.length}</p>
+        <div className="border border-line bg-paper p-6 sm:p-10 dark:border-ivory/10 dark:bg-night-raised">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-mauve-deep dark:text-champagne">{tr(ui.common.step, locale)} {step + 1} {tr(ui.common.of, locale)} {steps.length}</p>
           <h2 className="mt-2 font-serif text-2xl text-ink dark:text-ivory">{steps[step].q}</h2>
           <div className="mt-5 grid gap-2 sm:grid-cols-2">
             {steps[step].options.map((opt) => (
               <button key={opt.value} type="button" onClick={() => choose(steps[step].key, opt.value)}
-                className={cn("flex items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm transition hover:border-copper", answers[steps[step].key] === opt.value ? "border-copper bg-copper/10 text-ink dark:text-ivory" : "border-ink/10 text-ink/80 dark:border-ivory/10 dark:text-ivory/70")}>
-                {opt.label}<ArrowRight className="h-4 w-4 text-copper" />
+                className={cn("flex min-h-12 items-center justify-between rounded-btn border px-4 py-3 text-left text-sm transition", answers[steps[step].key] === opt.value ? "border-forest bg-sage-soft/60 text-ink dark:bg-ivory/10 dark:text-ivory" : "border-line text-ink/80 hover:border-forest/35 dark:border-ivory/10 dark:text-ivory/70")}>
+                {opt.label}<ArrowRight className="h-4 w-4 text-champagne-deep dark:text-champagne" />
               </button>
             ))}
           </div>
         </div>
       ) : (
         <div>
-          <div className="rounded-3xl border border-ink/8 bg-paper p-6 sm:p-8 dark:border-ivory/10 dark:bg-night-raised">
+          <div className="border border-line bg-paper p-6 sm:p-8 dark:border-ivory/10 dark:bg-night-raised">
             <h2 className="font-serif text-2xl text-ink dark:text-ivory">{tr(ui.giftFinder.resultTitle, locale)}</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-3">
               {results.map((item) => (
-                <div key={item.id} className="overflow-hidden rounded-2xl border border-ink/8 dark:border-ivory/10">
+                <div key={item.id} className="overflow-hidden border border-line dark:border-ivory/10">
                   <Artwork icon={item.icon} tone={item.tone} label={item.name} className="aspect-square w-full" />
                   <div className="p-3">
                     <p className="font-serif text-base text-ink dark:text-ivory">{item.name}</p>
-                    <p className="text-sm font-semibold text-copper">{formatPrice(item.price)}</p>
+                    <p className="text-sm font-semibold text-forest dark:text-champagne">{formatPrice(item.price)}</p>
                     <LocalLink href={`/producto/${item.slug}`} className="mt-1 inline-block text-[11px] text-muted underline dark:text-ivory/50">{tr(ui.common.view, locale)}</LocalLink>
                     <AddToCart locale={locale} className="mt-2 w-full px-3 py-2 text-xs" item={{ key: `product-${item.id}`, id: item.id, kind: "product", slug: item.slug, name: item.name, price: item.price }} />
                   </div>
@@ -105,18 +105,18 @@ export function GiftFinder({
               ))}
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={restart} className="inline-flex items-center gap-2 rounded-full border border-ink/15 px-4 py-2 text-xs font-medium text-ink dark:border-ivory/15 dark:text-ivory"><RotateCcw className="h-3.5 w-3.5" /> {tr(ui.giftFinder.restart, locale)}</button>
+              <button type="button" onClick={restart} className="inline-flex items-center gap-2 rounded-btn border border-line px-4 py-2 text-xs font-medium text-ink dark:border-ivory/15 dark:text-ivory"><RotateCcw className="h-3.5 w-3.5" /> {tr(ui.giftFinder.restart, locale)}</button>
             </div>
           </div>
 
-          <div className="mt-6 rounded-3xl border border-copper/25 bg-paper/60 p-6 dark:bg-paper/5">
+          <div className="mt-6 border border-line bg-sage-soft/50 p-6 dark:border-ivory/10 dark:bg-night-raised">
             <p className="text-sm text-ink dark:text-ivory">{tr(ui.giftFinder.emailCapture, locale)}</p>
             {sent ? (
-              <p className="mt-3 inline-flex items-center gap-2 text-sm text-copper"><Check className="h-4 w-4" />{tr(ui.common.subscribed, locale)}</p>
+              <p className="mt-3 inline-flex items-center gap-2 text-sm text-forest dark:text-champagne"><Check className="h-4 w-4" />{tr(ui.common.subscribed, locale)}</p>
             ) : (
               <form onSubmit={subscribe} className="mt-3 flex flex-col gap-2 sm:flex-row">
-                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={tr(ui.common.emailPlaceholder, locale)} className="w-full rounded-full border border-ink/15 bg-paper px-4 py-2.5 text-sm dark:border-ivory/15 dark:bg-night-raised dark:text-ivory" />
-                <button type="submit" className="rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory">{tr(ui.common.subscribe, locale)}</button>
+                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={tr(ui.common.emailPlaceholder, locale)} className="w-full rounded-btn border border-line bg-paper px-4 py-2.5 text-sm dark:border-ivory/15 dark:bg-night dark:text-ivory" />
+                <button type="submit" className="rounded-btn bg-forest px-5 py-2.5 text-sm font-semibold text-ivory">{tr(ui.common.subscribe, locale)}</button>
               </form>
             )}
           </div>

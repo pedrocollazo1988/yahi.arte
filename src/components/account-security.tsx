@@ -56,7 +56,7 @@ const copy = {
 
 const initial: SecurityState = { status: "idle" };
 const inputClass =
-  "w-full rounded-xl border border-ink/12 bg-paper py-3 pl-10 pr-10 text-sm text-ink outline-none transition focus:border-copper dark:border-ivory/15 dark:bg-night-raised dark:text-ivory";
+  "w-full rounded-btn border border-line bg-paper py-3 pl-10 pr-10 text-sm text-ink outline-none transition focus:border-copper dark:border-ivory/10 dark:bg-night-raised dark:text-ivory";
 
 export function AccountSecurity({ locale, hasPassword, email }: { locale: Locale; hasPassword: boolean; email: string }) {
   const t = copy[locale];
@@ -76,9 +76,9 @@ export function AccountSecurity({ locale, hasPassword, email }: { locale: Locale
   }, [state.status]);
 
   return (
-    <section className="mt-8 rounded-3xl border border-ink/10 bg-paper/70 p-6 dark:border-ivory/10 dark:bg-paper/[0.03]">
+    <section className="mt-8 rounded-card border border-line bg-paper p-6 dark:border-ivory/10 dark:bg-paper/[0.03]">
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 place-items-center rounded-full bg-copper/10 text-copper">
+        <span className="grid h-10 w-10 place-items-center rounded-full bg-copper/10 text-mauve-deep dark:text-champagne">
           <ShieldCheck className="h-5 w-5" aria-hidden />
         </span>
         <div>
@@ -160,19 +160,19 @@ export function AccountSecurity({ locale, hasPassword, email }: { locale: Locale
           <button
             type="submit"
             disabled={pending || !evaluation.ok || password !== confirm || (hasPassword && !current)}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-3 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-forest px-5 py-3 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
           >
             {pending ? t.saving : t.save}
           </button>
           <p className="text-[11px] text-muted dark:text-ivory/45">{t.hint}</p>
         </div>
         {state.status === "error" && state.message && (
-          <p role="alert" className="sm:col-span-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
+          <p role="alert" className="sm:col-span-2 rounded-lg border border-[#A33A3A]/30 bg-[#A33A3A]/10 px-3 py-2 text-sm text-[#A33A3A] dark:text-[#E29B9B]">
             {t.errors[state.message] ?? t.errors["no-password"]}
           </p>
         )}
         {state.status === "ok" && (
-          <p role="status" className="sm:col-span-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+          <p role="status" className="sm:col-span-2 rounded-lg border border-[#2F6B4A]/30 bg-[#2F6B4A]/10 px-3 py-2 text-sm text-[#2F6B4A] dark:text-[#7FC29B]">
             {t.ok}
           </p>
         )}

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays } from "lucide-react";
 import { isLocale, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb } from "@/lib/seo";
-import { Artwork } from "@/components/artwork";
+import { Artwork, Orchid } from "@/components/artwork";
 import { Container } from "@/components/ui";
 import { PageCta } from "@/components/page-intro";
 import { LocalLink } from "@/components/locale";
@@ -55,12 +55,11 @@ export default async function BlogPostPage({ params }: { params: Params }) {
     <>
       <JsonLd data={jsonLdBreadcrumb([{ name: locale === "es" ? "Inicio" : "Home", path: `/${locale}` }, { name: "Blog", path: `/${locale}/blog` }, { name: post.title, path: `/${locale}/blog/${slug}` }])} />
       <div className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-copper/10 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute -left-24 top-52 h-72 w-72 rounded-full bg-copper-deep/10 blur-3xl" aria-hidden />
+        <Orchid className="pointer-events-none absolute -right-16 top-16 h-72 w-auto text-forest/[0.05] dark:text-ivory/[0.05]" strokeWidth={0.9} />
         <Container className="relative max-w-3xl py-12">
           <div data-reveal>
-            <LocalLink href="/blog" className="inline-flex items-center gap-2 text-xs font-semibold text-copper hover:underline"><ArrowLeft className="h-3.5 w-3.5" /> {locale === "es" ? "Volver al blog" : "Back to blog"}</LocalLink>
-            <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-copper">{post.category ?? "Blog"}</p>
+            <LocalLink href="/blog" className="inline-flex items-center gap-2 text-xs font-semibold text-mauve-deep dark:text-champagne hover:underline"><ArrowLeft className="h-3.5 w-3.5" /> {locale === "es" ? "Volver al blog" : "Back to blog"}</LocalLink>
+            <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-mauve-deep dark:text-champagne">{post.category ?? "Blog"}</p>
             <h1 className="mt-2 font-serif text-4xl leading-tight text-ink sm:text-5xl dark:text-ivory">{post.title}</h1>
             <p className="mt-4 text-base leading-relaxed text-muted dark:text-ivory/60">{post.excerpt}</p>
             <p className="mt-4 inline-flex flex-wrap items-center gap-3 text-xs text-muted dark:text-ivory/50">
@@ -69,10 +68,10 @@ export default async function BlogPostPage({ params }: { params: Params }) {
               <span>{readingMinutes} {locale === "es" ? "min de lectura" : "min read"}</span>
             </p>
           </div>
-          <div data-reveal style={{ animationDelay: "100ms" }} className="group mt-8 overflow-hidden rounded-3xl shadow-soft">
+          <div data-reveal style={{ animationDelay: "100ms" }} className="group mt-8 overflow-hidden border border-line dark:border-ivory/10">
             {post.coverImage ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={post.coverImage} alt="" className="aspect-[16/9] w-full object-cover transition duration-700 group-hover:scale-[1.02]" />
+              <img src={post.coverImage} alt="" className="aspect-[16/9] w-full photo-warm object-cover transition duration-700 group-hover:scale-[1.02]" />
             ) : (
               <Artwork icon="card" tone="champagne" className="aspect-[16/9] w-full transition duration-700 group-hover:scale-[1.02]" />
             )}

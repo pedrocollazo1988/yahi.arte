@@ -5,6 +5,7 @@ import { useState } from "react";
 import { blockedDates } from "@/data/zones";
 import { pick, ui, tr, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { Orchid } from "@/components/artwork";
 import { track } from "@/lib/analytics";
 
 export function EventForm({ locale }: { locale: Locale }) {
@@ -21,7 +22,7 @@ export function EventForm({ locale }: { locale: Locale }) {
 
   const set = (key: keyof typeof form, value: string | string[]) => setForm((f) => ({ ...f, [key]: value }));
   const steps = [tr(ui.event.step1, locale), tr(ui.event.step2, locale), tr(ui.event.step3, locale), tr(ui.event.step4, locale)];
-  const input = "mt-1 w-full rounded-xl border border-ink/15 bg-paper px-4 py-2.5 text-sm text-ink focus:border-copper focus:outline-none dark:border-ivory/15 dark:bg-night-raised dark:text-ivory";
+  const input = "mt-1 w-full rounded-btn border border-line bg-paper px-4 py-2.5 text-sm text-ink outline-none transition focus:border-mauve focus:ring-1 focus:ring-mauve/25 dark:border-ivory/15 dark:bg-night dark:text-ivory";
 
   function checkDate(value: string) {
     set("date", value);
@@ -79,22 +80,23 @@ export function EventForm({ locale }: { locale: Locale }) {
 
   if (done) {
     return (
-      <div className="mx-auto max-w-xl rounded-3xl border border-copper/30 bg-paper p-8 text-center dark:bg-night-raised">
-        <span className="success-pop mx-auto grid h-14 w-14 place-items-center rounded-full bg-copper/10 text-copper"><Check className="h-7 w-7" /></span>
+      <div className="mx-auto max-w-xl border border-line bg-paper p-8 text-center dark:border-ivory/10 dark:bg-night-raised">
+        <Orchid className="mx-auto h-20 w-auto text-champagne/80" strokeWidth={1} />
+        <span className="mx-auto mt-5 grid h-12 w-12 place-items-center rounded-full border border-forest/25 bg-sage-soft text-forest dark:border-champagne/30 dark:bg-champagne/10 dark:text-champagne"><Check className="h-6 w-6" strokeWidth={1.5} /></span>
         <h2 className="mt-4 font-serif text-2xl text-ink dark:text-ivory">{tr(ui.event.successTitle, locale)}</h2>
-        <p className="mt-2 text-sm text-muted dark:text-ivory/60">{tr(ui.event.successText, locale)}</p>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted dark:text-ivory/60">{tr(ui.event.successText, locale)}</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-2xl rounded-3xl border border-ink/8 bg-paper p-6 sm:p-8 dark:border-ivory/10 dark:bg-night-raised">
+    <form onSubmit={submit} className="mx-auto max-w-2xl border border-line bg-paper p-6 sm:p-8 dark:border-ivory/10 dark:bg-night-raised">
       <div className="mb-6 flex items-center gap-2">
         {steps.map((s, i) => (
           <div key={s} className="flex flex-1 items-center gap-2">
-            <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold", i <= step ? "bg-copper-solid text-ivory" : "bg-ink/5 text-muted dark:bg-paper/10 dark:text-ivory/55")}>{i + 1}</span>
+            <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold", i < step ? "bg-forest text-ivory" : i === step ? "bg-mauve-deep text-ivory" : "border border-line text-muted dark:border-ivory/20 dark:text-ivory/45")}>{i + 1}</span>
             <span className={cn("hidden text-[11px] font-medium sm:block", i <= step ? "text-ink dark:text-ivory" : "text-muted dark:text-ivory/55")}>{s}</span>
-            {i < steps.length - 1 && <span className={cn("h-px flex-1", i < step ? "bg-copper" : "bg-ink/10 dark:bg-paper/10")} />}
+            {i < steps.length - 1 && <span className={cn("h-px flex-1", i < step ? "bg-forest/40" : "bg-line dark:bg-ivory/15")} />}
           </div>
         ))}
       </div>
@@ -120,7 +122,7 @@ export function EventForm({ locale }: { locale: Locale }) {
             <input type="date" required value={form.date} onChange={(e) => checkDate(e.target.value)} className={input} />
           </label>
           {available !== null && (
-            <p className={cn("flex items-center gap-2 rounded-xl px-3 py-2 text-xs", available ? "bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-300" : "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-300")}>
+            <p className={cn("flex items-center gap-2 rounded-btn border px-3 py-2 text-xs", available ? "border-[#2F6B4A]/30 bg-[#2F6B4A]/10 text-[#2F6B4A] dark:text-[#7FC29B]" : "border-[#A33A3A]/30 bg-[#A33A3A]/10 text-[#A33A3A] dark:text-[#E29B9B]")}>
               <CalendarCheck className="h-4 w-4" />{available ? tr(ui.event.available, locale) : tr(ui.event.unavailable, locale)}
             </p>
           )}
@@ -141,8 +143,8 @@ export function EventForm({ locale }: { locale: Locale }) {
             <legend className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.servicesWanted, locale)}</legend>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {Object.entries(ui.event.servicesOptions).map(([value, label]) => (
-                <button key={value} type="button" onClick={() => toggleService(value)} className={cn("flex items-center justify-between rounded-xl border px-3 py-2.5 text-left text-sm", form.services.includes(value) ? "border-copper bg-copper/10 text-ink dark:text-ivory" : "border-ink/10 text-ink/70 dark:border-ivory/10 dark:text-ivory/60")}>
-                  {pick(label, locale)}{form.services.includes(value) && <Check className="h-4 w-4 text-copper" />}
+                <button key={value} type="button" onClick={() => toggleService(value)} className={cn("flex items-center justify-between rounded-btn border px-3 py-2.5 text-left text-sm transition", form.services.includes(value) ? "border-mauve bg-mauve-soft/40 text-ink dark:bg-mauve/15 dark:text-ivory" : "border-line text-muted hover:border-forest/30 dark:border-ivory/10 dark:text-ivory/60")}>
+                  {pick(label, locale)}{form.services.includes(value) && <Check className="h-4 w-4 text-mauve-deep dark:text-champagne" />}
                 </button>
               ))}
             </div>
@@ -159,14 +161,14 @@ export function EventForm({ locale }: { locale: Locale }) {
         </div>
       )}
 
-      {stepError && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-300">{stepError}</p>}
-      {submitError && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-300">{locale === "es" ? "No pudimos enviar la solicitud. Inténtalo de nuevo." : "We could not send the request. Please try again."}</p>}
+      {stepError && <p role="alert" className="mt-4 rounded-btn border border-[#A33A3A]/30 bg-[#A33A3A]/10 px-3 py-2 text-xs text-[#A33A3A] dark:text-[#E29B9B]">{stepError}</p>}
+      {submitError && <p role="alert" className="mt-4 rounded-btn border border-[#A33A3A]/30 bg-[#A33A3A]/10 px-3 py-2 text-xs text-[#A33A3A] dark:text-[#E29B9B]">{locale === "es" ? "No pudimos enviar la solicitud. Inténtalo de nuevo." : "We could not send the request. Please try again."}</p>}
       <div className="mt-6 flex items-center justify-between gap-3">
-        <button type="button" onClick={() => { setStepError(""); setStep((s) => Math.max(0, s - 1)); }} disabled={step === 0} className="inline-flex items-center gap-1 rounded-full border border-ink/15 px-4 py-2 text-xs font-medium text-ink disabled:opacity-40 dark:border-ivory/15 dark:text-ivory"><ChevronLeft className="h-4 w-4" />{tr(ui.common.back, locale)}</button>
+        <button type="button" onClick={() => { setStepError(""); setStep((s) => Math.max(0, s - 1)); }} disabled={step === 0} className="inline-flex items-center gap-1 rounded-btn border border-line px-4 py-2 text-xs font-medium text-ink transition hover:border-forest/40 disabled:opacity-40 dark:border-ivory/15 dark:text-ivory"><ChevronLeft className="h-4 w-4" />{tr(ui.common.back, locale)}</button>
         {step < 3 ? (
-          <button type="button" onClick={nextStep} className="inline-flex items-center gap-1 rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory">{tr(ui.common.continue, locale)}<ChevronRight className="h-4 w-4" /></button>
+          <button type="button" onClick={nextStep} className="inline-flex items-center gap-1 rounded-btn bg-forest px-5 py-2.5 text-sm font-semibold text-ivory transition hover:bg-forest-deep">{tr(ui.common.continue, locale)}<ChevronRight className="h-4 w-4" /></button>
         ) : (
-          <button type="submit" disabled={sending} className="inline-flex items-center gap-2 rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory disabled:opacity-60">{sending ? tr(ui.common.sending, locale) : tr(ui.event.submit, locale)}<Send className="h-4 w-4" /></button>
+          <button type="submit" disabled={sending} className="inline-flex items-center gap-2 rounded-btn bg-forest px-5 py-2.5 text-sm font-semibold text-ivory transition hover:bg-forest-deep disabled:opacity-60">{sending ? tr(ui.common.sending, locale) : tr(ui.event.submit, locale)}<Send className="h-4 w-4" /></button>
         )}
       </div>
     </form>

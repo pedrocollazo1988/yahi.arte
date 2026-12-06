@@ -4,6 +4,8 @@ import { Check, Lock } from "lucide-react";
 import { useState } from "react";
 import { useStore } from "@/components/store-provider";
 import { LocalLink } from "@/components/locale";
+import { ButtonLink } from "@/components/ui";
+import { CheckoutSteps } from "@/components/checkout-steps";
 import { provinces } from "@/data/zones";
 import { daysLabel, ui, tr, type Locale } from "@/lib/i18n";
 import { cn, formatPrice } from "@/lib/utils";
@@ -25,7 +27,7 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
   const zone = provinces[province];
   const shipping = zone.fee;
   const total = subtotal + shipping;
-  const input = "mt-1 w-full rounded-xl border border-ink/15 bg-paper px-4 py-2.5 text-sm text-ink transition focus:border-copper focus:outline-none focus:ring-2 focus:ring-copper/15 dark:border-ivory/15 dark:bg-night-raised dark:text-ivory";
+  const input = "mt-1 w-full rounded-btn border border-line bg-paper px-4 py-2.5 text-sm text-ink outline-none transition focus:border-mauve focus:ring-1 focus:ring-mauve/25 dark:border-ivory/15 dark:bg-night dark:text-ivory";
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -58,37 +60,26 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
   if (!mounted) return <p className="py-16 text-center text-sm text-muted">{tr(ui.common.loading, locale)}</p>;
   if (status === "done") {
     return (
-      <div className="mx-auto max-w-lg rounded-3xl border border-copper/30 bg-paper p-8 text-center dark:bg-night-raised">
-        <span className="success-pop mx-auto grid h-14 w-14 place-items-center rounded-full bg-copper/10 text-copper"><Check className="h-7 w-7" /></span>
-        <h2 className="mt-4 font-serif text-2xl text-ink dark:text-ivory">{tr(ui.checkout.successTitle, locale)}</h2>
-        <p className="mt-2 text-sm text-muted dark:text-ivory/60">{tr(ui.checkout.successText, locale)}</p>
-        <p className="mt-4 text-xs uppercase tracking-wide text-muted dark:text-ivory/55">{tr(ui.checkout.orderNumber, locale)}</p>
-        <p className="font-serif text-2xl text-copper">{orderId}</p>
-        <LocalLink href="/cuenta" className="mt-6 inline-flex rounded-full bg-copper-solid px-6 py-3 text-sm font-semibold text-ivory">{tr(ui.account.orders, locale)}</LocalLink>
+      <div className="mx-auto max-w-lg border border-line bg-paper p-8 text-center dark:border-ivory/10 dark:bg-night-raised">
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full border border-forest/25 bg-sage-soft text-forest dark:border-champagne/30 dark:bg-champagne/10 dark:text-champagne"><Check className="h-7 w-7" strokeWidth={1.5} /></span>
+        <h2 className="mt-5 font-serif text-2xl text-ink dark:text-ivory">{tr(ui.checkout.successTitle, locale)}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted dark:text-ivory/60">{tr(ui.checkout.successText, locale)}</p>
+        <p className="mt-5 text-[10px] uppercase tracking-[0.18em] text-muted dark:text-ivory/55">{tr(ui.checkout.orderNumber, locale)}</p>
+        <p className="mt-1 font-serif text-2xl text-forest dark:text-champagne">{orderId}</p>
+        <ButtonLink href="/cuenta" className="mt-6">{tr(ui.account.orders, locale)}</ButtonLink>
       </div>
     );
   }
   if (cart.length === 0) {
-    return <div className="py-16 text-center"><p className="font-serif text-xl text-ink dark:text-ivory">{tr(ui.cart.empty, locale)}</p><LocalLink href="/catalogo" className="mt-4 inline-flex rounded-full bg-copper-solid px-6 py-3 text-sm font-semibold text-ivory">{tr(ui.cart.continueShopping, locale)}</LocalLink></div>;
+    return <div className="py-16 text-center"><p className="font-serif text-xl text-ink dark:text-ivory">{tr(ui.cart.empty, locale)}</p><ButtonLink href="/catalogo" className="mt-4">{tr(ui.cart.continueShopping, locale)}</ButtonLink></div>;
   }
 
   return (
     <>
-    <ol aria-label={locale === "es" ? "Progreso del checkout" : "Checkout progress"} className="mb-7 grid grid-cols-3 gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted dark:text-ivory/50">
-      {[
-        locale === "es" ? "Datos" : "Details",
-        locale === "es" ? "Entrega" : "Delivery",
-        locale === "es" ? "Pago" : "Payment"
-      ].map((step, index) => (
-        <li key={step} className={cn("flex items-center gap-2 rounded-full border px-3 py-2", index === 0 ? "border-orchid/40 bg-orchid/10 text-orchid dark:border-champagne/30 dark:bg-champagne/10 dark:text-champagne" : "border-line/80 bg-paper dark:border-ivory/10 dark:bg-night-raised")}>
-          <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white/25 text-[9px]">{index + 1}</span>
-          {step}
-        </li>
-      ))}
-    </ol>
+    <div className="mb-8 border-b border-line pb-6 dark:border-ivory/10"><CheckoutSteps locale={locale} current={1} /></div>
     <form onSubmit={submit} className="grid gap-8 lg:grid-cols-[1fr_360px]">
       <div className="space-y-6">
-        <section className="rounded-2xl border border-ink/8 bg-paper p-5 dark:border-ivory/10 dark:bg-night-raised">
+        <section className="border border-line bg-paper p-5 dark:border-ivory/10 dark:bg-night-raised">
           <h2 className="font-serif text-xl text-ink dark:text-ivory">{tr(ui.checkout.contact, locale)}</h2>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.checkout.name, locale)}<input required minLength={2} value={form.name} onChange={(e) => set("name", e.target.value)} className={input} /></label>
@@ -98,11 +89,11 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-ink/8 bg-paper p-5 dark:border-ivory/10 dark:bg-night-raised">
+        <section className="border border-line bg-paper p-5 dark:border-ivory/10 dark:bg-night-raised">
           <h2 className="font-serif text-xl text-ink dark:text-ivory">{tr(ui.checkout.orderType, locale)}</h2>
           <div className="mt-3 grid gap-2 sm:grid-cols-3">
             {([["forMe", ui.checkout.forMe], ["forGift", ui.checkout.forGift], ["fromAbroad", ui.checkout.fromAbroad]] as const).map(([key, label]) => (
-              <button key={key} type="button" onClick={() => setOrderType(key)} className={cn("rounded-xl border px-3 py-2.5 text-sm", orderType === key ? "border-copper bg-copper/10 text-ink dark:text-ivory" : "border-ink/10 text-ink/70 dark:border-ivory/10 dark:text-ivory/60")}>{tr(label, locale)}</button>
+              <button key={key} type="button" onClick={() => setOrderType(key)} className={cn("rounded-btn border px-3 py-2.5 text-sm", orderType === key ? "border-mauve bg-mauve-soft/40 text-ink dark:bg-mauve/15 dark:text-ivory" : "border-line text-muted hover:border-forest/30 dark:border-ivory/10 dark:text-ivory/60")}>{tr(label, locale)}</button>
             ))}
           </div>
           {orderType !== "forMe" && (
@@ -114,7 +105,7 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
           )}
         </section>
 
-        <section className="rounded-2xl border border-ink/8 bg-paper p-5 dark:border-ivory/10 dark:bg-night-raised">
+        <section className="border border-line bg-paper p-5 dark:border-ivory/10 dark:bg-night-raised">
           <h2 className="font-serif text-xl text-ink dark:text-ivory">{tr(ui.checkout.deliveryTitle, locale)}</h2>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.checkout.province, locale)}
@@ -135,36 +126,36 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
             </label>
             <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.checkout.notes, locale)}<input value={form.notes} onChange={(e) => set("notes", e.target.value)} className={input} /></label>
           </div>
-          <p className="mt-2 text-[11px] text-copper">{zone.name[locale]} · ${zone.fee} · {daysLabel(zone.days, locale)}</p>
+          <p className="mt-2 text-[11px] text-forest dark:text-champagne">{zone.name[locale]} · ${zone.fee} · {daysLabel(zone.days, locale)}</p>
         </section>
 
-        <section className="rounded-2xl border border-ink/8 bg-paper p-5 dark:border-ivory/10 dark:bg-night-raised">
+        <section className="border border-line bg-paper p-5 dark:border-ivory/10 dark:bg-night-raised">
           <h2 className="font-serif text-xl text-ink dark:text-ivory">{tr(ui.checkout.payment, locale)}</h2>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {([["tropipay", ui.checkout.tropipay], ["transfermovil", ui.checkout.transfermovil], ["enzona", ui.checkout.enzona], ["zelle", ui.checkout.zelle], ["cash", ui.checkout.cash]] as const).map(([key, label]) => (
-              <button key={key} type="button" onClick={() => setPayment(key)} className={cn("rounded-xl border px-3 py-2.5 text-left text-sm", payment === key ? "border-copper bg-copper/10 text-ink dark:text-ivory" : "border-ink/10 text-ink/70 dark:border-ivory/10 dark:text-ivory/60")}>{tr(label, locale)}</button>
+              <button key={key} type="button" onClick={() => setPayment(key)} className={cn("rounded-xl border px-3 py-2.5 text-left text-sm", payment === key ? "border-mauve bg-mauve-soft/40 text-ink dark:bg-mauve/15 dark:text-ivory" : "border-line text-muted hover:border-forest/30 dark:border-ivory/10 dark:text-ivory/60")}>{tr(label, locale)}</button>
             ))}
           </div>
           {payment !== "cash" && (
             <label className="mt-4 block text-xs text-muted dark:text-ivory/60">{tr(ui.checkout.receipt, locale)}
-              <input type="file" accept="image/*,.pdf" onChange={(e) => setReceipt(e.target.files?.[0]?.name ?? "")} className="mt-1 block w-full text-xs text-muted file:mr-3 file:rounded-full file:border-0 file:bg-copper/10 file:px-3 file:py-1.5 file:text-xs file:text-copper" />
+              <input type="file" accept="image/*,.pdf" onChange={(e) => setReceipt(e.target.files?.[0]?.name ?? "")} className="mt-1 block w-full text-xs text-muted file:mr-3 file:border-0 file:bg-sage-soft file:px-3 file:py-1.5 file:text-xs file:text-forest" />
             </label>
           )}
         </section>
       </div>
 
-      <aside className="h-fit rounded-3xl border border-ink/8 bg-paper p-6 lg:sticky lg:top-24 dark:border-ivory/10 dark:bg-night-raised">
+      <aside className="h-fit border border-line bg-paper p-6 lg:sticky lg:top-24 dark:border-ivory/10 dark:bg-night-raised">
         <h2 className="font-serif text-xl text-ink dark:text-ivory">{tr(ui.common.total, locale)}</h2>
         <ul className="mt-3 space-y-1.5 text-xs">
           {cart.map((c) => <li key={c.key} className="flex justify-between gap-2 text-ink/70 dark:text-ivory/60"><span>{c.qty}× {c.name}</span><span>{formatPrice(c.price * c.qty)}</span></li>)}
         </ul>
-        <dl className="mt-3 space-y-1.5 border-t border-ink/10 pt-3 text-sm dark:border-ivory/10">
+        <dl className="mt-3 space-y-1.5 border-t border-line pt-3 text-sm dark:border-ivory/10">
           <div className="flex justify-between text-ink/70 dark:text-ivory/60"><dt>{tr(ui.common.subtotal, locale)}</dt><dd>{formatPrice(subtotal)}</dd></div>
           <div className="flex justify-between text-ink/70 dark:text-ivory/60"><dt>{tr(ui.common.shipping, locale)}</dt><dd>{formatPrice(shipping)}</dd></div>
           <div className="flex justify-between font-semibold text-ink dark:text-ivory"><dt>{tr(ui.common.total, locale)}</dt><dd className="font-serif text-xl">{formatPrice(total)}</dd></div>
         </dl>
-        {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-500/10 dark:text-red-300">{tr(ui.common.error, locale)}</p>}
-        <button type="submit" disabled={status === "sending"} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-6 py-3 text-sm font-semibold text-ivory disabled:opacity-60"><Lock className="h-4 w-4" />{status === "sending" ? tr(ui.common.sending, locale) : tr(ui.checkout.placeOrder, locale)}</button>
+        {error && <p role="alert" className="mt-3 border border-[#A33A3A]/30 bg-[#A33A3A]/10 px-3 py-2 text-xs text-[#A33A3A] dark:text-[#E29B9B]">{tr(ui.common.error, locale)}</p>}
+        <button type="submit" disabled={status === "sending"} className="mt-4 flex w-full items-center justify-center gap-2 rounded-btn bg-forest px-6 py-3 text-sm font-semibold text-ivory transition hover:bg-forest-deep disabled:opacity-60"><Lock className="h-4 w-4" />{status === "sending" ? tr(ui.common.sending, locale) : tr(ui.checkout.placeOrder, locale)}</button>
         <p className="mt-2 text-center text-[10px] text-muted dark:text-ivory/55">{locale === "es" ? "No guardamos datos de tarjetas. El pago se verifica manualmente." : "We do not store card data. Payment is verified manually."}</p>
       </aside>
     </form>

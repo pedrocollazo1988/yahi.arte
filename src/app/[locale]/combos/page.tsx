@@ -60,7 +60,7 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
         >
           <div className="grid max-w-3xl gap-3 sm:grid-cols-3">
             {tiers.map((t, index) => (
-              <div key={t.key} data-reveal style={{ animationDelay: `${index * 80}ms` }} className="rounded-2xl border border-copper/20 bg-paper/70 p-4 text-center shadow-card transition hover:-translate-y-1 hover:border-copper/50 dark:bg-paper/5">
+              <div key={t.key} data-reveal style={{ animationDelay: `${index * 80}ms` }} className="border border-line bg-paper p-4 text-center dark:border-ivory/10 dark:bg-night-raised">
                 <p className="font-serif text-lg text-ink dark:text-ivory">{t.label}</p>
                 <p className="mt-1 text-[11px] leading-relaxed text-muted dark:text-ivory/55">{t.text}</p>
               </div>
@@ -76,14 +76,14 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
           </div>
         )}
         {(!list || list.visible) && (combos.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-ink/15 p-10 text-center text-sm text-muted dark:border-ivory/15 dark:text-ivory/55">
+          <p className="border border-line bg-paper p-10 text-center text-sm text-muted dark:border-ivory/10 dark:bg-night-raised dark:text-ivory/55">
             {locale === "es" ? "No hay combos disponibles en este momento." : "There are no gift sets available right now."}
           </p>
         ) : (
         <div className="space-y-8">
           {combos.map((combo, index) => (
-            <article key={combo.id} id={combo.slug} data-reveal style={{ animationDelay: `${Math.min(index, 6) * 60}ms` }} className="group grid gap-6 rounded-3xl border border-ink/8 bg-paper p-4 shadow-card transition hover:border-copper/25 hover:shadow-soft sm:p-6 lg:grid-cols-[320px_1fr] dark:border-ivory/10 dark:bg-night-raised">
-              <div className="overflow-hidden rounded-2xl">
+            <article key={combo.id} id={combo.slug} data-reveal style={{ animationDelay: `${Math.min(index, 6) * 60}ms` }} className="group grid gap-6 border border-line bg-paper p-4 transition hover:border-forest/35 sm:p-6 lg:grid-cols-[320px_1fr] dark:border-ivory/10 dark:bg-night-raised">
+              <div className="overflow-hidden">
                 {combo.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={combo.imageUrl} alt={pick(combo.name, locale)} className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
@@ -97,15 +97,15 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
                     <h2 className="font-serif text-2xl text-ink dark:text-ivory">{pick(combo.name, locale)}</h2>
                     <p className="mt-1 text-sm text-muted dark:text-ivory/60">{pick(combo.description, locale)}</p>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-copper/10 px-3 py-1 text-[11px] font-semibold text-copper"><Package className="h-3 w-3" /> {combo.items.length} {tr(ui.common.items, locale)}</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-mauve-soft/50 px-3 py-1 text-[11px] font-semibold text-mauve-deep dark:bg-mauve/15 dark:text-champagne"><Package className="h-3 w-3" /> {combo.items.length} {tr(ui.common.items, locale)}</span>
                 </div>
                 <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
-                  {combo.items.map((it) => <li key={pick(it, "es")} className="flex items-center gap-2 text-xs text-ink/70 dark:text-ivory/60"><Check className="h-3.5 w-3.5 text-copper" />{pick(it, locale)}</li>)}
+                  {combo.items.map((it) => <li key={pick(it, "es")} className="flex items-center gap-2 text-xs text-ink/70 dark:text-ivory/60"><Check className="h-3.5 w-3.5 text-champagne-deep dark:text-champagne" />{pick(it, locale)}</li>)}
                 </ul>
                 <div className="mt-5 grid gap-3 sm:grid-cols-3">
                   {tiers.map((t) => (
-                    <div key={t.key} className="rounded-2xl border border-ink/10 p-3 text-center dark:border-ivory/10">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-copper">{t.label}</p>
+                    <div key={t.key} className="border border-line p-3 text-center dark:border-ivory/10">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-mauve-deep dark:text-champagne">{t.label}</p>
                       <p className="mt-1 font-serif text-xl text-ink dark:text-ivory">{formatPrice(combo.prices[t.key])}</p>
                       <AddToCart locale={locale} className="mt-2 w-full px-3 py-2 text-xs" label={tr(ui.common.addToCart, locale)}
                         item={{ key: `combo-${combo.id}-${t.key}`, id: combo.id, kind: "combo", slug: combo.slug, name: `${pick(combo.name, locale)} · ${t.label}`, price: combo.prices[t.key], tier: t.label }} />

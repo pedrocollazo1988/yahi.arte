@@ -1,24 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, DM_Sans, Pinyon_Script } from "next/font/google";
+import { Great_Vibes, Manrope, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/site";
 
-const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-serif", display: "swap" });
-const sans = DM_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const script = Pinyon_Script({ weight: "400", subsets: ["latin"], variable: "--font-script", display: "swap" });
+const serif = Playfair_Display({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-serif", display: "swap" });
+const sans = Manrope({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const script = Great_Vibes({ weight: "400", subsets: ["latin"], variable: "--font-script", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   applicationName: site.name,
   authors: [{ name: site.name }],
   creator: site.name,
-  icons: { icon: "/icon.png", apple: "/apple-icon.png" },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icon.png", type: "image/png" }], apple: "/apple-icon.png" },
   manifest: "/manifest.webmanifest",
   formatDetection: { telephone: true, address: true, email: true }
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FFF9F5",
+  themeColor: "#F7F2EA",
   width: "device-width",
   initialScale: 1
 };

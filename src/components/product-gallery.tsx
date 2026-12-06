@@ -21,7 +21,7 @@ export function ProductGallery({
 
   return (
     <div>
-      <div className="group relative overflow-hidden rounded-[2rem] border border-line/70 bg-paper shadow-soft dark:border-ivory/10 dark:bg-paper/5">
+      <div className="group relative overflow-hidden border border-line bg-paper dark:border-ivory/10 dark:bg-night-raised">
         <AnimatePresence mode="wait" initial={false}>
           <m.div
             key={current?.url ?? "artwork"}
@@ -38,7 +38,7 @@ export function ProductGallery({
             )}
           </m.div>
         </AnimatePresence>
-        {off > 0 && <span className="absolute left-4 top-4 rounded-full bg-coral px-3 py-1 text-xs font-bold text-ivory">-{off}%</span>}
+        {off > 0 && <span className="tag absolute left-4 top-4 bg-mauve text-ivory">-{off}%</span>}
         <WishButton slug={slug} locale={locale} className="absolute right-4 top-4 h-11 w-11" />
       </div>
 
@@ -52,10 +52,10 @@ export function ProductGallery({
               aria-selected={selected === index}
               aria-label={`${locale === "es" ? "Ver imagen" : "View image"} ${index + 1}`}
               onClick={() => setSelected(index)}
-              className={cn("overflow-hidden rounded-xl border bg-paper p-0.5 transition dark:bg-night-raised", selected === index ? "border-orchid ring-2 ring-orchid/15" : "border-line hover:border-orchid/50 dark:border-ivory/10")}
+              className={cn("overflow-hidden border bg-paper p-0.5 transition dark:bg-night", selected === index ? "border-mauve" : "border-line hover:border-forest/40 dark:border-ivory/10")}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={image.url} alt="" loading="lazy" className="aspect-square w-full rounded-lg object-cover" />
+              <img src={image.url} alt="" loading="lazy" className="aspect-square w-full object-cover" />
             </button>
           ))}
         </div>

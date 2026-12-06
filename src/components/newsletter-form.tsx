@@ -5,7 +5,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { ui, tr, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-export function NewsletterForm({ locale, compact = false }: { locale: Locale; compact?: boolean }) {
+export function NewsletterForm({ locale, compact = false, tone = "dark" }: { locale: Locale; compact?: boolean; tone?: "dark" | "light" }) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
 
@@ -26,7 +26,11 @@ export function NewsletterForm({ locale, compact = false }: { locale: Locale; co
   }
 
   if (status === "done") {
-    return <p className={cn("flex items-center gap-2 text-sm text-champagne", compact && "text-xs")}><Check className="h-4 w-4" />{tr(ui.common.subscribed, locale)}</p>;
+    return (
+      <p className={cn("flex items-center gap-2 text-sm", tone === "dark" ? "text-champagne" : "text-forest", compact && "text-xs")}>
+        <Check className="h-4 w-4" />{tr(ui.common.subscribed, locale)}
+      </p>
+    );
   }
 
   return (
@@ -36,9 +40,23 @@ export function NewsletterForm({ locale, compact = false }: { locale: Locale; co
         id={`newsletter-${locale}-${compact ? "c" : "f"}`}
         type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
         placeholder={tr(ui.common.emailPlaceholder, locale)}
-        className={cn("w-full rounded-full border border-ivory/20 bg-ivory/10 px-5 py-3 text-sm text-ivory placeholder:text-ivory/45 focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/25", compact && "py-2.5 text-xs")}
+        className={cn(
+          "w-full border px-4 py-3 text-sm focus:outline-none",
+          tone === "dark"
+            ? "border-ivory/25 bg-transparent text-ivory placeholder:text-ivory/45 focus:border-champagne"
+            : "border-forest/25 bg-paper text-ink placeholder:text-muted focus:border-mauve",
+          compact && "py-2.5 text-xs"
+        )}
       />
-      <button type="submit" disabled={status === "sending"} className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ivory px-5 py-3 text-sm font-semibold text-ink transition hover:bg-blush active:bg-orchid-soft disabled:opacity-60", compact && "py-2.5 text-xs")}>
+      <button
+        type="submit"
+        disabled={status === "sending"}
+        className={cn(
+          "inline-flex min-h-11 items-center justify-center gap-2 px-5 py-3 text-sm font-semibold transition disabled:opacity-60",
+          tone === "dark" ? "bg-ivory text-forest hover:bg-white" : "bg-forest text-ivory hover:bg-forest-deep",
+          compact && "py-2.5 text-xs"
+        )}
+      >
         {status === "sending" ? tr(ui.common.sending, locale) : tr(ui.common.subscribe, locale)}
         <ArrowRight className="h-4 w-4" aria-hidden />
       </button>

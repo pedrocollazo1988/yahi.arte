@@ -32,12 +32,6 @@ export function BrandLoader() {
           transition={{ duration: 0.35, ease: "easeOut" }}
         >
           <div className="relative flex flex-col items-center">
-            <m.span
-              aria-hidden
-              className="absolute -inset-10 rounded-full bg-orchid/10 blur-2xl"
-              animate={reduce ? undefined : { scale: [0.8, 1.1, 0.95], opacity: [0.4, 0.75, 0.45] }}
-              transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
-            />
             <m.div
               initial={reduce ? false : { opacity: 0, scale: 0.9, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -52,7 +46,7 @@ export function BrandLoader() {
               animate={{ scaleX: 1 }}
               transition={{ duration: reduce ? 0.1 : 0.9, ease: "easeInOut" }}
             />
-            <span className="mt-3 font-script text-lg text-orchid dark:text-champagne">Detalles con alma</span>
+            <span className="mt-3 font-script text-lg text-mauve-deep dark:text-champagne">Detalles con alma</span>
           </div>
         </m.div>
       )}

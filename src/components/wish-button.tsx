@@ -11,8 +11,8 @@ export function WishButton({ slug, locale, className }: { slug: string; locale: 
   return (
     <button type="button" onClick={() => { const adding = !active; toggleWish(slug); if (adding) notify(tr(ui.common.wishAdded, locale)); }}
       aria-pressed={active} aria-label={tr(ui.account.wishlist, locale)}
-      className={cn("grid h-11 w-11 place-items-center rounded-full border border-line bg-ivory/90 shadow-card backdrop-blur transition hover:border-orchid hover:bg-orchid-soft/60 dark:border-ivory/15 dark:bg-night/60", className)}>
-      <Heart className={cn("h-4 w-4", active ? "fill-orchid text-orchid" : "text-ink/60 dark:text-ivory/60")} strokeWidth={1.5} aria-hidden />
+      className={cn("grid h-11 w-11 place-items-center rounded-btn border border-line bg-paper/95 transition hover:border-mauve hover:bg-mauve-soft/50 dark:border-ivory/15 dark:bg-night/80", className)}>
+      <Heart className={cn("h-4 w-4", active ? "fill-mauve text-mauve" : "text-ink/55 dark:text-ivory/60")} strokeWidth={1.5} aria-hidden />
     </button>
   );
 }

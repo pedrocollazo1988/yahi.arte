@@ -55,17 +55,17 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       <Container className="py-12">
         <div className="grid items-center gap-10 lg:grid-cols-2">
         <div data-reveal className="grid grid-cols-2 gap-3">
-          <div className="relative col-span-2 aspect-[4/3] overflow-hidden rounded-[1.6rem] shadow-soft">
+          <div className="relative col-span-2 aspect-[4/3] overflow-hidden border border-line bg-paper p-2 dark:border-ivory/10 dark:bg-night-raised">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={hero?.imageUrl || pageImage("about")} alt={locale === "es" ? "Taller artesanal de Yahi@rte" : "Yahi@rte artisan studio"} loading="lazy" className="h-full w-full object-cover" />
+            <img src={hero?.imageUrl || pageImage("about")} alt={locale === "es" ? "Taller artesanal de Yahi@rte" : "Yahi@rte artisan studio"} loading="lazy" className="h-full w-full photo-warm object-cover" />
           </div>
-          <div className="relative aspect-square overflow-hidden rounded-[1.35rem] shadow-card">
+          <div className="relative aspect-square overflow-hidden border border-line bg-paper p-2 dark:border-ivory/10 dark:bg-night-raised">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/hero/flores.jpg" alt={locale === "es" ? "Flores frescas preparadas a mano" : "Fresh flowers arranged by hand"} loading="lazy" className="h-full w-full object-cover" />
+            <img src="/hero/flores.jpg" alt={locale === "es" ? "Flores frescas preparadas a mano" : "Fresh flowers arranged by hand"} loading="lazy" className="h-full w-full photo-warm object-cover" />
           </div>
-          <div className="relative aspect-square overflow-hidden rounded-[1.35rem] shadow-card">
+          <div className="relative aspect-square overflow-hidden border border-line bg-paper p-2 dark:border-ivory/10 dark:bg-night-raised">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/hero/mesa.jpg" alt={locale === "es" ? "Mesa decorada para una celebración" : "Table set for a celebration"} loading="lazy" className="h-full w-full object-cover" />
+            <img src="/hero/mesa.jpg" alt={locale === "es" ? "Mesa decorada para una celebración" : "Table set for a celebration"} loading="lazy" className="h-full w-full photo-warm object-cover" />
           </div>
         </div>
         <div data-reveal style={{ animationDelay: "100ms" }}>
@@ -75,9 +75,9 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           <h2 className="font-serif text-2xl text-ink dark:text-ivory">{valuesSection?.title[locale] || tr(ui.about.valuesTitle, locale)}</h2>
           <div className="mt-3 space-y-3">
             {valueItems.map((value, index) => (
-              <div key={`${value.title}-${index}`} data-reveal style={{ animationDelay: `${index * 70}ms` }} className="flex gap-3 rounded-2xl border border-ink/8 bg-paper p-4 shadow-card transition hover:-translate-y-0.5 hover:border-copper/25 dark:border-ivory/10 dark:bg-night-raised">
-                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-copper/10 text-copper"><Sparkles className="h-4 w-4" /></span>
-                <div><p className="text-sm font-semibold text-ink dark:text-ivory">{value.title}</p><p className="text-xs text-muted dark:text-ivory/55">{value.text}</p></div>
+              <div key={`${value.title}-${index}`} data-reveal style={{ animationDelay: `${index * 70}ms` }} className="flex items-baseline gap-4 border-b border-line py-3 last:border-0 dark:border-ivory/10">
+                <span className="num-editorial shrink-0">{String(index + 1).padStart(2, "0")}</span>
+                <div><p className="font-serif text-lg text-ink dark:text-ivory">{value.title}</p><p className="mt-0.5 text-xs leading-relaxed text-muted dark:text-ivory/55">{value.text}</p></div>
               </div>
             ))}
           </div>
@@ -90,22 +90,22 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           { icon: MapPin, title: tr(ui.about.zoneTitle, locale), text: tr(ui.about.zoneText, locale) },
           { icon: Leaf, title: locale === "es" ? "Materiales con cuidado" : "Careful materials", text: locale === "es" ? "Elegimos flores de temporada y proveedores locales siempre que es posible." : "We choose seasonal flowers and local suppliers whenever possible." }
         ].map((item, index) => (
-          <div key={item.title} data-reveal style={{ animationDelay: `${index * 80}ms` }} className="rounded-2xl border border-ink/8 bg-paper p-5 shadow-card transition hover:-translate-y-1 hover:border-copper/25 dark:border-ivory/10 dark:bg-night-raised">
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-copper/10 text-copper"><item.icon className="h-5 w-5" /></span>
-            <p className="mt-3 font-serif text-lg text-ink dark:text-ivory">{item.title}</p>
+          <div key={item.title} data-reveal style={{ animationDelay: `${index * 80}ms` }} className="border-t border-line pt-5 dark:border-ivory/15">
+            <item.icon className="h-6 w-6 text-champagne-deep dark:text-champagne" strokeWidth={1.4} />
+            <p className="mt-3 font-serif text-xl text-ink dark:text-ivory">{item.title}</p>
             <p className="mt-1 text-xs leading-relaxed text-muted dark:text-ivory/55">{item.text}</p>
           </div>
         ))}
       </div>
 
-      <div className="mt-12 grid gap-3 rounded-3xl border border-copper/20 bg-paper/60 p-6 sm:grid-cols-3 dark:bg-paper/5">
+      <div className="mt-12 grid gap-6 border-y border-line py-6 sm:grid-cols-3 dark:border-ivory/10">
         {[
           { value: "500+", label: locale === "es" ? "regalos entregados" : "gifts delivered", icon: HeartHandshake },
           { value: "15", label: locale === "es" ? "provincias" : "provinces", icon: MapPin },
           { value: "4.9", label: locale === "es" ? "valoración media" : "average rating", icon: Star }
         ].map((stat) => (
           <div key={stat.label} className="flex items-center gap-3">
-            <stat.icon className="h-5 w-5 text-copper" aria-hidden />
+            <stat.icon className="h-5 w-5 text-champagne-deep dark:text-champagne" strokeWidth={1.5} aria-hidden />
             <div><p className="font-serif text-2xl text-ink dark:text-ivory">{stat.value}</p><p className="text-[10px] uppercase tracking-[0.16em] text-muted dark:text-ivory/50">{stat.label}</p></div>
           </div>
         ))}

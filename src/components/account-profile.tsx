@@ -52,17 +52,17 @@ const copy = {
   }
 } as const;
 
-const inputClass = "w-full rounded-xl border border-ink/15 bg-transparent px-3 py-2.5 text-sm text-ink outline-none transition focus:border-copper dark:border-ivory/15 dark:text-ivory";
+const inputClass = "w-full rounded-btn border border-ink/15 bg-transparent px-3 py-2.5 text-sm text-ink outline-none transition focus:border-copper dark:border-ivory/10 dark:text-ivory";
 
 export function ProfilePanel({ locale, name, phone, email }: { locale: Locale; name: string | null; phone: string | null; email: string }) {
   const t = copy[locale];
   const [state, action, pending] = useActionState<ProfileState, FormData>(updateProfileAction, { status: "idle" });
 
   return (
-    <form action={action} className="space-y-4 rounded-2xl border border-ink/8 bg-paper p-4 sm:p-5 dark:border-ivory/10 dark:bg-night-raised">
+    <form action={action} className="space-y-4 rounded-card border border-line bg-paper p-4 sm:p-5 dark:border-ivory/10 dark:bg-night-raised">
       <input type="hidden" name="locale" value={locale} />
       <div className="flex items-center gap-2">
-        <UserRound className="h-5 w-5 text-copper" aria-hidden />
+        <UserRound className="h-5 w-5 text-mauve-deep dark:text-champagne" aria-hidden />
         <div>
           <h2 className="font-serif text-xl text-ink dark:text-ivory">{t.profile}</h2>
           <p className="text-xs text-muted dark:text-ivory/50">{t.profileText}</p>
@@ -73,9 +73,9 @@ export function ProfilePanel({ locale, name, phone, email }: { locale: Locale; n
         <label className="space-y-1 text-sm"><span className="text-ink/75 dark:text-ivory/65">{t.phone}</span><input name="phone" defaultValue={phone ?? ""} inputMode="tel" autoComplete="tel" className={inputClass} /></label>
         <label className="space-y-1 text-sm sm:col-span-2"><span className="text-ink/75 dark:text-ivory/65">{t.email}</span><input value={email} readOnly className={`${inputClass} bg-ink/[0.03] text-muted dark:bg-paper/[0.02]`} /></label>
       </div>
-      {state.status === "error" && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">{state.message === "invalid-name" ? t.invalidName : state.message === "invalid-phone" ? t.invalidPhone : t.invalidName}</p>}
-      {state.status === "ok" && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">{t.saved}</p>}
-      <button type="submit" disabled={pending} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-2 text-sm font-semibold text-ivory disabled:opacity-60"><Save className="h-4 w-4" /> {pending ? t.saving : t.save}</button>
+      {state.status === "error" && <p role="alert" className="rounded-lg border border-[#A33A3A]/30 bg-[#A33A3A]/10 px-3 py-2 text-sm text-[#A33A3A] dark:text-[#E29B9B]">{state.message === "invalid-name" ? t.invalidName : state.message === "invalid-phone" ? t.invalidPhone : t.invalidName}</p>}
+      {state.status === "ok" && <p className="rounded-lg border border-[#2F6B4A]/30 bg-[#2F6B4A]/10 px-3 py-2 text-sm text-[#2F6B4A] dark:text-[#7FC29B]">{t.saved}</p>}
+      <button type="submit" disabled={pending} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-forest px-5 py-2 text-sm font-semibold text-ivory disabled:opacity-60"><Save className="h-4 w-4" /> {pending ? t.saving : t.save}</button>
     </form>
   );
 }
@@ -85,7 +85,7 @@ export function AddressesPanel({ locale, addresses }: { locale: Locale; addresse
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <MapPin className="h-5 w-5 text-copper" aria-hidden />
+        <MapPin className="h-5 w-5 text-mauve-deep dark:text-champagne" aria-hidden />
         <div>
           <h2 className="font-serif text-xl text-ink dark:text-ivory">{t.addresses}</h2>
           <p className="text-xs text-muted dark:text-ivory/50">{t.addressesText}</p>
@@ -93,14 +93,14 @@ export function AddressesPanel({ locale, addresses }: { locale: Locale; addresse
       </div>
 
       {addresses.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-ink/15 p-6 text-center text-sm text-muted dark:border-ivory/15 dark:text-ivory/50">{t.empty}</p>
+        <p className="rounded-card border border-line p-6 text-center text-sm text-muted dark:border-ivory/10 dark:text-ivory/50">{t.empty}</p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {addresses.map((address) => (
-            <li key={address.id} className="rounded-2xl border border-ink/8 bg-paper p-4 dark:border-ivory/10 dark:bg-night-raised">
+            <li key={address.id} className="rounded-card border border-line bg-paper p-4 dark:border-ivory/10 dark:bg-night-raised">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-sm font-semibold text-ink dark:text-ivory">{address.label}{address.isDefault && <span className="ml-2 rounded-full bg-copper/10 px-2 py-0.5 text-[10px] font-semibold text-copper">{t.default}</span>}</p>
+                  <p className="text-sm font-semibold text-ink dark:text-ivory">{address.label}{address.isDefault && <span className="ml-2 rounded-full bg-copper/10 px-2 py-0.5 text-[10px] font-semibold text-mauve-deep dark:text-champagne">{t.default}</span>}</p>
                   <p className="mt-1 text-sm text-ink/75 dark:text-ivory/65">{address.address}</p>
                   {address.reference && <p className="text-xs text-muted dark:text-ivory/45">{address.reference}</p>}
                 </div>
@@ -115,13 +115,13 @@ export function AddressesPanel({ locale, addresses }: { locale: Locale; addresse
         </ul>
       )}
 
-      <form action={saveAddressAction} className="grid gap-3 rounded-2xl border border-ink/8 bg-paper p-4 sm:grid-cols-2 dark:border-ivory/10 dark:bg-night-raised">
+      <form action={saveAddressAction} className="grid gap-3 rounded-card border border-line bg-paper p-4 sm:grid-cols-2 dark:border-ivory/10 dark:bg-night-raised">
         <input type="hidden" name="locale" value={locale} />
         <label className="space-y-1 text-sm"><span className="text-ink/75 dark:text-ivory/65">{t.label}</span><input name="label" placeholder={t.label} className={inputClass} /></label>
         <label className="space-y-1 text-sm"><span className="text-ink/75 dark:text-ivory/65">{t.reference}</span><input name="reference" className={inputClass} /></label>
         <label className="space-y-1 text-sm sm:col-span-2"><span className="text-ink/75 dark:text-ivory/65">{t.address}</span><input name="address" required minLength={5} placeholder={t.address} className={inputClass} /></label>
-        <label className="flex items-center gap-2 text-sm text-ink/75 sm:col-span-2 dark:text-ivory/65"><input type="checkbox" name="isDefault" className="h-4 w-4 accent-copper" /> {t.default}</label>
-        <button type="submit" className="inline-flex min-h-10 items-center justify-center rounded-full bg-copper-solid px-5 py-2 text-sm font-semibold text-ivory sm:col-span-2 sm:w-fit">{t.add}</button>
+        <label className="flex items-center gap-2 text-sm text-ink/75 sm:col-span-2 dark:text-ivory/65"><input type="checkbox" name="isDefault" className="h-4 w-4 accent-forest" /> {t.default}</label>
+        <button type="submit" className="inline-flex min-h-10 items-center justify-center rounded-full bg-forest px-5 py-2 text-sm font-semibold text-ivory sm:col-span-2 sm:w-fit">{t.add}</button>
       </form>
     </div>
   );

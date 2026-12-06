@@ -28,7 +28,7 @@ export function AdminPageHeader({
 }
 
 export function AdminCard({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("rounded-2xl border border-ink/8 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#171717]", className)}>{children}</div>;
+  return <div className={cn("rounded-2xl border border-ink/8 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#1E2A23]", className)}>{children}</div>;
 }
 
 export function StatCard({
@@ -52,7 +52,7 @@ export function StatCard({
     warning: "bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300"
   } as const;
   return (
-    <div className="rounded-2xl border border-ink/8 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#171717]">
+    <div className="rounded-2xl border border-ink/8 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#1E2A23]">
       <div className="flex items-start justify-between gap-3">
         <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted dark:text-white/55">{label}</p>
         {icon && <span className={cn("grid h-9 w-9 place-items-center rounded-xl", tones[tone])}>{icon}</span>}
@@ -93,7 +93,7 @@ export function EmptyState({ title, text }: { title: string; text?: string }) {
 
 export function AdminTable({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-ink/8 bg-white dark:border-white/10 dark:bg-[#171717]">
+    <div className="overflow-x-auto rounded-2xl border border-ink/8 bg-white dark:border-white/10 dark:bg-[#1E2A23]">
       <table className="w-full min-w-[720px] text-left text-sm">{children}</table>
     </div>
   );

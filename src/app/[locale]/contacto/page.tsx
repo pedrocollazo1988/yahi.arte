@@ -71,20 +71,20 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
               </div>
             )}
             {items.map((item, index) => (
-              <div key={item.label} data-reveal style={{ animationDelay: `${index * 60}ms` }} className="flex items-start gap-3 rounded-2xl border border-ink/8 bg-paper p-4 shadow-card transition hover:-translate-y-0.5 hover:border-copper/25 dark:border-ivory/10 dark:bg-night-raised">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-copper/10 text-copper"><item.icon className="h-4 w-4" /></span>
+              <div key={item.label} data-reveal style={{ animationDelay: `${index * 60}ms` }} className="flex items-start gap-3 border-b border-line py-4 last:border-0 dark:border-ivory/10">
+                <item.icon className="mt-0.5 h-5 w-5 shrink-0 text-champagne-deep dark:text-champagne" strokeWidth={1.5} />
                 <div>
                   <p className="text-[11px] uppercase tracking-wide text-muted dark:text-ivory/55">{item.label}</p>
-                  {item.href ? <a href={item.href} className="text-sm text-ink transition hover:text-copper dark:text-ivory">{item.value}</a> : <p className="text-sm text-ink dark:text-ivory">{item.value}</p>}
+                  {item.href ? <a href={item.href} className="text-sm text-ink transition hover:text-mauve-deep dark:text-ivory">{item.value}</a> : <p className="text-sm text-ink dark:text-ivory">{item.value}</p>}
                 </div>
               </div>
             ))}
-            <div className="relative overflow-hidden rounded-2xl border border-ink/8 dark:border-ivory/10">
+            <div className="relative overflow-hidden border border-line dark:border-ivory/10">
               <iframe title="Mapa" src={mapUrl} className="h-56 w-full" loading="lazy" />
-              <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-paper/90 px-3 py-1.5 text-[10px] font-semibold text-ink shadow-sm backdrop-blur dark:bg-night/60 dark:text-ivory">{address}</span>
+              <span className="pointer-events-none absolute bottom-3 left-3 bg-ivory/95 px-3 py-1.5 text-[10px] font-semibold text-forest dark:bg-night/85 dark:text-ivory">{address}</span>
             </div>
           </div>
-          <div data-reveal style={{ animationDelay: "100ms" }} className="rounded-3xl border border-ink/8 bg-paper p-5 shadow-card sm:p-6 dark:border-ivory/10 dark:bg-night-raised">
+          <div data-reveal style={{ animationDelay: "100ms" }} className="border border-line bg-paper p-5 sm:p-6 dark:border-ivory/10 dark:bg-night-raised">
             {formSection?.visible !== false && (
               <div className="mb-4">
                 <h2 className="font-serif text-2xl text-ink dark:text-ivory">{txt(formSection, "title", locale)}</h2>

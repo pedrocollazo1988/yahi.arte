@@ -33,13 +33,13 @@ export function AccountBar({
   }
 
   return (
-    <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink/8 bg-paper px-4 py-3 dark:border-ivory/10 dark:bg-night-raised">
+    <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-paper px-4 py-3 dark:border-ivory/10 dark:bg-night-raised">
       <div className="flex items-center gap-3">
         {avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={avatarUrl} alt="" className="h-9 w-9 rounded-full object-cover" />
         ) : (
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-copper/15 text-sm font-semibold text-copper">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-copper/15 text-sm font-semibold text-mauve-deep dark:text-champagne">
             {(name ?? email).slice(0, 1).toUpperCase()}
           </span>
         )}
@@ -52,7 +52,7 @@ export function AccountBar({
         type="button"
         onClick={signOut}
         disabled={busy}
-        className="inline-flex items-center gap-2 rounded-full border border-ink/12 px-4 py-2 text-sm font-medium text-ink transition hover:bg-ink/5 disabled:opacity-60 dark:border-ivory/15 dark:text-ivory dark:hover:bg-paper/5"
+        className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-medium text-ink transition hover:bg-ink/5 disabled:opacity-60 dark:border-ivory/10 dark:text-ivory dark:hover:bg-paper/5"
       >
         <LogOut className="h-4 w-4" aria-hidden />
         {busy ? t.closing : t.signOut}

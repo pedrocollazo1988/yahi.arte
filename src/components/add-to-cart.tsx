@@ -34,7 +34,7 @@ export function AddToCart({
 
   return (
     <button type="button" onClick={handle} disabled={pending}
-      className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-orchid px-5 py-2.5 text-sm font-semibold text-ivory shadow-[0_12px_28px_-18px_rgba(168,50,109,.9)] transition hover:bg-orchid-hover active:bg-orchid-active focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orchid disabled:opacity-60", className)}>
+      className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-btn bg-forest px-5 py-2.5 text-sm font-semibold text-ivory transition hover:bg-forest-deep active:bg-forest-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mauve disabled:opacity-60", className)}>
       {done ? <Check className="h-4 w-4" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}
       {done ? (
         tr(ui.common.added, locale)

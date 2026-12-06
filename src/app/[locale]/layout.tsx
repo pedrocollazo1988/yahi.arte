@@ -10,6 +10,7 @@ import { CustomerProvider } from "@/components/customer-provider";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
+import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { CookieBanner } from "@/components/cookie-banner";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { SmoothScroll } from "@/components/smooth-scroll";
@@ -72,10 +73,11 @@ export default async function LocaleLayout({
           <ScrollReveal />
           <a href="#main" className="skip-link">{tr(ui.common.skipToContent, locale)}</a>
           <Header hidden={hidden} />
-          <main id="main"><PageTransition>{children}</PageTransition></main>
+          <main id="main" className="pb-16 md:pb-0"><PageTransition>{children}</PageTransition></main>
           <Footer locale={locale} hidden={hidden} />
           <MiniCart locale={locale} />
           <WhatsAppFloat locale={locale} />
+          <MobileTabBar locale={locale} />
           <CookieBanner locale={locale} />
           <AnalyticsScript />
           </MotionProvider>

@@ -24,19 +24,19 @@ export function PortfolioCarousel({ items, locale }: { items: Item[]; locale: Lo
           <LocalLink key={item.id} href="/portafolio" className="group relative min-w-[78%] snap-start overflow-hidden rounded-card border border-line/70 shadow-card sm:min-w-[calc(50%-0.375rem)] lg:min-w-[calc(25%-0.5625rem)] dark:border-ivory/10">
             {item.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={item.imageUrl} alt={pick(item.title, locale)} loading="lazy" className="aspect-[4/5] w-full object-cover transition duration-700 group-hover:scale-105" />
+              <img src={item.imageUrl} alt={pick(item.title, locale)} loading="lazy" className="aspect-[4/5] w-full photo-warm object-cover transition duration-700 group-hover:scale-105" />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={portfolioFallbackImage(index)} alt={pick(item.title, locale)} loading="lazy" className="aspect-[4/5] w-full object-cover transition duration-700 group-hover:scale-105" />
+              <img src={portfolioFallbackImage(index)} alt={pick(item.title, locale)} loading="lazy" className="aspect-[4/5] w-full photo-warm object-cover transition duration-700 group-hover:scale-105" />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/5 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/80 via-forest/10 to-transparent" />
             <p className="absolute bottom-4 left-4 right-4 font-serif text-lg text-ivory">{pick(item.title, locale)}</p>
           </LocalLink>
         ))}
       </div>
       <div className="mt-5 flex justify-end gap-2">
-        <button type="button" onClick={() => move(-1)} aria-label={locale === "es" ? "Galería anterior" : "Previous gallery"} className="grid h-11 w-11 place-items-center rounded-full border border-line bg-paper text-ink transition hover:border-orchid hover:text-orchid dark:border-ivory/15 dark:bg-night-raised dark:text-ivory"><ChevronLeft className="h-4 w-4" /></button>
-        <button type="button" onClick={() => move(1)} aria-label={locale === "es" ? "Galería siguiente" : "Next gallery"} className="grid h-11 w-11 place-items-center rounded-full border border-line bg-paper text-ink transition hover:border-orchid hover:text-orchid dark:border-ivory/15 dark:bg-night-raised dark:text-ivory"><ChevronRight className="h-4 w-4" /></button>
+        <button type="button" onClick={() => move(-1)} aria-label={locale === "es" ? "Galería anterior" : "Previous gallery"} className="grid h-11 w-11 place-items-center rounded-btn border border-line bg-paper text-ink transition hover:border-forest/40 hover:text-forest dark:border-ivory/15 dark:bg-night-raised dark:text-ivory"><ChevronLeft className="h-4 w-4" /></button>
+        <button type="button" onClick={() => move(1)} aria-label={locale === "es" ? "Galería siguiente" : "Next gallery"} className="grid h-11 w-11 place-items-center rounded-btn border border-line bg-paper text-ink transition hover:border-forest/40 hover:text-forest dark:border-ivory/15 dark:bg-night-raised dark:text-ivory"><ChevronRight className="h-4 w-4" /></button>
       </div>
     </div>
   );

@@ -32,7 +32,7 @@ export function TestimonialCarousel({ items, locale, google }: { items: Item[]; 
             <Star className="h-4 w-4 fill-champagne-deep text-champagne-deep" /> {google.rating.toFixed(1)}
             {google.total ? <span className="text-xs">({google.total} {locale === "es" ? "reseñas" : "reviews"})</span> : null}
           </span>
-          {google.mapsUrl && <a href={google.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-orchid hover:underline dark:text-champagne">{locale === "es" ? "Ver en Google" : "View on Google"}</a>}
+          {google.mapsUrl && <a href={google.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-mauve-deep hover:underline dark:text-champagne">{locale === "es" ? "Ver en Google" : "View on Google"}</a>}
         </div>
       ) : null}
 
@@ -48,7 +48,7 @@ export function TestimonialCarousel({ items, locale, google }: { items: Item[]; 
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={t.avatarUrl} alt="" loading="lazy" className="h-9 w-9 rounded-full object-cover" />
                 ) : (
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-blush font-serif text-base font-semibold text-orchid dark:bg-ivory/10 dark:text-champagne">{t.name.slice(0, 1)}</span>
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-clay font-serif text-base font-semibold text-forest dark:bg-ivory/10 dark:text-champagne">{t.name.slice(0, 1)}</span>
                 )}
                 <span className="min-w-0">
                   <span className="block truncate font-semibold text-ink dark:text-ivory">{t.name}</span>
@@ -64,10 +64,10 @@ export function TestimonialCarousel({ items, locale, google }: { items: Item[]; 
 
         {items.length > 3 && (
           <div className="mt-5 flex justify-center gap-2 lg:justify-end">
-            <button type="button" onClick={() => move(-1)} aria-label={locale === "es" ? "Testimonio anterior" : "Previous testimonial"} className="grid h-11 w-11 place-items-center rounded-full border border-line bg-paper text-ink transition hover:border-orchid hover:text-orchid dark:border-ivory/15 dark:bg-night-raised dark:text-ivory">
+            <button type="button" onClick={() => move(-1)} aria-label={locale === "es" ? "Testimonio anterior" : "Previous testimonial"} className="grid h-11 w-11 place-items-center rounded-btn border border-line bg-paper text-ink transition hover:border-forest/40 hover:text-forest dark:border-ivory/15 dark:bg-night-raised dark:text-ivory">
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <button type="button" onClick={() => move(1)} aria-label={locale === "es" ? "Testimonio siguiente" : "Next testimonial"} className="grid h-11 w-11 place-items-center rounded-full border border-line bg-paper text-ink transition hover:border-orchid hover:text-orchid dark:border-ivory/15 dark:bg-night-raised dark:text-ivory">
+            <button type="button" onClick={() => move(1)} aria-label={locale === "es" ? "Testimonio siguiente" : "Next testimonial"} className="grid h-11 w-11 place-items-center rounded-btn border border-line bg-paper text-ink transition hover:border-forest/40 hover:text-forest dark:border-ivory/15 dark:bg-night-raised dark:text-ivory">
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
