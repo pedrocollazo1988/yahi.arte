@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 type HeroStat = { value?: string; labelEs?: string; labelEn?: string };
 type HeroSlideSetting = { src?: string; altEs?: string; altEn?: string; position?: string };
 type TrustItem = { textEs?: string; textEn?: string };
-type HomeCard = { titleEs?: string; titleEn?: string; textEs?: string; textEn?: string; href?: string; icon?: string; tone?: string };
+type HomeCard = { titleEs?: string; titleEn?: string; textEs?: string; textEn?: string; href?: string; icon?: string; tone?: string; imageUrl?: string };
 type ProcessStep = { es?: string; en?: string };
 
 const defaultHeroSlides: (HeroSlideSetting & { altEs: string; altEn: string })[] = [
@@ -166,7 +166,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="grid gap-4 md:grid-cols-2">
             {homeCards.map((card, index) => (
               <LocalLink key={`${card.href}-${index}`} href={card.href || "/catalogo"} aria-label={es ? card.titleEs : card.titleEn} className="group relative overflow-hidden rounded-card border border-line/80 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift dark:border-ivory/10">
-                <Artwork icon={(card.icon as IconName) || "gift"} tone={(card.tone as Tone) || (index === 0 ? "champagne" : "ink")} className="aspect-[16/9] w-full transition duration-500 group-hover:scale-[1.03]" />
+                {card.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={card.imageUrl} alt={es ? card.titleEs : card.titleEn} loading="lazy" className="aspect-[16/9] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+                ) : (
+                  <Artwork icon={(card.icon as IconName) || "gift"} tone={(card.tone as Tone) || (index === 0 ? "champagne" : "ink")} className="aspect-[16/9] w-full transition duration-500 group-hover:scale-[1.03]" />
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 text-ivory sm:p-8">
                   <div>

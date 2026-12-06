@@ -75,9 +75,9 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
         <section className="rounded-2xl border border-ink/8 bg-paper p-5 dark:border-ivory/10 dark:bg-night-raised">
           <h2 className="font-serif text-xl text-ink dark:text-ivory">{tr(ui.checkout.contact, locale)}</h2>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
-            <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.checkout.name, locale)}<input required value={form.name} onChange={(e) => set("name", e.target.value)} className={input} /></label>
+            <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.checkout.name, locale)}<input required minLength={2} value={form.name} onChange={(e) => set("name", e.target.value)} className={input} /></label>
             <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.checkout.email, locale)}<input type="email" required value={form.email} onChange={(e) => set("email", e.target.value)} className={input} /></label>
-            <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.checkout.phone, locale)}<input required value={form.phone} onChange={(e) => set("phone", e.target.value)} className={input} /></label>
+            <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.checkout.phone, locale)}<input required type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} className={input} /></label>
             <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.checkout.date, locale)}<input type="date" value={form.date} onChange={(e) => set("date", e.target.value)} className={input} /></label>
           </div>
         </section>
@@ -111,7 +111,7 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
                 {zone.municipalities.map((m, i) => <option key={m.es} value={i}>{m[locale]}</option>)}
               </select>
             </label>
-            <label className="sm:col-span-2 text-xs text-muted dark:text-ivory/60">{tr(ui.common.address, locale)}<input required value={form.address} onChange={(e) => set("address", e.target.value)} className={input} /></label>
+            <label className="sm:col-span-2 text-xs text-muted dark:text-ivory/60">{tr(ui.common.address, locale)}<input required minLength={5} value={form.address} onChange={(e) => set("address", e.target.value)} className={input} /></label>
             <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.checkout.timeSlot, locale)}
               <select value={form.timeSlot} onChange={(e) => set("timeSlot", e.target.value)} className={input}>
                 <option value="09-12">09:00 – 12:00</option><option value="12-15">12:00 – 15:00</option><option value="15-18">15:00 – 18:00</option>

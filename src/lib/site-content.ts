@@ -47,8 +47,8 @@ export const defaultSections: SiteSectionSeed[] = [
       secondaryCtaLabelEs: pair(ui.common.requestEvent).es,
       secondaryCtaLabelEn: pair(ui.common.requestEvent).en,
       secondaryCtaHref: "/solicitar-evento",
-      badgeEs: "Hecho a mano en Cuba",
-      badgeEn: "Handmade in Cuba",
+      badgeEs: "Hecho a mano",
+      badgeEn: "Handmade",
       slides: [
         { src: "/hero/flores.jpg", altEs: "Ramo de flores artesanal", altEn: "Handmade flower bouquet", position: "center 45%" },
         { src: "/hero/mesa.jpg", altEs: "Mesa decorada para una celebración", altEn: "Table set for a celebration", position: "center" },

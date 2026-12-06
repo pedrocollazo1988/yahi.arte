@@ -119,7 +119,7 @@ export const ui = {
     upTo: { es: "Hasta", en: "Up to" }
   },
   home: {
-    heroEyebrow: { es: "Regalos y decoración de eventos en Cuba", en: "Gifts and event decor in Cuba" },
+    heroEyebrow: { es: "Regalos y decoración de eventos", en: "Gifts and event decor" },
     heroTitle: { es: "Detalles que se recuerdan", en: "Details worth remembering" },
     heroText: {
       es: "Flores, combos y decoración artesanal para cumpleaños, bodas y fechas especiales. Hecho a mano, entregado con cariño.",

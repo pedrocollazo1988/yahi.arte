@@ -321,14 +321,14 @@ export type StorePost = {
   updatedAt: Date;
 };
 
-const fallbackPosts = (): StorePost[] => fallbackGuides.map((guide, index) => ({
+const fallbackPosts = (): StorePost[] => fallbackGuides.map((guide) => ({
   id: `guide-${guide.slug}`,
   slug: guide.slug,
   title: guide.title.es,
   excerpt: guide.excerpt.es,
   body: guide.sections.map((section) => `## ${section.h.es}\n\n${section.p.es}`).join("\n\n"),
   category: "Guías",
-  coverImage: index % 2 === 0 ? "/logo-mark.png" : null,
+  coverImage: null,
   publishedAt: new Date(`${guide.date}T12:00:00.000Z`),
   updatedAt: new Date(`${guide.date}T12:00:00.000Z`)
 }));

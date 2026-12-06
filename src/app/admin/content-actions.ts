@@ -71,7 +71,8 @@ function buildSectionSettings(formData: FormData, pageKey: string, sectionKey: s
         textEn: str(formData, `cardTextEn${index}`),
         href: str(formData, `cardHref${index}`),
         icon: str(formData, `cardIcon${index}`),
-        tone: str(formData, `cardTone${index}`)
+        tone: str(formData, `cardTone${index}`),
+        imageUrl: str(formData, `cardImageUrl${index}`)
       }))
       .filter((card) => card.titleEs || card.titleEn || card.textEs || card.textEn);
   }

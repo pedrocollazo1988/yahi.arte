@@ -197,10 +197,6 @@ export function HeroSlideshow({
         </div>
       </div>
 
-      <div className="absolute right-5 top-1/2 hidden -translate-y-1/2 items-center gap-3 lg:flex" style={{ writingMode: "vertical-rl" }}>
-        <span className="h-10 w-px bg-ivory/25" />
-        <span className="text-[9px] uppercase tracking-[0.35em] text-ivory/45">{locale === "es" ? "La Habana · Cuba" : "Havana · Cuba"}</span>
-      </div>
 
       <p className="sr-only" aria-live="polite">
         {`${index + 1} / ${slides.length}: ${slides[index].alt}`}

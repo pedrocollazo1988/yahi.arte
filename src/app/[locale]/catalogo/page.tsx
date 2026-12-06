@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Search } from "lucide-react";
+import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 import { budgetTiers, occasions, recipients } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb } from "@/lib/seo";
@@ -124,7 +124,18 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
           </div>
         </div>
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-[240px_1fr]">
+        {hasFilters && (
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-orchid/10 px-3 py-1.5 text-[11px] font-semibold text-orchid dark:bg-champagne/10 dark:text-champagne"><SlidersHorizontal className="h-3 w-3" /> {tr(ui.common.filters, locale)}</span>
+            {activeCategory && <FilterChip label={pick(activeCategory.name, locale)} href={build({ categoria: undefined })} />}
+            {ocasion && <FilterChip label={pick(occasions.find((o) => o.slug === ocasion)?.name ?? { es: ocasion, en: ocasion }, locale)} href={build({ ocasion: undefined })} />}
+            {destinatario && <FilterChip label={pick(recipients.find((r) => r.slug === destinatario)?.name ?? { es: destinatario, en: destinatario }, locale)} href={build({ destinatario: undefined })} />}
+            {max > 0 && <FilterChip label={`${tr(ui.common.upTo, locale)} ${formatPrice(max)}`} href={build({ max: undefined })} />}
+            <LocalLink href="/catalogo" className="text-[11px] font-semibold text-muted underline-offset-2 hover:text-orchid hover:underline dark:text-ivory/50">{tr(ui.common.clearFilters, locale)}</LocalLink>
+          </div>
+        )}
+
+        <div className="mt-6 grid gap-8 lg:grid-cols-[250px_1fr]">
 
           <MobileFilterDrawer
             label={tr(ui.common.filters, locale)}
@@ -188,10 +199,21 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
 
 function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div>
-      <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-orchid">{title}</h2>
-      <ul className="space-y-1">{children}</ul>
-    </div>
+    <details open className="group rounded-2xl border border-ink/10 bg-paper/70 p-1.5 shadow-card transition open:shadow-soft dark:border-ivory/10 dark:bg-paper/5">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-orchid transition hover:bg-orchid-soft/40 dark:text-champagne dark:hover:bg-paper/5 [&::-webkit-details-marker]:hidden">
+        {title}
+        <ChevronDown className="h-3.5 w-3.5 shrink-0 transition group-open:rotate-180" strokeWidth={1.5} aria-hidden />
+      </summary>
+      <ul className="space-y-1 px-1 pb-1.5">{children}</ul>
+    </details>
+  );
+}
+
+function FilterChip({ label, href }: { label: string; href: string }) {
+  return (
+    <LocalLink href={href} className="inline-flex items-center gap-1 rounded-full border border-orchid/25 bg-orchid-soft/50 px-3 py-1.5 text-[11px] font-medium text-orchid transition hover:border-orchid/50 dark:border-champagne/20 dark:bg-champagne/10 dark:text-champagne">
+      {label}<span aria-hidden>×</span>
+    </LocalLink>
   );
 }
 

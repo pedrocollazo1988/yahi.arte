@@ -5,6 +5,7 @@ import type { SiteSection } from "@/lib/content-store";
 import { contentPages, sectionCatalog, type ContentPageKey } from "@/lib/site-content";
 import { tr, ui } from "@/lib/i18n";
 import { buttonClass, buttonGhostClass, Checkbox, Field, Input, Select, Textarea } from "@/components/admin/forms";
+import { MediaUpload } from "@/components/admin/media-upload";
 import { saveBlogPostAction, savePortfolioItemAction, saveSectionAction, saveServiceAction, saveTestimonialAction } from "@/app/admin/content-actions";
 
 const es = (locale: "es" | "en") => locale === "es";
@@ -27,7 +28,7 @@ export function SectionForm({
   const stats = arr<{ value?: string; labelEs?: string; labelEn?: string }>(setting(settings, "stats"));
   const slides = arr<{ src?: string; altEs?: string; altEn?: string; position?: string }>(setting(settings, "slides"));
   const trust = arr<{ textEs?: string; textEn?: string }>(setting(settings, "items"));
-  const cards = arr<{ titleEs?: string; titleEn?: string; textEs?: string; textEn?: string; href?: string; icon?: string; tone?: string }>(setting(settings, "cards"));
+  const cards = arr<{ titleEs?: string; titleEn?: string; textEs?: string; textEn?: string; href?: string; icon?: string; tone?: string; imageUrl?: string }>(setting(settings, "cards"));
   const steps = arr<{ es?: string; en?: string; textEs?: string; textEn?: string }>(setting(settings, "steps"));
   const tiers = arr<{ labelEs?: string; labelEn?: string; textEs?: string; textEn?: string }>(setting(settings, "tiers"));
   const sectionKey = section?.sectionKey ?? "";
@@ -124,6 +125,9 @@ export function SectionForm({
                 <div className="grid grid-cols-2 gap-2">
                   <Field label="Icon"><Input name={`cardIcon${index}`} defaultValue={item.icon ?? "gift"} /></Field>
                   <Field label="Tone"><Input name={`cardTone${index}`} defaultValue={item.tone ?? "champagne"} /></Field>
+                </div>
+                <div className="sm:col-span-2">
+                  <MediaUpload blobEnabled={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} name={`cardImageUrl${index}`} kind="image" defaultValue={item.imageUrl ?? undefined} label={spanish ? "Imagen de la tarjeta (opcional)" : "Card image (optional)"} />
                 </div>
               </div>
             );

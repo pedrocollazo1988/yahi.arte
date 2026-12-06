@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/server-store";
+import { db, isEmail } from "@/lib/server-store";
 import { getCustomer } from "@/lib/customer-auth";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   if (!customer) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   try {
     const body = await request.json();
-    if (!body?.id || !body?.customer || !Array.isArray(body?.items) || body.items.length === 0) {
+    if (!body?.id || !body?.customer || !body?.phone || !body?.address || !isEmail(body?.email) || !Array.isArray(body?.items) || body.items.length === 0) {
       return NextResponse.json({ error: "invalid_order" }, { status: 400 });
     }
     const order = {

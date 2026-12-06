@@ -11,6 +11,8 @@ export function EventForm({ locale }: { locale: Locale }) {
   const [done, setDone] = useState(false);
   const [sending, setSending] = useState(false);
   const [available, setAvailable] = useState<boolean | null>(null);
+  const [stepError, setStepError] = useState("");
+  const [submitError, setSubmitError] = useState(false);
   const [form, setForm] = useState({
     name: "", phone: "", email: "", eventType: "boda", date: "", place: "", guests: "",
     theme: "", colors: "", services: [] as string[], budget: "", inspiration: "", notes: "", company: ""
@@ -29,12 +31,43 @@ export function EventForm({ locale }: { locale: Locale }) {
     set("services", form.services.includes(value) ? form.services.filter((s) => s !== value) : [...form.services, value]);
   }
 
+  function validateStep(index: number): string | null {
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
+    if (index === 0) {
+      if (!form.name.trim()) return locale === "es" ? "Escribe tu nombre." : "Enter your name.";
+      if (!form.phone.trim()) return locale === "es" ? "Escribe tu teléfono." : "Enter your phone number.";
+      if (!emailOk) return locale === "es" ? "Escribe un correo válido." : "Enter a valid email.";
+    }
+    if (index === 1) {
+      if (!form.date) return locale === "es" ? "Elige la fecha del evento." : "Choose the event date.";
+      if (available === false) return locale === "es" ? "Esa fecha no está disponible." : "That date is not available.";
+      if (!form.place.trim()) return locale === "es" ? "Escribe el lugar del evento." : "Enter the event location.";
+    }
+    return null;
+  }
+
+  function nextStep() {
+    const error = validateStep(step);
+    if (error) { setStepError(error); return; }
+    setStepError("");
+    setStep((current) => Math.min(3, current + 1));
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    for (let index = 0; index < 3; index += 1) {
+      const error = validateStep(index);
+      if (error) { setStep(index); setStepError(error); return; }
+    }
+    setStepError("");
+    setSubmitError(false);
     setSending(true);
     try {
       const res = await fetch("/api/event-requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, locale }) });
       if (res.ok) setDone(true);
+      else setSubmitError(true);
+    } catch {
+      setSubmitError(true);
     } finally {
       setSending(false);
     }
@@ -64,9 +97,9 @@ export function EventForm({ locale }: { locale: Locale }) {
 
       {step === 0 && (
         <div className="space-y-4">
-          <label className="block text-xs text-muted dark:text-ivory/60">{tr(ui.event.name, locale)}<input required value={form.name} onChange={(e) => set("name", e.target.value)} className={input} /></label>
+          <label className="block text-xs text-muted dark:text-ivory/60">{tr(ui.event.name, locale)}<input required minLength={2} value={form.name} onChange={(e) => set("name", e.target.value)} className={input} /></label>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.phone, locale)}<input required value={form.phone} onChange={(e) => set("phone", e.target.value)} className={input} /></label>
+            <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.phone, locale)}<input required type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} className={input} /></label>
             <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.email, locale)}<input type="email" required value={form.email} onChange={(e) => set("email", e.target.value)} className={input} /></label>
           </div>
         </div>
@@ -88,7 +121,7 @@ export function EventForm({ locale }: { locale: Locale }) {
             </p>
           )}
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.place, locale)}<input required value={form.place} onChange={(e) => set("place", e.target.value)} className={input} /></label>
+            <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.place, locale)}<input required minLength={3} value={form.place} onChange={(e) => set("place", e.target.value)} className={input} /></label>
             <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.guests, locale)}<input type="number" min={1} value={form.guests} onChange={(e) => set("guests", e.target.value)} className={input} /></label>
           </div>
         </div>
@@ -122,10 +155,12 @@ export function EventForm({ locale }: { locale: Locale }) {
         </div>
       )}
 
+      {stepError && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-300">{stepError}</p>}
+      {submitError && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-300">{locale === "es" ? "No pudimos enviar la solicitud. Inténtalo de nuevo." : "We could not send the request. Please try again."}</p>}
       <div className="mt-6 flex items-center justify-between gap-3">
-        <button type="button" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className="inline-flex items-center gap-1 rounded-full border border-ink/15 px-4 py-2 text-xs font-medium text-ink disabled:opacity-40 dark:border-ivory/15 dark:text-ivory"><ChevronLeft className="h-4 w-4" />{tr(ui.common.back, locale)}</button>
+        <button type="button" onClick={() => { setStepError(""); setStep((s) => Math.max(0, s - 1)); }} disabled={step === 0} className="inline-flex items-center gap-1 rounded-full border border-ink/15 px-4 py-2 text-xs font-medium text-ink disabled:opacity-40 dark:border-ivory/15 dark:text-ivory"><ChevronLeft className="h-4 w-4" />{tr(ui.common.back, locale)}</button>
         {step < 3 ? (
-          <button type="button" onClick={() => setStep((s) => Math.min(3, s + 1))} className="inline-flex items-center gap-1 rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory">{tr(ui.common.continue, locale)}<ChevronRight className="h-4 w-4" /></button>
+          <button type="button" onClick={nextStep} className="inline-flex items-center gap-1 rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory">{tr(ui.common.continue, locale)}<ChevronRight className="h-4 w-4" /></button>
         ) : (
           <button type="submit" disabled={sending} className="inline-flex items-center gap-2 rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory disabled:opacity-60">{sending ? tr(ui.common.sending, locale) : tr(ui.event.submit, locale)}<Send className="h-4 w-4" /></button>
         )}
