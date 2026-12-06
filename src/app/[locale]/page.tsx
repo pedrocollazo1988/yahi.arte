@@ -118,7 +118,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const trustItems = asArray<TrustItem>(trust?.settings.items);
   const homeCards = asArray<HomeCard>(cards?.settings.cards);
   const processSteps = asArray<ProcessStep>(processSection?.settings.steps);
-  const heroBadge = valueOr(settingString(hero?.settings ?? {}, es ? "badgeEs" : "badgeEn"), es ? "Hecho a mano" : "Handmade");
+  const heroBadge = valueOr(settingString(hero?.settings ?? {}, es ? "badgeEs" : "badgeEn"), es ? "Hecho a mano" : "Handmade").replace(/\s+(?:en Cuba|in Cuba)$/i, "");
   const heroSecondaryLabel = valueOr(settingString(hero?.settings ?? {}, es ? "secondaryCtaLabelEs" : "secondaryCtaLabelEn"), tr(ui.common.requestEvent, locale));
   const heroSecondaryHref = valueOr(settingString(hero?.settings ?? {}, "secondaryCtaHref"), "/solicitar-evento");
 
