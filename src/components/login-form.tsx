@@ -39,35 +39,24 @@ export function LoginForm({
     <div className="space-y-6">
       <PasswordLogin locale={locale} next={next} emailEnabled={emailEnabled} />
 
-      <div className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-muted">
-        <span className="h-px flex-1 bg-ink/10 dark:bg-paper/15" />
-        {t.or}
-        <span className="h-px flex-1 bg-ink/10 dark:bg-paper/15" />
-      </div>
-
-      {googleEnabled ? (
-        <Link
-          href={googleHref}
-          className={cn(
-            "inline-flex w-full items-center justify-center gap-3 rounded-full border border-ink/12 bg-paper px-5 py-3 text-sm font-semibold text-ink transition hover:bg-ink/[0.03]",
-            "dark:border-ivory/15 dark:bg-night-raised dark:text-ivory dark:hover:bg-paper/5"
-          )}
-        >
-          <GoogleIcon />
-          {t.google}
-        </Link>
-      ) : (
-        <div className="space-y-1">
-          <button
-            type="button"
-            disabled
-            className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-ink/12 bg-paper px-5 py-3 text-sm font-semibold text-ink/50 dark:border-ivory/15 dark:bg-night-raised dark:text-ivory/40"
+      {googleEnabled && (
+        <>
+          <div className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-muted">
+            <span className="h-px flex-1 bg-ink/10 dark:bg-paper/15" />
+            {t.or}
+            <span className="h-px flex-1 bg-ink/10 dark:bg-paper/15" />
+          </div>
+          <Link
+            href={googleHref}
+            className={cn(
+              "inline-flex w-full items-center justify-center gap-3 rounded-full border border-ink/12 bg-paper px-5 py-3 text-sm font-semibold text-ink transition hover:bg-ink/[0.03]",
+              "dark:border-ivory/15 dark:bg-night-raised dark:text-ivory dark:hover:bg-paper/5"
+            )}
           >
             <GoogleIcon />
             {t.google}
-          </button>
-          <p className="text-[11px] text-muted">{t.noGoogle}</p>
-        </div>
+          </Link>
+        </>
       )}
 
       <p className="text-center text-[11px] text-muted dark:text-ivory/40">{t.terms}</p>

@@ -3,7 +3,7 @@ import { CalendarClock, CalendarDays, Newspaper, Package } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
 import { getAdminLocale } from "@/lib/admin-locale";
 import { prisma } from "@/lib/prisma";
-import { AdminPageHeader, AdminTable, Badge, EmptyState, StatCard } from "@/components/admin/ui";
+import { AdminPageHeader, AdminTable, Badge, EmptyState, StatCard, StatusBadge } from "@/components/admin/ui";
 import { buttonGhostClass } from "@/components/admin/forms";
 import { formatPrice } from "@/lib/utils";
 
@@ -83,7 +83,7 @@ export default async function AgendaPage() {
                   <td className="px-4 py-3 text-xs font-semibold">{formatDate(item.date, locale)}</td>
                   <td className="px-4 py-3 text-xs"><span className="inline-flex items-center gap-1.5"><Icon className="h-3.5 w-3.5 text-copper" />{item.type}</span></td>
                   <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{item.title}</p><p className="text-[11px] text-muted dark:text-white/50">{item.detail}</p></td>
-                  <td className="px-4 py-3"><Badge tone={item.status === "SCHEDULED" ? "info" : item.status === "CONFIRMED" ? "success" : "warning"}>{item.status}</Badge></td>
+                  <td className="px-4 py-3"><StatusBadge status={item.status} locale={locale} /></td>
                   <td className="px-4 py-3 text-right"><Link href={item.href} className="text-[11px] font-semibold text-copper">{es ? "Abrir" : "Open"}</Link></td>
                 </tr>
               );

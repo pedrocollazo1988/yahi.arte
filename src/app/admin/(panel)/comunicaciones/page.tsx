@@ -3,8 +3,9 @@ import { MessageCircle, Send, Inbox, Plus, Mail, Phone, Users, Trash2 } from "lu
 import { requirePermission } from "@/lib/auth";
 import { getAdminLocale } from "@/lib/admin-locale";
 import { prisma } from "@/lib/prisma";
-import { AdminCard, AdminPageHeader, Badge, EmptyState, StatCard } from "@/components/admin/ui";
+import { AdminCard, AdminPageHeader, Badge, EmptyState, StatCard, StatusBadge } from "@/components/admin/ui";
 import { buttonClass, buttonGhostClass, Field, Input, Notice, Select, Textarea } from "@/components/admin/forms";
+import { statusLabel } from "@/lib/status-labels";
 import { deleteTemplateAction, saveInboxThreadAction, saveTemplateAction, sendInboxMessageAction, updateInboxThreadAction } from "@/app/admin/fase2-actions";
 
 export default async function CommunicationsPage({ searchParams }: { searchParams: Promise<{ tab?: string; saved?: string; error?: string }> }) {
@@ -64,12 +65,12 @@ export default async function CommunicationsPage({ searchParams }: { searchParam
               <AdminCard key={thread.id}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <div className="flex flex-wrap items-center gap-2"><h2 className="font-serif text-xl">{thread.subject}</h2><Badge tone={thread.status === "open" ? "info" : thread.status === "closed" ? "neutral" : "warning"}>{thread.status}</Badge><Badge>{thread.channel}</Badge></div>
+                    <div className="flex flex-wrap items-center gap-2"><h2 className="font-serif text-xl">{thread.subject}</h2><StatusBadge status={thread.status} locale={locale} /><StatusBadge status={thread.channel} locale={locale} /></div>
                     <p className="mt-1 text-[11px] text-muted dark:text-white/50">{thread.customer?.name ?? "—"} · {thread.customer?.phone ?? "—"} · {thread.assignee?.name ?? (es ? "Sin asignar" : "Unassigned")} · {dateLabel(thread.lastMessageAt)}</p>
                   </div>
                   <form action={updateInboxThreadAction} className="flex items-end gap-2">
                     <input type="hidden" name="id" value={thread.id} />
-                    <Select name="status" defaultValue={thread.status} className="h-8 w-28 text-[10px]"><option value="open">open</option><option value="pending">pending</option><option value="closed">closed</option></Select>
+                    <Select name="status" defaultValue={thread.status} className="h-8 w-28 text-[10px]"><option value="open">{statusLabel("open", locale)}</option><option value="pending">{statusLabel("pending", locale)}</option><option value="closed">{statusLabel("closed", locale)}</option></Select>
                     <Select name="assigneeId" defaultValue={thread.assigneeId ?? ""} className="h-8 w-32 text-[10px]"><option value="">{es ? "Sin asignar" : "Unassigned"}</option>{users.map((user) => <option key={user.id} value={user.id}>{user.name}</option>)}</Select>
                     <button type="submit" className="text-[10px] font-semibold text-copper">{es ? "Guardar" : "Save"}</button>
                   </form>
@@ -125,7 +126,7 @@ export default async function CommunicationsPage({ searchParams }: { searchParam
               <Field label={es ? "Asunto (email)" : "Subject (email)"}><Input name="subject" /></Field>
               <Field label={es ? "Idioma" : "Locale"}><Select name="locale" defaultValue="es"><option value="es">Español</option><option value="en">English</option></Select></Field>
               <Field label={es ? "Cuerpo" : "Body"}><Textarea name="body" required className="min-h-32" /></Field>
-              <Field label={es ? "Estado" : "Status"}><Select name="status" defaultValue="draft"><option value="draft">draft</option><option value="approved">approved</option></Select></Field>
+              <Field label={es ? "Estado" : "Status"}><Select name="status" defaultValue="draft"><option value="draft">{statusLabel("draft", locale)}</option><option value="approved">{statusLabel("approved", locale)}</option></Select></Field>
               <button type="submit" className={buttonClass}><Plus className="h-4 w-4" /> {es ? "Guardar plantilla" : "Save template"}</button>
             </form>
           </AdminCard>
@@ -135,7 +136,7 @@ export default async function CommunicationsPage({ searchParams }: { searchParam
               <div className="mt-3 space-y-2">
                 {whatsAppTemplates.length === 0 ? <p className="text-xs text-muted">{es ? "Sin plantillas." : "No templates."}</p> : whatsAppTemplates.map((template) => (
                   <div key={template.id} className="rounded-xl border border-ink/8 p-3 dark:border-white/10">
-                    <div className="flex items-start justify-between gap-2"><div><p className="text-sm font-semibold">{template.name}</p><p className="text-[10px] font-mono text-muted">{template.key} · {template.status}</p></div><form action={deleteTemplateAction}><input type="hidden" name="type" value="whatsapp" /><input type="hidden" name="id" value={template.id} /><button type="submit" className="text-red-600"><Trash2 className="h-3.5 w-3.5" /></button></form></div>
+                    <div className="flex items-start justify-between gap-2"><div><p className="text-sm font-semibold">{template.name}</p><p className="text-[10px] font-mono text-muted">{template.key} · {statusLabel(template.status, locale)}</p></div><form action={deleteTemplateAction}><input type="hidden" name="type" value="whatsapp" /><input type="hidden" name="id" value={template.id} /><button type="submit" className="text-red-600"><Trash2 className="h-3.5 w-3.5" /></button></form></div>
                     <p className="mt-2 whitespace-pre-wrap text-xs text-ink/70 dark:text-white/60">{template.body}</p>
                     <details className="mt-2">
                       <summary className="cursor-pointer text-[10px] font-semibold text-copper">{es ? "Editar plantilla" : "Edit template"}</summary>
@@ -144,7 +145,7 @@ export default async function CommunicationsPage({ searchParams }: { searchParam
                         <Field label="Clave"><Input name="key" defaultValue={template.key} required /></Field>
                         <Field label={es ? "Nombre" : "Name"}><Input name="name" defaultValue={template.name} required /></Field>
                         <Field label={es ? "Cuerpo" : "Body"}><Textarea name="body" defaultValue={template.body} required className="min-h-24" /></Field>
-                        <Field label={es ? "Estado" : "Status"}><Select name="status" defaultValue={template.status}><option value="draft">draft</option><option value="approved">approved</option></Select></Field>
+                        <Field label={es ? "Estado" : "Status"}><Select name="status" defaultValue={template.status}><option value="draft">{statusLabel("draft", locale)}</option><option value="approved">{statusLabel("approved", locale)}</option></Select></Field>
                         <button type="submit" className={buttonGhostClass}>{es ? "Guardar" : "Save"}</button>
                       </form>
                     </details>

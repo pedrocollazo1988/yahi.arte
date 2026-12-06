@@ -60,17 +60,17 @@ export default async function LoginPage({
       : null;
 
   return (
-    <section className="relative mx-auto w-full max-w-6xl overflow-hidden px-4 py-12 sm:py-16">
+    <section className="relative mx-auto w-full max-w-6xl overflow-hidden px-4 py-6 sm:py-12">
       <div className="pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full bg-copper/10 blur-3xl" aria-hidden />
       <div className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-copper-deep/10 blur-3xl" aria-hidden />
-      <div className="relative grid items-center gap-10 lg:grid-cols-2">
+      <div className="relative grid items-center gap-6 lg:grid-cols-2 lg:gap-10">
         <div data-reveal className="hidden lg:block">
           <Logo size="lg" />
           <p className="mt-8 text-xs uppercase tracking-[0.3em] text-copper">{t.eyebrow}</p>
           <h1 className="mt-3 font-serif text-4xl leading-tight text-ink dark:text-ivory">{t.title}</h1>
           <p className="mt-4 max-w-md text-sm text-muted dark:text-ivory/60">{t.lead}</p>
         </div>
-        <div data-reveal style={{ animationDelay: "100ms" }} className="rounded-3xl border border-ink/8 bg-paper p-6 shadow-soft sm:p-8 dark:border-ivory/10 dark:bg-night-soft">
+        <div data-reveal style={{ animationDelay: "100ms" }} className="rounded-3xl border border-ink/8 bg-paper p-4 shadow-soft sm:p-7 dark:border-ivory/10 dark:bg-night-soft">
           {googleError && (
             <p
               role="alert"

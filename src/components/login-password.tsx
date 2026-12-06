@@ -139,7 +139,7 @@ const initialCreate: RegisterFlowState = { step: "details", email: "", status: "
 const initialReset: ResetFlowState = { step: "email", email: "", status: "idle" };
 
 const inputClass =
-  "w-full rounded-xl border border-ink/12 bg-paper py-3 pl-10 pr-10 text-sm text-ink outline-none transition focus:border-copper dark:border-ivory/15 dark:bg-night-raised dark:text-ivory";
+  "w-full rounded-xl border border-ink/12 bg-paper py-2.5 pl-10 pr-10 text-sm text-ink outline-none transition focus:border-copper dark:border-ivory/15 dark:bg-night-raised dark:text-ivory";
 const readOnlyClass = "bg-ink/[0.03] text-muted dark:bg-paper/[0.02]";
 const labelClass = "block text-sm font-medium text-ink/80 dark:text-ivory/70";
 
@@ -271,12 +271,12 @@ function LoginPanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: 
   }, [phase]);
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="space-y-3">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="next" value={next} />
       <div>
-        <h2 className="font-serif text-2xl text-ink dark:text-ivory">{phase ? t.twoFactorTitle : t.loginTitle}</h2>
-        <p className="mt-1 text-sm text-muted dark:text-ivory/60">
+        <h2 className="font-serif text-xl text-ink sm:text-2xl dark:text-ivory">{phase ? t.twoFactorTitle : t.loginTitle}</h2>
+        <p className="mt-1 text-xs text-muted sm:text-sm dark:text-ivory/60">
           {phase ? (
             <>
               {t.twoFactorLead} <strong className="text-ink dark:text-ivory">{state.maskedEmail ?? email}</strong>
@@ -366,7 +366,7 @@ function LoginPanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: 
         name="intent"
         value={phase ? "verify" : "login"}
         disabled={pending || (phase ? code.length !== 6 : !email || !password)}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-3 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
       >
         {phase ? (pending ? t.verifying : t.signIn) : pending ? t.signingIn : t.continueLabel}
       </button>
@@ -403,12 +403,12 @@ function CreatePanel({ t, locale, next, emailEnabled, email, setEmail, onMode }:
   }, [phase]);
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="space-y-3">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="next" value={next} />
       <div>
-        <h2 className="font-serif text-2xl text-ink dark:text-ivory">{phase ? t.createCodeTitle : t.createTitle}</h2>
-        <p className="mt-1 text-sm text-muted dark:text-ivory/60">
+        <h2 className="font-serif text-xl text-ink sm:text-2xl dark:text-ivory">{phase ? t.createCodeTitle : t.createTitle}</h2>
+        <p className="mt-1 text-xs text-muted sm:text-sm dark:text-ivory/60">
           {phase ? (
             <>
               {t.createCodeLead} <strong className="text-ink dark:text-ivory">{state.email || email}</strong>
@@ -520,7 +520,7 @@ function CreatePanel({ t, locale, next, emailEnabled, email, setEmail, onMode }:
           pending ||
           (phase ? code.length !== 6 : !email || !password || password !== confirm || !evaluation.ok)
         }
-        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-3 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
       >
         {phase ? (pending ? t.creating : t.create) : pending ? t.sending : t.sendCode}
       </button>
@@ -557,12 +557,12 @@ function ResetPanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: 
   }, [phase]);
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="space-y-3">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="next" value={next} />
       <div>
-        <h2 className="font-serif text-2xl text-ink dark:text-ivory">{phase ? t.resetCodeTitle : t.resetTitle}</h2>
-        <p className="mt-1 text-sm text-muted dark:text-ivory/60">
+        <h2 className="font-serif text-xl text-ink sm:text-2xl dark:text-ivory">{phase ? t.resetCodeTitle : t.resetTitle}</h2>
+        <p className="mt-1 text-xs text-muted sm:text-sm dark:text-ivory/60">
           {phase ? (
             <>
               {t.resetCodeLead} <strong className="text-ink dark:text-ivory">{state.email || email}</strong>
@@ -662,7 +662,7 @@ function ResetPanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: 
           pending ||
           (phase ? code.length !== 6 || !evaluation.ok || password !== confirm : !email)
         }
-        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-3 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
       >
         {phase ? (pending ? t.saving : t.save) : pending ? t.sending : t.sendCode}
       </button>
@@ -693,7 +693,7 @@ export function PasswordLogin({
   const [email, setEmail] = useState("");
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div
         role="tablist"
         aria-label={locale === "es" ? "Acceso a tu cuenta" : "Account access"}
@@ -705,7 +705,7 @@ export function PasswordLogin({
           aria-selected={mode !== "create"}
           onClick={() => setMode("login")}
           className={cn(
-            "rounded-full px-3 py-2 text-sm font-medium transition",
+            "rounded-full px-3 py-1.5 text-sm font-medium transition",
             mode !== "create"
               ? "bg-paper text-ink shadow-sm dark:bg-night-raised dark:text-ivory"
               : "text-muted hover:text-ink dark:text-ivory/60 dark:hover:text-ivory"
@@ -719,7 +719,7 @@ export function PasswordLogin({
           aria-selected={mode === "create"}
           onClick={() => setMode("create")}
           className={cn(
-            "rounded-full px-3 py-2 text-sm font-medium transition",
+            "rounded-full px-3 py-1.5 text-sm font-medium transition",
             mode === "create"
               ? "bg-paper text-ink shadow-sm dark:bg-night-raised dark:text-ivory"
               : "text-muted hover:text-ink dark:text-ivory/60 dark:hover:text-ivory"

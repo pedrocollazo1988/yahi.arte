@@ -22,6 +22,7 @@ import { adminT } from "@/lib/admin-i18n";
 import { formatPrice } from "@/lib/utils";
 import { AdminCard, AdminPageHeader, EmptyState, StatCard, StatusBadge } from "@/components/admin/ui";
 import { DashboardCustomizer } from "@/components/admin/dashboard-customizer";
+import { statusLabel } from "@/lib/status-labels";
 
 type Range = "today" | "7d" | "30d" | "month";
 
@@ -281,7 +282,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               <div className="mt-4 space-y-2.5">
                 {funnelOrder.map((status) => (
                   <div key={status} className="flex items-center gap-3">
-                    <span className="w-28 text-[10px] uppercase tracking-wide text-muted dark:text-white/55">{status.replaceAll("_", " ")}</span>
+                    <span className="w-28 text-[10px] uppercase tracking-wide text-muted dark:text-white/55">{statusLabel(status, locale)}</span>
                     <div className="h-2 flex-1 overflow-hidden rounded-full bg-ink/5 dark:bg-white/10">
                       <div className="h-full rounded-full bg-copper" style={{ width: `${((funnel.get(status) ?? 0) / maxFunnel) * 100}%` }} />
                     </div>

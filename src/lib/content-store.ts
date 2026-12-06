@@ -120,7 +120,19 @@ export async function isPageEnabled(pageKey: ContentPageKey) {
 }
 
 export async function getHiddenPublicPaths() {
-  const routes = { combos: "/combos", services: "/servicios", portfolio: "/portafolio", blog: "/blog" } as const;
+  const routes = {
+    combos: "/combos",
+    services: "/servicios",
+    portfolio: "/portafolio",
+    blog: "/blog",
+    contact: "/contacto",
+    about: "/sobre",
+    faq: "/faq",
+    offers: "/ofertas",
+    giftfinder: "/regalo-ideal",
+    event: "/solicitar-evento",
+    "build-gift": "/arma-tu-regalo"
+  } as const;
   const hidden: string[] = [];
   for (const page of Object.keys(routes) as (keyof typeof routes)[]) {
     if (!(await isPageEnabled(page))) hidden.push(routes[page]);

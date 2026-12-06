@@ -12,6 +12,7 @@ import { logAudit } from "@/lib/audit";
 import { getRequestInfo } from "@/lib/request-info";
 import { hasPermission, type AccessControl } from "@/lib/permissions";
 import { sendEmail } from "@/lib/email";
+import { brandEmail } from "@/lib/email-template";
 
 export const SESSION_COOKIE = "yahi_admin_session";
 export const PENDING_2FA_COOKIE = "yahi_admin_2fa";
@@ -344,11 +345,17 @@ export async function requestPasswordReset(email: string) {
     });
     const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
     const link = `${base}/admin/restablecer?token=${token}`;
+    const content = brandEmail({
+      title: "Recupera tu acceso al panel",
+      intro: `Hola ${user.name}, recibimos una solicitud para cambiar tu contraseña.`,
+      action: { label: "Crear una contraseña nueva", href: link },
+      note: "El enlace vence en 1 hora. Si no fuiste tú, ignora este correo."
+    });
     await sendEmail({
       to: user.email,
       subject: "Recupera tu acceso al panel de Yahi@rte",
-      html: `<p>Hola ${user.name},</p><p>Recibimos una solicitud para cambiar tu contraseña.</p><p><a href="${link}">Crear una contraseña nueva</a></p><p>El enlace vence en 1 hora. Si no fuiste tú, ignora este correo.</p>`,
-      text: `Crea una contraseña nueva: ${link}`
+      html: content.html,
+      text: content.text
     });
     if (process.env.NODE_ENV !== "production") console.info(`[auth:reset] ${link}`);
   }

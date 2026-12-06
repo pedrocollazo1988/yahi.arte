@@ -9,6 +9,7 @@ import { formatPrice } from "@/lib/utils";
 import { AdminPageHeader, AdminTable, EmptyState, StatusBadge } from "@/components/admin/ui";
 import { ListSearch, Pagination } from "@/components/admin/list-tools";
 import { deleteOrderAction } from "@/app/admin/gestion-actions";
+import { statusLabel } from "@/lib/status-labels";
 
 const PAGE_SIZE = 12;
 const statuses = ["PENDING", "PENDING_WHATSAPP", "PAYMENT_REVIEW", "PAID", "PREPARING", "READY", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED", "RETURNED"];
@@ -73,7 +74,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       <ListSearch action="/admin/pedidos" q={q} placeholder={`${adminT(locale, "orders.code")}, ${adminT(locale, "orders.customer")}, ${adminT(locale, "customers.phone")}…`}>
         <select name="status" defaultValue={status ?? ""} className="h-10 rounded-xl border border-ink/10 bg-ivory/70 px-3 text-xs dark:border-white/10 dark:bg-white/5">
           <option value="">{adminT(locale, "common.status")}: {adminT(locale, "common.all")}</option>
-          {statuses.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
+          {statuses.map((value) => <option key={value} value={value}>{statusLabel(value, locale)}</option>)}
         </select>
         <select name="payment" defaultValue={payment ?? ""} className="h-10 rounded-xl border border-ink/10 bg-ivory/70 px-3 text-xs dark:border-white/10 dark:bg-white/5">
           <option value="">{adminT(locale, "orders.payment")}: {adminT(locale, "common.all")}</option>

@@ -33,6 +33,7 @@ export const ui = {
     tagline: { es: "Decoración & Eventos", en: "Decor & Events" },
     buyGift: { es: "Compra un regalo", en: "Shop a gift" },
     requestEvent: { es: "Solicita tu evento", en: "Plan your event" },
+    add: { es: "Añadir", en: "Add" },
     addToCart: { es: "Añadir al carrito", en: "Add to cart" },
     added: { es: "Añadido", en: "Added" },
     wishAdded: { es: "Añadido a la lista de deseos", en: "Added to wishlist" },

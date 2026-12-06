@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { faqs } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdFaq } from "@/lib/seo";
@@ -6,6 +7,7 @@ import { Container } from "@/components/ui";
 import { PageIntro } from "@/components/page-intro";
 import { JsonLd } from "@/components/json-ld";
 import { LocalLink } from "@/components/locale";
+import { getSiteSection, isPageEnabled } from "@/lib/content-store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -21,17 +23,22 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function FaqPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
-  const items = faqs.map((f) => ({ q: pick(f.q, locale), a: pick(f.a, locale) }));
+  if (!(await isPageEnabled("faq"))) notFound();
+  const [hero, list] = await Promise.all([getSiteSection("faq", "hero"), getSiteSection("faq", "list")]);
+  const managed = (Array.isArray(list?.settings.items) ? list.settings.items : []) as Array<{ qEs?: string; qEn?: string; aEs?: string; aEn?: string }>;
+  const items = managed.length
+    ? managed.map((item) => ({ q: locale === "es" ? item.qEs ?? "" : item.qEn ?? item.qEs ?? "", a: locale === "es" ? item.aEs ?? "" : item.aEn ?? item.aEs ?? "" })).filter((item) => item.q)
+    : faqs.map((f) => ({ q: pick(f.q, locale), a: pick(f.a, locale) }));
   return (
     <>
       <JsonLd data={jsonLdFaq(items)} />
       <PageIntro
         locale={locale}
-        eyebrow={tr(ui.nav.faq, locale)}
-        title={tr(ui.faq.title, locale)}
-        text={tr(ui.faq.subtitle, locale)}
+        eyebrow={hero?.eyebrow[locale] || tr(ui.nav.faq, locale)}
+        title={hero?.title[locale] || tr(ui.faq.title, locale)}
+        text={hero?.text[locale] || tr(ui.faq.subtitle, locale)}
         breadcrumb={[{ label: tr(ui.nav.faq, locale) }]}
-        visual={{ icons: ["sparkles", "card"], tones: ["rose", "champagne"], badge: locale === "es" ? "Respuestas claras" : "Clear answers", stat: String(items.length), statLabel: locale === "es" ? "preguntas" : "questions" }}
+        visual={{ icons: ["sparkles", "card"], tones: ["rose", "champagne"], badge: String(hero?.settings.badgeEs ?? (locale === "es" ? "Respuestas claras" : "Clear answers")), stat: String(items.length), statLabel: locale === "es" ? "preguntas" : "questions" }}
       />
       <Container className="py-10">
         <div className="mx-auto max-w-3xl divide-y divide-ink/8 dark:divide-ivory/10">

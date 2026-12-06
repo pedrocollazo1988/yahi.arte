@@ -12,6 +12,7 @@ import { PrintButton } from "@/components/admin/print-button";
 import { buttonGhostClass } from "@/components/admin/forms";
 import { updateOrderStatusAction, confirmPaymentAction } from "@/app/admin/actions";
 import { deleteOrderAction } from "@/app/admin/gestion-actions";
+import { statusLabel } from "@/lib/status-labels";
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const auth = await requirePermission("orders.view");
@@ -105,7 +106,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                 <div key={entry.id} className="flex items-start gap-3 rounded-xl border border-ink/8 p-3 text-sm dark:border-white/10">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-copper" />
                   <div>
-                    <p className="font-medium">{entry.toStatus.replaceAll("_", " ")}</p>
+                    <p className="font-medium">{statusLabel(entry.toStatus, locale)}</p>
                     <p className="text-[11px] text-muted dark:text-white/55">{date(entry.createdAt)}{entry.note ? ` · ${entry.note}` : ""}</p>
                   </div>
                 </div>
@@ -121,7 +122,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               <form action={updateOrderStatusAction} className="mt-4 space-y-2">
                 <input type="hidden" name="orderId" value={order.id} />
                 <select name="status" defaultValue={order.status} className="h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-xs dark:border-white/10 dark:bg-white/5">
-                  {statuses.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
+                  {statuses.map((status) => <option key={status} value={status}>{statusLabel(status, locale)}</option>)}
                 </select>
                 <input name="note" placeholder="Nota interna (opcional)" className="h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-xs dark:border-white/10 dark:bg-white/5" />
                 <button type="submit" className="h-10 w-full rounded-full bg-copper-solid text-xs font-semibold text-white">{adminT(locale, "common.save")}</button>

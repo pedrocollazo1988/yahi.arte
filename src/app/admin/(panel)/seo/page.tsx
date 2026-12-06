@@ -2,7 +2,7 @@ import { Activity, BarChart3, Globe2, Link2, Plus, Search, Trash2 } from "lucide
 import { requirePermission } from "@/lib/auth";
 import { getAdminLocale } from "@/lib/admin-locale";
 import { prisma } from "@/lib/prisma";
-import { AdminCard, AdminPageHeader, AdminTable, EmptyState, StatCard } from "@/components/admin/ui";
+import { AdminCard, AdminPageHeader, AdminTable, EmptyState, StatCard, StatusBadge } from "@/components/admin/ui";
 import { buttonClass, buttonGhostClass, Checkbox, Field, Input, Notice, Select } from "@/components/admin/forms";
 import { deleteRedirectAction, runSeoAuditAction, saveAnalyticsAction, saveRedirectAction } from "@/app/admin/fase2-actions";
 
@@ -117,7 +117,7 @@ export default async function SeoPage({ searchParams }: { searchParams: Promise<
 
           <AdminCard>
             <h2 className="font-serif text-xl">{es ? "Feeds de catálogo" : "Catalog feeds"}</h2>
-            {feeds.length === 0 ? <p className="mt-3 text-xs text-muted">{es ? "Sin feeds." : "No feeds."}</p> : <div className="mt-3 divide-y divide-ink/5 text-xs dark:divide-white/5">{feeds.map((feed) => <div key={feed.id} className="flex justify-between py-2"><span>{feed.provider}</span><span className="text-muted">{feed.status}</span></div>)}</div>}
+            {feeds.length === 0 ? <p className="mt-3 text-xs text-muted">{es ? "Sin feeds." : "No feeds."}</p> : <div className="mt-3 divide-y divide-ink/5 text-xs dark:divide-white/5">{feeds.map((feed) => <div key={feed.id} className="flex justify-between py-2"><span>{feed.provider}</span><StatusBadge status={feed.status} locale={locale} /></div>)}</div>}
           </AdminCard>
         </aside>
       </div>

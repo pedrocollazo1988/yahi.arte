@@ -14,12 +14,12 @@ const copy = {
       short: `Faltan caracteres: el mínimo son ${PASSWORD_MIN_LENGTH}.`,
       long: "Máximo 128 caracteres.",
       common: "Es una contraseña común. Elige otra que no esté en listas públicas.",
-      context: "No incluyas tu nombre, tu correo ni el nombre de la tienda.",
+      context: "Evita incluir tu nombre, tu correo o el nombre de la tienda.",
       repetitive: "Evita letras o patrones repetidos.",
-      sequence: "Evita secuencias como 1234, abcd o qwerty.",
+      sequence: "Mejor evita secuencias como 1234, abcd o qwerty.",
       predictable: "Usa más caracteres distintos.",
       breached: "Aparece en filtraciones conocidas. Elige otra distinta.",
-      strong: "Cumple el mínimo. Añade longitud para llegar a robusta.",
+      strong: "Cumple los requisitos. Añade longitud para llegar a robusta.",
       robust: "Excelente: longitud y variedad suficientes."
     } as Record<PasswordReason | "strong" | "robust", string>
   },

@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
-import { db, isEmail } from "@/lib/server-store";
+import { isEmail } from "@/lib/server-store";
+import { prisma } from "@/lib/prisma";
+import { sendEmail } from "@/lib/email";
+import { brandEmail } from "@/lib/email-template";
+
+export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
@@ -8,9 +13,46 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "missing_fields" }, { status: 400 });
     }
     if (body.company) return NextResponse.json({ ok: true }, { status: 201 });
-    db.messages.unshift({ ...body, date: new Date().toISOString() });
+
+    const email = String(body.email).trim().toLowerCase();
+    const name = String(body.name).trim().slice(0, 120);
+    const phone = String(body.phone ?? "").trim().slice(0, 40);
+    const customer = await prisma.customer.findFirst({ where: { email: { equals: email, mode: "insensitive" }, deletedAt: null } })
+      ?? await prisma.customer.create({ data: { name, email, phone, source: "contact" } });
+
+    const subject = String(body.subject ?? "").trim().slice(0, 160) || "Contacto desde la web";
+    const message = String(body.message).trim().slice(0, 4000);
+    await prisma.inboxThread.create({
+      data: {
+        channel: "email",
+        subject,
+        customerId: customer.id,
+        status: "open",
+        lastMessageAt: new Date(),
+        messages: {
+          create: {
+            direction: "in",
+            body: `${name} · ${email}${phone ? ` · ${phone}` : ""}\n\n${message}`
+          }
+        }
+      }
+    });
+
+    const content = brandEmail({
+      title: "Recibimos tu mensaje",
+      intro: `Gracias, ${name}. Nuestro equipo revisará tu mensaje y te responderá en menos de 24 horas laborables.`,
+      note: `Asunto: ${subject}`
+    });
+    await sendEmail({
+      to: email,
+      subject: "Recibimos tu mensaje · Yahi@rte",
+      html: content.html,
+      text: content.text
+    }).catch((error) => console.error("[contact] No se pudo enviar la confirmación.", error));
+
     return NextResponse.json({ ok: true }, { status: 201 });
-  } catch {
+  } catch (error) {
+    console.error("[contact] No se pudo guardar el mensaje.", error);
     return NextResponse.json({ error: "bad_request" }, { status: 400 });
   }
 }

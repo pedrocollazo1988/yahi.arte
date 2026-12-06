@@ -11,6 +11,7 @@ import { AdminCard, AdminPageHeader, StatusBadge } from "@/components/admin/ui";
 import { buttonClass, buttonGhostClass, Field, Input, Select, Textarea } from "@/components/admin/forms";
 import { updateEventStatusAction } from "@/app/admin/actions";
 import { deleteEventRequestAction, saveEventRequestAction } from "@/app/admin/gestion-actions";
+import { statusLabel } from "@/lib/status-labels";
 
 export default async function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const auth = await requirePermission("events.view");
@@ -115,7 +116,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
                   <Field label={locale === "es" ? "Municipio" : "Municipality"}><Select name="municipalityId" defaultValue={request.municipalityId ?? ""}><option value="">—</option>{municipalities.map((municipality) => <option key={municipality.id} value={municipality.id}>{municipality.province.name} · {municipality.name}</option>)}</Select></Field>
                   <Field label={locale === "es" ? "Estilo" : "Style"}><Input name="style" defaultValue={request.style ?? ""} /></Field>
                   <Field label={locale === "es" ? "Colores" : "Colors"}><Input name="colors" defaultValue={request.colors ?? ""} /></Field>
-                  <Field label={adminT(locale, "common.status")}><Select name="status" defaultValue={request.status}>{statuses.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}</Select></Field>
+                  <Field label={adminT(locale, "common.status")}><Select name="status" defaultValue={request.status}>{statuses.map((status) => <option key={status} value={status}>{statusLabel(status, locale)}</option>)}</Select></Field>
                   <Field label={locale === "es" ? "Prioridad" : "Priority"}><Select name="priority" defaultValue={request.priority}><option value="low">low</option><option value="medium">medium</option><option value="high">high</option></Select></Field>
                   <Field label={locale === "es" ? "Notas" : "Notes"}><Textarea name="notes" defaultValue={request.notes ?? ""} className="min-h-16" /></Field>
                   <button type="submit" className={buttonClass}>{adminT(locale, "common.save")}</button>
@@ -129,7 +130,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
               <form action={updateEventStatusAction} className="mt-4 space-y-2">
                 <input type="hidden" name="requestId" value={request.id} />
                 <select name="status" defaultValue={request.status} className="h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-xs dark:border-white/10 dark:bg-white/5">
-                  {statuses.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
+                  {statuses.map((status) => <option key={status} value={status}>{statusLabel(status, locale)}</option>)}
                 </select>
                 <input name="note" placeholder="Nota o motivo de pérdida" className="h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-xs dark:border-white/10 dark:bg-white/5" />
                 <button type="submit" className="h-10 w-full rounded-full bg-copper-solid text-xs font-semibold text-white">{adminT(locale, "common.save")}</button>

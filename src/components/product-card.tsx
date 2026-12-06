@@ -18,9 +18,9 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
         <LocalLink href={`/producto/${product.slug}`} aria-label={name} className="block overflow-hidden">
           {product.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={product.imageUrl} alt={name} loading="lazy" className="aspect-[4/5] w-full object-cover transition duration-500 [@media(hover:hover)]:group-hover:scale-[1.04]" />
+            <img src={product.imageUrl} alt={name} loading="lazy" className="aspect-square w-full object-cover transition duration-500 [@media(hover:hover)]:group-hover:scale-[1.04]" />
           ) : (
-            <Artwork icon={product.icon} tone={product.tone} label={name} className="aspect-[4/5] w-full transition duration-500 [@media(hover:hover)]:group-hover:scale-[1.04]" />
+            <Artwork icon={product.icon} tone={product.tone} label={name} className="aspect-square w-full transition duration-500 [@media(hover:hover)]:group-hover:scale-[1.04]" />
           )}
         </LocalLink>
         <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
@@ -34,25 +34,25 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
         <WishButton slug={product.slug} locale={locale} className="absolute right-3 top-3" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent opacity-0 transition duration-500 group-hover:opacity-100" aria-hidden />
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] uppercase tracking-[0.14em] text-muted dark:text-ivory/45">{product.code}</span>
-          <span className="inline-flex items-center gap-1 text-[11px] text-muted dark:text-ivory/50">
+          <span className="text-[10px] uppercase tracking-[0.14em] text-muted dark:text-ivory/45">{product.code}</span>
+          <span className="inline-flex items-center gap-1 text-[10px] text-muted dark:text-ivory/50">
             {product.reviews > 0 ? <><Stars rating={product.rating} /> {product.rating}</> : tr(ui.common.new, locale)}
           </span>
         </div>
-        <h3 className="font-serif text-[1.3rem] leading-[1.08] text-ink dark:text-ivory">
+        <h3 className="line-clamp-2 font-serif text-base leading-snug text-ink sm:text-[1.15rem] dark:text-ivory">
           <LocalLink href={`/producto/${product.slug}`} className="transition hover:text-orchid dark:hover:text-champagne">{name}</LocalLink>
         </h3>
-        <p className="line-clamp-2 text-xs leading-relaxed text-muted dark:text-ivory/55">{pick(product.short, locale)}</p>
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
-          <div>
-            <span className="font-serif text-[1.45rem] tabular-nums text-ink dark:text-ivory">{formatPrice(product.price)}</span>
-            {product.compareAt && <span className="ml-1.5 text-xs tabular-nums text-muted line-through dark:text-ivory/45">{formatPrice(product.compareAt)}</span>}
+        <p className="hidden line-clamp-2 text-xs leading-relaxed text-muted sm:block dark:text-ivory/55">{pick(product.short, locale)}</p>
+        <div className="mt-auto flex flex-col gap-2 pt-1 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-serif text-xl tabular-nums text-ink sm:text-[1.35rem] dark:text-ivory">{formatPrice(product.price)}</span>
+            {product.compareAt && <span className="text-[11px] tabular-nums text-muted line-through dark:text-ivory/45">{formatPrice(product.compareAt)}</span>}
           </div>
-          <AddToCart locale={locale} className="min-h-11 whitespace-nowrap px-3 py-2 text-xs" item={{ key: `product-${product.id}`, id: product.id, kind: "product", slug: product.slug, name, price: product.price }} />
+          <AddToCart locale={locale} className="min-h-10 w-full whitespace-nowrap px-3 py-2 text-xs sm:w-auto" mobileLabel={tr(ui.common.add, locale)} item={{ key: `product-${product.id}`, id: product.id, kind: "product", slug: product.slug, name, price: product.price }} />
         </div>
-        <LocalLink href={`/producto/${product.slug}`} className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-orchid transition hover:text-orchid-hover dark:text-champagne">
+        <LocalLink href={`/producto/${product.slug}`} className="mt-0.5 hidden items-center gap-1 text-[11px] font-medium text-orchid transition hover:text-orchid-hover sm:inline-flex dark:text-champagne">
           {tr(ui.common.view, locale)} <ArrowUpRight className="h-3 w-3" aria-hidden />
         </LocalLink>
       </div>

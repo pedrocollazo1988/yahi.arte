@@ -3,9 +3,10 @@ import { requirePermission } from "@/lib/auth";
 import { getAdminLocale } from "@/lib/admin-locale";
 import { prisma } from "@/lib/prisma";
 import { adminT } from "@/lib/admin-i18n";
-import { AdminCard, AdminPageHeader, AdminTable, Badge, StatCard } from "@/components/admin/ui";
+import { AdminCard, AdminPageHeader, AdminTable, Badge, StatCard, StatusBadge } from "@/components/admin/ui";
 import { buttonClass, buttonGhostClass, Field, Input, Select } from "@/components/admin/forms";
 import { deleteUserAction, saveUserAction } from "@/app/admin/gestion-actions";
+import { statusLabel } from "@/lib/status-labels";
 
 export default async function TeamPage() {
   const auth = await requirePermission("team.view");
@@ -30,7 +31,7 @@ export default async function TeamPage() {
             <Field label="Email"><Input name="email" type="email" required /></Field>
             <Field label={adminT(locale, "team.role")}><Select name="roleId" required>{roles.map((role) => <option key={role.id} value={role.id}>{locale === "es" ? role.nameEs : role.nameEn}</option>)}</Select></Field>
             <Field label={locale === "es" ? "Contraseña inicial" : "Initial password"} hint={locale === "es" ? "Mínimo 8 caracteres." : "At least 8 characters."}><Input name="password" type="password" minLength={8} required /></Field>
-            <Field label={adminT(locale, "team.status")}><Select name="status" defaultValue="ACTIVE"><option value="ACTIVE">ACTIVE</option><option value="SUSPENDED">SUSPENDED</option></Select></Field>
+            <Field label={adminT(locale, "team.status")}><Select name="status" defaultValue="ACTIVE"><option value="ACTIVE">{statusLabel("ACTIVE", locale)}</option><option value="SUSPENDED">{statusLabel("SUSPENDED", locale)}</option></Select></Field>
             <div className="sm:col-span-2 lg:col-span-4"><button type="submit" className={buttonClass}>{locale === "es" ? "Crear usuario" : "Create user"}</button></div>
           </form>
         </details>
@@ -63,7 +64,7 @@ export default async function TeamPage() {
                   <p className="text-[11px] text-muted dark:text-white/55">{user.email}</p>
                 </td>
                 <td className="px-4 py-3"><Badge tone={user.role.key === "OWNER" ? "info" : "neutral"}>{locale === "es" ? user.role.nameEs : user.role.nameEn}</Badge></td>
-                <td className="px-4 py-3"><Badge tone={user.status === "ACTIVE" ? "success" : "danger"}>{user.status}</Badge></td>
+                <td className="px-4 py-3"><StatusBadge status={user.status} locale={locale} /></td>
                 <td className="px-4 py-3 text-xs">{user.twoFactorEnabled ? "✓" : "—"}</td>
                 <td className="px-4 py-3 text-xs text-ink/65 dark:text-white/55">{date(user.lastLoginAt)}</td>
                 <td className="px-4 py-3 text-xs">{user._count.sessions}</td>
@@ -76,7 +77,7 @@ export default async function TeamPage() {
                         <Field label={locale === "es" ? "Nombre" : "Name"}><Input name="name" defaultValue={user.name} required /></Field>
                         <Field label="Email"><Input name="email" type="email" defaultValue={user.email} required /></Field>
                         <Field label={adminT(locale, "team.role")}><Select name="roleId" defaultValue={user.roleId}>{roles.map((role) => <option key={role.id} value={role.id}>{locale === "es" ? role.nameEs : role.nameEn}</option>)}</Select></Field>
-                        <Field label={adminT(locale, "team.status")}><Select name="status" defaultValue={user.status}><option value="ACTIVE">ACTIVE</option><option value="SUSPENDED">SUSPENDED</option></Select></Field>
+                        <Field label={adminT(locale, "team.status")}><Select name="status" defaultValue={user.status}><option value="ACTIVE">{statusLabel("ACTIVE", locale)}</option><option value="SUSPENDED">{statusLabel("SUSPENDED", locale)}</option></Select></Field>
                         <Field label={locale === "es" ? "Nueva contraseña (opcional)" : "New password (optional)"}><Input name="password" type="password" minLength={8} /></Field>
                         <button type="submit" className={buttonGhostClass}>{adminT(locale, "common.save")}</button>
                       </form>

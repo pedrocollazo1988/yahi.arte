@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createTablePdf } from "@/lib/pdf-table";
+import { statusLabel } from "@/lib/status-labels";
 
 type Spec = {
   permission: string;
@@ -22,7 +23,7 @@ const specs: Record<string, Spec> = {
     title: "Pedidos",
     subtitle: "Listado general de pedidos de la tienda",
     columns: [{ label: "Código", width: 1.2 }, { label: "Fecha", width: 1 }, { label: "Cliente", width: 1.6 }, { label: "Teléfono", width: 1.1 }, { label: "Total", width: 0.8 }, { label: "Pago", width: 0.9 }, { label: "Estado", width: 1.1 }],
-    rows: async () => (await prisma.order.findMany({ include: { customer: true }, orderBy: { createdAt: "desc" }, take: 500 })).map((order) => [order.code, date(order.createdAt), order.customer?.name ?? order.buyerName, order.buyerPhone, money(order.totalUsd), text(order.paymentStatus), text(order.status)])
+    rows: async () => (await prisma.order.findMany({ include: { customer: true }, orderBy: { createdAt: "desc" }, take: 500 })).map((order) => [order.code, date(order.createdAt), order.customer?.name ?? order.buyerName, order.buyerPhone, money(order.totalUsd), statusLabel(order.paymentStatus, "es"), statusLabel(order.status, "es")])
   },
   customers: {
     permission: "customers.view",
@@ -36,14 +37,14 @@ const specs: Record<string, Spec> = {
     title: "Solicitudes de eventos",
     subtitle: "Eventos y presupuestos",
     columns: [{ label: "Código", width: 1.1 }, { label: "Contacto", width: 1.6 }, { label: "Teléfono", width: 1.1 }, { label: "Tipo", width: 1.1 } as never, { label: "Fecha", width: 0.9 }, { label: "Invitados", width: 0.7 }, { label: "Presupuesto", width: 0.9 }, { label: "Estado", width: 1.1 }],
-    rows: async () => (await prisma.eventRequest.findMany({ orderBy: { eventDate: "desc" }, take: 500 })).map((event) => [event.code, event.contactName, event.phone, event.eventType, date(event.eventDate), String(event.guests), event.budgetUsd ? money(event.budgetUsd) : "-", text(event.status)])
+    rows: async () => (await prisma.eventRequest.findMany({ orderBy: { eventDate: "desc" }, take: 500 })).map((event) => [event.code, event.contactName, event.phone, event.eventType, date(event.eventDate), String(event.guests), event.budgetUsd ? money(event.budgetUsd) : "-", statusLabel(event.status, "es")])
   },
   products: {
     permission: "catalog.view",
     title: "Productos",
     subtitle: "Catálogo y existencias",
     columns: [{ label: "SKU", width: 1.1 }, { label: "Producto", width: 2 }, { label: "Categoría", width: 1.2 }, { label: "Precio", width: 0.9 }, { label: "Stock", width: 0.7 }, { label: "Estado", width: 1 }],
-    rows: async () => (await prisma.product.findMany({ where: { deletedAt: null }, include: { category: true }, orderBy: { nameEs: "asc" }, take: 1000 })).map((product) => [product.sku, product.nameEs, product.category.nameEs, money(product.priceUsd), String(product.stock), text(product.status)])
+    rows: async () => (await prisma.product.findMany({ where: { deletedAt: null }, include: { category: true }, orderBy: { nameEs: "asc" }, take: 1000 })).map((product) => [product.sku, product.nameEs, product.category.nameEs, money(product.priceUsd), String(product.stock), statusLabel(product.status, "es")])
   },
   combos: {
     permission: "combos.view",
@@ -57,21 +58,21 @@ const specs: Record<string, Spec> = {
     title: "Rutas de entrega",
     subtitle: "Rutas, mensajeros y pedidos asignados",
     columns: [{ label: "Fecha", width: 0.9 }, { label: "Mensajero", width: 1.4 }, { label: "Zona", width: 1.6 }, { label: "Pedidos", width: 0.7 }, { label: "Estado", width: 1 }, { label: "Notas", width: 2 }],
-    rows: async () => (await prisma.deliveryRoute.findMany({ include: { courier: true, zone: { include: { province: true, municipality: true } }, _count: { select: { orders: true } } }, orderBy: { date: "desc" }, take: 500 })).map((route) => [date(route.date), route.courier.name, `${route.zone.municipality?.name ?? route.zone.province.name} · ${route.zone.name}`, String(route._count.orders), text(route.status), route.notes ?? "-"])
+    rows: async () => (await prisma.deliveryRoute.findMany({ include: { courier: true, zone: { include: { province: true, municipality: true } }, _count: { select: { orders: true } } }, orderBy: { date: "desc" }, take: 500 })).map((route) => [date(route.date), route.courier.name, `${route.zone.municipality?.name ?? route.zone.province.name} · ${route.zone.name}`, String(route._count.orders), statusLabel(route.status, "es"), route.notes ?? "-"])
   },
   payments: {
     permission: "payments.view",
     title: "Pagos",
     subtitle: "Cobros registrados y conciliación",
     columns: [{ label: "Fecha", width: 0.9 }, { label: "Pedido", width: 1.1 }, { label: "Método", width: 1.2 }, { label: "Monto", width: 0.9 }, { label: "Referencia", width: 1.5 }, { label: "Estado", width: 0.9 }],
-    rows: async () => (await prisma.payment.findMany({ include: { order: true, method: true }, orderBy: { createdAt: "desc" }, take: 500 })).map((payment) => [dateTime(payment.createdAt), payment.order?.code ?? "-", payment.method.nameEs, money(payment.amountUsd), payment.reference ?? "-", text(payment.status)])
+    rows: async () => (await prisma.payment.findMany({ include: { order: true, method: true }, orderBy: { createdAt: "desc" }, take: 500 })).map((payment) => [dateTime(payment.createdAt), payment.order?.code ?? "-", payment.method.nameEs, money(payment.amountUsd), payment.reference ?? "-", statusLabel(payment.status, "es")])
   },
   refunds: {
     permission: "payments.view",
     title: "Reembolsos",
     subtitle: "Solicitudes y decisiones de reembolso",
     columns: [{ label: "Fecha", width: 0.9 }, { label: "Pedido", width: 1.1 }, { label: "Monto", width: 0.9 }, { label: "Motivo", width: 2 }, { label: "Estado", width: 1 }],
-    rows: async () => (await prisma.refund.findMany({ include: { order: true }, orderBy: { createdAt: "desc" }, take: 500 })).map((refund) => [dateTime(refund.createdAt), refund.order.code, money(refund.amountUsd), refund.reason ?? "-", text(refund.status)])
+    rows: async () => (await prisma.refund.findMany({ include: { order: true }, orderBy: { createdAt: "desc" }, take: 500 })).map((refund) => [dateTime(refund.createdAt), refund.order.code, money(refund.amountUsd), refund.reason ?? "-", statusLabel(refund.status, "es")])
   },
   coupons: {
     permission: "marketing.view",
@@ -85,7 +86,7 @@ const specs: Record<string, Spec> = {
     title: "Campañas",
     subtitle: "Campañas de email y segmentos",
     columns: [{ label: "Nombre", width: 1.5 }, { label: "Asunto", width: 2 }, { label: "Estado", width: 0.9 }, { label: "Programada", width: 1 }],
-    rows: async () => (await prisma.campaign.findMany({ orderBy: { createdAt: "desc" } })).map((campaign) => [campaign.name, campaign.subject, campaign.status, date(campaign.scheduledAt)])
+    rows: async () => (await prisma.campaign.findMany({ orderBy: { createdAt: "desc" } })).map((campaign) => [campaign.name, campaign.subject, statusLabel(campaign.status, "es"), date(campaign.scheduledAt)])
   },
   subscribers: {
     permission: "marketing.view",
@@ -120,7 +121,7 @@ const specs: Record<string, Spec> = {
     title: "Inventario",
     subtitle: "Existencias y umbrales",
     columns: [{ label: "SKU", width: 1.1 }, { label: "Producto", width: 2.2 }, { label: "Stock", width: 0.7 }, { label: "Mínimo", width: 0.7 }, { label: "Categoría", width: 1.2 }, { label: "Estado", width: 1 }],
-    rows: async () => (await prisma.product.findMany({ where: { deletedAt: null }, include: { category: true }, orderBy: { stock: "asc" } })).map((product) => [product.sku, product.nameEs, String(product.stock), String(product.lowStockThreshold), product.category.nameEs, text(product.status)])
+    rows: async () => (await prisma.product.findMany({ where: { deletedAt: null }, include: { category: true }, orderBy: { stock: "asc" } })).map((product) => [product.sku, product.nameEs, String(product.stock), String(product.lowStockThreshold), product.category.nameEs, statusLabel(product.status, "es")])
   },
   redirects: {
     permission: "seo.view",

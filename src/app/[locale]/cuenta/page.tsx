@@ -4,6 +4,7 @@ import { products } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { getCustomer } from "@/lib/customer-auth";
+import { prisma } from "@/lib/prisma";
 import { Container } from "@/components/ui";
 import { PageIntro } from "@/components/page-intro";
 import { AccountView } from "@/components/account-view";
@@ -24,6 +25,24 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
   if (!customer) redirect(`/${locale}/entrar?next=${encodeURIComponent(`/${locale}/cuenta`)}`);
 
   const items = products.map((p) => ({ slug: p.slug, name: pick(p.name, locale), price: p.price, icon: p.icon, tone: p.tone }));
+  const email = customer.account.email;
+  const customerId = customer.account.customerId;
+  const [orders, addresses] = await Promise.all([
+    prisma.order.findMany({
+      where: {
+        OR: [
+          ...(customerId ? [{ customerId }] : []),
+          { buyerEmail: { equals: email, mode: "insensitive" as const } }
+        ]
+      },
+      include: { items: true },
+      orderBy: { createdAt: "desc" },
+      take: 20
+    }),
+    customerId
+      ? prisma.customerAddress.findMany({ where: { customerId }, orderBy: [{ isDefault: "desc" }, { label: "asc" }] })
+      : Promise.resolve([])
+  ]);
   return (
     <>
       <PageIntro
@@ -39,7 +58,18 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
         <AccountView
           products={items}
           locale={locale}
-          security={{ hasPassword: Boolean(customer.account.passwordHash), email: customer.account.email }}
+          profile={{ name: customer.account.name, phone: customer.account.phone, email }}
+          orders={orders.map((order) => ({
+            id: order.id,
+            code: order.code,
+            date: order.createdAt.toISOString(),
+            status: order.status,
+            paymentStatus: order.paymentStatus,
+            total: Number(order.totalUsd),
+            items: order.items.map((item) => ({ name: item.name, qty: item.quantity }))
+          }))}
+          addresses={addresses.map((address) => ({ id: address.id, label: address.label, address: address.address, reference: address.reference, isDefault: address.isDefault }))}
+          security={{ hasPassword: Boolean(customer.account.passwordHash), email }}
         />
       </Container>
     </>

@@ -31,8 +31,14 @@ export function SectionForm({
   const cards = arr<{ titleEs?: string; titleEn?: string; textEs?: string; textEn?: string; href?: string; icon?: string; tone?: string; imageUrl?: string }>(setting(settings, "cards"));
   const steps = arr<{ es?: string; en?: string; textEs?: string; textEn?: string }>(setting(settings, "steps"));
   const tiers = arr<{ labelEs?: string; labelEn?: string; textEs?: string; textEn?: string }>(setting(settings, "tiers"));
+  const values = arr<{ titleEs?: string; titleEn?: string; textEs?: string; textEn?: string }>(setting(settings, "items"));
+  const faqItems = arr<{ qEs?: string; qEn?: string; aEs?: string; aEn?: string }>(setting(settings, "items"));
   const sectionKey = section?.sectionKey ?? "";
   const showStats = sectionKey === "hero";
+  const showSlides = pageKey === "home" && sectionKey === "hero";
+  const showContact = pageKey === "contact" && sectionKey === "info";
+  const showValues = pageKey === "about" && sectionKey === "values";
+  const showFaq = pageKey === "faq" && sectionKey === "list";
   const showTrust = sectionKey === "trust";
   const showCards = sectionKey === "cards";
   const showSteps = sectionKey === "process" || (pageKey === "services" && sectionKey === "steps");
@@ -80,18 +86,66 @@ export function SectionForm({
               </div>
             );
           })}
-          <Field
-            label={spanish ? "Slides del hero (una por línea)" : "Hero slides (one per line)"}
-            hint={spanish ? "Formato: URL | alt ES | alt EN | posición. Si lo dejas vacío se usan las imágenes por defecto." : "Format: URL | alt ES | alt EN | position. Leave empty to use the default images."}
-            className="sm:col-span-2"
-          >
-            <Textarea
-              name="heroSlides"
-              defaultValue={slides.map((slide) => [slide.src, slide.altEs, slide.altEn, slide.position].filter(Boolean).join(" | ")).join("\n")}
-              className="min-h-28 font-mono text-xs"
-              placeholder="/hero/flores.jpg | Ramo de flores | Flower bouquet | center 45%"
-            />
-          </Field>
+          {showSlides && (
+            <Field
+              label={spanish ? "Slides del hero (una por línea)" : "Hero slides (one per line)"}
+              hint={spanish ? "Formato: URL | alt ES | alt EN | posición. Si lo dejas vacío se usan las imágenes por defecto." : "Format: URL | alt ES | alt EN | position. Leave empty to use the default images."}
+              className="sm:col-span-2"
+            >
+              <Textarea
+                name="heroSlides"
+                defaultValue={slides.map((slide) => [slide.src, slide.altEs, slide.altEn, slide.position].filter(Boolean).join(" | ")).join("\n")}
+                className="min-h-28 font-mono text-xs"
+                placeholder="/hero/flores.jpg | Ramo de flores | Flower bouquet | center 45%"
+              />
+            </Field>
+          )}
+        </div>
+      )}
+
+      {showContact && (
+        <div className="grid gap-3 rounded-2xl border border-ink/10 p-3 sm:col-span-2 sm:grid-cols-2 dark:border-white/10">
+          <p className="text-xs font-semibold sm:col-span-2">{spanish ? "Datos de contacto" : "Contact details"}</p>
+          <Field label="WhatsApp"><Input name="contactWhatsapp" defaultValue={String(setting(settings, "whatsapp") ?? "")} placeholder="5355555555" /></Field>
+          <Field label={spanish ? "Correo" : "Email"}><Input name="contactEmail" type="email" defaultValue={String(setting(settings, "email") ?? "")} /></Field>
+          <Field label={spanish ? "Dirección" : "Address"}><Input name="contactAddress" defaultValue={String(setting(settings, "address") ?? "")} /></Field>
+          <Field label={spanish ? "Mapa (URL embed)" : "Map (embed URL)"}><Input name="contactMapUrl" defaultValue={String(setting(settings, "mapUrl") ?? "")} /></Field>
+          <Field label={spanish ? "Horario ES" : "Hours ES"}><Input name="contactHoursEs" defaultValue={String(setting(settings, "hoursEs") ?? "")} /></Field>
+          <Field label={spanish ? "Horario EN" : "Hours EN"}><Input name="contactHoursEn" defaultValue={String(setting(settings, "hoursEn") ?? "")} /></Field>
+        </div>
+      )}
+
+      {showValues && (
+        <div className="grid gap-3 rounded-2xl border border-ink/10 p-3 sm:col-span-2 sm:grid-cols-2 dark:border-white/10">
+          <p className="text-xs font-semibold sm:col-span-2">{spanish ? "Valores" : "Values"}</p>
+          {[1, 2, 3, 4].map((index) => {
+            const item = values[index - 1] ?? {};
+            return (
+              <div key={index} className="grid gap-2 rounded-xl bg-ivory/60 p-3 dark:bg-white/5">
+                <Field label={`Título ES ${index}`}><Input name={`valueTitleEs${index}`} defaultValue={item.titleEs ?? ""} /></Field>
+                <Field label={`Título EN ${index}`}><Input name={`valueTitleEn${index}`} defaultValue={item.titleEn ?? ""} /></Field>
+                <Field label={`Texto ES ${index}`}><Input name={`valueTextEs${index}`} defaultValue={item.textEs ?? ""} /></Field>
+                <Field label={`Texto EN ${index}`}><Input name={`valueTextEn${index}`} defaultValue={item.textEn ?? ""} /></Field>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {showFaq && (
+        <div className="grid gap-3 rounded-2xl border border-ink/10 p-3 sm:col-span-2 dark:border-white/10">
+          <p className="text-xs font-semibold">{spanish ? "Preguntas y respuestas" : "Questions and answers"}</p>
+          {Array.from({ length: 10 }, (_, i) => i + 1).map((index) => {
+            const item = faqItems[index - 1] ?? {};
+            return (
+              <div key={index} className="grid gap-2 rounded-xl bg-ivory/60 p-3 sm:grid-cols-2 dark:bg-white/5">
+                <Field label={`Pregunta ES ${index}`}><Input name={`faqQEs${index}`} defaultValue={item.qEs ?? ""} /></Field>
+                <Field label={`Pregunta EN ${index}`}><Input name={`faqQEn${index}`} defaultValue={item.qEn ?? ""} /></Field>
+                <Field label={`Respuesta ES ${index}`}><Textarea name={`faqAEs${index}`} defaultValue={item.aEs ?? ""} className="min-h-20" /></Field>
+                <Field label={`Respuesta EN ${index}`}><Textarea name={`faqAEn${index}`} defaultValue={item.aEn ?? ""} className="min-h-20" /></Field>
+              </div>
+            );
+          })}
         </div>
       )}
 

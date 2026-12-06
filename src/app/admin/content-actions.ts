@@ -94,6 +94,37 @@ function buildSectionSettings(formData: FormData, pageKey: string, sectionKey: s
       .filter((tier) => tier.labelEs || tier.labelEn || tier.textEs || tier.textEn);
   }
 
+  if (pageKey === "contact" && sectionKey === "info") {
+    settings.whatsapp = str(formData, "contactWhatsapp");
+    settings.email = str(formData, "contactEmail");
+    settings.address = str(formData, "contactAddress");
+    settings.mapUrl = str(formData, "contactMapUrl");
+    settings.hoursEs = str(formData, "contactHoursEs");
+    settings.hoursEn = str(formData, "contactHoursEn");
+  }
+
+  if (pageKey === "about" && sectionKey === "values") {
+    settings.items = [1, 2, 3, 4]
+      .map((index) => ({
+        titleEs: str(formData, `valueTitleEs${index}`),
+        titleEn: str(formData, `valueTitleEn${index}`),
+        textEs: str(formData, `valueTextEs${index}`),
+        textEn: str(formData, `valueTextEn${index}`)
+      }))
+      .filter((item) => item.titleEs || item.titleEn || item.textEs || item.textEn);
+  }
+
+  if (pageKey === "faq" && sectionKey === "list") {
+    settings.items = Array.from({ length: 10 }, (_, i) => i + 1)
+      .map((index) => ({
+        qEs: str(formData, `faqQEs${index}`),
+        qEn: str(formData, `faqQEn${index}`),
+        aEs: str(formData, `faqAEs${index}`),
+        aEn: str(formData, `faqAEn${index}`)
+      }))
+      .filter((item) => item.qEs || item.qEn || item.aEs || item.aEn);
+  }
+
   if (sectionKey === "testimonials") {
     settings.source = str(formData, "source") || "google";
     settings.limit = Math.max(1, Math.min(12, int(formData, "limit", 3)));
@@ -141,7 +172,7 @@ export async function saveSectionAction(formData: FormData) {
     : await prisma.siteSection.create({ data });
 
   await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "content", action: existing ? "section_updated" : "section_created", entity: "site_section", entityId: section.id, after: { pageKey, sectionKey, visible: data.visible } });
-  touch("/admin/contenido", "/", "/combos", "/servicios", "/portafolio", "/blog");
+  touch("/admin/contenido", "/", "/combos", "/servicios", "/portafolio", "/blog", "/contacto", "/sobre", "/faq", "/ofertas", "/regalo-ideal", "/solicitar-evento", "/arma-tu-regalo");
   redirect(`/admin/contenido?tab=secciones&pageKey=${pageKey}&saved=section`);
 }
 
@@ -161,7 +192,7 @@ export async function toggleSectionAction(formData: FormData) {
     : await prisma.siteSection.create({ data: { pageKey, sectionKey, visible: false } });
 
   await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "content", action: "section_toggled", entity: "site_section", entityId: section.id, after: { pageKey, sectionKey, visible: section.visible } });
-  touch("/admin/contenido", "/", "/combos", "/servicios", "/portafolio", "/blog");
+  touch("/admin/contenido", "/", "/combos", "/servicios", "/portafolio", "/blog", "/contacto", "/sobre", "/faq", "/ofertas", "/regalo-ideal", "/solicitar-evento", "/arma-tu-regalo");
   redirect(`/admin/contenido?tab=secciones&pageKey=${pageKey}&saved=section`);
 }
 
@@ -173,7 +204,7 @@ export async function deleteSectionAction(formData: FormData) {
     await prisma.siteSection.delete({ where: { id } }).catch(() => undefined);
     await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "content", action: "section_deleted", entity: "site_section", entityId: id });
   }
-  touch("/admin/contenido", "/", "/combos", "/servicios", "/portafolio", "/blog");
+  touch("/admin/contenido", "/", "/combos", "/servicios", "/portafolio", "/blog", "/contacto", "/sobre", "/faq", "/ofertas", "/regalo-ideal", "/solicitar-evento", "/arma-tu-regalo");
   redirect(`/admin/contenido?tab=secciones&pageKey=${pageKey}&saved=section`);
 }
 
@@ -239,7 +270,7 @@ export async function toggleContentItemAction(formData: FormData) {
   }
 
   await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "content", action: "content_toggled", entity: type, entityId: id });
-  touch("/admin/contenido", "/", "/combos", "/servicios", "/portafolio", "/blog");
+  touch("/admin/contenido", "/", "/combos", "/servicios", "/portafolio", "/blog", "/contacto", "/sobre", "/faq", "/ofertas", "/regalo-ideal", "/solicitar-evento", "/arma-tu-regalo");
   redirect(`/admin/contenido?tab=${str(formData, "tab") || "secciones"}&saved=toggle`);
 }
 

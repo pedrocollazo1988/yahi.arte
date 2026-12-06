@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { products } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
+import { notFound } from "next/navigation";
 import { Container } from "@/components/ui";
+import { getSiteSection, isPageEnabled } from "@/lib/content-store";
 import { PageIntro } from "@/components/page-intro";
 import { ComboBuilder } from "@/components/combo-builder";
 
@@ -20,6 +22,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function BuildPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
+  if (!(await isPageEnabled("build-gift"))) notFound();
+  const hero = await getSiteSection("build-gift", "hero");
   const bases = [
     { id: "box", name: locale === "es" ? "Caja clásica" : "Classic box", price: 12 },
     { id: "basket", name: locale === "es" ? "Cesta de mimbre" : "Wicker basket", price: 18 },
@@ -31,11 +35,11 @@ export default async function BuildPage({ params }: { params: Promise<{ locale: 
     <>
       <PageIntro
         locale={locale}
-        eyebrow={tr(ui.nav.buildCombo, locale)}
-        title={tr(ui.combos.buildTitle, locale)}
-        text={tr(ui.combos.buildText, locale)}
+        eyebrow={hero?.eyebrow[locale] || tr(ui.nav.buildCombo, locale)}
+        title={hero?.title[locale] || tr(ui.combos.buildTitle, locale)}
+        text={hero?.text[locale] || tr(ui.combos.buildText, locale)}
         breadcrumb={[{ label: tr(ui.nav.buildCombo, locale) }]}
-        visual={{ icons: ["gift", "sparkles"], tones: ["rose", "champagne"], badge: locale === "es" ? "A tu medida" : "Made for you", stat: "3", statLabel: locale === "es" ? "bases para elegir" : "bases to choose" }}
+        visual={{ icons: ["gift", "sparkles"], tones: ["rose", "champagne"], badge: String(hero?.settings.badgeEs ?? (locale === "es" ? "A tu medida" : "Made for you")), stat: "3", statLabel: locale === "es" ? "bases para elegir" : "bases to choose" }}
       />
       <Container className="py-10">
         <ComboBuilder bases={bases} extras={extras} locale={locale} />

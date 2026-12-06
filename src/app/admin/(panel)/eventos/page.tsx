@@ -10,6 +10,7 @@ import { AdminCard, AdminPageHeader, AdminTable, EmptyState, StatusBadge } from 
 import { buttonClass, Field, Input, Select, Textarea } from "@/components/admin/forms";
 import { deleteEventRequestAction, saveEventRequestAction } from "@/app/admin/gestion-actions";
 import { ListSearch, Pagination } from "@/components/admin/list-tools";
+import { statusLabel } from "@/lib/status-labels";
 
 const PAGE_SIZE = 12;
 const statuses = ["NEW", "CONTACTED", "QUOTE_SENT", "DEPOSIT_RECEIVED", "CONFIRMED", "COMPLETED", "LOST"];
@@ -69,7 +70,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             <Field label={locale === "es" ? "Municipio" : "Municipality"} className="sm:col-span-2"><Select name="municipalityId" defaultValue=""><option value="">—</option>{municipalities.map((municipality) => <option key={municipality.id} value={municipality.id}>{municipality.province.name} · {municipality.name}</option>)}</Select></Field>
             <Field label={locale === "es" ? "Estilo" : "Style"}><Input name="style" /></Field>
             <Field label={locale === "es" ? "Colores" : "Colors"}><Input name="colors" /></Field>
-            <Field label={adminT(locale, "common.status")}><Select name="status" defaultValue="NEW">{statuses.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}</Select></Field>
+            <Field label={adminT(locale, "common.status")}><Select name="status" defaultValue="NEW">{statuses.map((status) => <option key={status} value={status}>{statusLabel(status, locale)}</option>)}</Select></Field>
             <Field label={locale === "es" ? "Prioridad" : "Priority"}><Select name="priority" defaultValue="medium"><option value="low">low</option><option value="medium">medium</option><option value="high">high</option></Select></Field>
             <Field label={locale === "es" ? "Notas" : "Notes"} className="sm:col-span-2 lg:col-span-4"><Textarea name="notes" className="min-h-16" /></Field>
             <div className="sm:col-span-2 lg:col-span-4"><button type="submit" className={buttonClass}>{locale === "es" ? "Guardar solicitud" : "Save request"}</button></div>
@@ -80,7 +81,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       <ListSearch action="/admin/eventos" q={q} placeholder={`${adminT(locale, "events.contact")}, ${adminT(locale, "events.place")}…`}>
         <select name="status" defaultValue={status ?? ""} className="h-10 rounded-xl border border-ink/10 bg-ivory/70 px-3 text-xs dark:border-white/10 dark:bg-white/5">
           <option value="">{adminT(locale, "common.status")}: {adminT(locale, "common.all")}</option>
-          {statuses.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
+          {statuses.map((value) => <option key={value} value={value}>{statusLabel(value, locale)}</option>)}
         </select>
       </ListSearch>
 

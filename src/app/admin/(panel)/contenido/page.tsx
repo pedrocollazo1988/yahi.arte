@@ -5,9 +5,10 @@ import { requirePermission } from "@/lib/auth";
 import { getAdminLocale } from "@/lib/admin-locale";
 import { prisma } from "@/lib/prisma";
 import { AdminCard, AdminPageHeader, AdminTable, Badge, EmptyState, StatCard } from "@/components/admin/ui";
+import { statusLabel } from "@/lib/status-labels";
 import { buttonClass, buttonGhostClass, Notice } from "@/components/admin/forms";
 import { ListSearch, Pagination } from "@/components/admin/list-tools";
-import { contentPages, sectionLabel, type ContentPageKey } from "@/lib/site-content";
+import { contentPages, pagePath as contentPath, sectionLabel, type ContentPageKey } from "@/lib/site-content";
 import { getSiteSections } from "@/lib/content-store";
 import { getGoogleReviewsConfig } from "@/lib/google-reviews";
 import { BlogForm, PortfolioForm, SectionForm, ServiceForm, TestimonialForm } from "@/components/admin/content-forms";
@@ -100,7 +101,8 @@ async function SectionsTab({ locale, pageKey, q, page, editingId, editingKey, is
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const rows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const editing = editingId ? all.find((section) => section.id === editingId) : editingKey ? all.find((section) => section.sectionKey === editingKey) : null;
-  const pagePath = pageKey === "home" ? `/${locale}` : `/${locale}/${pageKey}`;
+  const publicPath = contentPath(pageKey);
+  const pagePath = `/${locale}${publicPath === "/" ? "" : publicPath}`;
 
   return (
     <>
@@ -300,7 +302,7 @@ async function TestimonialsTab({ locale, q, page, editingId, isNew }: { locale: 
                   <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{item.name}</p><p className="text-[11px] text-muted dark:text-white/50">{item.event ?? "—"}</p></td>
                   <td className="max-w-[22rem] px-4 py-3 text-xs text-ink/70 dark:text-white/60"><span className="line-clamp-2">{item.quote}</span></td>
                   <td className="px-4 py-3 text-xs font-semibold">{item.rating}/5</td>
-                  <td className="px-4 py-3"><Badge tone={item.status === "approved" ? "success" : item.status === "hidden" ? "neutral" : "warning"}>{item.status}{item.featured ? ` · ${es ? "destacado" : "featured"}` : ""}</Badge></td>
+                  <td className="px-4 py-3"><Badge tone={item.status === "approved" ? "success" : item.status === "hidden" ? "neutral" : "warning"}>{statusLabel(item.status, locale)}{item.featured ? ` · ${es ? "destacado" : "featured"}` : ""}</Badge></td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap items-center justify-end gap-2">
                       <Link href={`/admin/contenido?tab=testimonios&edit=${item.id}`} className="inline-flex items-center gap-1 text-[10px] font-semibold text-copper"><Pencil className="h-3 w-3" /> {es ? "Editar" : "Edit"}</Link>
@@ -356,7 +358,7 @@ async function BlogTab({ locale, q, page, editingId, isNew }: { locale: "es" | "
                     <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{post.title}</p><p className="text-[11px] text-muted dark:text-white/50">/{post.slug}</p></td>
                     <td className="px-4 py-3 text-xs">{post.category ?? "—"}</td>
                     <td className="px-4 py-3 text-xs">{formatDate(post.publishedAt)}</td>
-                    <td className="px-4 py-3"><Badge tone={post.status === "published" ? (scheduled ? "info" : "success") : "neutral"}>{scheduled ? (es ? "Programado" : "Scheduled") : post.status}</Badge></td>
+                    <td className="px-4 py-3"><Badge tone={post.status === "published" ? (scheduled ? "info" : "success") : "neutral"}>{scheduled ? (es ? "Programado" : "Scheduled") : statusLabel(post.status, locale)}</Badge></td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap items-center justify-end gap-2">
                         <Link href={`/admin/contenido?tab=blog&edit=${post.id}`} className="inline-flex items-center gap-1 text-[10px] font-semibold text-copper"><Pencil className="h-3 w-3" /> {es ? "Editar" : "Edit"}</Link>

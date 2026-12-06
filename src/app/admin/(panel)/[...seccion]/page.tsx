@@ -6,7 +6,7 @@ import { getAdminLocale } from "@/lib/admin-locale";
 import { prisma } from "@/lib/prisma";
 import { adminT } from "@/lib/admin-i18n";
 import { hasPermission } from "@/lib/permissions";
-import { AdminCard, AdminPageHeader, Badge } from "@/components/admin/ui";
+import { AdminCard, AdminPageHeader, Badge, StatusBadge } from "@/components/admin/ui";
 import { buttonClass, buttonGhostClass, Field, Input, Select, Textarea } from "@/components/admin/forms";
 import { completeTaskAction, deleteNotificationAction, deleteTaskAction, markNotificationReadAction, saveTaskAction } from "@/app/admin/gestion-actions";
 
@@ -83,7 +83,7 @@ export default async function ModulePage({ params }: { params: Promise<{ seccion
                   <div key={task.id} className="py-3">
                     <div className="flex items-center justify-between gap-3">
                       <div><p className="text-sm font-medium">{task.title}</p><p className="mt-1 text-xs text-muted dark:text-white/55">{task.dueAt ? new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en", { dateStyle: "medium" }).format(task.dueAt) : "—"} · {task.priority}</p></div>
-                      <div className="flex items-center gap-2"><Badge tone={task.status === "DONE" ? "success" : task.status === "CANCELLED" ? "danger" : "warning"}>{task.status}</Badge>{task.status !== "DONE" && <form action={completeTaskAction}><input type="hidden" name="id" value={task.id} /><button type="submit" className="text-[10px] font-semibold text-emerald-700">{locale === "es" ? "Completar" : "Complete"}</button></form>}</div>
+                      <div className="flex items-center gap-2"><StatusBadge status={task.status} locale={locale} />{task.status !== "DONE" && <form action={completeTaskAction}><input type="hidden" name="id" value={task.id} /><button type="submit" className="text-[10px] font-semibold text-emerald-700">{locale === "es" ? "Completar" : "Complete"}</button></form>}</div>
                     </div>
                     <details className="mt-1">
                       <summary className="cursor-pointer text-[10px] font-semibold text-copper">{locale === "es" ? "Editar" : "Edit"}</summary>

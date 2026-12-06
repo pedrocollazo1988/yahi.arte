@@ -1,29 +1,39 @@
 "use client";
 
-import { CalendarPlus, Heart, Package, ShieldCheck, Trash2 } from "lucide-react";
+import { CalendarPlus, Heart, MapPin, Package, ShieldCheck, Trash2, UserRound } from "lucide-react";
 import { useState } from "react";
 import { useStore } from "@/components/store-provider";
 import { Artwork } from "@/components/artwork";
 import { AddToCart } from "@/components/add-to-cart";
 import { AccountSecurity } from "@/components/account-security";
+import { AddressesPanel, ProfilePanel } from "@/components/account-profile";
+import { statusLabel } from "@/lib/status-labels";
 import { LocalLink } from "@/components/locale";
 import type { IconName, Tone } from "@/data";
 import { ui, tr, type Locale } from "@/lib/i18n";
 import { cn, formatPrice } from "@/lib/utils";
 
 type WishProduct = { slug: string; name: string; price: number; icon: IconName; tone: Tone };
-type AccountTab = "orders" | "wishlist" | "dates" | "security";
+type AccountOrder = { id: string; code: string; date: string; status: string; paymentStatus: string; total: number; items: { name: string; qty: number }[] };
+type AccountAddress = { id: string; label: string; address: string; reference: string | null; isDefault: boolean };
+type AccountTab = "orders" | "wishlist" | "dates" | "profile" | "addresses" | "security";
 
 export function AccountView({
   products,
   locale,
+  profile,
+  orders: serverOrders,
+  addresses,
   security
 }: {
   products: WishProduct[];
   locale: Locale;
+  profile: { name: string | null; phone: string | null; email: string };
+  orders: AccountOrder[];
+  addresses: AccountAddress[];
   security: { hasPassword: boolean; email: string };
 }) {
-  const { orders, wishlist, specialDates, addSpecialDate, removeSpecialDate, mounted } = useStore();
+  const { orders: localOrders, wishlist, specialDates, addSpecialDate, removeSpecialDate, mounted } = useStore();
   const [tab, setTab] = useState<AccountTab>("orders");
   const [label, setLabel] = useState("");
   const [date, setDate] = useState("");
@@ -32,7 +42,24 @@ export function AccountView({
     { key: "orders" as const, label: tr(ui.account.orders, locale), icon: Package },
     { key: "wishlist" as const, label: tr(ui.account.wishlist, locale), icon: Heart },
     { key: "dates" as const, label: tr(ui.account.specialDates, locale), icon: CalendarPlus },
+    { key: "profile" as const, label: locale === "es" ? "Mis datos" : "My details", icon: UserRound },
+    { key: "addresses" as const, label: locale === "es" ? "Direcciones" : "Addresses", icon: MapPin },
     { key: "security" as const, label: tr(ui.account.security, locale), icon: ShieldCheck }
+  ];
+  const knownCodes = new Set(serverOrders.map((order) => order.code));
+  const orders = [
+    ...serverOrders,
+    ...localOrders
+      .filter((order) => !knownCodes.has(order.id))
+      .map((order) => ({
+        id: order.id,
+        code: order.id,
+        date: order.date,
+        status: "PENDING",
+        paymentStatus: "PENDING",
+        total: order.total,
+        items: order.items.map((item) => ({ name: item.name, qty: item.qty }))
+      }))
   ];
 
   if (!mounted) return <p className="py-16 text-center text-sm text-muted">{tr(ui.common.loading, locale)}</p>;
@@ -67,14 +94,18 @@ export function AccountView({
           <AccountSecurity locale={locale} hasPassword={security.hasPassword} email={security.email} />
         )}
 
+        {tab === "profile" && <ProfilePanel locale={locale} name={profile.name} phone={profile.phone} email={profile.email} />}
+
+        {tab === "addresses" && <AddressesPanel locale={locale} addresses={addresses} />}
+
         {tab === "orders" && (
           orders.length === 0 ? <p className="rounded-2xl border border-dashed border-ink/15 p-8 text-center text-sm text-muted dark:border-ivory/15 dark:text-ivory/50">{tr(ui.account.noOrders, locale)}</p> : (
             <div className="space-y-3">
               {orders.map((o) => (
                 <div key={o.id} className="rounded-2xl border border-ink/8 bg-paper p-4 dark:border-ivory/10 dark:bg-night-raised">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-serif text-lg text-ink dark:text-ivory">{o.id}</p>
-                    <span className="rounded-full bg-copper/10 px-3 py-1 text-[11px] font-semibold text-copper">{tr(ui.admin.pending, locale)}</span>
+                    <p className="font-serif text-lg text-ink dark:text-ivory">{o.code}</p>
+                    <span className="rounded-full bg-copper/10 px-3 py-1 text-[11px] font-semibold text-copper">{statusLabel(o.status, locale)}</span>
                   </div>
                   <p className="mt-1 text-xs text-muted dark:text-ivory/50">{new Date(o.date).toLocaleDateString(locale === "es" ? "es-ES" : "en-GB")} · {o.items.length} {tr(ui.common.items, locale)} · {formatPrice(o.total)}</p>
                   <ul className="mt-2 text-xs text-ink/70 dark:text-ivory/60">{o.items.map((i) => <li key={i.name}>{i.qty}× {i.name}</li>)}</ul>

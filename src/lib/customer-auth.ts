@@ -7,6 +7,7 @@ import type { CustomerAccount } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getRequestInfo } from "@/lib/request-info";
 import { sendEmail } from "@/lib/email";
+import { brandEmail } from "@/lib/email-template";
 import { logAudit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 import { safeRelativePath } from "@/lib/safe-redirect";
@@ -194,15 +195,17 @@ export async function requestCustomerCode(
     }
   }[purpose];
 
+  const content = brandEmail({
+    title: copy.subject,
+    intro: copy.intro,
+    code,
+    note: "El código caduca en 10 minutos. Si no lo pediste, ignora este mensaje."
+  });
   const sent = await sendEmail({
     to: email,
     subject: copy.subject,
-    text: `${copy.intro} ${code}. Caduca en 10 minutos.`,
-    html: `<div style="font-family:Georgia,serif;color:#111">
-      <p>${copy.intro}</p>
-      <p style="font-size:32px;letter-spacing:8px;font-weight:bold">${code}</p>
-      <p style="font-size:13px;color:#666">Caduca en 10 minutos. Si no lo pediste, ignora este mensaje.</p>
-    </div>`
+    text: content.text,
+    html: content.html
   });
   if (!sent.ok) return { ok: false, error: "send-failed" };
 

@@ -1,4 +1,4 @@
-export const PASSWORD_MIN_LENGTH = 12;
+export const PASSWORD_MIN_LENGTH = 10;
 export const PASSWORD_MAX_LENGTH = 128;
 
 export type PasswordLevel = "debil" | "fuerte" | "robusta";
@@ -133,7 +133,6 @@ export function evaluatePassword(
   }
   if (hasSequence(password)) {
     reasons.push("sequence");
-    entropy = Math.min(entropy, 35);
   }
 
   const uniqueRatio = new Set(password).size / Math.max(length, 1);
@@ -143,14 +142,14 @@ export function evaluatePassword(
   }
 
   const blocking = reasons.some((reason) =>
-    ["short", "long", "common", "context", "repetitive", "sequence", "predictable"].includes(reason)
+    ["short", "long", "common", "repetitive", "predictable"].includes(reason)
   );
 
   let level: PasswordLevel = "debil";
   let score: 0 | 1 | 2 = 0;
-  if (!blocking && entropy >= 60) {
-    level = entropy >= 80 ? "robusta" : "fuerte";
-    score = entropy >= 80 ? 2 : 1;
+  if (!blocking && entropy >= 45) {
+    level = entropy >= 65 ? "robusta" : "fuerte";
+    score = entropy >= 65 ? 2 : 1;
   }
 
   return { ok: level !== "debil", level, score, reasons, entropy: Math.round(entropy) };

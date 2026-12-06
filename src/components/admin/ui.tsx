@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n";
+import { statusLabel, statusTone } from "@/lib/status-labels";
 
 export function AdminPageHeader({
   eyebrow,
@@ -73,37 +74,8 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
   return <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide", tones[tone])}>{children}</span>;
 }
 
-const statusLabels: Record<string, { es: string; en: string; tone: "neutral" | "success" | "warning" | "danger" | "info" }> = {
-  PENDING: { es: "Pendiente", en: "Pending", tone: "warning" },
-  PENDING_WHATSAPP: { es: "Pendiente WhatsApp", en: "Pending WhatsApp", tone: "warning" },
-  PAYMENT_REVIEW: { es: "Pago por confirmar", en: "Payment review", tone: "info" },
-  PAID: { es: "Pagado", en: "Paid", tone: "success" },
-  PREPARING: { es: "En preparación", en: "Preparing", tone: "info" },
-  READY: { es: "Listo", en: "Ready", tone: "info" },
-  OUT_FOR_DELIVERY: { es: "En camino", en: "Out for delivery", tone: "info" },
-  DELIVERED: { es: "Entregado", en: "Delivered", tone: "success" },
-  CANCELLED: { es: "Cancelado", en: "Cancelled", tone: "danger" },
-  RETURNED: { es: "Devuelto", en: "Returned", tone: "danger" },
-  NEW: { es: "Nueva", en: "New", tone: "warning" },
-  CONTACTED: { es: "En contacto", en: "Contacted", tone: "info" },
-  QUOTE_SENT: { es: "Presupuesto enviado", en: "Quote sent", tone: "info" },
-  DEPOSIT_RECEIVED: { es: "Anticipo recibido", en: "Deposit received", tone: "success" },
-  CONFIRMED: { es: "Confirmado", en: "Confirmed", tone: "success" },
-  COMPLETED: { es: "Realizado", en: "Completed", tone: "success" },
-  LOST: { es: "Perdido", en: "Lost", tone: "danger" },
-  ACTIVE: { es: "Activo", en: "Active", tone: "success" },
-  DRAFT: { es: "Borrador", en: "Draft", tone: "neutral" },
-  SOLD_OUT: { es: "Agotado", en: "Sold out", tone: "danger" },
-  ARCHIVED: { es: "Archivado", en: "Archived", tone: "neutral" },
-  REVIEW: { es: "Por confirmar", en: "Review", tone: "warning" },
-  FAILED: { es: "Fallido", en: "Failed", tone: "danger" },
-  REFUNDED: { es: "Reembolsado", en: "Refunded", tone: "neutral" },
-  PARTIAL: { es: "Parcial", en: "Partial", tone: "warning" }
-};
-
 export function StatusBadge({ status, locale }: { status: string; locale: Locale }) {
-  const entry = statusLabels[status] ?? { es: status, en: status, tone: "neutral" as const };
-  return <Badge tone={entry.tone}>{entry[locale]}</Badge>;
+  return <Badge tone={statusTone(status)}>{statusLabel(status, locale)}</Badge>;
 }
 
 export function Money({ value, locale = "es" }: { value: number | string | { toString(): string }; locale?: Locale }) {

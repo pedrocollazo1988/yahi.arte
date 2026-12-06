@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { HeartHandshake, Leaf, MapPin, Sparkles, Star } from "lucide-react";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { Artwork } from "@/components/artwork";
 import { ButtonLink, Container, OrchidDivider } from "@/components/ui";
 import { PageCta, PageIntro } from "@/components/page-intro";
+import { getSiteSection, isPageEnabled } from "@/lib/content-store";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -20,13 +22,24 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
+  if (!(await isPageEnabled("about"))) notFound();
+  const [hero, story, valuesSection, cta] = await Promise.all([
+    getSiteSection("about", "hero"),
+    getSiteSection("about", "story"),
+    getSiteSection("about", "values"),
+    getSiteSection("about", "cta")
+  ]);
+  const values = (Array.isArray(valuesSection?.settings.items) ? valuesSection.settings.items : []) as Array<{ titleEs?: string; titleEn?: string; textEs?: string; textEn?: string }>;
+  const valueItems = values.length
+    ? values.map((value) => ({ title: locale === "es" ? value.titleEs ?? "" : value.titleEn ?? value.titleEs ?? "", text: locale === "es" ? value.textEs ?? "" : value.textEn ?? value.textEs ?? "" }))
+    : ui.about.values.map((value) => ({ title: pick(value.title, locale), text: pick(value.text, locale) }));
   return (
     <>
       <PageIntro
         locale={locale}
-        eyebrow={tr(ui.nav.about, locale)}
-        title={tr(ui.about.title, locale)}
-        text={tr(ui.about.subtitle, locale)}
+        eyebrow={hero?.eyebrow[locale] || tr(ui.nav.about, locale)}
+        title={hero?.title[locale] || tr(ui.about.title, locale)}
+        text={hero?.text[locale] || tr(ui.about.subtitle, locale)}
         breadcrumb={[{ label: tr(ui.nav.about, locale) }]}
         actions={
           <>
@@ -34,7 +47,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             <ButtonLink href="/portafolio" variant="outline">{tr(ui.nav.portfolio, locale)}</ButtonLink>
           </>
         }
-        visual={{ icons: ["flower", "gift"], tones: ["rose", "champagne"], badge: locale === "es" ? "Desde La Habana" : "From Havana", stat: "500+", statLabel: locale === "es" ? "regalos entregados" : "gifts delivered" }}
+        visual={{ icons: ["flower", "gift"], tones: ["rose", "champagne"], badge: String(hero?.settings.badgeEs ?? (locale === "es" ? "Hecho a mano" : "Handmade")), stat: "500+", statLabel: locale === "es" ? "regalos entregados" : "gifts delivered" }}
       />
 
       <Container className="py-12">
@@ -47,15 +60,15 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           </div>
         </div>
         <div data-reveal style={{ animationDelay: "100ms" }}>
-          <h2 className="font-serif text-2xl text-ink dark:text-ivory">{tr(ui.about.storyTitle, locale)}</h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted dark:text-ivory/60">{tr(ui.about.story, locale)}</p>
+          <h2 className="font-serif text-2xl text-ink dark:text-ivory">{story?.title[locale] || tr(ui.about.storyTitle, locale)}</h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted dark:text-ivory/60">{story?.text[locale] || tr(ui.about.story, locale)}</p>
           <OrchidDivider className="my-6" />
-          <h2 className="font-serif text-2xl text-ink dark:text-ivory">{tr(ui.about.valuesTitle, locale)}</h2>
+          <h2 className="font-serif text-2xl text-ink dark:text-ivory">{valuesSection?.title[locale] || tr(ui.about.valuesTitle, locale)}</h2>
           <div className="mt-3 space-y-3">
-            {ui.about.values.map((v, index) => (
-              <div key={v.title.es} data-reveal style={{ animationDelay: `${index * 70}ms` }} className="flex gap-3 rounded-2xl border border-ink/8 bg-paper p-4 shadow-card transition hover:-translate-y-0.5 hover:border-copper/25 dark:border-ivory/10 dark:bg-night-raised">
+            {valueItems.map((value, index) => (
+              <div key={`${value.title}-${index}`} data-reveal style={{ animationDelay: `${index * 70}ms` }} className="flex gap-3 rounded-2xl border border-ink/8 bg-paper p-4 shadow-card transition hover:-translate-y-0.5 hover:border-copper/25 dark:border-ivory/10 dark:bg-night-raised">
                 <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-copper/10 text-copper"><Sparkles className="h-4 w-4" /></span>
-                <div><p className="text-sm font-semibold text-ink dark:text-ivory">{pick(v.title, locale)}</p><p className="text-xs text-muted dark:text-ivory/55">{pick(v.text, locale)}</p></div>
+                <div><p className="text-sm font-semibold text-ink dark:text-ivory">{value.title}</p><p className="text-xs text-muted dark:text-ivory/55">{value.text}</p></div>
               </div>
             ))}
           </div>
@@ -90,14 +103,15 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       </div>
 
       <div className="mt-12">
-        <PageCta
-          locale={locale}
-          eyebrow={locale === "es" ? "Hagamos algo bonito" : "Let's make something beautiful"}
-          title={locale === "es" ? "Cada detalle cuenta una historia" : "Every detail tells a story"}
-          text={locale === "es" ? "Escríbenos y cuéntanos qué quieres celebrar. Nos encantará ayudarte." : "Write to us and tell us what you want to celebrate. We would love to help."}
-          primary={{ href: "/contacto", label: tr(ui.nav.contact, locale) }}
-          secondary={{ href: "/portafolio", label: tr(ui.nav.portfolio, locale) }}
-        />
+        {cta?.visible !== false && (
+          <PageCta
+            locale={locale}
+            title={cta?.title[locale] || (locale === "es" ? "Cada detalle cuenta una historia" : "Every detail tells a story")}
+            text={cta?.text[locale] || (locale === "es" ? "Escríbenos y cuéntanos qué quieres celebrar. Nos encantará ayudarte." : "Write to us and tell us what you want to celebrate. We would love to help.")}
+            primary={{ href: cta?.ctaHref || "/contacto", label: cta?.ctaLabel[locale] || tr(ui.nav.contact, locale) }}
+            secondary={{ href: "/portafolio", label: tr(ui.nav.portfolio, locale) }}
+          />
+        )}
       </div>
       </Container>
     </>
