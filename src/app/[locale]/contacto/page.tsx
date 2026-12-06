@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Clock, Mail, MapPin, MessageCircle } from "lucide-react";
-import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
+import { isLocale, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { Container } from "@/components/ui";
 import { PageCta, PageIntro } from "@/components/page-intro";
 import { ContactForm } from "@/components/contact-form";
 import { site } from "@/lib/site";
 import { getSiteSection, isPageEnabled, type SiteSection } from "@/lib/content-store";
+import { pageImage } from "@/lib/page-images";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -50,14 +51,16 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
 
   return (
     <>
-      <PageIntro
+      {hero?.visible !== false && <PageIntro
         locale={locale}
         eyebrow={txt(hero, "eyebrow", locale) || tr(ui.nav.contact, locale)}
         title={txt(hero, "title", locale) || tr(ui.contact.title, locale)}
         text={txt(hero, "text", locale) || tr(ui.contact.subtitle, locale)}
         breadcrumb={[{ label: tr(ui.nav.contact, locale) }]}
+        imageUrl={hero?.imageUrl || pageImage("contact")}
+        imageAlt={txt(hero, "title", locale) || tr(ui.contact.title, locale)}
         visual={{ icons: ["card", "sparkles"], tones: ["rose", "champagne"], badge: String(hero?.settings.badgeEs ?? (locale === "es" ? "Respuesta en 24 h" : "Reply within 24 h")), stat: String(hero?.settings.stat ?? "24 h"), statLabel: String(locale === "es" ? hero?.settings.statLabelEs ?? "tiempo de respuesta" : hero?.settings.statLabelEn ?? "response time") }}
-      />
+      />}
       <Container className="py-10">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
           <div className="space-y-3">

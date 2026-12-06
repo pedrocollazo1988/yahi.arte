@@ -17,6 +17,7 @@ import { EventInquiry } from "@/components/event-inquiry";
 import { getSiteSections, getStoreCombos, getStorePortfolio, getStorePosts, getStoreServices, getHomeTestimonials, isPageEnabled, type SiteSection } from "@/lib/content-store";
 import { getStoreProducts } from "@/lib/store";
 import { occasionTheme } from "@/lib/occasion-theme";
+import { pageImage, postFallbackImage, serviceImage } from "@/lib/page-images";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -251,9 +252,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <Container className="py-16">
           <SectionHeading eyebrow={pick(servicesSection.eyebrow, locale) || (es ? "Eventos" : "Events")} title={pick(servicesSection.title, locale)} text={pick(servicesSection.text, locale)} />
           <div className="grid gap-4 md:grid-cols-3">
-            {topServices.map((s) => (
+            {topServices.map((s, index) => (
               <LocalLink key={s.slug} href={`/servicios/${s.slug}`} className="group relative overflow-hidden rounded-card border border-line bg-paper shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift dark:border-ivory/10">
-                <Artwork icon={s.icon} tone={s.tone} className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.03]" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={serviceImage(s.slug, index)} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-5 text-ivory">
                   <span className="inline-flex items-center rounded-full bg-champagne px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-ink">{tr(ui.common.from, locale)} ${s.priceFrom}</span>
@@ -320,13 +322,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <Container className="py-16">
           <SectionHeading align="left" eyebrow={pick(blogSection.eyebrow, locale) || "Blog"} title={pick(blogSection.title, locale)} text={pick(blogSection.text, locale)} action={blogSection.ctaHref ? <LocalLink href={blogSection.ctaHref} className="inline-flex items-center gap-1 text-sm font-medium text-copper">{pick(blogSection.ctaLabel, locale) || tr(ui.common.viewAll, locale)} <ArrowRight className="h-4 w-4" /></LocalLink> : undefined} />
           <div className="grid gap-4 md:grid-cols-3">
-            {blogPosts.map((post) => (
+            {blogPosts.map((post, index) => (
               <LocalLink key={post.id} href={`/blog/${post.slug}`} className="group overflow-hidden rounded-card border border-line bg-paper shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised">
                 {post.coverImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={post.coverImage} alt="" className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
                 ) : (
-                  <Artwork icon="card" tone="blush" className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.03]" />
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={postFallbackImage(index)} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
                 )}
                 <div className="p-5">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-orchid dark:text-champagne">{post.category ?? "Blog"}</p>
@@ -347,7 +350,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <div data-reveal className="relative mx-auto w-full max-w-md">
                 <div className="absolute -inset-5 rounded-[2.5rem] bg-gradient-to-br from-orchid/15 via-transparent to-champagne/20 blur-2xl" aria-hidden />
                 <div className="relative overflow-hidden rounded-[2rem] border border-champagne/30 bg-paper p-4 shadow-soft dark:border-ivory/10 dark:bg-night-raised">
-                  <Artwork icon="flower" tone="rose" label={es ? "Orquídeas hechas a mano" : "Handmade orchids"} className="aspect-[4/5] w-full rounded-[1.4rem]" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={aboutSection.imageUrl || pageImage("about")} alt={es ? "Orquídeas hechas a mano" : "Handmade orchids"} loading="lazy" className="aspect-[4/5] w-full rounded-[1.4rem] object-cover" />
                   <span className="absolute -bottom-4 right-6 inline-flex items-center gap-2 rounded-full border border-champagne/40 bg-ivory px-4 py-2 text-[11px] font-semibold text-ink shadow-card dark:bg-night dark:text-ivory">
                     <Sparkles className="h-3.5 w-3.5 text-champagne" /> {String(aboutSection.settings.stat ?? "500+")} {String(aboutSection.settings[es ? "statLabelEs" : "statLabelEn"] ?? (es ? "detalles" : "details"))}
                   </span>

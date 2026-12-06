@@ -6,6 +6,7 @@ import { ButtonLink, Container, SectionHeading } from "@/components/ui";
 import { PageCta, PageIntro } from "@/components/page-intro";
 import { PortfolioGrid } from "@/components/portfolio-grid";
 import { getSiteSections, getStorePortfolio, isPageEnabled } from "@/lib/content-store";
+import { pageImage } from "@/lib/page-images";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -51,6 +52,8 @@ export default async function PortfolioPage({ params }: { params: Promise<{ loca
               <ButtonLink href="/servicios" variant="outline">{tr(ui.nav.services, locale)}</ButtonLink>
             </>
           }
+          imageUrl={hero.imageUrl || pageImage("portfolio")}
+          imageAlt={pick(hero.title, locale)}
           visual={{ icons: ["frame", "gem"], tones: ["rose", "champagne"], badge: locale === "es" ? "Eventos reales" : "Real events", stat: String(items.length), statLabel: locale === "es" ? "proyectos" : "projects" }}
         />
       )}

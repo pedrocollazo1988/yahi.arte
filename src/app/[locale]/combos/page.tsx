@@ -10,6 +10,7 @@ import { PageCta, PageIntro } from "@/components/page-intro";
 import { JsonLd } from "@/components/json-ld";
 import { formatPrice } from "@/lib/utils";
 import { getSiteSections, getStoreCombos, isPageEnabled } from "@/lib/content-store";
+import { pageImage } from "@/lib/page-images";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -53,6 +54,8 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
           title={pick(hero.title, locale)}
           text={pick(hero.text, locale)}
           breadcrumb={[{ label: tr(ui.combos.title, locale) }]}
+          imageUrl={hero.imageUrl || pageImage("combos")}
+          imageAlt={pick(hero.title, locale)}
           visual={{ icons: ["gift", "cake"], tones: ["rose", "champagne"], badge: locale === "es" ? "Cajas y cestas" : "Boxes and baskets", stat: String(combos.length), statLabel: locale === "es" ? "combos" : "gift sets" }}
         >
           <div className="grid max-w-3xl gap-3 sm:grid-cols-3">

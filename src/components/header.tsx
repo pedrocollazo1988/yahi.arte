@@ -82,12 +82,11 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
             </span>
           </LocalLink>
 
-          <nav className="ml-2 hidden min-w-0 items-center gap-0 xl:flex" aria-label="Main">
+          <nav className="ml-2 hidden min-w-0 items-center gap-0.5 rounded-full border border-line/70 bg-paper/55 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,.5)] backdrop-blur xl:flex dark:border-ivory/10 dark:bg-ivory/[0.04] dark:shadow-none" aria-label="Main">
             {visibleNav.map((item) => (
               <LocalLink key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined}
-                className={cn("group relative whitespace-nowrap rounded-full px-2.5 py-2.5 text-[12px] font-medium tracking-[0.01em] transition 2xl:px-3", isActive(item.href) ? "bg-orchid-soft/45 text-orchid dark:bg-ivory/10 dark:text-ivory" : "text-ink/65 hover:bg-orchid-soft/30 hover:text-ink dark:text-ivory/65 dark:hover:bg-ivory/5 dark:hover:text-ivory")}>
+                className={cn("whitespace-nowrap rounded-full px-2 py-2 text-[11.5px] font-medium tracking-[0.01em] transition duration-300 2xl:px-3", isActive(item.href) ? "bg-ink text-ivory shadow-[0_8px_18px_-12px_rgba(36,26,38,.65)] dark:bg-ivory dark:text-ink" : "text-ink/65 hover:bg-ivory hover:text-ink dark:text-ivory/65 dark:hover:bg-ivory/10 dark:hover:text-ivory")}>
                 {item.label}
-                <span className={cn("absolute inset-x-3 bottom-1 h-px origin-left bg-orchid transition-transform duration-200 dark:bg-champagne", isActive(item.href) ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100")} />
               </LocalLink>
             ))}
           </nav>
@@ -100,7 +99,7 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
               className={cn(
                 "hidden h-11 items-center rounded-full transition sm:grid",
                 authenticated && accountName
-                  ? "w-11 justify-center border border-orchid/30 bg-orchid-soft/40 text-ink hover:border-orchid/60 dark:border-ivory/20 dark:bg-ivory/10 dark:text-ivory lg:w-auto lg:grid-cols-[2rem_minmax(0,auto)] lg:gap-2 lg:px-1 lg:pr-3"
+                  ? "w-11 justify-center border border-orchid/30 bg-orchid-soft/40 text-ink hover:border-orchid/60 dark:border-ivory/20 dark:bg-ivory/10 dark:text-ivory 2xl:w-auto 2xl:grid-cols-[2rem_minmax(0,auto)] 2xl:gap-2 2xl:px-1 2xl:pr-3"
                   : "w-11 justify-center text-ink/70 hover:bg-orchid-soft/60 hover:text-orchid dark:text-ivory/70 dark:hover:bg-ivory/10 dark:hover:text-ivory"
               )}>
               {authenticated && accountName ? (
@@ -109,7 +108,7 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
                     {accountInitial}
                     <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-ivory bg-sage dark:border-night-soft" />
                   </span>
-                  <span className="hidden max-w-[8.5rem] truncate text-xs font-semibold lg:inline">{accountName}</span>
+                  <span className="hidden max-w-[8.5rem] truncate text-xs font-semibold 2xl:inline">{accountName}</span>
                 </>
               ) : (
                 <User className="h-[18px] w-[18px]" />
@@ -119,10 +118,11 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
               <Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />
               {mounted && wishlist.length > 0 && <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-orchid" />}
             </LocalLink>
-            <button type="button" onClick={openCart} className="relative grid h-11 w-11 place-items-center rounded-full text-ink transition hover:bg-orchid-soft/60 dark:text-ivory dark:hover:bg-ivory/10" aria-label={tr(ui.nav.cart, locale)} aria-haspopup="dialog">
-              <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
+            <button type="button" onClick={openCart} className="group relative ml-1 grid h-11 w-11 place-items-center rounded-full bg-ink text-ivory shadow-[0_10px_24px_-16px_rgba(36,26,38,.85)] ring-1 ring-ink/10 transition duration-300 hover:-translate-y-0.5 hover:bg-orchid dark:bg-ivory dark:text-ink dark:ring-ivory/20 dark:hover:bg-champagne" aria-label={tr(ui.nav.cart, locale)} aria-haspopup="dialog">
+              <ShoppingBag className="h-[19px] w-[19px] transition duration-300 group-hover:-rotate-6" strokeWidth={1.6} />
+              <span className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-white/15 dark:ring-ink/10" aria-hidden />
               {mounted && count > 0 && (
-                <span key={count} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 animate-bump place-items-center rounded-full bg-orchid px-1 text-[10px] font-bold text-ivory">{count}</span>
+                <span key={count} className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] animate-bump place-items-center rounded-full bg-champagne px-1 text-[10px] font-bold text-ink ring-2 ring-ivory dark:ring-night">{count}</span>
               )}
             </button>
             <div className="ml-1 flex items-center gap-0.5 md:hidden">

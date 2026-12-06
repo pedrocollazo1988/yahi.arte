@@ -4,6 +4,7 @@ import { site } from "./site";
 
 export const contentPages = [
   { key: "home", labelEs: "Página de inicio", labelEn: "Home page" },
+  { key: "catalog", labelEs: "Catálogo", labelEn: "Catalogue" },
   { key: "combos", labelEs: "Combos", labelEn: "Gift sets" },
   { key: "services", labelEs: "Servicios", labelEn: "Services" },
   { key: "portfolio", labelEs: "Portafolio", labelEn: "Portfolio" },
@@ -295,6 +296,25 @@ export const defaultSections: SiteSectionSeed[] = [
       secondaryCtaHref: "/contacto"
     },
     position: 140
+  },
+  {
+    pageKey: "catalog",
+    sectionKey: "page",
+    titleEs: "Catálogo",
+    titleEn: "Catalogue",
+    position: 0
+  },
+  {
+    pageKey: "catalog",
+    sectionKey: "hero",
+    eyebrowEs: pair(ui.catalog.title).es,
+    eyebrowEn: pair(ui.catalog.title).en,
+    titleEs: pair(ui.catalog.title).es,
+    titleEn: pair(ui.catalog.title).en,
+    textEs: pair(ui.catalog.subtitle).es,
+    textEn: pair(ui.catalog.subtitle).en,
+    imageUrl: "/images/pages/catalogo.webp",
+    position: 10
   },
   {
     pageKey: "combos",
@@ -688,7 +708,33 @@ export const defaultSections: SiteSectionSeed[] = [
   }
 ];
 
+const pageHeroImages: Partial<Record<ContentPageKey, string>> = {
+  catalog: "/images/pages/catalogo.webp",
+  combos: "/images/pages/combos.webp",
+  services: "/images/pages/servicios.webp",
+  portfolio: "/images/pages/portafolio.webp",
+  blog: "/images/pages/blog.webp",
+  about: "/images/pages/sobre.webp",
+  contact: "/images/pages/contacto.webp"
+};
+
+for (const section of defaultSections) {
+  if (section.sectionKey === "hero" && pageHeroImages[section.pageKey] && !section.imageUrl) {
+    section.imageUrl = pageHeroImages[section.pageKey];
+  }
+  if (section.pageKey === "home" && section.sectionKey === "cards") {
+    const cards = (section.settings?.cards ?? []) as Array<{ imageUrl?: string }>;
+    cards[0] = { ...cards[0], imageUrl: cards[0]?.imageUrl || "/images/pages/catalogo.webp" };
+    cards[1] = { ...cards[1], imageUrl: cards[1]?.imageUrl || "/images/pages/servicios.webp" };
+    section.settings = { ...section.settings, cards };
+  }
+}
+
 export const sectionCatalog: Record<ContentPageKey, { key: string; labelEs: string; labelEn: string }[]> = {
+  catalog: [
+    { key: "page", labelEs: "Página activa", labelEn: "Page enabled" },
+    { key: "hero", labelEs: "Portada y buscador", labelEn: "Hero and search" }
+  ],
   home: [
     { key: "hero", labelEs: "Portada", labelEn: "Hero" },
     { key: "trust", labelEs: "Franja de ventajas", labelEn: "Benefits strip" },
@@ -778,6 +824,7 @@ export const sectionLabel = (pageKey: string, sectionKey: string, locale: "es" |
 
 const pageRoutes: Record<ContentPageKey, string> = {
   home: "/",
+  catalog: "/catalogo",
   combos: "/combos",
   services: "/servicios",
   portfolio: "/portafolio",

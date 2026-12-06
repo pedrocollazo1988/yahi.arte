@@ -8,6 +8,7 @@ import { ButtonLink, Container, OrchidDivider } from "@/components/ui";
 import { PageCta, PageIntro } from "@/components/page-intro";
 import { JsonLd } from "@/components/json-ld";
 import { getStorePortfolio, getStoreService, isPageEnabled } from "@/lib/content-store";
+import { serviceImage } from "@/lib/page-images";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -42,6 +43,8 @@ export default async function ServicePage({ params }: { params: Params }) {
             <ButtonLink href="/portafolio" variant="outline">{tr(ui.nav.portfolio, locale)}</ButtonLink>
           </>
         }
+        imageUrl={serviceImage(slug)}
+        imageAlt={pick(service.name, locale)}
         visual={{ icons: [service.icon, "sparkles"], tones: [service.tone, "champagne"], badge: tr(ui.nav.services, locale), stat: `$${service.priceFrom}`, statLabel: tr(ui.services.priceFrom, locale) }}
       >
         <p className="inline-flex items-baseline gap-2 text-sm text-copper">{tr(ui.services.priceFrom, locale)} <strong className="font-serif text-3xl">${service.priceFrom}</strong></p>

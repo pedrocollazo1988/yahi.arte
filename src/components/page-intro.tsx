@@ -24,6 +24,8 @@ export function PageIntro({
   breadcrumb,
   actions,
   visual,
+  imageUrl,
+  imageAlt,
   children,
   compact = false
 }: {
@@ -34,16 +36,15 @@ export function PageIntro({
   breadcrumb?: Crumb[];
   actions?: React.ReactNode;
   visual?: PageIntroVisual;
+  imageUrl?: string;
+  imageAlt?: string;
   children?: React.ReactNode;
   compact?: boolean;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-line bg-gradient-to-br from-ivory via-ivory to-blush/60 dark:border-ivory/10 dark:from-night dark:via-night dark:to-night-soft">
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <div className="absolute -left-24 -top-32 h-96 w-96 rounded-full bg-orchid/10 blur-3xl animate-pulse-soft dark:bg-orchid/15" />
-        <div className="absolute -right-24 top-10 h-80 w-80 rounded-full bg-champagne/15 blur-3xl animate-float-slow dark:bg-champagne/10" />
-        <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-champagne/50 to-transparent" />
-      </div>
+    <section className="relative overflow-hidden border-b border-line bg-ivory dark:border-ivory/10 dark:bg-night">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_8%_0%,rgba(169,80,47,0.08),transparent_34%),radial-gradient(circle_at_92%_18%,rgba(231,199,181,0.28),transparent_30%)] dark:bg-[radial-gradient(circle_at_8%_0%,rgba(216,142,103,0.09),transparent_34%),radial-gradient(circle_at_92%_18%,rgba(231,199,181,0.06),transparent_30%)]" aria-hidden />
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-champagne/60 to-transparent" aria-hidden />
 
       <Container className={cn("relative", compact ? "py-8 sm:py-10" : "py-10 sm:py-14 lg:py-16")}>
         {breadcrumb && breadcrumb.length > 0 && (
@@ -58,7 +59,7 @@ export function PageIntro({
           </nav>
         )}
 
-        <div className={visual ? "grid items-center gap-10 lg:grid-cols-[1.12fr_0.88fr]" : ""}>
+        <div className={visual || imageUrl ? "grid items-start gap-10 lg:grid-cols-[1.08fr_0.92fr]" : ""}>
           <div data-reveal>
             <span className="inline-flex items-center gap-2 rounded-full border border-orchid/20 bg-orchid-soft/60 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-orchid dark:border-ivory/15 dark:bg-ivory/5 dark:text-champagne">
               <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden /> {eyebrow}
@@ -71,30 +72,64 @@ export function PageIntro({
             {children && <div className="mt-7">{children}</div>}
           </div>
 
-          {visual && <PageIntroVisual locale={locale} visual={visual} />}
+          {(visual || imageUrl) && <PageIntroMedia locale={locale} visual={visual} imageUrl={imageUrl} imageAlt={imageAlt} />}
         </div>
       </Container>
     </section>
   );
 }
 
-function PageIntroVisual({ locale, visual }: { locale: Locale; visual: PageIntroVisual }) {
-  return (
-    <div data-reveal style={{ animationDelay: "120ms" }} className="relative mx-auto hidden w-full max-w-md lg:block">
-      <div className="absolute -inset-6 rounded-[3rem] bg-gradient-to-br from-orchid/15 via-transparent to-champagne/15 blur-2xl" aria-hidden />
-      <div className="relative grid grid-cols-2 gap-3">
-        <Artwork icon={visual.icons[0]} tone={visual.tones[0]} label={visual.badge} className="aspect-[4/5] rounded-[2rem] border border-champagne/25 shadow-soft animate-float-slow" />
-        <div className="mt-8 space-y-3">
-          <Artwork icon={visual.icons[1]} tone={visual.tones[1]} label={visual.badge} className="aspect-square rounded-[1.5rem] border border-champagne/25 shadow-soft" />
-          <div className="rounded-2xl border border-ivory/10 bg-ink p-4 text-ivory shadow-soft">
-            <p className="text-[9px] uppercase tracking-[0.22em] text-ivory/50">{visual.badge}</p>
-            {visual.stat && <p className="mt-1 font-serif text-3xl leading-none">{visual.stat}</p>}
-            {visual.statLabel && <p className="mt-1 text-[10px] leading-tight text-ivory/60">{visual.statLabel}</p>}
+function PageIntroMedia({
+  locale,
+  visual,
+  imageUrl,
+  imageAlt
+}: {
+  locale: Locale;
+  visual?: PageIntroVisual;
+  imageUrl?: string;
+  imageAlt?: string;
+}) {
+  if (!imageUrl) {
+    if (!visual) return null;
+    return (
+      <div data-reveal style={{ animationDelay: "120ms" }} className="relative mx-auto hidden w-full max-w-md lg:block">
+        <div className="relative grid grid-cols-2 gap-3">
+          <Artwork icon={visual.icons[0]} tone={visual.tones[0]} label={visual.badge} className="aspect-[4/5] rounded-[1.75rem] border border-champagne/25 shadow-soft" />
+          <div className="mt-8 space-y-3">
+            <Artwork icon={visual.icons[1]} tone={visual.tones[1]} label={visual.badge} className="aspect-square rounded-[1.35rem] border border-champagne/25 shadow-soft" />
+            <div className="rounded-2xl border border-ivory/10 bg-ink p-4 text-ivory shadow-soft">
+              <p className="text-[9px] uppercase tracking-[0.22em] text-ivory/50">{visual.badge}</p>
+              {visual.stat && <p className="mt-1 font-serif text-3xl leading-none">{visual.stat}</p>}
+              {visual.statLabel && <p className="mt-1 text-[10px] leading-tight text-ivory/60">{visual.statLabel}</p>}
+            </div>
           </div>
         </div>
       </div>
-      <span className="absolute -bottom-3 left-6 inline-flex items-center gap-1.5 rounded-full border border-champagne/30 bg-ivory px-3 py-1.5 text-[10px] font-semibold text-ink shadow-soft dark:bg-night-raised dark:text-ivory">
-        <Sparkles className="h-3 w-3 text-champagne" strokeWidth={1.5} aria-hidden /> {locale === "es" ? "Hecho a mano" : "Handmade"}
+    );
+  }
+
+  return (
+    <div data-reveal style={{ animationDelay: "120ms" }} className="relative mx-auto w-full max-w-[30rem] lg:max-w-[26rem]">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[1.6rem] border border-ink/10 bg-paper shadow-[0_28px_70px_-38px_rgba(17,17,17,0.55)] sm:aspect-[4/3] lg:aspect-[5/6] dark:border-ivory/15 dark:bg-night-raised">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={imageUrl}
+          alt={imageAlt || visual?.badge || "Yahi@rte"}
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <span className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/10 to-transparent" aria-hidden />
+        <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ivory/60 to-transparent" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 p-5 text-ivory sm:p-6">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-champagne">{visual?.badge}</p>
+          {visual?.stat && <p className="mt-1 font-serif text-4xl leading-none sm:text-5xl">{visual.stat}</p>}
+          {visual?.statLabel && <p className="mt-1 text-[11px] uppercase tracking-[0.16em] text-ivory/65">{visual.statLabel}</p>}
+        </div>
+      </div>
+      <span className="absolute -bottom-4 left-5 inline-flex items-center gap-2 rounded-full border border-champagne/40 bg-ivory px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink shadow-card dark:border-ivory/15 dark:bg-night-raised dark:text-ivory">
+        <Sparkles className="h-3 w-3 text-copper" strokeWidth={1.5} aria-hidden /> {locale === "es" ? "Hecho a mano" : "Handmade"}
       </span>
     </div>
   );

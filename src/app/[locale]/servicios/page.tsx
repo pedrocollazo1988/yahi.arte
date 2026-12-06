@@ -3,12 +3,12 @@ import { notFound } from "next/navigation";
 import { ArrowRight, CalendarCheck, MessageCircle, Sparkles } from "lucide-react";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdService } from "@/lib/seo";
-import { Artwork } from "@/components/artwork";
 import { ButtonLink, Container, SectionHeading } from "@/components/ui";
 import { PageCta, PageIntro } from "@/components/page-intro";
 import { LocalLink } from "@/components/locale";
 import { JsonLd } from "@/components/json-ld";
 import { getSiteSections, getStoreServices, isPageEnabled } from "@/lib/content-store";
+import { pageImage, serviceImage } from "@/lib/page-images";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -58,6 +58,8 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
               <ButtonLink href="/portafolio" variant="outline">{tr(ui.nav.portfolio, locale)}</ButtonLink>
             </>
           }
+          imageUrl={hero.imageUrl || pageImage("services")}
+          imageAlt={pick(hero.title, locale)}
           visual={{ icons: ["flower", "sparkles"], tones: ["rose", "sage"], badge: locale === "es" ? "Eventos con alma" : "Events with soul", stat: "15", statLabel: locale === "es" ? "provincias" : "provinces" }}
         />
       )}
@@ -70,9 +72,10 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
         ) : (
         <div className="grid gap-6 md:grid-cols-2">
           {services.map((s, index) => (
-            <article key={s.slug} data-reveal style={{ animationDelay: `${Math.min(index, 6) * 70}ms` }} className="group overflow-hidden rounded-3xl border border-ink/8 bg-paper shadow-card transition hover:-translate-y-1 hover:border-copper/25 hover:shadow-soft dark:border-ivory/10 dark:bg-night-raised">
+            <article key={s.slug} data-reveal style={{ animationDelay: `${Math.min(index, 6) * 70}ms` }} className="group overflow-hidden rounded-[1.35rem] border border-ink/8 bg-paper shadow-card transition hover:-translate-y-1 hover:border-copper/25 hover:shadow-soft dark:border-ivory/10 dark:bg-night-raised">
               <LocalLink href={`/servicios/${s.slug}`} className="relative block overflow-hidden">
-                <Artwork icon={s.icon} tone={s.tone} label={pick(s.name, locale)} className="aspect-[16/9] w-full transition duration-500 group-hover:scale-[1.04]" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={serviceImage(s.slug, index)} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
                 <span className="absolute bottom-4 left-4 rounded-full bg-paper/90 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink shadow-sm backdrop-blur dark:bg-night/50 dark:text-ivory">{locale === "es" ? "Ver servicio" : "View service"}</span>
               </LocalLink>
               <div className="p-6">

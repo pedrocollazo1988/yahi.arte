@@ -121,6 +121,7 @@ export async function isPageEnabled(pageKey: ContentPageKey) {
 
 export async function getHiddenPublicPaths() {
   const routes = {
+    catalog: "/catalogo",
     combos: "/combos",
     services: "/servicios",
     portfolio: "/portafolio",

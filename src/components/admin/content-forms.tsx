@@ -16,12 +16,14 @@ export function SectionForm({
   locale,
   pageKey,
   section,
-  newSection = false
+  newSection = false,
+  blobEnabled = false
 }: {
   locale: "es" | "en";
   pageKey: ContentPageKey;
   section?: SiteSection | null;
   newSection?: boolean;
+  blobEnabled?: boolean;
 }) {
   const spanish = es(locale);
   const settings = section?.settings ?? {};
@@ -70,7 +72,16 @@ export function SectionForm({
       <Field label={spanish ? "Botón ES" : "Button ES"}><Input name="ctaLabelEs" defaultValue={section?.ctaLabel.es ?? ""} /></Field>
       <Field label={spanish ? "Botón EN" : "Button EN"}><Input name="ctaLabelEn" defaultValue={section?.ctaLabel.en ?? ""} /></Field>
       <Field label={spanish ? "Enlace del botón" : "Button link"}><Input name="ctaHref" defaultValue={section?.ctaHref ?? ""} placeholder="/catalogo" /></Field>
-      <Field label={spanish ? "Imagen (URL)" : "Image (URL)"}><Input name="imageUrl" defaultValue={section?.imageUrl ?? ""} /></Field>
+      <div className="sm:col-span-2">
+        <MediaUpload
+          blobEnabled={blobEnabled}
+          name="imageUrl"
+          kind="image"
+          defaultValue={section?.imageUrl}
+          label={spanish ? "Imagen de la sección" : "Section image"}
+          hint={spanish ? "Se usa como portada visual de la página. Sube una foto horizontal o vertical en buena calidad; se optimiza al mostrarse." : "Used as the page's visual cover. Upload a high-quality horizontal or vertical photo; it is optimized on delivery."}
+        />
+      </div>
       <Field label={spanish ? "Posición" : "Position"}><Input name="position" type="number" defaultValue={section?.position ?? 10} /></Field>
       <div className="flex items-center gap-4 pt-6"><Checkbox name="visible" label={spanish ? "Sección visible" : "Section visible"} defaultChecked={section?.visible ?? true} /></div>
 

@@ -178,7 +178,7 @@ export async function saveSectionAction(formData: FormData) {
     : await prisma.siteSection.create({ data });
 
   await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "content", action: existing ? "section_updated" : "section_created", entity: "site_section", entityId: section.id, after: { pageKey, sectionKey, visible: data.visible } });
-  touch("/admin/contenido", "/", "/combos", "/servicios", "/portafolio", "/blog", "/contacto", "/sobre", "/faq", "/ofertas", "/regalo-ideal", "/solicitar-evento", "/arma-tu-regalo");
+  touch("/admin/contenido", "/", "/catalogo", "/combos", "/servicios", "/portafolio", "/blog", "/contacto", "/sobre", "/faq", "/ofertas", "/regalo-ideal", "/solicitar-evento", "/arma-tu-regalo");
   redirect(`/admin/contenido?tab=secciones&pageKey=${pageKey}&saved=section`);
 }
 
@@ -198,7 +198,7 @@ export async function toggleSectionAction(formData: FormData) {
     : await prisma.siteSection.create({ data: { pageKey, sectionKey, visible: false } });
 
   await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "content", action: "section_toggled", entity: "site_section", entityId: section.id, after: { pageKey, sectionKey, visible: section.visible } });
-  touch("/admin/contenido", "/", "/combos", "/servicios", "/portafolio", "/blog", "/contacto", "/sobre", "/faq", "/ofertas", "/regalo-ideal", "/solicitar-evento", "/arma-tu-regalo");
+  touch("/admin/contenido", "/", "/catalogo", "/combos", "/servicios", "/portafolio", "/blog", "/contacto", "/sobre", "/faq", "/ofertas", "/regalo-ideal", "/solicitar-evento", "/arma-tu-regalo");
   redirect(`/admin/contenido?tab=secciones&pageKey=${pageKey}&saved=section`);
 }
 
@@ -210,7 +210,7 @@ export async function deleteSectionAction(formData: FormData) {
     await prisma.siteSection.delete({ where: { id } }).catch(() => undefined);
     await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "content", action: "section_deleted", entity: "site_section", entityId: id });
   }
-  touch("/admin/contenido", "/", "/combos", "/servicios", "/portafolio", "/blog", "/contacto", "/sobre", "/faq", "/ofertas", "/regalo-ideal", "/solicitar-evento", "/arma-tu-regalo");
+  touch("/admin/contenido", "/", "/catalogo", "/combos", "/servicios", "/portafolio", "/blog", "/contacto", "/sobre", "/faq", "/ofertas", "/regalo-ideal", "/solicitar-evento", "/arma-tu-regalo");
   redirect(`/admin/contenido?tab=secciones&pageKey=${pageKey}&saved=section`);
 }
 
@@ -276,7 +276,7 @@ export async function toggleContentItemAction(formData: FormData) {
   }
 
   await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "content", action: "content_toggled", entity: type, entityId: id });
-  touch("/admin/contenido", "/", "/combos", "/servicios", "/portafolio", "/blog", "/contacto", "/sobre", "/faq", "/ofertas", "/regalo-ideal", "/solicitar-evento", "/arma-tu-regalo");
+  touch("/admin/contenido", "/", "/catalogo", "/combos", "/servicios", "/portafolio", "/blog", "/contacto", "/sobre", "/faq", "/ofertas", "/regalo-ideal", "/solicitar-evento", "/arma-tu-regalo");
   redirect(`/admin/contenido?tab=${str(formData, "tab") || "secciones"}&saved=toggle`);
 }
 

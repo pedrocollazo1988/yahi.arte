@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 import { HeartHandshake, Leaf, MapPin, Sparkles, Star } from "lucide-react";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
-import { Artwork } from "@/components/artwork";
 import { ButtonLink, Container, OrchidDivider } from "@/components/ui";
 import { PageCta, PageIntro } from "@/components/page-intro";
 import { getSiteSection, isPageEnabled } from "@/lib/content-store";
+import { pageImage } from "@/lib/page-images";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -35,7 +35,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
     : ui.about.values.map((value) => ({ title: pick(value.title, locale), text: pick(value.text, locale) }));
   return (
     <>
-      <PageIntro
+      {hero?.visible !== false && <PageIntro
         locale={locale}
         eyebrow={hero?.eyebrow[locale] || tr(ui.nav.about, locale)}
         title={hero?.title[locale] || tr(ui.about.title, locale)}
@@ -47,16 +47,25 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             <ButtonLink href="/portafolio" variant="outline">{tr(ui.nav.portfolio, locale)}</ButtonLink>
           </>
         }
+        imageUrl={hero?.imageUrl || pageImage("about")}
+        imageAlt={hero?.title[locale] || tr(ui.about.title, locale)}
         visual={{ icons: ["flower", "gift"], tones: ["rose", "champagne"], badge: String(hero?.settings.badgeEs ?? (locale === "es" ? "Hecho a mano" : "Handmade")), stat: "500+", statLabel: locale === "es" ? "regalos entregados" : "gifts delivered" }}
-      />
+      />}
 
       <Container className="py-12">
         <div className="grid items-center gap-10 lg:grid-cols-2">
         <div data-reveal className="grid grid-cols-2 gap-3">
-          <Artwork icon="flower" tone="rose" className="aspect-[3/4] rounded-3xl shadow-soft animate-float-slow" />
-          <div className="mt-8 space-y-3">
-            <Artwork icon="gift" tone="champagne" className="aspect-square rounded-3xl shadow-soft" />
-            <Artwork icon="sparkles" tone="sage" className="aspect-square rounded-3xl shadow-soft" />
+          <div className="relative col-span-2 aspect-[4/3] overflow-hidden rounded-[1.6rem] shadow-soft">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={hero?.imageUrl || pageImage("about")} alt={locale === "es" ? "Taller artesanal de Yahi@rte" : "Yahi@rte artisan studio"} loading="lazy" className="h-full w-full object-cover" />
+          </div>
+          <div className="relative aspect-square overflow-hidden rounded-[1.35rem] shadow-card">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/hero/flores.jpg" alt={locale === "es" ? "Flores frescas preparadas a mano" : "Fresh flowers arranged by hand"} loading="lazy" className="h-full w-full object-cover" />
+          </div>
+          <div className="relative aspect-square overflow-hidden rounded-[1.35rem] shadow-card">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/hero/mesa.jpg" alt={locale === "es" ? "Mesa decorada para una celebración" : "Table set for a celebration"} loading="lazy" className="h-full w-full object-cover" />
           </div>
         </div>
         <div data-reveal style={{ animationDelay: "100ms" }}>

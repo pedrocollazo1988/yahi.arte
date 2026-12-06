@@ -3,12 +3,12 @@ import { notFound } from "next/navigation";
 import { ArrowRight, CalendarDays } from "lucide-react";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb } from "@/lib/seo";
-import { Artwork } from "@/components/artwork";
 import { ButtonLink, Container } from "@/components/ui";
 import { PageCta, PageIntro } from "@/components/page-intro";
 import { LocalLink } from "@/components/locale";
 import { JsonLd } from "@/components/json-ld";
 import { getSiteSections, getStorePosts, isPageEnabled } from "@/lib/content-store";
+import { pageImage, postFallbackImage } from "@/lib/page-images";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -50,6 +50,8 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
               <ButtonLink href="/regalo-ideal" variant="outline">{tr(ui.nav.giftFinder, locale)}</ButtonLink>
             </>
           }
+          imageUrl={hero.imageUrl || pageImage("blog")}
+          imageAlt={pick(hero.title, locale)}
           visual={{ icons: ["card", "sparkles"], tones: ["rose", "sage"], badge: locale === "es" ? "Ideas y guías" : "Ideas and guides", stat: String(posts.length), statLabel: locale === "es" ? "artículos" : "articles" }}
         />
       )}
@@ -70,7 +72,8 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={featured.coverImage} alt="" className="aspect-[16/10] h-full w-full object-cover transition duration-500 group-hover:scale-[1.03] md:aspect-auto" />
                   ) : (
-                    <Artwork icon="card" tone="champagne" className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.03] md:aspect-auto md:h-full" />
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={postFallbackImage(0)} alt="" loading="lazy" className="aspect-[16/10] h-full w-full object-cover transition duration-700 group-hover:scale-[1.03] md:aspect-auto" />
                   )}
                 </div>
                 <div className="flex flex-col justify-center p-6 sm:p-8">
@@ -91,7 +94,8 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={post.coverImage} alt="" className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
                       ) : (
-                        <Artwork icon="card" tone="blush" className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.04]" />
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={postFallbackImage(index + 1)} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
                       )}
                     </div>
                     <div className="p-5">

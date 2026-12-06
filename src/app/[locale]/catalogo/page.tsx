@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 import { budgetTiers, occasions, recipients } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
@@ -11,6 +12,8 @@ import { MobileFilterDrawer } from "@/components/mobile-filter-drawer";
 import { JsonLd } from "@/components/json-ld";
 import { cn, formatPrice } from "@/lib/utils";
 import { getStoreCategories, getStoreProducts } from "@/lib/store";
+import { getSiteSections, isPageEnabled } from "@/lib/content-store";
+import { pageImage } from "@/lib/page-images";
 
 export const dynamic = "force-dynamic";
 
@@ -35,8 +38,10 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 export default async function CatalogPage({ params, searchParams }: { params: Params; searchParams: Search }) {
   const { locale: raw } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
+  if (!(await isPageEnabled("catalog"))) notFound();
   const sp = await searchParams;
-  const [products, categories] = await Promise.all([getStoreProducts(), getStoreCategories()]);
+  const [products, categories, sections] = await Promise.all([getStoreProducts(), getStoreCategories(), getSiteSections("catalog")]);
+  const hero = sections.find((section) => section.sectionKey === "hero");
   const q = (one(sp.q) ?? "").trim().toLowerCase();
   const categoria = one(sp.categoria) ?? "";
   const ocasion = one(sp.ocasion) ?? "";
@@ -86,12 +91,14 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
         { name: tr(ui.catalog.title, locale), path: `/${locale}/catalogo` }
       ])} />
 
-      <PageIntro
+      {hero?.visible !== false && <PageIntro
         locale={locale}
-        eyebrow={tr(ui.catalog.title, locale)}
+        eyebrow={pick(hero?.eyebrow ?? { es: "", en: "" }, locale) || tr(ui.catalog.title, locale)}
         title={title}
-        text={tr(ui.catalog.subtitle, locale)}
+        text={pick(hero?.text ?? { es: "", en: "" }, locale) || tr(ui.catalog.subtitle, locale)}
         breadcrumb={[{ label: title }]}
+        imageUrl={hero?.imageUrl || pageImage("catalog")}
+        imageAlt={locale === "es" ? "Selección de regalos artesanales de Yahi@rte" : "Yahi@rte handmade gift selection"}
         visual={{ icons: ["gift", "flower"], tones: ["rose", "champagne"], badge: locale === "es" ? "Selección curada" : "Curated selection", stat: String(list.length), statLabel: tr(ui.catalog.results, locale) }}
       >
         <form action={`/${locale}/catalogo`} className="flex max-w-xl items-center gap-2 rounded-full border border-ink/15 bg-paper/80 px-4 py-2 shadow-soft backdrop-blur dark:border-ivory/15 dark:bg-paper/5">
@@ -103,7 +110,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
           {max ? <input type="hidden" name="max" value={max} /> : null}
           <button type="submit" className="rounded-full bg-copper-solid px-4 py-1.5 text-xs font-semibold text-ivory transition hover:brightness-110">{tr(ui.common.search, locale)}</button>
         </form>
-      </PageIntro>
+      </PageIntro>}
 
       <Container className="py-8">
         <div data-reveal className="flex flex-wrap items-center justify-between gap-3">

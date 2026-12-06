@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { Artwork } from "@/components/artwork";
 import type { IconName, Tone } from "@/data";
 import { ui, tr, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { portfolioFallbackImage } from "@/lib/page-images";
 
 type Item = { id: string; title: string; type: string; style: string; color: string; icon: IconName; tone: Tone; imageUrl?: string | null };
 
@@ -32,7 +32,8 @@ export function PortfolioGrid({ items, locale }: { items: Item[]; locale: Locale
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={item.imageUrl} alt={item.title} className="aspect-square w-full object-cover transition duration-500 group-hover:scale-105" />
               ) : (
-                <Artwork icon={item.icon} tone={item.tone} label={item.title} className="aspect-square w-full transition duration-500 group-hover:scale-105" />
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={portfolioFallbackImage(index)} alt={item.title} loading="lazy" className="aspect-square w-full object-cover transition duration-700 group-hover:scale-105" />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/0 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" aria-hidden />
               <span className="absolute bottom-3 right-3 grid h-11 w-11 translate-y-2 place-items-center rounded-full bg-ivory/90 text-ink opacity-0 shadow-sm backdrop-blur transition duration-500 group-hover:translate-y-0 group-hover:opacity-100 dark:bg-night/70 dark:text-ivory">

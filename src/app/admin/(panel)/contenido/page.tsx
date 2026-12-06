@@ -117,7 +117,7 @@ async function SectionsTab({ locale, pageKey, q, page, editingId, editingKey, is
       {(isNew || editing) && (
         <AdminCard className="mb-5">
           <h2 className="mb-4 font-serif text-xl">{editing ? (es ? "Editar sección" : "Edit section") : (es ? "Nueva sección" : "New section")}</h2>
-          <SectionForm locale={locale} pageKey={pageKey} section={editing} newSection={isNew} />
+          <SectionForm locale={locale} pageKey={pageKey} section={editing} newSection={isNew} blobEnabled={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} />
         </AdminCard>
       )}
 
