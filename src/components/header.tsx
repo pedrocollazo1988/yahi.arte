@@ -64,7 +64,7 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
 
       <header className="sticky top-0 z-50 border-b border-line/90 bg-ivory/90 backdrop-blur-xl after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-gradient-to-r after:from-transparent after:via-champagne/60 after:to-transparent after:content-[''] dark:border-ivory/10 dark:bg-night/90">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
-          <button type="button" onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center rounded-full text-ink transition hover:bg-orchid-soft/60 lg:hidden dark:text-ivory dark:hover:bg-ivory/10" aria-label={tr(ui.common.menu, locale)}>
+          <button type="button" onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center rounded-full text-ink transition hover:bg-orchid-soft/60 xl:hidden dark:text-ivory dark:hover:bg-ivory/10" aria-label={tr(ui.common.menu, locale)}>
             <Menu className="h-5 w-5" strokeWidth={1.5} />
           </button>
 
@@ -73,25 +73,25 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
             <span className="grid place-items-center rounded-full bg-gradient-to-br from-white via-ivory to-champagne/25 p-1 shadow-soft ring-1 ring-champagne/35 transition group-hover:ring-orchid/35 dark:from-white/10 dark:via-night-soft dark:to-champagne/10">
               <Logo size="lg" className="h-20 transition duration-300 group-hover:scale-[1.03] lg:h-24" />
             </span>
-            <Image src="/logo-wordmark.png" alt="" aria-hidden width={1600} height={500} className="hidden h-8 w-auto xl:block dark:hidden" />
-            <Image src="/logo-wordmark-cream.png" alt="" aria-hidden width={1600} height={500} className="hidden h-8 w-auto dark:xl:block" />
+            <Image src="/logo-wordmark.png" alt="" aria-hidden width={1600} height={500} className="hidden h-8 w-auto 2xl:block dark:hidden" />
+            <Image src="/logo-wordmark-cream.png" alt="" aria-hidden width={1600} height={500} className="hidden h-8 w-auto dark:2xl:block" />
           </LocalLink>
-          <div className="hidden shrink-0 border-l border-line/80 pl-4 xl:block dark:border-ivory/10">
+          <div className="hidden shrink-0 border-l border-line/80 pl-4 2xl:block dark:border-ivory/10">
             <p className="font-script text-lg leading-none text-orchid dark:text-champagne">{locale === "es" ? "Detalles con alma" : "Details with soul"}</p>
             <p className="mt-1 text-[9px] uppercase tracking-[0.24em] text-muted dark:text-ivory/45">{locale === "es" ? "Regalos · Eventos" : "Gifts · Events"}</p>
           </div>
 
-          <nav className="ml-4 hidden items-center gap-0.5 lg:flex" aria-label="Main">
+          <nav className="ml-3 hidden min-w-0 items-center gap-0.5 xl:flex" aria-label="Main">
             {visibleNav.map((item) => (
               <LocalLink key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined}
-                className={cn("group relative whitespace-nowrap rounded-full px-3.5 py-2.5 text-[13px] font-medium tracking-[0.01em] transition", isActive(item.href) ? "bg-orchid-soft/45 text-orchid dark:bg-ivory/10 dark:text-ivory" : "text-ink/65 hover:bg-orchid-soft/30 hover:text-ink dark:text-ivory/65 dark:hover:bg-ivory/5 dark:hover:text-ivory")}>
+                className={cn("group relative whitespace-nowrap rounded-full px-3 py-2.5 text-[13px] 2xl:px-3.5 font-medium tracking-[0.01em] transition", isActive(item.href) ? "bg-orchid-soft/45 text-orchid dark:bg-ivory/10 dark:text-ivory" : "text-ink/65 hover:bg-orchid-soft/30 hover:text-ink dark:text-ivory/65 dark:hover:bg-ivory/5 dark:hover:text-ivory")}>
                 {item.label}
-                <span className={cn("absolute inset-x-3.5 bottom-1 h-px origin-left bg-orchid transition-transform duration-200 dark:bg-champagne", isActive(item.href) ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100")} />
+                <span className={cn("absolute inset-x-3 bottom-1 h-px origin-left bg-orchid transition-transform duration-200 dark:bg-champagne", isActive(item.href) ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100")} />
               </LocalLink>
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-0.5">
+          <div className="ml-auto flex shrink-0 items-center gap-0.5">
             <button type="button" onClick={() => setSearchOpen((s) => !s)} className="grid h-11 w-11 place-items-center rounded-full text-ink/70 transition hover:bg-orchid-soft/60 hover:text-orchid dark:text-ivory/70 dark:hover:bg-ivory/10 dark:hover:text-ivory" aria-label={tr(ui.common.search, locale)} aria-expanded={searchOpen}>
               <Search className="h-[18px] w-[18px]" strokeWidth={1.5} />
             </button>
@@ -144,7 +144,7 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
       </header>
 
       {open && (
-        <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-[60] xl:hidden" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-ink/55 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <div className="absolute inset-0 flex w-full flex-col overflow-y-auto bg-ivory p-5 shadow-soft sm:p-8 dark:bg-night">
             <div className="flex items-center justify-between">
