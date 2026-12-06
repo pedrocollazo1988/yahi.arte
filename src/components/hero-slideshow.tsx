@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { m, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, Sparkles, Star } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
@@ -28,16 +29,16 @@ export function HeroSlideshow({
 }: Props) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const reduceMotion = useReducedMotion() ?? false;
   const touchStart = useRef<number | null>(null);
-
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduceMotion(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
+  const imageY = useTransform(scrollYProgress, [0, 1], ["0%", reduceMotion ? "0%" : "10%"]);
+  const glowY = useTransform(scrollYProgress, [0, 1], ["0%", reduceMotion ? "0%" : "28%"]);
+  const stagger = { hidden: {}, show: { transition: { staggerChildren: reduceMotion ? 0 : 0.09, delayChildren: 0.12 } } };
+  const rise = reduceMotion
+    ? { hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.25 } } }
+    : { hidden: { opacity: 0, y: 22 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const } } };
 
   const goTo = useCallback((next: number) => setIndex((next + slides.length) % slides.length), [slides.length]);
   const next = useCallback(() => goTo(index + 1), [goTo, index]);
@@ -57,6 +58,7 @@ export function HeroSlideshow({
 
   return (
     <section
+      ref={sectionRef}
       className="relative isolate overflow-hidden bg-ink text-ivory focus:outline-none"
       aria-roledescription={locale === "es" ? "carrusel" : "carousel"}
       aria-label={title}
@@ -80,6 +82,7 @@ export function HeroSlideshow({
         if (Math.abs(end - start) > 48) (end < start ? next : previous)();
       }}
     >
+      <m.div style={{ y: imageY }} className="absolute inset-0 scale-[1.06]">
       {slides.map((slide, slideIndex) => (
         <div
           key={`${slide.src}-${slideIndex}`}
@@ -99,35 +102,36 @@ export function HeroSlideshow({
           />
         </div>
       ))}
+      </m.div>
 
       <div className="absolute inset-0 bg-ink/45 lg:hidden" />
       <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/45 to-ink/10" />
       <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/10 to-ink/10" />
-      <div className="pointer-events-none absolute -right-20 top-1/4 h-96 w-96 rounded-full bg-orchid/20 blur-3xl" />
-      <div className="pointer-events-none absolute -left-24 bottom-0 h-80 w-80 rounded-full bg-champagne/15 blur-3xl" />
+      <m.div style={{ y: glowY }} className="pointer-events-none absolute -right-20 top-1/4 h-96 w-96 rounded-full bg-orchid/20 blur-3xl" />
+      <m.div style={{ y: glowY }} className="pointer-events-none absolute -left-24 bottom-0 h-80 w-80 rounded-full bg-champagne/15 blur-3xl" />
 
       <div className="relative mx-auto flex min-h-[calc(100svh-7rem)] max-w-7xl flex-col justify-end px-4 pb-24 pt-16 sm:px-6 sm:pb-28 sm:pt-24 lg:min-h-[calc(100svh-7rem)] lg:justify-center lg:px-8 lg:pb-28 lg:pt-24">
-        <div className="max-w-3xl animate-fade-up">
-          <span className="inline-flex items-center gap-2 rounded-full border border-ivory/25 bg-ink/25 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-ivory/90 backdrop-blur">
+        <m.div variants={stagger} initial="hidden" animate="show" className="max-w-3xl">
+          <m.span variants={rise} className="inline-flex items-center gap-2 rounded-full border border-ivory/25 bg-ink/25 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-ivory/90 backdrop-blur">
             <Sparkles className="h-3.5 w-3.5 text-champagne" /> {eyebrow}
-          </span>
+          </m.span>
 
-          <h1 className="mt-5 max-w-3xl font-serif text-[2.5rem] leading-[0.94] tracking-[-0.025em] text-ivory sm:mt-6 sm:text-6xl lg:text-[clamp(4rem,7vw,5.5rem)]">
-            {lead}{accent ? <> <span className="mt-1 block font-script font-normal leading-[0.9] text-ivory sm:text-champagne [text-shadow:0_2px_10px_rgba(17,17,17,0.85),0_1px_2px_rgba(17,17,17,0.7)] sm:mt-0 sm:inline sm:leading-[0.94]">{accent}</span></> : null}
-          </h1>
+          <m.h1 variants={rise} className="mt-5 max-w-3xl font-serif text-[2.5rem] leading-[0.94] tracking-[-0.025em] text-ivory sm:mt-6 sm:text-6xl lg:text-[clamp(4rem,7vw,5.5rem)]">
+            {lead}{accent ? <> <span className="mt-1 block font-script font-normal leading-[0.9] text-champagne [text-shadow:0_2px_10px_rgba(17,17,17,0.85),0_1px_2px_rgba(17,17,17,0.7)] sm:mt-0 sm:inline sm:leading-[0.94]">{accent}</span></> : null}
+          </m.h1>
 
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-ivory/75 sm:mt-6">{text}</p>
+          <m.p variants={rise} className="mt-5 max-w-xl text-base leading-relaxed text-ivory/75 sm:mt-6">{text}</m.p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <m.div variants={rise} className="mt-8 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href={primaryHref} variant="light" className="px-7 py-3.5 text-sm">
               {primaryLabel} <ArrowRight className="h-4 w-4" />
             </ButtonLink>
             <ButtonLink href={secondaryHref} variant="glass" className="px-7 py-3.5 text-sm">
               {secondaryLabel}
             </ButtonLink>
-          </div>
+          </m.div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-2.5 sm:mt-10">
+          <m.div variants={rise} className="mt-8 flex flex-wrap items-center gap-2.5 sm:mt-10">
             {stats.map((stat, statIndex) => {
               const StatIcon = statIndex === 1 ? Star : statIndex === 2 ? Sparkles : Sparkles;
               return (
@@ -141,8 +145,8 @@ export function HeroSlideshow({
             <div className="hidden items-center gap-2 text-[11px] text-ivory/60 sm:flex">
               <span className="h-1.5 w-1.5 rounded-full bg-champagne" /> {badge}
             </div>
-          </div>
-        </div>
+          </m.div>
+        </m.div>
       </div>
 
       <div className="absolute inset-x-0 bottom-0 z-10">

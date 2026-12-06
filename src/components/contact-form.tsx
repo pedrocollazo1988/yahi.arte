@@ -3,6 +3,7 @@
 import { Check } from "lucide-react";
 import { useState } from "react";
 import { ui, tr, type Locale } from "@/lib/i18n";
+import { track } from "@/lib/analytics";
 
 export function ContactForm({ locale }: { locale: Locale }) {
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
@@ -14,10 +15,10 @@ export function ContactForm({ locale }: { locale: Locale }) {
     try {
       const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...Object.fromEntries(form), locale }) });
       setStatus(res.ok ? "done" : "error");
-      if (res.ok) formElement.reset();
+      if (res.ok) { track("contact_submit", { subject: String(form.get("subject") ?? "") }); formElement.reset(); }
     } catch { setStatus("error"); }
   }
-  if (status === "done") return <p className="flex items-center gap-2 rounded-2xl bg-copper/10 p-5 text-sm text-copper"><Check className="h-5 w-5" />{tr(ui.contact.sent, locale)}</p>;
+  if (status === "done") return <p className="success-pop flex items-center gap-2 rounded-2xl bg-copper/10 p-5 text-sm text-copper"><Check className="h-5 w-5" />{tr(ui.contact.sent, locale)}</p>;
   const input = "mt-1 w-full rounded-xl border border-ink/15 bg-paper px-4 py-2.5 text-sm text-ink focus:border-copper focus:outline-none dark:border-ivory/15 dark:bg-night-raised dark:text-ivory";
   return (
     <form onSubmit={submit} className="space-y-4">

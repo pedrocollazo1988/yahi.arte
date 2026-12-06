@@ -7,6 +7,7 @@ import { LocalLink } from "@/components/locale";
 import { provinces } from "@/data/zones";
 import { daysLabel, ui, tr, type Locale } from "@/lib/i18n";
 import { cn, formatPrice } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 
 export function CheckoutForm({ locale }: { locale: Locale }) {
   const { cart, subtotal, clear, addOrder, mounted } = useStore();
@@ -24,12 +25,13 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
   const zone = provinces[province];
   const shipping = zone.fee;
   const total = subtotal + shipping;
-  const input = "mt-1 w-full rounded-xl border border-ink/15 bg-paper px-4 py-2.5 text-sm text-ink focus:border-copper focus:outline-none dark:border-ivory/15 dark:bg-night-raised dark:text-ivory";
+  const input = "mt-1 w-full rounded-xl border border-ink/15 bg-paper px-4 py-2.5 text-sm text-ink transition focus:border-copper focus:outline-none focus:ring-2 focus:ring-copper/15 dark:border-ivory/15 dark:bg-night-raised dark:text-ivory";
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setStatus("sending");
     setError(false);
+    track("begin_checkout", { value: total, currency: "USD", items: cart.length });
     const id = `YA-${Date.now().toString().slice(-6)}`;
     const payload = {
       id, orderType, customer: form.name, email: form.email, phone: form.phone, address: form.address,
@@ -46,6 +48,7 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
       }
       if (!response.ok) throw new Error("order_failed");
       addOrder({ id, date: new Date().toISOString(), total, items: cart.map((c) => ({ name: c.name, qty: c.qty, price: c.price })), status: "pending", customer: form.name, orderType });
+      track("purchase", { transaction_id: id, value: total, currency: "USD", payment_type: payment });
       setOrderId(id);
       clear();
       setStatus("done");
@@ -56,7 +59,7 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
   if (status === "done") {
     return (
       <div className="mx-auto max-w-lg rounded-3xl border border-copper/30 bg-paper p-8 text-center dark:bg-night-raised">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-copper/10 text-copper"><Check className="h-7 w-7" /></span>
+        <span className="success-pop mx-auto grid h-14 w-14 place-items-center rounded-full bg-copper/10 text-copper"><Check className="h-7 w-7" /></span>
         <h2 className="mt-4 font-serif text-2xl text-ink dark:text-ivory">{tr(ui.checkout.successTitle, locale)}</h2>
         <p className="mt-2 text-sm text-muted dark:text-ivory/60">{tr(ui.checkout.successText, locale)}</p>
         <p className="mt-4 text-xs uppercase tracking-wide text-muted dark:text-ivory/55">{tr(ui.checkout.orderNumber, locale)}</p>
@@ -70,6 +73,19 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
   }
 
   return (
+    <>
+    <ol aria-label={locale === "es" ? "Progreso del checkout" : "Checkout progress"} className="mb-7 grid grid-cols-3 gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted dark:text-ivory/50">
+      {[
+        locale === "es" ? "Datos" : "Details",
+        locale === "es" ? "Entrega" : "Delivery",
+        locale === "es" ? "Pago" : "Payment"
+      ].map((step, index) => (
+        <li key={step} className={cn("flex items-center gap-2 rounded-full border px-3 py-2", index === 0 ? "border-orchid/40 bg-orchid/10 text-orchid dark:border-champagne/30 dark:bg-champagne/10 dark:text-champagne" : "border-line/80 bg-paper dark:border-ivory/10 dark:bg-night-raised")}>
+          <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white/25 text-[9px]">{index + 1}</span>
+          {step}
+        </li>
+      ))}
+    </ol>
     <form onSubmit={submit} className="grid gap-8 lg:grid-cols-[1fr_360px]">
       <div className="space-y-6">
         <section className="rounded-2xl border border-ink/8 bg-paper p-5 dark:border-ivory/10 dark:bg-night-raised">
@@ -152,5 +168,6 @@ export function CheckoutForm({ locale }: { locale: Locale }) {
         <p className="mt-2 text-center text-[10px] text-muted dark:text-ivory/55">{locale === "es" ? "No guardamos datos de tarjetas. El pago se verifica manualmente." : "We do not store card data. Payment is verified manually."}</p>
       </aside>
     </form>
+    </>
   );
 }

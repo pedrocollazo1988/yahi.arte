@@ -56,6 +56,12 @@ function buildSectionSettings(formData: FormData, pageKey: string, sectionKey: s
     }
   }
 
+  if (pageKey === "home" && sectionKey === "about") {
+    settings.stat = str(formData, "aboutStat");
+    settings.statLabelEs = str(formData, "aboutStatLabelEs");
+    settings.statLabelEn = str(formData, "aboutStatLabelEn");
+  }
+
   if (sectionKey === "trust") {
     settings.items = [1, 2, 3, 4]
       .map((index) => ({ textEs: str(formData, `trustEs${index}`), textEn: str(formData, `trustEn${index}`) }))

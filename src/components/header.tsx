@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { AnimatePresence, m } from "framer-motion";
 import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -17,10 +17,11 @@ import { cn } from "@/lib/utils";
 export function Header({ hidden = [] }: { hidden?: string[] }) {
   const locale = useLocale();
   const pathname = usePathname() || `/${locale}`;
-  const { count, wishlist, mounted } = useStore();
+  const { count, wishlist, mounted, openCart } = useStore();
   const { authenticated, email, name } = useCustomer();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const accountName = (name?.trim() || email?.split("@")[0] || "").trim();
   const accountInitial = accountName.slice(0, 1).toUpperCase();
@@ -29,6 +30,12 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
     : tr(ui.nav.account, locale);
 
   useEffect(() => { setOpen(false); setSearchOpen(false); }, [pathname]);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 18);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
@@ -52,8 +59,8 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
 
   return (
     <>
-      <div className="min-h-9 bg-ink text-ivory">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 text-[12px] sm:px-6 lg:px-8">
+      <div className={cn("overflow-hidden bg-ink text-ivory transition-[max-height,opacity] duration-500 ease-out", scrolled ? "max-h-0 opacity-0" : "max-h-14 opacity-100")}>
+        <div className="mx-auto flex min-h-9 max-w-7xl items-center justify-between gap-3 px-4 py-2 text-[12px] sm:px-6 lg:px-8">
           <p className="min-w-0 flex-1 truncate font-medium tracking-[0.01em]">
             <span className="sm:hidden">{locale === "es" ? "5% con el código HOLA5" : "5% off with code HOLA5"}</span>
             <span className="hidden sm:inline">{tr(ui.home.firstPurchase, locale)}</span>
@@ -62,29 +69,23 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
         </div>
       </div>
 
-      <header className="sticky top-0 z-50 border-b border-line/90 bg-ivory/90 backdrop-blur-xl after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-gradient-to-r after:from-transparent after:via-champagne/60 after:to-transparent after:content-[''] dark:border-ivory/10 dark:bg-night/90">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
-          <button type="button" onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center rounded-full text-ink transition hover:bg-orchid-soft/60 xl:hidden dark:text-ivory dark:hover:bg-ivory/10" aria-label={tr(ui.common.menu, locale)}>
+      <header className={cn("sticky top-0 z-50 border-b bg-ivory/90 backdrop-blur-xl transition-all duration-500 after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-gradient-to-r after:from-transparent after:via-champagne/60 after:to-transparent after:content-[''] dark:bg-night/90", scrolled ? "border-line/70 shadow-[0_10px_30px_-24px_rgba(36,26,38,.45)] dark:border-ivory/10" : "border-line/90 dark:border-ivory/10")}>
+        <div className={cn("mx-auto flex max-w-7xl items-center gap-3 px-4 transition-all duration-500 sm:px-6 lg:px-8", scrolled ? "py-1.5" : "py-3")}>
+          <button type="button" onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center rounded-full text-ink transition hover:bg-orchid-soft/60 xl:hidden dark:text-ivory dark:hover:bg-ivory/10" aria-label={tr(ui.common.menu, locale)} aria-expanded={open}>
             <Menu className="h-5 w-5" strokeWidth={1.5} />
           </button>
 
           <LocalLink href="/" className="group relative flex shrink-0 items-center gap-2" aria-label={`Yahi@rte ${tr(ui.nav.home, locale)}`}>
             <span className="absolute inset-0 -z-10 rounded-full bg-champagne/25 blur-xl transition group-hover:bg-champagne/40" aria-hidden />
             <span className="grid place-items-center rounded-full bg-gradient-to-br from-white via-ivory to-champagne/25 p-1 shadow-soft ring-1 ring-champagne/35 transition group-hover:ring-orchid/35 dark:from-white/10 dark:via-night-soft dark:to-champagne/10">
-              <Logo size="lg" className="h-20 transition duration-300 group-hover:scale-[1.03] lg:h-24" />
+              <Logo size="lg" className={cn("transition-all duration-500 group-hover:scale-[1.03]", scrolled ? "h-10 lg:h-11" : "h-12 lg:h-14")} />
             </span>
-            <Image src="/logo-wordmark.png" alt="" aria-hidden width={1600} height={500} className="hidden h-8 w-auto 2xl:block dark:hidden" />
-            <Image src="/logo-wordmark-cream.png" alt="" aria-hidden width={1600} height={500} className="hidden h-8 w-auto dark:2xl:block" />
           </LocalLink>
-          <div className="hidden shrink-0 border-l border-line/80 pl-4 2xl:block dark:border-ivory/10">
-            <p className="font-script text-lg leading-none text-orchid dark:text-champagne">{locale === "es" ? "Detalles con alma" : "Details with soul"}</p>
-            <p className="mt-1 text-[9px] uppercase tracking-[0.24em] text-muted dark:text-ivory/45">{locale === "es" ? "Regalos · Eventos" : "Gifts · Events"}</p>
-          </div>
 
-          <nav className="ml-3 hidden min-w-0 items-center gap-0.5 xl:flex" aria-label="Main">
+          <nav className="ml-2 hidden min-w-0 items-center gap-0 xl:flex" aria-label="Main">
             {visibleNav.map((item) => (
               <LocalLink key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined}
-                className={cn("group relative whitespace-nowrap rounded-full px-3 py-2.5 text-[13px] 2xl:px-3.5 font-medium tracking-[0.01em] transition", isActive(item.href) ? "bg-orchid-soft/45 text-orchid dark:bg-ivory/10 dark:text-ivory" : "text-ink/65 hover:bg-orchid-soft/30 hover:text-ink dark:text-ivory/65 dark:hover:bg-ivory/5 dark:hover:text-ivory")}>
+                className={cn("group relative whitespace-nowrap rounded-full px-2.5 py-2.5 text-[12px] font-medium tracking-[0.01em] transition 2xl:px-3", isActive(item.href) ? "bg-orchid-soft/45 text-orchid dark:bg-ivory/10 dark:text-ivory" : "text-ink/65 hover:bg-orchid-soft/30 hover:text-ink dark:text-ivory/65 dark:hover:bg-ivory/5 dark:hover:text-ivory")}>
                 {item.label}
                 <span className={cn("absolute inset-x-3 bottom-1 h-px origin-left bg-orchid transition-transform duration-200 dark:bg-champagne", isActive(item.href) ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100")} />
               </LocalLink>
@@ -118,12 +119,12 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
               <Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />
               {mounted && wishlist.length > 0 && <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-orchid" />}
             </LocalLink>
-            <LocalLink href="/carrito" className="relative grid h-11 w-11 place-items-center rounded-full text-ink transition hover:bg-orchid-soft/60 dark:text-ivory dark:hover:bg-ivory/10" aria-label={tr(ui.nav.cart, locale)}>
+            <button type="button" onClick={openCart} className="relative grid h-11 w-11 place-items-center rounded-full text-ink transition hover:bg-orchid-soft/60 dark:text-ivory dark:hover:bg-ivory/10" aria-label={tr(ui.nav.cart, locale)} aria-haspopup="dialog">
               <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
               {mounted && count > 0 && (
                 <span key={count} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 animate-bump place-items-center rounded-full bg-orchid px-1 text-[10px] font-bold text-ivory">{count}</span>
               )}
-            </LocalLink>
+            </button>
             <div className="ml-1 flex items-center gap-0.5 md:hidden">
               <ThemeToggle locale={locale} compact />
               <LanguageSwitcher locale={locale} compact />
@@ -147,10 +148,11 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
         )}
       </header>
 
+      <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[60] xl:hidden" role="dialog" aria-modal="true">
-          <div className="absolute inset-0 bg-ink/55 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <div className="absolute inset-0 flex w-full flex-col overflow-y-auto bg-ivory p-5 shadow-soft sm:p-8 dark:bg-night">
+        <m.div className="fixed inset-0 z-[60] xl:hidden" role="dialog" aria-modal="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <m.button type="button" aria-label={tr(ui.common.close, locale)} className="absolute inset-0 bg-ink/55 backdrop-blur-sm" onClick={() => setOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+          <m.div initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", stiffness: 330, damping: 34 }} className="absolute inset-0 flex w-full flex-col overflow-y-auto bg-ivory p-5 shadow-soft sm:p-8 dark:bg-night">
             <div className="flex items-center justify-between">
               <Logo size="lg" className="h-14" />
               <button type="button" onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center rounded-full text-ink transition hover:bg-orchid-soft/60 dark:text-ivory dark:hover:bg-ivory/10" aria-label={tr(ui.common.close, locale)}>
@@ -191,9 +193,10 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
               <ThemeToggle locale={locale} />
               <LanguageSwitcher locale={locale} />
             </div>
-          </div>
-        </div>
+          </m.div>
+        </m.div>
       )}
+      </AnimatePresence>
     </>
   );
 }

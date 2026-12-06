@@ -13,7 +13,7 @@ export function SectionHeading({
   eyebrow?: string; title: string; text?: string; align?: "center" | "left"; action?: React.ReactNode;
 }) {
   return (
-    <div className={cn("mb-10 flex flex-col gap-3", align === "center" ? "items-center text-center" : "items-start text-left")}>
+    <div data-reveal className={cn("mb-10 flex flex-col gap-3", align === "center" ? "items-center text-center" : "items-start text-left")}>
       {eyebrow && <span className="text-gradient text-[11px] font-semibold uppercase tracking-[0.3em]">{eyebrow}</span>}
       <h2 className="font-serif text-[1.9rem] leading-[1.05] tracking-[-0.01em] text-ink sm:text-4xl lg:text-[2.75rem] dark:text-ivory">{title}</h2>
       <span className={cn("h-px w-16 bg-champagne", align === "center" && "mx-auto")} />
@@ -35,7 +35,7 @@ export function OrchidDivider({ className }: { className?: string }) {
 
 export function Stars({ rating, className }: { rating: number; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-0.5", className)} aria-label={`${rating} / 5`}>
+    <span role="img" className={cn("inline-flex items-center gap-0.5", className)} aria-label={`${rating} / 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Star key={i} className={cn("h-3.5 w-3.5", i <= Math.round(rating) ? "fill-champagne-deep text-champagne-deep" : "text-ink/20 dark:text-ivory/20")} aria-hidden />
       ))}

@@ -6,31 +6,31 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#2B1A33",
-        ivory: "#FFF9F5",
-        paper: "#FFFDFB",
-        blush: "#FBEEF2",
-        muted: "#6B5A70",
-        line: "#E9D9DF",
+        ink: "#241A26",
+        ivory: "#FBF7F0",
+        paper: "#FFFDF8",
+        blush: "#F7E9EB",
+        muted: "#6D5D70",
+        line: "#E7D9DC",
         orchid: {
-          DEFAULT: "#A8326D",
-          soft: "#F6DDE8",
-          hover: "#8E2859",
-          active: "#7A2250"
+          DEFAULT: "#9E2F5F",
+          soft: "#F3DCE6",
+          hover: "#84264F",
+          active: "#701F43"
         },
         champagne: {
-          DEFAULT: "#C9A66B",
-          deep: "#8A6A2B"
+          DEFAULT: "#C7A15C",
+          deep: "#82632A"
         },
         sage: {
-          DEFAULT: "#4F7A63",
-          soft: "#E4EFE8"
+          DEFAULT: "#5B7661",
+          soft: "#E5EFE7"
         },
-        coral: "#C8452F",
+        coral: "#B84A3B",
         night: {
-          DEFAULT: "#1F1424",
-          soft: "#24172A",
-          raised: "#2A1C31"
+          DEFAULT: "#19121C",
+          soft: "#201724",
+          raised: "#281D2C"
         },
         copper: {
           DEFAULT: "rgb(var(--copper) / <alpha-value>)",
@@ -48,11 +48,11 @@ const config: Config = {
         script: ["var(--font-script)", "Pinyon Script", "cursive"]
       },
       boxShadow: {
-        soft: "0 18px 50px -28px rgba(43,26,51,.28)",
-        card: "0 2px 18px -10px rgba(43,26,51,.18)",
-        lift: "0 24px 60px -30px rgba(43,26,51,.35)"
+        soft: "0 18px 50px -28px rgba(36,26,38,.28)",
+        card: "0 2px 18px -10px rgba(36,26,38,.18)",
+        lift: "0 30px 70px -34px rgba(36,26,38,.38)"
       },
-      borderRadius: { xl2: "1.25rem", card: "1.25rem" },
+      borderRadius: { xl2: "1.25rem", card: "1.35rem" },
       opacity: { 8: "0.08", 15: "0.15", 35: "0.35", 45: "0.45", 55: "0.55", 65: "0.65", 85: "0.85" },
       spacing: { 13: "3.25rem" },
       minWidth: { 4: "1rem" },
@@ -75,6 +75,10 @@ const config: Config = {
         "gradient-pan": {
           "0%, 100%": { backgroundPosition: "0% 50%" },
           "50%": { backgroundPosition: "100% 50%" }
+        },
+        "scale-in": {
+          "0%": { opacity: "0", transform: "scale(.94)" },
+          "100%": { opacity: "1", transform: "scale(1)" }
         }
       },
       animation: {
@@ -84,7 +88,8 @@ const config: Config = {
         shimmer: "shimmer 1.8s infinite",
         "float-slow": "float 7s ease-in-out infinite",
         "pulse-soft": "pulse-soft 5s ease-in-out infinite",
-        "gradient-pan": "gradient-pan 14s ease infinite"
+        "gradient-pan": "gradient-pan 14s ease infinite",
+        "scale-in": "scale-in .5s cubic-bezier(.22,1,.36,1) both"
       }
     }
   },

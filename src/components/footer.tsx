@@ -76,13 +76,13 @@ export function Footer({ locale, hidden = [] }: { locale: Locale; hidden?: strin
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-ivory/10 pt-6 text-xs text-ivory/45 sm:flex-row">
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-ivory/10 pt-6 text-xs text-ivory/65 sm:flex-row">
           <p>© {new Date().getFullYear()} {site.name}. {tr(ui.common.rights, locale)}</p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             {policies.map((p) => <LocalLink key={p.href} href={p.href} className="transition hover:text-champagne">{p.label}</LocalLink>)}
           </div>
         </div>
-        <p className="mt-5 flex items-center justify-center gap-2 text-center text-[11px] text-ivory/40">
+        <p className="mt-5 flex items-center justify-center gap-2 text-center text-[11px] text-ivory/60">
           <CreditCard className="h-3.5 w-3.5 text-champagne" strokeWidth={1.5} aria-hidden />
           {tr(ui.footer.payments, locale)}
         </p>

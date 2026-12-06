@@ -40,6 +40,7 @@ export function SectionForm({
   const showValues = pageKey === "about" && sectionKey === "values";
   const showFaq = pageKey === "faq" && sectionKey === "list";
   const showTrust = sectionKey === "trust";
+  const showAboutStat = pageKey === "home" && sectionKey === "about";
   const showCards = sectionKey === "cards";
   const showSteps = sectionKey === "process" || (pageKey === "services" && sectionKey === "steps");
   const showTiers = pageKey === "combos" && sectionKey === "hero";
@@ -149,6 +150,15 @@ export function SectionForm({
               </div>
             );
           })}
+        </div>
+      )}
+
+      {showAboutStat && (
+        <div className="grid gap-3 rounded-2xl border border-ink/10 p-3 sm:col-span-2 sm:grid-cols-2 dark:border-white/10">
+          <p className="text-xs font-semibold sm:col-span-2">{spanish ? "Dato destacado" : "Highlight stat"}</p>
+          <Field label={spanish ? "Valor" : "Value"}><Input name="aboutStat" defaultValue={String(setting(settings, "stat") ?? "")} placeholder="500+" /></Field>
+          <Field label="Etiqueta ES"><Input name="aboutStatLabelEs" defaultValue={String(setting(settings, "statLabelEs") ?? "")} /></Field>
+          <Field label="Etiqueta EN"><Input name="aboutStatLabelEn" defaultValue={String(setting(settings, "statLabelEn") ?? "")} /></Field>
         </div>
       )}
 

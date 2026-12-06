@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
-import { ArrowRight, CalendarHeart, Check, Gift, Globe, MapPin, Quote, Star, Truck } from "lucide-react";
+import { ArrowRight, CalendarHeart, Check, Gift, MapPin, Sparkles, Truck } from "lucide-react";
 import { occasions, type IconName, type Tone } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdOrganization, jsonLdWebsite } from "@/lib/seo";
 import { Artwork, Orchid } from "@/components/artwork";
 import { Icon } from "@/components/icon";
-import { ButtonLink, Container, OrchidDivider, SectionHeading, Stars } from "@/components/ui";
+import { ButtonLink, Container, OrchidDivider, SectionHeading } from "@/components/ui";
 import { LocalLink } from "@/components/locale";
 import { ProductCard } from "@/components/product-card";
 import { ComboCard } from "@/components/combo-card";
 import { JsonLd } from "@/components/json-ld";
 import { HeroSlideshow, type HeroSlide } from "@/components/hero-slideshow";
+import { TestimonialCarousel } from "@/components/testimonial-carousel";
+import { PortfolioCarousel } from "@/components/portfolio-carousel";
+import { EventInquiry } from "@/components/event-inquiry";
 import { getSiteSections, getStoreCombos, getStorePortfolio, getStorePosts, getStoreServices, getHomeTestimonials, isPageEnabled, type SiteSection } from "@/lib/content-store";
 import { getStoreProducts } from "@/lib/store";
 import { occasionTheme } from "@/lib/occasion-theme";
@@ -67,7 +70,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const byKey = new Map(sections.map((section) => [section.sectionKey, section]));
   const isVisible = (key: string) => byKey.get(key)?.visible ?? false;
   const section = (key: string) => byKey.get(key);
-  const known = new Set(["hero", "trust", "cards", "zone", "occasions", "featured", "combos", "services", "portfolio", "giftfinder", "process", "testimonials", "blog", "cta"]);
+  const known = new Set(["hero", "trust", "cards", "zone", "occasions", "featured", "combos", "services", "portfolio", "giftfinder", "process", "testimonials", "blog", "about", "event", "cta"]);
   const customSections = sections.filter((item) => item.visible && !known.has(item.sectionKey));
 
   const hero = section("hero") ?? sections[0];
@@ -83,6 +86,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const processSection = section("process");
   const testimonialsSection = section("testimonials");
   const blogSection = section("blog");
+  const aboutSection = section("about");
+  const eventSection = section("event");
   const cta = section("cta");
 
   const [products, combos, services, portfolio, posts, blogEnabled, combosEnabled, servicesEnabled, portfolioEnabled] = await Promise.all([
@@ -166,7 +171,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <Container className="py-16">
           <div className="grid gap-4 md:grid-cols-2">
             {homeCards.map((card, index) => (
-              <LocalLink key={`${card.href}-${index}`} href={card.href || "/catalogo"} aria-label={es ? card.titleEs : card.titleEn} className="group relative overflow-hidden rounded-card border border-line/80 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift dark:border-ivory/10">
+              <LocalLink key={`${card.href}-${index}`} href={card.href || "/catalogo"} className="group relative overflow-hidden rounded-card border border-line/80 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift dark:border-ivory/10">
                 {card.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={card.imageUrl} alt={es ? card.titleEs : card.titleEn} loading="lazy" className="aspect-[16/9] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
@@ -265,20 +270,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {isVisible("portfolio") && portfolioEnabled && portfolioSection && gallery.length > 0 && (
         <Container className="pb-16">
           <SectionHeading align="left" eyebrow={pick(portfolioSection.eyebrow, locale) || (es ? "Portafolio" : "Portfolio")} title={pick(portfolioSection.title, locale)} text={pick(portfolioSection.text, locale)} action={portfolioSection.ctaHref ? <LocalLink href={portfolioSection.ctaHref} className="inline-flex items-center gap-1 text-sm font-medium text-copper">{pick(portfolioSection.ctaLabel, locale) || tr(ui.common.viewAll, locale)} <ArrowRight className="h-4 w-4" /></LocalLink> : undefined} />
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {gallery.map((item) => (
-              <LocalLink key={item.id} href="/portafolio" className="group relative overflow-hidden rounded-card border border-line/70 shadow-card dark:border-ivory/10">
-                {item.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.imageUrl} alt={pick(item.title, locale)} className="aspect-square w-full object-cover transition duration-500 group-hover:scale-105" />
-                ) : (
-                  <Artwork icon={item.icon} tone={item.tone} label={pick(item.title, locale)} className="aspect-square w-full transition duration-500 group-hover:scale-105" />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/5 to-transparent" />
-                <p className="absolute bottom-3 left-3 right-3 font-serif text-base text-ivory">{pick(item.title, locale)}</p>
-              </LocalLink>
-            ))}
-          </div>
+          <PortfolioCarousel items={gallery} locale={locale} />
         </Container>
       )}
 
@@ -319,39 +311,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <section className="content-auto bg-blush/40 py-16 dark:bg-night-soft">
           <Container>
             <SectionHeading eyebrow={pick(testimonialsSection.eyebrow, locale) || (es ? "Testimonios" : "Reviews")} title={pick(testimonialsSection.title, locale)} text={pick(testimonialsSection.text, locale)} />
-            {testimonials.google?.rating ? (
-              <div className="mb-7 flex flex-wrap items-center justify-center gap-3 text-sm text-muted dark:text-ivory/60">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-champagne/40 bg-ivory px-3.5 py-1.5 shadow-card dark:border-ivory/10 dark:bg-ivory/5">
-                  <Star className="h-4 w-4 fill-champagne-deep text-champagne-deep" /> {testimonials.google.rating.toFixed(1)}
-                  {testimonials.google.total ? <span className="text-xs">({testimonials.google.total} {es ? "reseñas" : "reviews"})</span> : null}
-                </span>
-                {testimonials.google.mapsUrl && <a href={testimonials.google.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-orchid hover:underline dark:text-champagne">{es ? "Ver en Google" : "View on Google"}</a>}
-              </div>
-            ) : null}
-            <div className="grid gap-4 md:grid-cols-3">
-              {testimonials.items.map((t) => (
-                <figure key={t.id} className="relative rounded-card border border-line bg-ivory p-6 shadow-card dark:border-ivory/10 dark:bg-ivory/5">
-                  <Quote className="absolute right-5 top-4 h-8 w-8 text-champagne/50" strokeWidth={1} aria-hidden />
-                  <Stars rating={t.rating} />
-                  <blockquote className="mt-3 font-serif text-lg leading-relaxed text-ink/85 dark:text-ivory/80">“{pick(t.quote, locale)}”</blockquote>
-                  <figcaption className="mt-5 flex items-center gap-3 border-t border-line/70 pt-4 text-xs text-muted dark:border-ivory/10 dark:text-ivory/50">
-                    {t.avatarUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={t.avatarUrl} alt="" className="h-9 w-9 rounded-full object-cover" />
-                    ) : (
-                      <span className="grid h-9 w-9 place-items-center rounded-full bg-blush font-serif text-base font-semibold text-orchid dark:bg-ivory/10 dark:text-champagne">{t.name.slice(0, 1)}</span>
-                    )}
-                    <span className="min-w-0">
-                      <span className="block truncate font-semibold text-ink dark:text-ivory">{t.name}</span>
-                      <span className="mt-0.5 flex items-center gap-1.5">
-                        {t.source === "google" && <Globe className="h-3 w-3 text-champagne-deep" aria-hidden />}
-                        {t.source === "google" ? `Google${t.relativeTime ? ` · ${t.relativeTime}` : ""}` : pick(t.event, locale)}
-                      </span>
-                    </span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
+            <TestimonialCarousel items={testimonials.items} locale={locale} google={testimonials.google} />
           </Container>
         </section>
       )}
@@ -377,6 +337,44 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </LocalLink>
             ))}
           </div>
+        </Container>
+      )}
+
+      {isVisible("about") && aboutSection && (
+        <section className="content-auto relative overflow-hidden py-16">
+          <Container>
+            <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+              <div data-reveal className="relative mx-auto w-full max-w-md">
+                <div className="absolute -inset-5 rounded-[2.5rem] bg-gradient-to-br from-orchid/15 via-transparent to-champagne/20 blur-2xl" aria-hidden />
+                <div className="relative overflow-hidden rounded-[2rem] border border-champagne/30 bg-paper p-4 shadow-soft dark:border-ivory/10 dark:bg-night-raised">
+                  <Artwork icon="flower" tone="rose" label={es ? "Orquídeas hechas a mano" : "Handmade orchids"} className="aspect-[4/5] w-full rounded-[1.4rem]" />
+                  <span className="absolute -bottom-4 right-6 inline-flex items-center gap-2 rounded-full border border-champagne/40 bg-ivory px-4 py-2 text-[11px] font-semibold text-ink shadow-card dark:bg-night dark:text-ivory">
+                    <Sparkles className="h-3.5 w-3.5 text-champagne" /> {String(aboutSection.settings.stat ?? "500+")} {String(aboutSection.settings[es ? "statLabelEs" : "statLabelEn"] ?? (es ? "detalles" : "details"))}
+                  </span>
+                </div>
+              </div>
+              <div data-reveal style={{ animationDelay: "100ms" }}>
+                <span className="eyebrow text-orchid dark:text-champagne">{pick(aboutSection.eyebrow, locale) || tr(ui.nav.about, locale)}</span>
+                <h2 className="mt-3 max-w-xl font-serif text-[2.2rem] leading-[1.02] text-ink sm:text-5xl dark:text-ivory">{pick(aboutSection.title, locale)}</h2>
+                <p className="mt-4 max-w-xl text-base leading-relaxed text-muted dark:text-ivory/65">{pick(aboutSection.text, locale)}</p>
+                <ul className="mt-6 grid gap-3 sm:grid-cols-3">
+                  {ui.about.values.slice(0, 3).map((value) => (
+                    <li key={value.title.es} className="rounded-2xl border border-line/80 bg-paper/70 p-3.5 dark:border-ivory/10 dark:bg-paper/5">
+                      <p className="font-serif text-lg text-ink dark:text-ivory">{pick(value.title, locale)}</p>
+                      <p className="mt-1 text-[11px] leading-relaxed text-muted dark:text-ivory/50">{pick(value.text, locale)}</p>
+                    </li>
+                  ))}
+                </ul>
+                <ButtonLink href={aboutSection.ctaHref || "/sobre"} variant="outline" className="mt-6">{pick(aboutSection.ctaLabel, locale) || tr(ui.nav.about, locale)} <ArrowRight className="h-4 w-4" /></ButtonLink>
+              </div>
+            </div>
+          </Container>
+        </section>
+      )}
+
+      {isVisible("event") && eventSection && (
+        <Container className="py-16">
+          <EventInquiry locale={locale} title={pick(eventSection.title, locale)} text={pick(eventSection.text, locale)} />
         </Container>
       )}
 

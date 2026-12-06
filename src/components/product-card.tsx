@@ -12,15 +12,15 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
   const name = pick(product.name, locale);
   const off = discountPct(product.price, product.compareAt);
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-paper shadow-card transition duration-300 hover:-translate-y-1 hover:border-orchid/25 hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised">
+    <article data-reveal className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-paper shadow-card transition duration-300 hover:-translate-y-1 hover:border-orchid/25 hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised">
       <span aria-hidden className="absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-champagne/80 to-transparent" />
       <div className="relative">
         <LocalLink href={`/producto/${product.slug}`} aria-label={name} className="block overflow-hidden">
           {product.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={product.imageUrl} alt={name} loading="lazy" className="aspect-square w-full object-cover transition duration-500 [@media(hover:hover)]:group-hover:scale-[1.04]" />
+            <img src={product.imageUrl} alt={name} loading="lazy" className="aspect-[4/5] w-full object-cover transition duration-700 [@media(hover:hover)]:group-hover:scale-[1.05]" />
           ) : (
-            <Artwork icon={product.icon} tone={product.tone} label={name} className="aspect-square w-full transition duration-500 [@media(hover:hover)]:group-hover:scale-[1.04]" />
+            <Artwork icon={product.icon} tone={product.tone} label={name} className="aspect-[4/5] w-full transition duration-700 [@media(hover:hover)]:group-hover:scale-[1.05]" />
           )}
         </LocalLink>
         <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
@@ -50,7 +50,9 @@ export function ProductCard({ product, locale }: { product: Product; locale: Loc
             <span className="font-serif text-xl tabular-nums text-ink sm:text-[1.35rem] dark:text-ivory">{formatPrice(product.price)}</span>
             {product.compareAt && <span className="text-[11px] tabular-nums text-muted line-through dark:text-ivory/45">{formatPrice(product.compareAt)}</span>}
           </div>
-          <AddToCart locale={locale} className="min-h-10 w-full whitespace-nowrap px-3 py-2 text-xs sm:w-auto" mobileLabel={tr(ui.common.add, locale)} item={{ key: `product-${product.id}`, id: product.id, kind: "product", slug: product.slug, name, price: product.price }} />
+          <div className="sm:translate-y-1 sm:opacity-0 sm:transition sm:duration-300 group-hover:sm:translate-y-0 group-hover:sm:opacity-100 group-focus-within:sm:translate-y-0 group-focus-within:sm:opacity-100">
+            <AddToCart locale={locale} className="min-h-10 w-full whitespace-nowrap px-3 py-2 text-xs sm:w-auto" mobileLabel={tr(ui.common.add, locale)} item={{ key: `product-${product.id}`, id: product.id, kind: "product", slug: product.slug, name, price: product.price }} />
+          </div>
         </div>
         <LocalLink href={`/producto/${product.slug}`} className="mt-0.5 hidden items-center gap-1 text-[11px] font-medium text-orchid transition hover:text-orchid-hover sm:inline-flex dark:text-champagne">
           {tr(ui.common.view, locale)} <ArrowUpRight className="h-3 w-3" aria-hidden />

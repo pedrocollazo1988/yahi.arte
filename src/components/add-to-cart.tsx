@@ -4,6 +4,7 @@ import { Plus, Check } from "lucide-react";
 import { useState } from "react";
 import { useStore, type CartItem } from "@/components/store-provider";
 import { ui, tr, type Locale } from "@/lib/i18n";
+import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 export function AddToCart({
@@ -26,6 +27,7 @@ export function AddToCart({
     setPending(false);
     if (!added) return;
     notify(tr(ui.common.added, locale));
+    track("add_to_cart", { item_id: item.id, item_name: item.name, value: item.price, currency: "USD" });
     setDone(true);
     window.setTimeout(() => setDone(false), 1600);
   }

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useStore } from "@/components/store-provider";
 import { daysLabel, ui, tr, type Locale } from "@/lib/i18n";
 import { cn, formatPrice, whatsappLink } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 
 export function ProductBuyBox({
   product, locale
@@ -29,7 +30,10 @@ export function ProductBuyBox({
       id: product.id, kind: "product", slug: product.slug, name: product.name, price: product.price, qty, note
     });
     setAdding(false);
-    if (added) notify(tr(ui.common.added, locale));
+    if (added) {
+      notify(tr(ui.common.added, locale));
+      track("add_to_cart", { item_id: product.id, item_name: product.name, value: product.price * qty, quantity: qty, currency: "USD" });
+    }
   }
 
   const waMessage = locale === "es"
@@ -88,7 +92,7 @@ export function ProductBuyBox({
         </button>
       </div>
 
-      <a href={whatsappLink(waMessage)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-orchid/40 px-6 py-3 text-sm font-medium text-orchid transition hover:bg-orchid-soft/50 dark:text-champagne">
+      <a href={whatsappLink(waMessage)} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click", { item_id: product.id, item_name: product.name, placement: "product" })} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-orchid/40 px-6 py-3 text-sm font-medium text-orchid transition hover:bg-orchid-soft/50 dark:text-champagne">
         {tr(ui.checkout.whatsappOrder, locale)}
       </a>
 

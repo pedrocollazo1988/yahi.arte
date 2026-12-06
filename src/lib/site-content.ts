@@ -255,6 +255,32 @@ export const defaultSections: SiteSectionSeed[] = [
   },
   {
     pageKey: "home",
+    sectionKey: "about",
+    eyebrowEs: pair(ui.nav.about).es,
+    eyebrowEn: pair(ui.nav.about).en,
+    titleEs: "Hecho a mano, pensado para ti",
+    titleEn: "Made by hand, made for you",
+    textEs: pair(ui.about.story).es,
+    textEn: pair(ui.about.story).en,
+    ctaLabelEs: "Conoce nuestra historia",
+    ctaLabelEn: "Meet our story",
+    ctaHref: "/sobre",
+    settings: { stat: "500+", statLabelEs: "detalles entregados", statLabelEn: "details delivered" },
+    position: 135
+  },
+  {
+    pageKey: "home",
+    sectionKey: "event",
+    eyebrowEs: "Eventos y decoración",
+    eyebrowEn: "Events and decor",
+    titleEs: "Diseñamos el ambiente de tu celebración",
+    titleEn: "We design the atmosphere of your celebration",
+    textEs: "Cuéntanos la fecha, el lugar y lo que imaginas. Te proponemos una decoración coherente, cálida y a tu medida.",
+    textEn: "Tell us the date, the place and what you imagine. We will propose a coherent, warm decor that feels like you.",
+    position: 145
+  },
+  {
+    pageKey: "home",
     sectionKey: "cta",
     titleEs: pair(ui.common.requestEvent).es,
     titleEn: pair(ui.common.requestEvent).en,
@@ -677,6 +703,8 @@ export const sectionCatalog: Record<ContentPageKey, { key: string; labelEs: stri
     { key: "process", labelEs: "Proceso", labelEn: "Process" },
     { key: "testimonials", labelEs: "Testimonios", labelEn: "Reviews" },
     { key: "blog", labelEs: "Blog", labelEn: "Blog" },
+    { key: "about", labelEs: "Sobre nosotros", labelEn: "About us" },
+    { key: "event", labelEs: "Formulario de evento", labelEn: "Event form" },
     { key: "cta", labelEs: "Llamada final", labelEn: "Final call to action" }
   ],
   combos: [

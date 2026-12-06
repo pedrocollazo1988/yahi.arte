@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 import { Check, Clock, MapPin, Sparkles } from "lucide-react";
 import { daysLabel, isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb, jsonLdFaq, jsonLdProduct } from "@/lib/seo";
-import { Artwork } from "@/components/artwork";
 import { ProductBuyBox } from "@/components/product-buy-box";
 import { ProductCard } from "@/components/product-card";
-import { WishButton } from "@/components/wish-button";
+import { ProductGallery } from "@/components/product-gallery";
+import { ProductViewTracker } from "@/components/product-view-tracker";
 import { Container, OrchidDivider, Stars } from "@/components/ui";
 import { LocalLink } from "@/components/locale";
 import { JsonLd } from "@/components/json-ld";
@@ -60,6 +60,7 @@ export default async function ProductPage({ params }: { params: Params }) {
     <>
       <JsonLd data={[jsonLdProduct({ name, description: pick(product.description, locale), slug, price: product.price, stock: product.stock, rating: product.rating, reviews: product.reviews, code: product.code }), jsonLdBreadcrumb([{ name: tr(ui.nav.home, locale), path: `/${locale}` }, { name: tr(ui.catalog.title, locale), path: `/${locale}/catalogo` }, { name, path: `/${locale}/producto/${slug}` }]), jsonLdFaq(faqs)]} />
 
+      <ProductViewTracker id={product.id} name={name} price={product.price} />
       <div className="relative overflow-hidden">
         <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-copper/10 blur-3xl" aria-hidden />
         <div className="pointer-events-none absolute -left-24 top-40 h-72 w-72 rounded-full bg-copper-deep/10 blur-3xl" aria-hidden />
@@ -72,24 +73,16 @@ export default async function ProductPage({ params }: { params: Params }) {
 
         <div className="mt-6 grid gap-10 lg:grid-cols-2">
           <div data-reveal>
-            <div className="group relative overflow-hidden rounded-3xl bg-ivory shadow-soft dark:bg-paper/5">
-              {product.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={product.imageUrl} alt={name} className="aspect-square w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
-              ) : (
-                <Artwork icon={product.icon} tone={product.tone} label={name} className="aspect-square w-full transition duration-700 group-hover:scale-[1.03]" />
-              )}
-              {product.compareAt && <span className="absolute left-4 top-4 rounded-full bg-copper-solid px-3 py-1 text-xs font-bold text-ivory">-{Math.round((1 - product.price / product.compareAt) * 100)}%</span>}
-              <WishButton slug={product.slug} locale={locale} className="absolute right-4 top-4 h-11 w-11" />
-            </div>
-            {(product.images?.length ?? 0) > 1 && (
-              <div className="mt-3 grid grid-cols-4 gap-3">
-                {product.images!.slice(1, 5).map((image) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={image.url} src={image.url} alt={image.alt || name} loading="lazy" className="aspect-square rounded-xl object-cover ring-1 ring-ink/5 transition hover:-translate-y-0.5 hover:shadow-card dark:ring-white/10" />
-                ))}
-              </div>
-            )}
+            <ProductGallery
+              name={name}
+              slug={product.slug}
+              locale={locale}
+              imageUrl={product.imageUrl}
+              images={product.images ?? []}
+              icon={product.icon}
+              tone={product.tone}
+              off={product.compareAt ? Math.round((1 - product.price / product.compareAt) * 100) : 0}
+            />
           </div>
 
           <div data-reveal style={{ animationDelay: "100ms" }} className="lg:sticky lg:top-24 lg:self-start">

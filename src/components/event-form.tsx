@@ -5,6 +5,7 @@ import { useState } from "react";
 import { blockedDates } from "@/data/zones";
 import { pick, ui, tr, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 
 export function EventForm({ locale }: { locale: Locale }) {
   const [step, setStep] = useState(0);
@@ -64,7 +65,10 @@ export function EventForm({ locale }: { locale: Locale }) {
     setSending(true);
     try {
       const res = await fetch("/api/event-requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, locale }) });
-      if (res.ok) setDone(true);
+      if (res.ok) {
+        track("generate_lead", { form: "event_page", event_type: form.eventType, value: Number(form.budget) || 0, currency: "USD" });
+        setDone(true);
+      }
       else setSubmitError(true);
     } catch {
       setSubmitError(true);
@@ -76,7 +80,7 @@ export function EventForm({ locale }: { locale: Locale }) {
   if (done) {
     return (
       <div className="mx-auto max-w-xl rounded-3xl border border-copper/30 bg-paper p-8 text-center dark:bg-night-raised">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-copper/10 text-copper"><Check className="h-7 w-7" /></span>
+        <span className="success-pop mx-auto grid h-14 w-14 place-items-center rounded-full bg-copper/10 text-copper"><Check className="h-7 w-7" /></span>
         <h2 className="mt-4 font-serif text-2xl text-ink dark:text-ivory">{tr(ui.event.successTitle, locale)}</h2>
         <p className="mt-2 text-sm text-muted dark:text-ivory/60">{tr(ui.event.successText, locale)}</p>
       </div>

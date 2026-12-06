@@ -430,7 +430,7 @@ export const ui = {
     text: { es: "Usamos cookies para mejorar tu experiencia y medir visitas. Puedes aceptarlas o rechazarlas.", en: "We use cookies to improve your experience and measure visits. You can accept or decline." },
     accept: { es: "Aceptar", en: "Accept" },
     reject: { es: "Rechazar", en: "Decline" },
-    more: { es: "Más información", en: "Learn more" }
+    more: { es: "Política de cookies", en: "Cookie policy" }
   },
   policies: {
     title: { es: "Políticas", en: "Policies" },

@@ -34,6 +34,9 @@ type StoreContextValue = {
   remove: (key: string) => void;
   setQty: (key: string, qty: number) => void;
   clear: () => void;
+  cartOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
   count: number;
   subtotal: number;
   wishlist: string[];
@@ -66,6 +69,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [orders, setOrders] = useState<SavedOrder[]>([]);
   const [specialDates, setSpecialDates] = useState<SpecialDate[]>([]);
   const [toast, setToast] = useState<string | null>(null);
+  const [cartOpen, setCartOpen] = useState(false);
 
   useEffect(() => {
     setCart(read("yahi-cart-v1", []));
@@ -94,6 +98,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (found) return current.map((c) => (c.key === item.key ? { ...c, qty: c.qty + qty } : c));
       return [...current, { ...item, qty }];
     });
+    setCartOpen(true);
     return true;
   }, [requireAuth]);
 
@@ -116,8 +121,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const hasWish = useCallback((slug: string) => wishlist.includes(slug), [wishlist]);
 
   const value: StoreContextValue = {
-    mounted, cart, add, remove, setQty, clear, count, subtotal,
-    wishlist, toggleWish, hasWish, orders, addOrder, specialDates, addSpecialDate, removeSpecialDate, toast, notify
+    mounted, cart, add, remove, setQty, clear, cartOpen,
+    openCart: () => setCartOpen(true), closeCart: () => setCartOpen(false),
+    count, subtotal, wishlist, toggleWish, hasWish, orders, addOrder, specialDates, addSpecialDate, removeSpecialDate, toast, notify
   };
 
   return (
