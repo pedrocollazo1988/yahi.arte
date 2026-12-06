@@ -118,7 +118,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const trustItems = asArray<TrustItem>(trust?.settings.items);
   const homeCards = asArray<HomeCard>(cards?.settings.cards);
   const processSteps = asArray<ProcessStep>(processSection?.settings.steps);
-  const heroBadge = valueOr(settingString(hero?.settings ?? {}, es ? "badgeEs" : "badgeEn"), es ? "Hecho a mano" : "Handmade").replace(/\s+(?:en Cuba|in Cuba)$/i, "");
+  const stripHeroLocation = (text: string) => text.replace(/\s+(?:en|in)\s+[^,|]+$/i, "").trim();
+  const heroBadge = stripHeroLocation(valueOr(settingString(hero?.settings ?? {}, es ? "badgeEs" : "badgeEn"), es ? "Hecho a mano" : "Handmade"));
   const heroSecondaryLabel = valueOr(settingString(hero?.settings ?? {}, es ? "secondaryCtaLabelEs" : "secondaryCtaLabelEn"), tr(ui.common.requestEvent, locale));
   const heroSecondaryHref = valueOr(settingString(hero?.settings ?? {}, "secondaryCtaHref"), "/solicitar-evento");
 
@@ -129,7 +130,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {isVisible("hero") && hero && (
         <HeroSlideshow
           locale={locale}
-          eyebrow={(pick(hero.eyebrow, locale) || tr(ui.home.heroEyebrow, locale)).replace(/\s+(?:en Cuba|in Cuba)$/i, "")}
+          eyebrow={stripHeroLocation(pick(hero.eyebrow, locale) || tr(ui.home.heroEyebrow, locale))}
           title={pick(hero.title, locale) || tr(ui.home.heroTitle, locale)}
           text={pick(hero.text, locale) || tr(ui.home.heroText, locale)}
           primaryLabel={pick(hero.ctaLabel, locale) || tr(ui.common.buyGift, locale)}

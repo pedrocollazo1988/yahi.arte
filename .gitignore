@@ -9,3 +9,5 @@ out
 
 .openhands/
 *.tsbuildinfo
+
+.agent_tmp/
