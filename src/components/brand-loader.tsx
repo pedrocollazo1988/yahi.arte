@@ -37,11 +37,11 @@ export function BrandLoader() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             >
-              <Logo variant="emblem" size="lg" className="h-24" />
+              <Logo variant="emblem" size="lg" className="h-24" imageClassName="h-24 w-24" />
             </m.div>
             <m.span
               aria-hidden
-              className="mt-6 h-px w-24 origin-left bg-champagne"
+              className="mt-6 h-px w-24 origin-left bg-mauve/40"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ duration: reduce ? 0.1 : 0.9, ease: "easeInOut" }}

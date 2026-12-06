@@ -12,15 +12,15 @@ const mark = `data:image/png;base64,${readFileSync(join(process.cwd(), "public/l
 export default function OpengraphImage() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#1F3A2E", position: "relative", overflow: "hidden" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#C8167B", position: "relative", overflow: "hidden" }}>
         <div style={{ position: "absolute", inset: 0, display: "flex", background: "radial-gradient(circle at 16% 18%, rgba(184,147,90,0.18), transparent 38%), radial-gradient(circle at 84% 82%, rgba(168,100,140,0.20), transparent 42%)" }} />
         <img src={mark} width={260} height={260} alt="" style={{ position: "absolute", left: -54, bottom: -54, opacity: 0.09, objectFit: "contain" }} />
         <img src={mark} width={220} height={220} alt="" style={{ position: "absolute", right: -34, top: -42, opacity: 0.08, objectFit: "contain" }} />
         <div style={{ position: "absolute", inset: 26, border: "1px solid rgba(184,147,90,0.35)", borderRadius: 18 }} />
         <img src={wordmark} width={760} height={215} alt="" style={{ objectFit: "contain" }} />
-        <div style={{ display: "flex", marginTop: 18, fontSize: 21, letterSpacing: 8, textTransform: "uppercase", color: "#B8935A" }}>Decoración & Eventos</div>
-        <div style={{ display: "flex", marginTop: 30, fontSize: 30, color: "#F7F2EA" }}>Regalos y decoración de eventos en Cuba</div>
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 10, display: "flex", background: "#B8935A" }} />
+        <div style={{ display: "flex", marginTop: 18, fontSize: 21, letterSpacing: 8, textTransform: "uppercase", color: "#FCE4F1" }}>Decoración & Eventos</div>
+        <div style={{ display: "flex", marginTop: 30, fontSize: 30, color: "#FFF8F3" }}>Regalos y decoración de eventos en Cuba</div>
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 10, display: "flex", background: "#FCE4F1" }} />
       </div>
     ),
     size

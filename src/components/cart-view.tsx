@@ -42,7 +42,7 @@ export function CartView({ locale }: { locale: Locale }) {
   if (cart.length === 0) {
     return (
       <div className="mx-auto max-w-md rounded-card border border-line bg-paper px-6 py-16 text-center shadow-card dark:border-ivory/10 dark:bg-night-raised">
-        <Orchid className="mx-auto h-20 w-auto text-champagne/80" strokeWidth={1} />
+        <Orchid className="mx-auto h-20 w-auto text-mauve/25" strokeWidth={1} />
         <h2 className="mt-6 font-serif text-2xl text-ink dark:text-ivory">{tr(ui.cart.empty, locale)}</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted dark:text-ivory/60">{tr(ui.cart.emptyText, locale)}</p>
         <ButtonLink href="/catalogo" className="mt-6">{tr(ui.cart.continueShopping, locale)}</ButtonLink>

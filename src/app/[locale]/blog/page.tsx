@@ -28,7 +28,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
   const { locale: raw } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
   if (!(await isPageEnabled("blog"))) notFound();
-  const [sections, posts] = await Promise.all([getSiteSections("blog"), getStorePosts()]);
+  const [sections, posts] = await Promise.all([getSiteSections("blog"), getStorePosts(undefined, locale)]);
   const hero = sections.find((section) => section.sectionKey === "hero");
   const list = sections.find((section) => section.sectionKey === "list");
   const cta = sections.find((section) => section.sectionKey === "cta");

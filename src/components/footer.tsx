@@ -1,4 +1,4 @@
-import { Instagram, Facebook, Mail, MapPin, MessageCircle, Clock, ArrowUpRight } from "lucide-react";
+import { Instagram, Facebook, Mail, MapPin, MessageCircle, Clock, ArrowUpRight, Truck, HandHeart, Wallet } from "lucide-react";
 import { LocalLink } from "@/components/locale";
 import { Logo } from "@/components/logo";
 import { NewsletterForm } from "@/components/newsletter-form";
@@ -45,7 +45,7 @@ export function Footer({ locale, hidden = [] }: { locale: Locale; hidden?: strin
         <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
           <div className="relative px-4 py-12 sm:px-8 lg:px-12 lg:py-16">
             <Orchid className="pointer-events-none absolute -bottom-10 right-4 h-52 w-auto text-forest/[0.06]" strokeWidth={1} />
-            <p className="eyebrow text-mauve-deep">{tr(ui.footer.newsletterTitle, locale)}</p>
+            <p className="eyebrow text-mauve-deep">{locale === "es" ? "Newsletter" : "Newsletter"}</p>
             <h2 className="mt-4 max-w-md font-serif text-3xl leading-[1.05] sm:text-4xl">{tr(ui.footer.newsletterTitle, locale)}</h2>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-ink/70">{tr(ui.common.newsletterText, locale)}</p>
             <div className="mt-6"><NewsletterForm locale={locale} tone="light" /></div>
@@ -57,6 +57,22 @@ export function Footer({ locale, hidden = [] }: { locale: Locale; hidden?: strin
             <span className="absolute inset-0 bg-plum/20" aria-hidden />
             <span className="absolute inset-0 ring-1 ring-inset ring-plum/10" aria-hidden />
           </div>
+        </div>
+      </div>
+
+      <div className="border-b border-ivory/10">
+        <div className="mx-auto grid max-w-[84rem] grid-cols-2 gap-px px-4 py-4 sm:grid-cols-4 sm:px-6 lg:px-8">
+          {[
+            { icon: Truck, es: "Entrega en La Habana y provincias", en: "Delivery in Havana and provinces" },
+            { icon: HandHeart, es: "Hecho a mano, pieza por pieza", en: "Handmade, piece by piece" },
+            { icon: Wallet, es: "Transferencia, efectivo o Zelle", en: "Transfer, cash or Zelle" },
+            { icon: MessageCircle, es: "Atención directa por WhatsApp", en: "Direct support on WhatsApp" }
+          ].map(({ icon: Icon, es, en }) => (
+            <div key={es} className="flex items-center gap-2.5 px-2 py-2 text-[11px] leading-snug text-ivory/70">
+              <Icon className="h-4 w-4 shrink-0 text-champagne" strokeWidth={1.5} aria-hidden />
+              <span>{locale === "es" ? es : en}</span>
+            </div>
+          ))}
         </div>
       </div>
 

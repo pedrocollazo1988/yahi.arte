@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
-import { guides, policies, products } from "@/data";
+import { guides, policies } from "@/data";
 import { site } from "@/lib/site";
 import { getStoreCombos, getStorePosts, getStoreServices, isPageEnabled } from "@/lib/content-store";
+import { getStoreProducts } from "@/lib/store";
 
 const paths = [
   "", "/catalogo", "/combos", "/ofertas", "/servicios", "/portafolio", "/sobre",
@@ -13,10 +14,11 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];
-  const [posts, services, combos, combosEnabled, servicesEnabled, portfolioEnabled, blogEnabled] = await Promise.all([
+  const [posts, services, combos, products, combosEnabled, servicesEnabled, portfolioEnabled, blogEnabled] = await Promise.all([
     getStorePosts(),
     getStoreServices(),
     getStoreCombos(),
+    getStoreProducts(),
     isPageEnabled("combos"),
     isPageEnabled("services"),
     isPageEnabled("portfolio"),
@@ -31,7 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: new Date("2026-12-01"),
         changeFrequency: path === "" || path === "/catalogo" ? "daily" : "weekly",
         priority: path === "" ? 1 : 0.7,
-        alternates: { languages: { es: `${site.url}/es${path}`, en: `${site.url}/en${path}` } }
+        alternates: { languages: { es: `${site.url}/es${path}`, en: `${site.url}/en${path}`, "x-default": `${site.url}/es${path}` } }
       });
     }
   }
@@ -43,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (servicesEnabled) {
     for (const service of services) {
       for (const locale of ["es", "en"] as const) {
-        entries.push({ url: `${site.url}/${locale}/servicios/${service.slug}`, lastModified: new Date("2026-12-01"), changeFrequency: "monthly", priority: 0.8 });
+        entries.push({ url: `${site.url}/${locale}/servicios/${service.slug}`, lastModified: new Date("2026-12-01"), changeFrequency: "monthly", priority: 0.8, alternates: { languages: { es: `${site.url}/es/servicios/${service.slug}`, en: `${site.url}/en/servicios/${service.slug}`, "x-default": `${site.url}/es/servicios/${service.slug}` } } });
       }
     }
   }

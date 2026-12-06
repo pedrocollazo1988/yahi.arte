@@ -16,8 +16,8 @@ export function EventForm({ locale }: { locale: Locale }) {
   const [stepError, setStepError] = useState("");
   const [submitError, setSubmitError] = useState(false);
   const [form, setForm] = useState({
-    name: "", phone: "", email: "", eventType: "boda", date: "", place: "", guests: "",
-    theme: "", colors: "", services: [] as string[], budget: "", inspiration: "", notes: "", company: ""
+    name: "", phone: "", email: "", eventType: "boda", date: "", place: "", municipality: "", guests: "",
+    preferredContact: "whatsapp", theme: "", colors: "", services: [] as string[], budget: "", inspiration: "", notes: "", company: ""
   });
 
   const set = (key: keyof typeof form, value: string | string[]) => setForm((f) => ({ ...f, [key]: value }));
@@ -81,7 +81,7 @@ export function EventForm({ locale }: { locale: Locale }) {
   if (done) {
     return (
       <div className="mx-auto max-w-xl rounded-card border border-line bg-paper p-8 text-center shadow-card dark:border-ivory/10 dark:bg-night-raised">
-        <Orchid className="mx-auto h-20 w-auto text-champagne/80" strokeWidth={1} />
+        <Orchid className="mx-auto h-20 w-auto text-mauve/25" strokeWidth={1} />
         <span className="mx-auto mt-5 grid h-12 w-12 place-items-center rounded-full border border-forest/25 bg-sage-soft text-forest dark:border-champagne/30 dark:bg-champagne/10 dark:text-champagne"><Check className="h-6 w-6" strokeWidth={1.5} /></span>
         <h2 className="mt-4 font-serif text-2xl text-ink dark:text-ivory">{tr(ui.event.successTitle, locale)}</h2>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted dark:text-ivory/60">{tr(ui.event.successText, locale)}</p>
@@ -107,6 +107,13 @@ export function EventForm({ locale }: { locale: Locale }) {
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.phone, locale)}<input required type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} className={input} /></label>
             <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.email, locale)}<input type="email" required value={form.email} onChange={(e) => set("email", e.target.value)} className={input} /></label>
+            <label className="text-xs text-muted dark:text-ivory/60">{locale === "es" ? "Contacto preferido" : "Preferred contact"}
+              <select value={form.preferredContact} onChange={(e) => set("preferredContact", e.target.value)} className={input}>
+                <option value="whatsapp">WhatsApp</option>
+                <option value="phone">{locale === "es" ? "Llamada" : "Phone call"}</option>
+                <option value="email">{locale === "es" ? "Correo" : "Email"}</option>
+              </select>
+            </label>
           </div>
         </div>
       )}
@@ -128,6 +135,7 @@ export function EventForm({ locale }: { locale: Locale }) {
           )}
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.place, locale)}<input required minLength={3} value={form.place} onChange={(e) => set("place", e.target.value)} className={input} /></label>
+            <label className="text-xs text-muted dark:text-ivory/60">{locale === "es" ? "Municipio" : "Municipality"}<input value={form.municipality} onChange={(e) => set("municipality", e.target.value)} className={input} /></label>
             <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.guests, locale)}<input type="number" min={1} value={form.guests} onChange={(e) => set("guests", e.target.value)} className={input} /></label>
           </div>
         </div>

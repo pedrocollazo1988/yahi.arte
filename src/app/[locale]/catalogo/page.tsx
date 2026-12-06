@@ -175,7 +175,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
           <div>
             {list.length === 0 ? (
               <div className="relative overflow-hidden border border-line bg-paper px-6 py-16 text-center dark:border-ivory/10 dark:bg-night-raised">
-                <Orchid className="mx-auto mb-6 h-16 w-auto text-champagne/70" strokeWidth={1} />
+                <Orchid className="mx-auto mb-6 h-16 w-auto text-mauve/25" strokeWidth={1} />
                 <p className="font-serif text-2xl text-ink dark:text-ivory">{tr(ui.common.noResults, locale)}</p>
                 <ButtonLink href="/catalogo" variant="outline" className="mt-4">{tr(ui.common.clearFilters, locale)}</ButtonLink>
               </div>

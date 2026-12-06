@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Great_Vibes, Manrope, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/site";
@@ -18,14 +19,17 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1F3A2E",
+  themeColor: "#C8167B",
   width: "device-width",
   initialScale: 1
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const requestLocale = (await headers()).get("x-locale");
+  const lang = requestLocale === "en" ? "en" : "es-CU";
+
   return (
-    <html lang="es" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${script.variable}`}>
+    <html lang={lang} suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${script.variable}`}>
       <body className="min-h-screen bg-ivory font-sans text-ink antialiased dark:bg-night dark:text-ivory">
         {children}
       </body>

@@ -3,8 +3,14 @@ import { isEmail } from "@/lib/server-store";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { brandEmail } from "@/lib/email-template";
+import { rateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
+
+const clientIp = (request: Request) =>
+  request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+  request.headers.get("x-real-ip") ||
+  "unknown";
 
 export async function GET() {
   const requests = await prisma.eventRequest.findMany({ orderBy: { createdAt: "desc" }, take: 50 });
@@ -12,6 +18,10 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const limit = rateLimit(`${request.url.includes("contact") ? "contact" : "event"}:${clientIp(request)}`, 6, 10 * 60_000);
+  if (!limit.ok) {
+    return NextResponse.json({ error: "too_many_requests" }, { status: 429, headers: { "Retry-After": String(Math.ceil(limit.retryAfterMs / 1000)) } });
+  }
   try {
     const body = await request.json();
     if (!body?.name || !body?.phone || !body?.date || !body?.place || !isEmail(body?.email)) {
@@ -35,14 +45,17 @@ export async function POST(request: Request) {
         phone: String(body.phone).slice(0, 40),
         eventType: String(body.eventType ?? "evento").slice(0, 80),
         eventDate,
-        place: String(body.place).slice(0, 200),
+        place: [body.municipality ? String(body.municipality).slice(0, 120) : "", String(body.place).slice(0, 200)].filter(Boolean).join(", "),
         guests: Math.max(0, Math.trunc(Number(body.guests) || 0)),
         style: body.theme ? String(body.theme).slice(0, 120) : null,
         colors: body.colors ? String(body.colors).slice(0, 120) : null,
         services: Array.isArray(body.services) ? body.services : [],
         budgetUsd: body.budget ? Math.max(0, Number(body.budget) || 0) : null,
         inspirationUrls: body.inspiration ? [String(body.inspiration).slice(0, 500)] : [],
-        notes: body.notes ? String(body.notes).slice(0, 1500) : null,
+        notes: [
+          body.notes ? String(body.notes).slice(0, 1200) : "",
+          body.preferredContact ? `Contacto preferido: ${String(body.preferredContact).slice(0, 40)}` : ""
+        ].filter(Boolean).join(" · ").slice(0, 1500) || null,
         source: "web",
         status: "NEW"
       }

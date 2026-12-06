@@ -6,6 +6,7 @@ import { Container } from "@/components/ui";
 import { getSiteSection, isPageEnabled } from "@/lib/content-store";
 import { PageIntro } from "@/components/page-intro";
 import { EventForm } from "@/components/event-form";
+import { pageImage } from "@/lib/page-images";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -32,6 +33,8 @@ export default async function EventPage({ params }: { params: Promise<{ locale: 
         text={hero?.text[locale] || tr(ui.event.subtitle, locale)}
         breadcrumb={[{ label: tr(ui.nav.event, locale) }]}
         visual={{ icons: ["flower", "sparkles"], tones: ["rose", "champagne"], badge: String(hero?.settings.badgeEs ?? (locale === "es" ? "Propuesta a medida" : "Tailored proposal")), stat: "24 h", statLabel: locale === "es" ? "para responderte" : "to reply" }}
+        imageUrl={pageImage("services")}
+        imageAlt={locale === "es" ? "Montaje de decoración para un evento" : "Event decoration setup"}
       />
       <Container className="py-10">
         <EventForm locale={locale} />

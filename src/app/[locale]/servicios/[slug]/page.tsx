@@ -30,7 +30,7 @@ export default async function ServicePage({ params }: { params: Params }) {
 
   return (
     <>
-      <JsonLd data={[jsonLdService({ name: pick(service.name, locale), description: pick(service.description, locale), slug, priceFrom: service.priceFrom }), jsonLdBreadcrumb([{ name: tr(ui.nav.home, locale), path: `/${locale}` }, { name: tr(ui.nav.services, locale), path: `/${locale}/servicios` }, { name: pick(service.name, locale), path: `/${locale}/servicios/${slug}` }])]} />
+      <JsonLd data={[jsonLdService({ name: pick(service.name, locale), description: pick(service.description, locale), slug, priceFrom: service.priceFrom, locale }), jsonLdBreadcrumb([{ name: tr(ui.nav.home, locale), path: `/${locale}` }, { name: tr(ui.nav.services, locale), path: `/${locale}/servicios` }, { name: pick(service.name, locale), path: `/${locale}/servicios/${slug}` }])]} />
       <PageIntro
         locale={locale}
         eyebrow={tr(ui.nav.services, locale)}

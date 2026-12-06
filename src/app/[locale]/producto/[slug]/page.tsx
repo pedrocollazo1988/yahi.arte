@@ -59,7 +59,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
   return (
     <>
-      <JsonLd data={[jsonLdProduct({ name, description: pick(product.description, locale), slug, price: product.price, stock: product.stock, rating: product.rating, reviews: product.reviews, code: product.code }), jsonLdBreadcrumb([{ name: tr(ui.nav.home, locale), path: `/${locale}` }, { name: tr(ui.catalog.title, locale), path: `/${locale}/catalogo` }, { name, path: `/${locale}/producto/${slug}` }]), jsonLdFaq(faqs)]} />
+      <JsonLd data={[jsonLdProduct({ name, description: pick(product.description, locale), slug, price: product.price, stock: product.stock, rating: product.rating, reviews: product.reviews, code: product.code, locale }), jsonLdBreadcrumb([{ name: tr(ui.nav.home, locale), path: `/${locale}` }, { name: tr(ui.catalog.title, locale), path: `/${locale}/catalogo` }, { name, path: `/${locale}/producto/${slug}` }]), jsonLdFaq(faqs)]} />
 
       <ProductViewTracker id={product.id} name={name} price={product.price} />
       <div className="relative overflow-hidden">

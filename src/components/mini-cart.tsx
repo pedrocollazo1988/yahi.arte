@@ -58,7 +58,7 @@ export function MiniCart({ locale }: { locale: Locale }) {
               {cart.length === 0 ? (
                 <div className="grid h-full place-items-center text-center">
                   <div>
-                    <Orchid className="mx-auto h-16 w-auto text-champagne/80" strokeWidth={1} />
+                    <Orchid className="mx-auto h-16 w-auto text-mauve/25" strokeWidth={1} />
                     <p className="mt-4 font-serif text-xl text-ink dark:text-ivory">{tr(ui.cart.empty, locale)}</p>
                     <LocalLink href="/catalogo" onClick={closeCart} className="mt-4 inline-flex min-h-11 items-center rounded-btn bg-forest px-5 py-2.5 text-sm font-semibold text-ivory transition hover:bg-forest-deep">{tr(ui.cart.continueShopping, locale)}</LocalLink>
                   </div>

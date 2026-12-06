@@ -8,6 +8,9 @@ export function LanguageSwitcher({ locale, compact = false }: { locale: "es" | "
   const pathname = usePathname() || `/${locale}`;
   const targetFor = (value: "es" | "en") =>
     pathname.replace(/^\/(es|en)(?=\/|$)/, `/${value}`) || `/${value}`;
+  const remember = (value: "es" | "en") => {
+    document.cookie = `NEXT_LOCALE=${value}; path=/; max-age=31536000; samesite=lax`;
+  };
 
   if (compact) {
     const other = locale === "es" ? "en" : "es";
@@ -15,6 +18,7 @@ export function LanguageSwitcher({ locale, compact = false }: { locale: "es" | "
       <Link
         href={targetFor(other)}
         hrefLang={other}
+        onClick={() => remember(other)}
         className="grid h-11 w-11 place-items-center rounded-full border border-line bg-paper/70 text-[11px] font-semibold uppercase tracking-wider text-ink/70 transition hover:border-orchid/40 hover:text-mauve-deep dark:border-ivory/10 dark:bg-ivory/5 dark:text-ivory/70 dark:hover:text-ivory"
       >
         {other.toUpperCase()}
@@ -30,6 +34,7 @@ export function LanguageSwitcher({ locale, compact = false }: { locale: "es" | "
           key={value}
           href={targetFor(value)}
           hrefLang={value}
+          onClick={() => remember(value)}
           aria-current={locale === value ? "page" : undefined}
           className={cn(
             "grid min-h-8 min-w-9 place-items-center rounded-full px-2 py-1 transition",

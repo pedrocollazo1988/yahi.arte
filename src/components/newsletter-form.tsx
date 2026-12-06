@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 export function NewsletterForm({ locale, compact = false, tone = "dark" }: { locale: Locale; compact?: boolean; tone?: "dark" | "light" }) {
   const [email, setEmail] = useState("");
+  const [company, setCompany] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
 
   async function submit(e: React.FormEvent) {
@@ -16,7 +17,7 @@ export function NewsletterForm({ locale, compact = false, tone = "dark" }: { loc
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, locale })
+        body: JSON.stringify({ email, locale, company })
       });
       setStatus(res.ok ? "done" : "error");
       if (res.ok) setEmail("");
@@ -60,6 +61,7 @@ export function NewsletterForm({ locale, compact = false, tone = "dark" }: { loc
         {status === "sending" ? tr(ui.common.sending, locale) : tr(ui.common.subscribe, locale)}
         <ArrowRight className="h-4 w-4" aria-hidden />
       </button>
+      <input type="text" tabIndex={-1} autoComplete="off" value={company} onChange={(event) => setCompany(event.target.value)} className="hidden" aria-hidden />
       {status === "error" && <span className="text-xs text-coral">{tr(ui.common.error, locale)}</span>}
     </form>
   );

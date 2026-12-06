@@ -17,7 +17,7 @@ export function SectionHeading({
       {(index || eyebrow) && (
         <div className={cn("flex items-center gap-3", align === "center" && "justify-center")}>
           {index && <span className="num-editorial">{index}</span>}
-          {index && eyebrow && <span className="h-px w-6 bg-champagne/70" aria-hidden />}
+          {index && eyebrow && <span className="h-px w-6 bg-mauve/30" aria-hidden />}
           {eyebrow && <span className="eyebrow-plain text-mauve-deep dark:text-champagne">{eyebrow}</span>}
         </div>
       )}
@@ -30,10 +30,10 @@ export function SectionHeading({
 
 export function OrchidDivider({ className }: { className?: string }) {
   return (
-    <div className={cn("flex items-center justify-center gap-5 text-champagne", className)} aria-hidden>
-      <span className="h-px w-16 bg-champagne/45 sm:w-24" />
-      <Orchid className="h-8 w-auto text-champagne" strokeWidth={1.1} />
-      <span className="h-px w-16 bg-champagne/45 sm:w-24" />
+    <div className={cn("flex items-center justify-center gap-5 text-mauve/35", className)} aria-hidden>
+      <span className="h-px w-16 bg-mauve/30 sm:w-24" />
+      <Orchid className="h-8 w-auto text-mauve/35" strokeWidth={1.1} />
+      <span className="h-px w-16 bg-mauve/30 sm:w-24" />
     </div>
   );
 }

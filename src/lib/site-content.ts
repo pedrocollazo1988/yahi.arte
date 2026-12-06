@@ -67,9 +67,8 @@ export const defaultSections: SiteSectionSeed[] = [
         { src: "/hero/pastel.jpg", altEs: "Pastel artesanal de chocolate", altEn: "Handmade chocolate cake", position: "center" }
       ],
       stats: [
-        { value: "500+", labelEs: "regalos entregados", labelEn: "gifts delivered" },
-        { value: "4.9", labelEs: "valoración media", labelEn: "average rating" },
-        { value: "15+", labelEs: "territorios", labelEn: "territories" }
+        { value: "1–3", labelEs: "días de preparación", labelEn: "preparation days" },
+        { value: "15", labelEs: "provincias con entrega", labelEn: "provinces with delivery" }
       ]
     },
     position: 10
@@ -266,7 +265,7 @@ export const defaultSections: SiteSectionSeed[] = [
     ctaLabelEs: "Conoce nuestra historia",
     ctaLabelEn: "Meet our story",
     ctaHref: "/sobre",
-    settings: { stat: "500+", statLabelEs: "detalles entregados", statLabelEn: "details delivered" },
+    settings: { stat: "15", statLabelEs: "provincias con entrega", statLabelEn: "provinces with delivery" },
     position: 135
   },
   {
@@ -559,7 +558,7 @@ export const defaultSections: SiteSectionSeed[] = [
     titleEn: pair(ui.about.title).en,
     textEs: pair(ui.about.subtitle).es,
     textEn: pair(ui.about.subtitle).en,
-    settings: { badgeEs: "Hecho a mano", badgeEn: "Handmade", stat: "500+", statLabelEs: "regalos entregados", statLabelEn: "gifts delivered" },
+    settings: { badgeEs: "Hecho a mano", badgeEn: "Handmade", stat: "1–3", statLabelEs: "días de preparación", statLabelEn: "preparation days" },
     position: 10
   },
   {

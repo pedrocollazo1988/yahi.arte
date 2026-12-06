@@ -53,7 +53,7 @@ export function ProductCard({ product, locale, variant = "default" }: { product:
             {product.contents.es && (
               <ul className="mt-3 space-y-1.5 border-t border-line pt-3 text-xs text-muted dark:border-ivory/10 dark:text-ivory/55">
                 {pick(product.contents, locale).split(",").slice(0, 4).map((line) => (
-                  <li key={line} className="flex items-start gap-2"><span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-champagne" aria-hidden />{line.trim()}</li>
+                  <li key={line} className="flex items-start gap-2"><span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-mauve" aria-hidden />{line.trim()}</li>
                 ))}
               </ul>
             )}

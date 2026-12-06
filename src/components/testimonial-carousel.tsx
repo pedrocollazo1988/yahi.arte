@@ -40,7 +40,7 @@ export function TestimonialCarousel({ items, locale, google }: { items: Item[]; 
         <div ref={rail} className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2" data-lenis-prevent>
           {items.map((t) => (
             <figure key={t.id} className="relative min-w-[84%] snap-start rounded-card border border-line bg-paper p-6 shadow-card sm:min-w-[calc(50%-0.5rem)] lg:min-w-[calc(33.333%-0.75rem)] dark:border-ivory/10 dark:bg-night-raised">
-              <Quote className="absolute right-5 top-4 h-8 w-8 text-champagne/45" strokeWidth={1} aria-hidden />
+              <Quote className="absolute right-5 top-4 h-8 w-8 text-mauve/25" strokeWidth={1} aria-hidden />
               <Stars rating={t.rating} />
               <blockquote className="mt-3 font-serif text-lg leading-relaxed text-ink/85 dark:text-ivory/80">“{pick(t.quote, locale)}”</blockquote>
               <figcaption className="mt-5 flex items-center gap-3 border-t border-line/70 pt-4 text-xs text-muted dark:border-ivory/10 dark:text-ivory/50">

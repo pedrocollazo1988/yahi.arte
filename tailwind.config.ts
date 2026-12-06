@@ -6,39 +6,39 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        /* Sistema Yahi@rte: verde bosque, crema marfil y dorado champán */
-        primary: { DEFAULT: "#1F3A2E", dark: "#162A21", bright: "#2F5745", soft: "#E4EAE0" },
-        ink: "#1B2420",
-        forest: { DEFAULT: "#1F3A2E", deep: "#162A21", soft: "#E4EAE0" },
-        plum: { DEFAULT: "#1F3A2E", deep: "#162A21", soft: "#2A4638" },
-        ivory: "#F7F2EA",
+        /* Sistema Yahi@rte: fucsia, blush, crema y tinta */
+        primary: { DEFAULT: "#C8167B", dark: "#A3126A", bright: "#A3126A", soft: "#FCE4F1" },
+        ink: "#1E1A1D",
+        forest: { DEFAULT: "#C8167B", deep: "#A3126A", soft: "#FCE4F1" },
+        plum: { DEFAULT: "#1E1A1D", deep: "#1E1A1D", soft: "#3A3036" },
+        ivory: "#FFF8F3",
         paper: "#FFFFFF",
-        cream: "#F7F2EA",
-        sand: "#EFE8DB",
-        line: "#E4DED2",
-        muted: "#5C6660",
+        cream: "#FFF8F3",
+        sand: "#FCE4F1",
+        line: "#F0DDE7",
+        muted: "#6E5F66",
         /* Acentos */
-        sage: { DEFAULT: "#9CAE96", soft: "#E4EAE0", deep: "#4F6249" },
-        clay: "#E9D5CC",
-        blush: "#E9D5CC",
-        mauve: { DEFAULT: "#A8648C", deep: "#8C4A73", soft: "#F3E2EB", hover: "#8C4A73", active: "#6E3859" },
-        champagne: { DEFAULT: "#B8935A", deep: "#7D5F2E", soft: "#F2E6D2" },
-        gold: { DEFAULT: "#B8935A", deep: "#7D5F2E", soft: "#F2E6D2" },
+        sage: { DEFAULT: "#FCE4F1", soft: "#FCE4F1", deep: "#A3126A" },
+        clay: "#FCE4F1",
+        blush: "#FCE4F1",
+        mauve: { DEFAULT: "#C8167B", deep: "#A3126A", soft: "#FCE4F1", hover: "#A3126A", active: "#8A0E59" },
+        champagne: { DEFAULT: "#FCE4F1", deep: "#A3126A", soft: "#FCE4F1" },
+        gold: { DEFAULT: "#C8167B", deep: "#A3126A", soft: "#FCE4F1" },
         /* Funcionales */
         coral: "#A33A3A",
         success: { DEFAULT: "#2F6B4A", soft: "#A9CBB8" },
         error: { DEFAULT: "#A33A3A", soft: "#E29B9B" },
         warning: "#B7791F",
         /* Superficies oscuras */
-        night: { DEFAULT: "#1B2420", soft: "#22302A", raised: "#2B3A32" },
+        night: { DEFAULT: "#1E1A1D", soft: "#2A2127", raised: "#342A31" },
         /* Alias heredados */
-        orchid: { DEFAULT: "#A8648C", soft: "#F3E2EB", hover: "#8C4A73", active: "#6E3859" },
+        orchid: { DEFAULT: "#C8167B", soft: "#FCE4F1", hover: "#A3126A", active: "#8A0E59" },
         copper: {
           DEFAULT: "rgb(var(--copper) / <alpha-value>)",
-          solid: "#1F3A2E",
+          solid: "#C8167B",
           soft: "rgb(var(--copper-soft) / <alpha-value>)",
           deep: "rgb(var(--copper-deep) / <alpha-value>)",
-          glow: "#E4EAE0",
+          glow: "#FCE4F1",
           light: "rgb(var(--copper-soft) / <alpha-value>)",
           dark: "rgb(var(--copper-deep) / <alpha-value>)"
         }
@@ -49,24 +49,24 @@ const config: Config = {
         script: ["var(--font-script)", "Great Vibes", "cursive"]
       },
       boxShadow: {
-        soft: "0 1px 2px rgba(27,36,32,.04)",
-        card: "0 1px 2px rgba(27,36,32,.04)",
-        lift: "0 10px 30px rgba(27,36,32,.07)",
-        nav: "0 6px 18px rgba(27,36,32,.06)"
+        soft: "0 1px 2px rgba(30,26,29,.04), 0 8px 24px rgba(30,26,29,.035)",
+        card: "0 1px 2px rgba(30,26,29,.045), 0 10px 28px rgba(30,26,29,.05)",
+        lift: "0 2px 4px rgba(30,26,29,.05), 0 18px 40px rgba(30,26,29,.08)",
+        nav: "0 1px 2px rgba(30,26,29,.05), 0 8px 24px rgba(30,26,29,.05)"
       },
       borderRadius: {
         none: "0px",
-        sm: "4px",
-        DEFAULT: "8px",
-        md: "8px",
-        lg: "12px",
-        xl: "12px",
-        "2xl": "12px",
-        "3xl": "12px",
-        xl2: "12px",
-        card: "8px",
-        field: "8px",
-        btn: "6px",
+        sm: "6px",
+        DEFAULT: "12px",
+        md: "12px",
+        lg: "16px",
+        xl: "16px",
+        "2xl": "16px",
+        "3xl": "16px",
+        xl2: "16px",
+        card: "16px",
+        field: "12px",
+        btn: "12px",
         pill: "999px",
         full: "9999px"
       },

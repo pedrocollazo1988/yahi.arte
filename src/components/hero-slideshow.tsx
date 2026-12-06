@@ -3,8 +3,8 @@
 import Image from "next/image";
 import { m, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { ButtonLink } from "@/components/ui";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { HeroLeftAnimated } from "@/components/HeroLeftAnimated";
 import { Orchid } from "@/components/artwork";
 import { cn } from "@/lib/utils";
 
@@ -77,38 +77,17 @@ export function HeroSlideshow({
       <Orchid className="pointer-events-none absolute -right-16 top-10 hidden h-[28rem] w-auto text-forest/[0.045] lg:block dark:text-ivory/[0.05]" strokeWidth={0.9} />
 
       <div className="mx-auto grid w-full max-w-[84rem] items-center gap-10 px-4 pb-12 pt-8 sm:px-6 sm:pb-16 sm:pt-10 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-20 lg:pt-14">
-        <m.div
-          initial={reduceMotion ? undefined : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 lg:col-span-5"
-        >
-          <span className="eyebrow text-mauve-deep dark:text-champagne">{eyebrow}</span>
-          <h1 className="mt-5 text-pretty font-serif text-[clamp(2.5rem,7.4vw,4.5rem)] font-medium leading-[1.02] tracking-[-0.022em] text-ink dark:text-ivory">
-            {lead}{accent ? <>{" "}<span className="font-script font-normal leading-[0.9] text-primary dark:text-champagne">{accent}</span></> : null}
-          </h1>
-          <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted sm:text-base dark:text-ivory/65">{text}</p>
-
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href={primaryHref} className="px-6">
-              {primaryLabel} <ArrowRight className="h-4 w-4" aria-hidden />
-            </ButtonLink>
-            <ButtonLink href={secondaryHref} variant="outline" className="px-6">
-              {secondaryLabel}
-            </ButtonLink>
-          </div>
-
-          {stats.length > 0 && (
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-5 dark:border-ivory/10">
-              {stats.map((stat) => (
-                <span key={`${stat.value}-${stat.label}`} className="inline-flex items-baseline gap-1.5">
-                  <span className="font-serif text-xl leading-none text-ink dark:text-ivory">{stat.value}</span>
-                  <span className="max-w-[7rem] text-[10px] uppercase leading-tight tracking-[0.12em] text-muted dark:text-ivory/50">{stat.label}</span>
-                </span>
-              ))}
-            </div>
-          )}
-        </m.div>
+        <HeroLeftAnimated
+          locale={locale}
+          eyebrow={eyebrow}
+          title={title}
+          text={text}
+          primaryLabel={primaryLabel}
+          primaryHref={primaryHref}
+          secondaryLabel={secondaryLabel}
+          secondaryHref={secondaryHref}
+          stats={stats}
+        />
 
         <m.div
           initial={reduceMotion ? undefined : { opacity: 0, y: 12 }}

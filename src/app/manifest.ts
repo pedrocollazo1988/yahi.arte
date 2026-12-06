@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Regalos y decoración de eventos en Cuba.",
     start_url: "/es",
     display: "standalone",
-    background_color: "#F7F2EA",
-    theme_color: "#F7F2EA",
+    background_color: "#FFF8F3",
+    theme_color: "#C8167B",
     lang: "es-CU",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

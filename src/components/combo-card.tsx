@@ -26,7 +26,7 @@ export function ComboCard({ combo, locale }: { combo: Combo; locale: Locale }) {
         <h3 className="font-serif text-[1.35rem] leading-tight text-ink dark:text-ivory">{name}</h3>
         <p className="text-sm leading-relaxed text-muted dark:text-ivory/55">{pick(combo.description, locale)}</p>
         <ul className="mt-1 space-y-1.5 text-xs text-muted dark:text-ivory/50">
-          {combo.items.slice(0, 3).map((it) => <li key={pick(it, "es")} className="flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-champagne" aria-hidden />{pick(it, locale)}</li>)}
+          {combo.items.slice(0, 3).map((it) => <li key={pick(it, "es")} className="flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-mauve" aria-hidden />{pick(it, locale)}</li>)}
         </ul>
         <div className="mt-auto flex items-end justify-between gap-2 border-t border-line pt-3 dark:border-ivory/10">
           <div>

@@ -13,12 +13,12 @@ const iconMap = {
 } as const;
 
 const toneMap: Record<Tone, string> = {
-  champagne: "bg-sand text-forest",
-  rose: "bg-sand text-forest",
-  sage: "bg-sand text-forest",
-  sand: "bg-sand text-forest",
-  ink: "bg-sand text-forest",
-  blush: "bg-sand text-forest"
+  champagne: "bg-paper text-forest dark:bg-night-raised dark:text-champagne",
+  rose: "bg-paper text-forest dark:bg-night-raised dark:text-champagne",
+  sage: "bg-sand/60 text-forest dark:bg-night-raised dark:text-champagne",
+  sand: "bg-paper text-forest dark:bg-night-raised dark:text-champagne",
+  ink: "bg-plum text-ivory",
+  blush: "bg-sand/60 text-forest dark:bg-night-raised dark:text-champagne"
 };
 
 /** Single-line orchid taken from the brand emblem: used as divider, watermark and empty state. */

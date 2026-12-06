@@ -18,7 +18,7 @@ import {
   type ContentPageKey,
   type SiteSectionSeed
 } from "@/lib/site-content";
-import type { LText } from "@/lib/i18n";
+import type { LText, Locale } from "@/lib/i18n";
 
 const text = (es?: string | null, en?: string | null): LText => ({ es: es?.trim() || "", en: en?.trim() || es?.trim() || "" });
 const jsonText = (value: unknown): LText[] => {
@@ -334,60 +334,70 @@ export type StorePost = {
   updatedAt: Date;
 };
 
-const fallbackPosts = (): StorePost[] => fallbackGuides.map((guide) => ({
+const fallbackPosts = (locale: Locale = "es"): StorePost[] => fallbackGuides.map((guide) => ({
   id: `guide-${guide.slug}`,
   slug: guide.slug,
-  title: guide.title.es,
-  excerpt: guide.excerpt.es,
-  body: guide.sections.map((section) => `## ${section.h.es}\n\n${section.p.es}`).join("\n\n"),
-  category: "Guías",
+  title: guide.title[locale],
+  excerpt: guide.excerpt[locale],
+  body: guide.sections.map((section) => `## ${section.h[locale]}\n\n${section.p[locale]}`).join("\n\n"),
+  category: locale === "es" ? "Guías" : "Guides",
   coverImage: null,
   publishedAt: new Date(`${guide.date}T12:00:00.000Z`),
   updatedAt: new Date(`${guide.date}T12:00:00.000Z`)
 }));
 
-export const getStorePosts = cache(async (limit?: number): Promise<StorePost[]> => {
+const localizedGuidePost = (slug: string, locale: Locale): StorePost | null => {
+  const guide = fallbackGuides.find((item) => item.slug === slug);
+  if (!guide) return null;
+  return fallbackPosts(locale).find((post) => post.slug === guide.slug) ?? null;
+};
+
+export const getStorePosts = cache(async (limit?: number, locale: Locale = "es"): Promise<StorePost[]> => {
   try {
     const rows = await prisma.post.findMany({
       where: { status: "published", publishedAt: { lte: new Date() } },
       orderBy: { publishedAt: "desc" },
       ...(limit ? { take: limit } : {})
     });
-    if (rows.length === 0) return fallbackPosts().slice(0, limit);
-    return rows.map((row) => ({
-      id: row.id,
-      slug: row.slug,
-      title: row.title,
-      excerpt: row.excerpt ?? row.body.slice(0, 180),
-      body: row.body,
-      category: row.category,
-      coverImage: row.coverImage,
-      publishedAt: row.publishedAt,
-      updatedAt: row.updatedAt
-    }));
+    if (rows.length === 0) return fallbackPosts(locale).slice(0, limit);
+    return rows.map((row) => {
+      const localized = locale === "en" ? localizedGuidePost(row.slug, locale) : null;
+      return {
+        id: row.id,
+        slug: row.slug,
+        title: localized?.title ?? row.title,
+        excerpt: localized?.excerpt ?? row.excerpt ?? row.body.slice(0, 180),
+        body: localized?.body ?? row.body,
+        category: localized?.category ?? row.category,
+        coverImage: row.coverImage,
+        publishedAt: row.publishedAt,
+        updatedAt: row.updatedAt
+      };
+    });
   } catch (error) {
     console.error("No se pudieron cargar los artículos del blog.", error);
-    return fallbackPosts().slice(0, limit);
+    return fallbackPosts(locale).slice(0, limit);
   }
 });
 
-export async function getStorePost(slug: string) {
+export async function getStorePost(slug: string, locale: Locale = "es") {
   try {
     const row = await prisma.post.findFirst({ where: { slug, status: "published", publishedAt: { lte: new Date() } } });
-    if (!row) return fallbackPosts().find((post) => post.slug === slug) ?? null;
+    if (!row) return fallbackPosts(locale).find((post) => post.slug === slug) ?? null;
+    const localized = locale === "en" ? localizedGuidePost(row.slug, locale) : null;
     return {
       id: row.id,
       slug: row.slug,
-      title: row.title,
-      excerpt: row.excerpt ?? row.body.slice(0, 180),
-      body: row.body,
-      category: row.category,
+      title: localized?.title ?? row.title,
+      excerpt: localized?.excerpt ?? row.excerpt ?? row.body.slice(0, 180),
+      body: localized?.body ?? row.body,
+      category: localized?.category ?? row.category,
       coverImage: row.coverImage,
       publishedAt: row.publishedAt,
       updatedAt: row.updatedAt
     } satisfies StorePost;
   } catch {
-    return fallbackPosts().find((post) => post.slug === slug) ?? null;
+    return fallbackPosts(locale).find((post) => post.slug === slug) ?? null;
   }
 }
 

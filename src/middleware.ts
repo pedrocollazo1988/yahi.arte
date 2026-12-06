@@ -22,6 +22,8 @@ export function middleware(request: NextRequest) {
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-pathname", pathname);
+  const pathLocale = pathname.split("/")[1];
+  if (locales.includes(pathLocale as never)) requestHeaders.set("x-locale", pathLocale);
 
   const hasLocale = locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
   if (hasLocale) return NextResponse.next({ request: { headers: requestHeaders } });

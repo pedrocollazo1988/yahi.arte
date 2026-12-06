@@ -3,10 +3,20 @@ import { isEmail } from "@/lib/server-store";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { brandEmail } from "@/lib/email-template";
+import { rateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
+const clientIp = (request: Request) =>
+  request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+  request.headers.get("x-real-ip") ||
+  "unknown";
+
 export async function POST(request: Request) {
+  const limit = rateLimit(`${request.url.includes("contact") ? "contact" : "event"}:${clientIp(request)}`, 6, 10 * 60_000);
+  if (!limit.ok) {
+    return NextResponse.json({ error: "too_many_requests" }, { status: 429, headers: { "Retry-After": String(Math.ceil(limit.retryAfterMs / 1000)) } });
+  }
   try {
     const body = await request.json();
     if (!String(body?.name ?? "").trim() || !isEmail(body?.email) || String(body?.message ?? "").trim().length < 10) {

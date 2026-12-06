@@ -23,18 +23,19 @@ export function Logo({
 }) {
   if (variant === "emblem") {
     return (
-      <Image
-        src={onDark ? "/logo-cream.png" : "/logo.png"}
-        alt="Yahi@rte Decoración & Eventos"
-        width={1000}
-        height={1027}
-        priority={priority}
-        sizes="(max-width: 640px) 52px, 64px"
-        className={cn("w-auto shrink-0 object-contain", emblemSizes[size], className, imageClassName)}
-      />
+      <span className={cn("inline-flex shrink-0 items-center", onDark ? "text-ivory" : "text-ink", className)}>
+        <Image
+          src={onDark ? "/yahiarte-logo-cream.svg" : "/yahiarte-logo-ink.svg"}
+          alt="Yahi@rte Decoración & Eventos"
+          width={2493}
+          height={2560}
+          priority={priority}
+          sizes="(max-width: 640px) 64px, 80px"
+          className={cn("w-auto shrink-0 object-contain", emblemSizes[size], imageClassName)}
+        />
+      </span>
     );
   }
-
   return (
     <span className={cn("inline-flex items-center gap-2.5", onDark ? "text-ivory" : "text-ink dark:text-ivory", className)}>
       <Image

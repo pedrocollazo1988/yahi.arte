@@ -77,7 +77,7 @@ export function EventInquiry({ locale, title, text }: { locale: Locale; title: s
           <label className="text-xs text-muted dark:text-ivory/60">{es ? "Cuéntanos tu idea" : "Tell us your idea"}<input value={form.notes} onChange={(e) => set("notes", e.target.value)} className={input} /></label>
         </div>
         <input type="text" tabIndex={-1} autoComplete="off" value={form.company} onChange={(e) => set("company", e.target.value)} className="hidden" aria-hidden />
-        {status === "error" && <p role="alert" className="mt-4 rounded-btn border border-error/30 bg-error/10 px-3 py-2 text-xs text-[#E29B9B]">{es ? "No pudimos enviar la solicitud. Inténtalo otra vez." : "We could not send the request. Please try again."}</p>}
+        {status === "error" && <p role="alert" className="mt-4 rounded-btn border border-error/30 bg-error/10 px-3 py-2 text-xs text-error">{es ? "No pudimos enviar la solicitud. Inténtalo otra vez." : "We could not send the request. Please try again."}</p>}
         <button type="submit" disabled={status === "sending"} className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-btn bg-forest px-6 py-3 text-sm font-semibold text-ivory transition hover:bg-forest-deep disabled:opacity-60">
           {status === "sending" ? (es ? "Enviando…" : "Sending…") : (es ? "Solicitar propuesta" : "Request a proposal")} <Send className="h-4 w-4" />
         </button>

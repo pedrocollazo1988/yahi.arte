@@ -330,7 +330,7 @@ function LoginPanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: 
             <CodeField id="login-code" refValue={codeRef} value={code} onChange={setCode} />
           </div>
           <DevCode code={state.devCode} copy={t} />
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-col gap-2 text-xs sm:flex-row sm:items-center sm:justify-between">
             <button
               type="submit"
               name="intent"
@@ -338,7 +338,7 @@ function LoginPanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: 
               formNoValidate
               disabled={pending}
               onClick={() => setCode("")}
-              className="font-medium text-copper disabled:opacity-60"
+              className="font-medium text-copper disabled:cursor-not-allowed disabled:bg-sand disabled:text-mauve-deep disabled:opacity-100"
             >
               {t.resend}
             </button>
@@ -353,7 +353,7 @@ function LoginPanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: 
                 setPassword("");
                 setEmail("");
               }}
-              className="text-muted underline disabled:opacity-60"
+              className="text-muted underline disabled:cursor-not-allowed disabled:bg-sand disabled:text-mauve-deep disabled:opacity-100"
             >
               {t.useAnother}
             </button>
@@ -366,7 +366,7 @@ function LoginPanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: 
         name="intent"
         value={phase ? "verify" : "login"}
         disabled={pending || (phase ? code.length !== 6 : !email || !password)}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-btn bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-btn bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-sand disabled:text-mauve-deep disabled:opacity-100"
       >
         {phase ? (pending ? t.verifying : t.signIn) : pending ? t.signingIn : t.continueLabel}
       </button>
@@ -375,7 +375,7 @@ function LoginPanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: 
       {!emailEnabled && <p className="text-xs text-copper">{t.errors["email-not-configured"]}</p>}
 
       {!phase && (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex flex-col gap-2 text-xs sm:flex-row sm:items-center sm:justify-between">
           <button type="button" onClick={() => onMode("reset")} className="text-muted underline">
             {t.forgot}
           </button>
@@ -485,7 +485,7 @@ function CreatePanel({ t, locale, next, emailEnabled, email, setEmail, onMode }:
             <CodeField id="create-code" refValue={codeRef} value={code} onChange={setCode} />
           </div>
           <DevCode code={state.devCode} copy={t} />
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-col gap-2 text-xs sm:flex-row sm:items-center sm:justify-between">
             <button
               type="submit"
               name="intent"
@@ -493,7 +493,7 @@ function CreatePanel({ t, locale, next, emailEnabled, email, setEmail, onMode }:
               formNoValidate
               disabled={pending}
               onClick={() => setCode("")}
-              className="font-medium text-copper disabled:opacity-60"
+              className="font-medium text-copper disabled:cursor-not-allowed disabled:bg-sand disabled:text-mauve-deep disabled:opacity-100"
             >
               {t.resend}
             </button>
@@ -504,7 +504,7 @@ function CreatePanel({ t, locale, next, emailEnabled, email, setEmail, onMode }:
               formNoValidate
               disabled={pending}
               onClick={() => setCode("")}
-              className="text-muted underline disabled:opacity-60"
+              className="text-muted underline disabled:cursor-not-allowed disabled:bg-sand disabled:text-mauve-deep disabled:opacity-100"
             >
               {t.changeData}
             </button>
@@ -520,7 +520,7 @@ function CreatePanel({ t, locale, next, emailEnabled, email, setEmail, onMode }:
           pending ||
           (phase ? code.length !== 6 : !email || !password || password !== confirm || !evaluation.ok)
         }
-        className="inline-flex w-full items-center justify-center gap-2 rounded-btn bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-btn bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-sand disabled:text-mauve-deep disabled:opacity-100"
       >
         {phase ? (pending ? t.creating : t.create) : pending ? t.sending : t.sendCode}
       </button>
@@ -635,7 +635,7 @@ function ResetPanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: 
           </div>
           <PasswordStrength password={password} email={email} locale={locale} />
           <DevCode code={state.devCode} copy={t} />
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-col gap-2 text-xs sm:flex-row sm:items-center sm:justify-between">
             <button
               type="submit"
               name="intent"
@@ -643,7 +643,7 @@ function ResetPanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: 
               formNoValidate
               disabled={pending}
               onClick={() => setCode("")}
-              className="font-medium text-copper disabled:opacity-60"
+              className="font-medium text-copper disabled:cursor-not-allowed disabled:bg-sand disabled:text-mauve-deep disabled:opacity-100"
             >
               {t.resend}
             </button>
@@ -662,7 +662,7 @@ function ResetPanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: 
           pending ||
           (phase ? code.length !== 6 || !evaluation.ok || password !== confirm : !email)
         }
-        className="inline-flex w-full items-center justify-center gap-2 rounded-btn bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-btn bg-copper-solid px-5 py-2.5 text-sm font-semibold text-ivory transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-sand disabled:text-mauve-deep disabled:opacity-100"
       >
         {phase ? (pending ? t.saving : t.save) : pending ? t.sending : t.sendCode}
       </button>

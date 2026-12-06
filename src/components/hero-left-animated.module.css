@@ -1,0 +1,30 @@
+.emblem {
+  --emblem-size: clamp(44px, 5.5vw, 84px);
+  position: absolute;
+  top: calc(var(--emblem-size) * -1.15);
+  left: 0;
+  z-index: 0;
+  width: var(--emblem-size);
+  pointer-events: none;
+  opacity: 1;
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 1023px) {
+  .emblem {
+    left: 50%;
+    margin-left: calc(var(--emblem-size) / -2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emblem {
+    opacity: 1;
+    animation: none;
+  }
+
+}

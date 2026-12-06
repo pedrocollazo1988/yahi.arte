@@ -95,7 +95,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     getStoreCombos(),
     getStoreServices(),
     getStorePortfolio(),
-    getStorePosts(3),
+    getStorePosts(3, locale),
     isPageEnabled("blog"),
     isPageEnabled("combos"),
     isPageEnabled("services"),
@@ -110,7 +110,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   const heroStats = asArray<HeroStat>(hero?.settings.stats)
     .map((stat) => ({ value: valueOr(stat.value, "—"), label: (es ? stat.labelEs : stat.labelEn) || "" }))
-    .filter((stat) => stat.label);
+    .filter((stat) => stat.label && !["500+", "4.9", "15+"].includes(stat.value));
   const configuredSlides = asArray<HeroSlideSetting>(hero?.settings.slides).filter((slide) => slide.src);
   const heroImageSlide = hero?.imageUrl
     ? [{ src: hero.imageUrl, altEs: "Yahi@rte", altEn: "Yahi@rte", position: "center" }, ...defaultHeroSlides]
@@ -131,6 +131,30 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       textEn: "Boxes with several gifts ready to give.",
       href: "/combos",
       imageUrl: pageImage("combos")
+    },
+    {
+      titleEs: "Cumpleaños",
+      titleEn: "Birthdays",
+      textEs: "Flores, dulces y detalles para soplar las velas.",
+      textEn: "Flowers, sweets and details to blow out the candles.",
+      href: "/catalogo?ocasion=cumpleanos",
+      imageUrl: "/hero/pastel.jpg"
+    },
+    {
+      titleEs: "Bodas y parejas",
+      titleEn: "Weddings & couples",
+      textEs: "Ramos, regalos y decoración para decir sí.",
+      textEn: "Bouquets, gifts and decor for the big yes.",
+      href: "/catalogo?ocasion=aniversario",
+      imageUrl: "/hero/mesa.jpg"
+    },
+    {
+      titleEs: "Bebés y baby showers",
+      titleEn: "Babies & showers",
+      textEs: "Detalles suaves para dar la bienvenida.",
+      textEn: "Soft details to welcome the new arrival.",
+      href: "/catalogo?ocasion=bautizo",
+      imageUrl: "/hero/globos.jpg"
     }
   ];
   const processSteps = asArray<ProcessStep>(processSection?.settings.steps);
@@ -268,7 +292,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("combos") && combosEnabled && combosSection && topCombos.length > 0 && (
-        <section className="bg-sage-soft py-16 sm:py-20 dark:bg-night-raised">
+        <section className="bg-ivory py-16 sm:py-20 dark:bg-night-raised">
           <Container>
             <SectionHeading
               align="left"
@@ -284,7 +308,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("giftfinder") && giftfinder && (
-        <section className="relative overflow-hidden bg-clay/70 py-16 sm:py-20 dark:bg-night-soft">
+        <section className="relative overflow-hidden bg-sand/35 py-16 sm:py-20 dark:bg-night-soft">
           <Orchid className="pointer-events-none absolute -right-12 -top-16 h-80 w-auto text-forest/[0.07] dark:text-ivory/[0.05]" />
           <Container className="relative">
             <div className="grid items-center gap-10 lg:grid-cols-12">
@@ -355,14 +379,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={aboutSection.imageUrl || pageImage("about")} alt={es ? "Orquídeas hechas a mano" : "Handmade orchids"} loading="lazy" className="aspect-[4/5] w-full rounded-field photo-warm object-cover" />
                 </div>
-                <span className="absolute -bottom-5 -right-4 grid h-24 w-24 place-items-center rounded-full border border-champagne/50 bg-ivory text-ink shadow-card dark:bg-night dark:text-ivory">
+                <span className="absolute -bottom-5 -right-4 grid h-24 w-24 place-items-center rounded-full border border-mauve/30 bg-ivory text-ink shadow-card dark:bg-night dark:text-ivory">
                   <span className="logo-emblem h-16 w-16" aria-hidden />
                 </span>
               </div>
               <div data-reveal className="lg:col-span-7">
                 <div className="flex items-center gap-3">
                   <span className="num-editorial">05</span>
-                  <span className="h-px w-6 bg-champagne/70" aria-hidden />
+                  <span className="h-px w-6 bg-mauve/30" aria-hidden />
                   <span className="eyebrow-plain text-mauve-deep dark:text-champagne">{pick(aboutSection.eyebrow, locale) || copy.aboutEyebrow}</span>
                 </div>
                 <h2 className="mt-4 max-w-xl font-serif text-[clamp(1.9rem,3.4vw,2.8rem)] leading-[1.06] text-ink dark:text-ivory">{pick(aboutSection.title, locale)}</h2>
@@ -386,7 +410,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("testimonials") && testimonialsSection && testimonials && testimonials.items.length > 0 && (
-        <section className="bg-sage-soft/80 py-16 sm:py-20 dark:bg-night-soft">
+        <section className="bg-paper py-16 sm:py-20 dark:bg-night-soft">
           <Container>
             <SectionHeading index="06" eyebrow={pick(testimonialsSection.eyebrow, locale) || (es ? "Testimonios" : "Reviews")} title={pick(testimonialsSection.title, locale)} text={pick(testimonialsSection.text, locale)} />
             <TestimonialCarousel items={testimonials.items} locale={locale} google={testimonials.google} />
@@ -427,7 +451,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("blog") && blogEnabled && blogSection && blogPosts.length > 0 && (
-        <section className="bg-sand/70 py-16 sm:py-20 dark:bg-night-soft">
+        <section className="bg-ivory py-16 sm:py-20 dark:bg-night-soft">
           <Container>
             <SectionHeading
               align="left"

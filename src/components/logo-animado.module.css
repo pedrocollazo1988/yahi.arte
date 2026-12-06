@@ -1,0 +1,53 @@
+.logo {
+  display: block;
+  overflow: visible;
+  color: var(--logo-ink);
+}
+
+.outline {
+  fill: none;
+  stroke: var(--logo-draw);
+  stroke-width: 15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.fill {
+  fill: var(--logo-ink);
+  stroke: none;
+  opacity: 0;
+}
+
+.logo[data-ready="true"] .outline {
+  opacity: 1;
+  animation: logo-trace var(--logo-draw-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.logo[data-ready="true"] .fill {
+  animation: logo-ink var(--logo-fill-duration) ease-out var(--logo-fill-delay) forwards;
+}
+
+@keyframes logo-trace {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes logo-ink {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .outline {
+    display: none;
+  }
+
+  .fill,
+  .logo[data-ready="true"] .fill {
+    opacity: 1;
+    animation: none;
+  }
+}

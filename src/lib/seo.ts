@@ -20,7 +20,11 @@ export function buildMetadata(opts: {
     description,
     alternates: {
       canonical: url,
-      languages: { es: absolute(path.replace(/^\/en/, "/es")), en: absolute(path.replace(/^\/es/, "/en")) }
+      languages: {
+        es: absolute(path.replace(/^\/en/, "/es")),
+        en: absolute(path.replace(/^\/es/, "/en")),
+        "x-default": absolute(path.replace(/^\/en/, "/es"))
+      }
     },
     openGraph: {
       title, description, url, siteName: site.name, locale: locale === "es" ? "es_CU" : "en_US", type: "website",
@@ -60,7 +64,7 @@ export const jsonLdWebsite = () => ({
 });
 
 export const jsonLdProduct = (p: {
-  name: string; description: string; slug: string; price: number; stock: number; rating: number; reviews: number; code: string;
+  name: string; description: string; slug: string; price: number; stock: number; rating: number; reviews: number; code: string; locale?: "es" | "en";
 }) => ({
   "@context": "https://schema.org",
   "@type": "Product",
@@ -73,7 +77,7 @@ export const jsonLdProduct = (p: {
     priceCurrency: "USD",
     price: p.price,
     availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-    url: absolute(`/es/producto/${p.slug}`)
+    url: absolute(`/${p.locale ?? "es"}/producto/${p.slug}`)
   },
   aggregateRating: p.reviews > 0 ? { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: p.reviews } : undefined
 });
@@ -90,13 +94,13 @@ export const jsonLdFaq = (faqs: { q: string; a: string }[]) => ({
   mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } }))
 });
 
-export const jsonLdService = (s: { name: string; description: string; slug: string; priceFrom: number }) => ({
+export const jsonLdService = (s: { name: string; description: string; slug: string; priceFrom: number; locale?: "es" | "en" }) => ({
   "@context": "https://schema.org",
   "@type": "Service",
   name: s.name,
   description: s.description,
   provider: { "@type": "LocalBusiness", name: site.name, url: site.url },
   areaServed: "Cuba",
-  url: absolute(`/es/servicios/${s.slug}`),
+  url: absolute(`/${s.locale ?? "es"}/servicios/${s.slug}`),
   offers: { "@type": "Offer", priceCurrency: "USD", price: s.priceFrom, availability: "https://schema.org/InStock" }
 });

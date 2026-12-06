@@ -15,7 +15,7 @@ type Params = Promise<{ locale: string; slug: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, slug } = await params;
   const loc = isLocale(locale) ? locale : "es";
-  const post = await getStorePost(slug);
+  const post = await getStorePost(slug, loc);
   if (!post) return {};
   return buildMetadata({
     title: post.title,
@@ -47,7 +47,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
   const { locale: raw, slug } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
   if (!(await isPageEnabled("blog"))) notFound();
-  const post = await getStorePost(slug);
+  const post = await getStorePost(slug, locale);
   if (!post) notFound();
   const readingMinutes = Math.max(1, Math.ceil(post.body.split(/\s+/).length / 190));
 
