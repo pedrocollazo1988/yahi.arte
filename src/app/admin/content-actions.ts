@@ -231,6 +231,7 @@ export async function saveServiceAction(formData: FormData) {
     descriptionEn: str(formData, "descriptionEn") || str(formData, "descriptionEs") || nameEs,
     includes: lines(formData, "includes"),
     priceFromUsd: num(formData, "priceFromUsd", 0),
+    imageUrl: optional(formData, "imageUrl"),
     icon: optional(formData, "icon") ?? "sparkles",
     tone: optional(formData, "tone") ?? "sand",
     position: int(formData, "position", 0),

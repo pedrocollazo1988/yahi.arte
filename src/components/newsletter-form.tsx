@@ -8,28 +8,42 @@ import { cn } from "@/lib/utils";
 export function NewsletterForm({ locale, compact = false, tone = "dark" }: { locale: Locale; compact?: boolean; tone?: "dark" | "light" }) {
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "done" | "already" | "error">("idle");
+  const [error, setError] = useState<string | null>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setStatus("sending");
+    setError(null);
     try {
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, locale, company })
       });
-      setStatus(res.ok ? "done" : "error");
-      if (res.ok) setEmail("");
+      const data = (await res.json().catch(() => ({}))) as { error?: string; already?: boolean };
+      if (!res.ok) {
+        setStatus("error");
+        setError(data.error === "email_not_configured"
+          ? (locale === "es" ? "El correo no está configurado todavía. Escríbenos por WhatsApp." : "Email is not configured yet. Message us on WhatsApp.")
+          : (locale === "es" ? "No pudimos enviar el correo. Inténtalo otra vez." : "We couldn't send the email. Please try again."));
+        return;
+      }
+      setStatus(data.already ? "already" : "done");
+      setEmail("");
     } catch {
       setStatus("error");
+      setError(locale === "es" ? "No pudimos completar la suscripción." : "We couldn't complete the subscription.");
     }
   }
 
-  if (status === "done") {
+  if (status === "done" || status === "already") {
+    const message = status === "already"
+      ? (locale === "es" ? "Ya estabas suscrito. Gracias por seguir aquí." : "You're already subscribed. Thanks for staying with us.")
+      : tr(ui.common.subscribed, locale);
     return (
       <p className={cn("flex items-center gap-2 text-sm", tone === "dark" ? "text-champagne" : "text-primary", compact && "text-xs")}>
-        <Check className="h-4 w-4" />{tr(ui.common.subscribed, locale)}
+        <Check className="h-4 w-4" />{message}
       </p>
     );
   }
@@ -62,7 +76,7 @@ export function NewsletterForm({ locale, compact = false, tone = "dark" }: { loc
         <ArrowRight className="h-4 w-4" aria-hidden />
       </button>
       <input type="text" tabIndex={-1} autoComplete="off" value={company} onChange={(event) => setCompany(event.target.value)} className="hidden" aria-hidden />
-      {status === "error" && <span className="text-xs text-coral">{tr(ui.common.error, locale)}</span>}
+      {status === "error" && <span className="text-xs text-coral">{error ?? tr(ui.common.error, locale)}</span>}
     </form>
   );
 }

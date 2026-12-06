@@ -100,7 +100,7 @@ export default async function ProductDetailPage({ params, searchParams }: { para
 
               <form action={addProductImagesAction} className="mt-4 space-y-3">
                 <input type="hidden" name="productId" value={product.id} />
-                <MediaUpload blobEnabled={blobEnabled} name="imageUrl" kind="image" multiple label={locale === "es" ? "Añadir imágenes (hasta 12)" : "Add images (up to 12)"} />
+                <MediaUpload blobEnabled={blobEnabled} name="imageUrl" kind="image" multiple label={locale === "es" ? "Añadir imágenes (hasta 12)" : "Add images (up to 12)"} hint={locale === "es" ? "Se recortan a 4:5 en las tarjetas sin deformarse." : "Cropped to 4:5 in cards without distortion."} />
                 <button type="submit" className={buttonClass}>{locale === "es" ? "Añadir a la galería" : "Add to gallery"}</button>
               </form>
 

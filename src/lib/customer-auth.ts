@@ -6,7 +6,7 @@ import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 
 import type { CustomerAccount } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getRequestInfo } from "@/lib/request-info";
-import { sendEmail } from "@/lib/email";
+import { emailConfigured as providerConfigured, sendEmail } from "@/lib/email";
 import { brandEmail } from "@/lib/email-template";
 import { logAudit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
@@ -131,7 +131,7 @@ export function isValidEmail(email: string) {
 }
 
 export function emailConfigured() {
-  return Boolean(process.env.RESEND_API_KEY);
+  return providerConfigured();
 }
 
 export function googleConfigured() {

@@ -57,7 +57,7 @@ function CategoryFields({
       <div className="flex items-end pb-2"><Checkbox name="visible" label={es ? "Visible en la tienda" : "Visible in store"} defaultChecked={category?.visible ?? true} /></div>
       <Field label={es ? "Descripción ES" : "Description ES"} className="sm:col-span-2 xl:col-span-3"><Textarea name="descriptionEs" className="min-h-16" defaultValue={category?.descriptionEs ?? ""} /></Field>
       <Field label={es ? "Descripción EN" : "Description EN"} className="sm:col-span-2 xl:col-span-3"><Textarea name="descriptionEn" className="min-h-16" defaultValue={category?.descriptionEn ?? ""} /></Field>
-      <div className="sm:col-span-2 xl:col-span-3"><MediaUpload blobEnabled={blobEnabled} name="imageUrl" kind="image" defaultValue={category?.imageUrl ?? undefined} label={es ? "Imagen de categoría" : "Category image"} /></div>
+      <div className="sm:col-span-2 xl:col-span-3"><MediaUpload blobEnabled={blobEnabled} name="imageUrl" kind="image" defaultValue={category?.imageUrl ?? undefined} label={es ? "Imagen de categoría" : "Category image"} hint={es ? "Se recorta a 1:1 en las tarjetas sin deformarse." : "Cropped to 1:1 in cards without distortion."} /></div>
       <Field label="SEO title"><Input name="seoTitle" defaultValue={category?.seoTitle ?? ""} /></Field>
       <Field label="SEO description" className="sm:col-span-2"><Input name="seoDescription" defaultValue={category?.seoDescription ?? ""} /></Field>
     </>

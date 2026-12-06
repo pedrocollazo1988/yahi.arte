@@ -750,6 +750,7 @@ model Service {
   descriptionEn  String  @db.Text
   includes       Json?
   priceFromUsd   Decimal @db.Decimal(12, 2)
+  imageUrl       String?
   icon           String?
   tone           String?
   position       Int     @default(0)
@@ -1469,7 +1470,9 @@ model Subscriber {
   email        String    @unique
   name         String?
   source       String?
+  locale       String?
   consentAt    DateTime?
+  confirmedAt  DateTime?
   status       String    @default("active")
   bouncedAt    DateTime?
   unsubscribedAt DateTime?

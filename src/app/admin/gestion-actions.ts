@@ -269,7 +269,8 @@ export async function updateSubscriberAction(formData: FormData) {
   const id = str(formData, "id");
   const email = str(formData, "email").toLowerCase();
   if (!id || !email.includes("@")) redirect("/admin/marketing?error=invalid");
-  await prisma.subscriber.update({ where: { id }, data: { email, name: optional(formData, "name"), status: str(formData, "status") || "active", unsubscribedAt: str(formData, "status") === "unsubscribed" ? new Date() : null } });
+  const nextStatus = str(formData, "status") || "active";
+  await prisma.subscriber.update({ where: { id }, data: { email, name: optional(formData, "name"), status: nextStatus, confirmedAt: nextStatus === "active" ? new Date() : null, unsubscribedAt: nextStatus === "unsubscribed" ? new Date() : null } });
   await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "marketing", action: "subscriber_updated", entity: "subscriber", entityId: id, after: { email } });
   touch("/admin/marketing");
   redirect("/admin/marketing?saved=subscriber");

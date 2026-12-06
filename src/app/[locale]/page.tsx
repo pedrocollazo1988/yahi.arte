@@ -354,7 +354,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 {topServices.map((s, index) => (
                   <LocalLink key={s.slug} href={`/servicios/${s.slug}`} className="group relative block overflow-hidden rounded-card border border-ivory/15 shadow-card">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={serviceImage(s.slug, index)} alt="" loading="lazy" className="aspect-square w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
+                    <img src={s.imageUrl || serviceImage(s.slug, index)} alt="" loading="lazy" className="aspect-square w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
                     <span className="absolute inset-0 bg-gradient-to-t from-plum-deep/90 via-plum/20 to-transparent" aria-hidden />
                     <div className="absolute inset-x-0 bottom-0 p-4">
                       <span className="tag bg-champagne text-forest-deep">{tr(ui.common.from, locale)} ${s.priceFrom}</span>

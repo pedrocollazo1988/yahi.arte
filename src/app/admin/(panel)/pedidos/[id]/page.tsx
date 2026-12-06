@@ -13,6 +13,8 @@ import { buttonGhostClass } from "@/components/admin/forms";
 import { updateOrderStatusAction, confirmPaymentAction } from "@/app/admin/actions";
 import { deleteOrderAction } from "@/app/admin/gestion-actions";
 import { statusLabel } from "@/lib/status-labels";
+import { ticketPath } from "@/lib/ticket-token";
+import { OrderTicketActions } from "@/components/order-ticket-actions";
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const auth = await requirePermission("orders.view");
@@ -36,6 +38,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
   const date = (value: Date | null) => value ? new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en", { dateStyle: "medium", timeStyle: "short" }).format(value) : "—";
   const canEdit = hasPermission(auth, "orders.edit");
+  const receiptPath = ticketPath(order.id, locale);
   const canDelete = hasPermission(auth, "orders.delete");
   const canConfirm = hasPermission(auth, "payments.confirm");
   const statuses = ["PENDING", "PENDING_WHATSAPP", "PAYMENT_REVIEW", "PAID", "PREPARING", "READY", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED", "RETURNED"];
@@ -183,6 +186,26 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             <AdminCard>
               <h2 className="font-serif text-xl">{adminT(locale, "orders.notes")}</h2>
               <p className="mt-3 whitespace-pre-wrap text-sm text-muted dark:text-white/55">{order.notesInternal}</p>
+            </AdminCard>
+          )}
+
+          {receiptPath && (
+            <AdminCard>
+              <h2 className="font-serif text-xl">{locale === "es" ? "Ticket y comprobante" : "Receipt and proof"}</h2>
+              <p className="mt-2 text-xs leading-5 text-muted dark:text-white/55">
+                {locale === "es" ? "Descarga el PDF, envíalo por WhatsApp o sube el comprobante de pago del cliente." : "Download the PDF, send it via WhatsApp or upload the customer's payment proof."}
+              </p>
+              <OrderTicketActions
+                orderId={order.id}
+                code={order.code}
+                total={Number(order.totalUsd)}
+                ticketPath={receiptPath}
+                locale={locale}
+                whatsappPhone={order.buyerPhone}
+                proofs={order.proofs.map((proof) => ({ id: proof.id, fileUrl: proof.fileUrl, status: proof.status, createdAt: proof.createdAt.toISOString() }))}
+                admin
+                canUpload={canEdit}
+              />
             </AdminCard>
           )}
 

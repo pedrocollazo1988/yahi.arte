@@ -43,7 +43,7 @@ export default async function ServicePage({ params }: { params: Params }) {
             <ButtonLink href="/portafolio" variant="outline">{tr(ui.nav.portfolio, locale)}</ButtonLink>
           </>
         }
-        imageUrl={serviceImage(slug)}
+        imageUrl={service.imageUrl || serviceImage(slug)}
         imageAlt={pick(service.name, locale)}
         visual={{ icons: [service.icon, "sparkles"], tones: [service.tone, "champagne"], badge: tr(ui.nav.services, locale), stat: `$${service.priceFrom}`, statLabel: tr(ui.services.priceFrom, locale) }}
       >

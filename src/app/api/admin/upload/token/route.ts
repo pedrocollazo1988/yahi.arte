@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   if (body.type === "blob.generate-client-token") {
     const auth = await getAuth();
     if (!auth) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
-    if (!hasPermission(auth, "catalog.edit")) return NextResponse.json({ error: "Sin permiso" }, { status: 403 });
+    if (!hasPermission(auth, "catalog.edit") && !hasPermission(auth, "content.edit")) return NextResponse.json({ error: "Sin permiso" }, { status: 403 });
   }
 
   if (!process.env.BLOB_READ_WRITE_TOKEN) {

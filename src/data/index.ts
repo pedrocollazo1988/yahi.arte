@@ -57,6 +57,7 @@ export type Service = {
   icon: IconName;
   tone: Tone;
   priceFrom: number;
+  imageUrl?: string | null;
 };
 
 export type PortfolioItem = {

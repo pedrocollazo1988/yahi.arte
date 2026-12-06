@@ -281,7 +281,7 @@ export function SectionForm({
   );
 }
 
-export function ServiceForm({ locale, service }: { locale: "es" | "en"; service?: Service | null }) {
+export function ServiceForm({ locale, service, blobEnabled = false }: { locale: "es" | "en"; service?: Service | null; blobEnabled?: boolean }) {
   const spanish = es(locale);
   const includes = Array.isArray(service?.includes) ? (service?.includes as string[]).join("\n") : "";
   return (
@@ -296,6 +296,9 @@ export function ServiceForm({ locale, service }: { locale: "es" | "en"; service?
       <Field label={spanish ? "Descripción ES" : "Description ES"} className="sm:col-span-2"><Textarea name="descriptionEs" defaultValue={service?.descriptionEs ?? ""} className="min-h-24" /></Field>
       <Field label={spanish ? "Descripción EN" : "Description EN"} className="sm:col-span-2"><Textarea name="descriptionEn" defaultValue={service?.descriptionEn ?? ""} className="min-h-24" /></Field>
       <Field label={spanish ? "Qué incluye (una línea por elemento)" : "Includes (one per line)"} className="sm:col-span-2"><Textarea name="includes" defaultValue={includes} className="min-h-24" /></Field>
+      <div className="sm:col-span-2">
+        <MediaUpload blobEnabled={blobEnabled} name="imageUrl" kind="image" defaultValue={service?.imageUrl ?? undefined} label={spanish ? "Imagen del servicio" : "Service image"} hint={spanish ? "Se recorta a 16:10 en la tarjeta sin deformarse." : "Cropped to 16:10 in the card without distortion."} />
+      </div>
       <Field label="Icon"><Input name="icon" defaultValue={service?.icon ?? "sparkles"} /></Field>
       <Field label="Tone"><Input name="tone" defaultValue={service?.tone ?? "sand"} /></Field>
       <Field label={spanish ? "Posición" : "Position"}><Input name="position" type="number" defaultValue={service?.position ?? 0} /></Field>

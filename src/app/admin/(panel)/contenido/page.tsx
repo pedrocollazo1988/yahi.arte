@@ -181,7 +181,7 @@ async function ServicesTab({ locale, q, page, editingId, isNew }: { locale: "es"
       {(isNew || editing) && (
         <AdminCard className="mb-5">
           <h2 className="mb-4 font-serif text-xl">{editing ? (es ? "Editar servicio" : "Edit service") : (es ? "Nuevo servicio" : "New service")}</h2>
-          <ServiceForm locale={locale} service={editing} />
+          <ServiceForm locale={locale} service={editing} blobEnabled={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} />
         </AdminCard>
       )}
       {rows.length === 0 ? <EmptyState title={es ? "Sin servicios" : "No services"} /> : (

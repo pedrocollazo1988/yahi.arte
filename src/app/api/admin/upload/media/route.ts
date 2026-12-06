@@ -58,7 +58,7 @@ function signatureMatches(buffer: Buffer, contentType: string) {
 export async function POST(request: Request) {
   const auth = await getAuth();
   if (!auth) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
-  if (!hasPermission(auth, "catalog.edit")) return NextResponse.json({ error: "Sin permiso" }, { status: 403 });
+  if (!hasPermission(auth, "catalog.edit") && !hasPermission(auth, "content.edit")) return NextResponse.json({ error: "Sin permiso" }, { status: 403 });
 
   const form = await request.formData();
   const file = form.get("file");

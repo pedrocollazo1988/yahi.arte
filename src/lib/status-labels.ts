@@ -55,6 +55,7 @@ const labels: Record<string, { es: string; en: string; tone: StatusTone }> = {
   PUBLISHED: { es: "Publicado", en: "Published", tone: "success" },
   HIDDEN: { es: "Oculto", en: "Hidden", tone: "neutral" },
   APPROVED_REVIEW: { es: "Aprobada", en: "Approved", tone: "success" },
+  PENDING_SUBSCRIBER: { es: "Pendiente de confirmar", en: "Pending confirmation", tone: "warning" },
   ACTIVE_SUBSCRIBER: { es: "Activo", en: "Active", tone: "success" },
   UNSUBSCRIBED: { es: "Desuscrito", en: "Unsubscribed", tone: "neutral" },
   BOUNCED: { es: "Rebotado", en: "Bounced", tone: "danger" }

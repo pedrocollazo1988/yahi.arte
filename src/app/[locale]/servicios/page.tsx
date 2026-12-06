@@ -75,7 +75,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
             <article key={s.slug} data-reveal style={{ animationDelay: `${Math.min(index, 6) * 70}ms` }} className="group overflow-hidden rounded-card border border-line bg-paper shadow-card transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised">
               <LocalLink href={`/servicios/${s.slug}`} className="relative block overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={serviceImage(s.slug, index)} alt="" loading="lazy" className="aspect-[16/10] w-full photo-warm object-cover transition duration-700 group-hover:scale-[1.03]" />
+                <img src={s.imageUrl || serviceImage(s.slug, index)} alt="" loading="lazy" className="aspect-[16/10] w-full photo-warm object-cover transition duration-700 group-hover:scale-[1.03]" />
                 <span className="absolute bottom-4 left-4 bg-ivory/95 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-forest dark:bg-night/85 dark:text-ivory">{locale === "es" ? "Ver servicio" : "View service"}</span>
               </LocalLink>
               <div className="p-6">

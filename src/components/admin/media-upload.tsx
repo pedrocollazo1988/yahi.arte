@@ -39,23 +39,30 @@ function extensionAllowed(file: File, kind: MediaKind) {
 }
 
 async function compressImage(file: File) {
-  if (file.size <= 2.8 * 1024 * 1024) return file;
   if (typeof document === "undefined") return file;
 
   const bitmap = await createImageBitmap(file).catch(() => null);
   if (!bitmap) return file;
 
-  const scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+  if (scale === 1 && file.size <= 1.2 * 1024 * 1024) {
+    bitmap.close();
+    return file;
+  }
+
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(bitmap.width * scale));
   canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const context = canvas.getContext("2d");
+  if (context) context.imageSmoothingQuality = "high";
+  context?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
 
   const base = file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9._-]+/g, "-");
   for (const quality of [0.9, 0.82, 0.74, 0.66, 0.58, 0.5]) {
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality));
     if (blob && blob.size <= internalMaxBytes) {
+      if (blob.size >= file.size && file.size <= internalMaxBytes && scale === 1) return file;
       return new File([blob], `${base}.webp`, { type: "image/webp" });
     }
   }
@@ -109,21 +116,21 @@ export function MediaUpload({
         if (file.size > config.maxMb * 1024 * 1024) {
           throw new Error(`El archivo supera ${config.maxMb} MB.`);
         }
+        const prepared = kind === "image" ? await compressImage(file) : file;
         if (blobEnabled) {
-          const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
+          const safeName = prepared.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
           const pathname = `productos/${kind}/${Date.now()}-${safeName}`;
-          const result = await upload(pathname, file, {
+          const result = await upload(pathname, prepared, {
             access: "public",
             handleUploadUrl: "/api/admin/upload/token",
             clientPayload: JSON.stringify({ kind }),
-            multipart: file.size > 4 * 1024 * 1024,
+            multipart: prepared.size > 4 * 1024 * 1024,
             onUploadProgress: ({ percentage }) => setProgress(Math.round(percentage))
           });
           setUrls((current) => (multiple ? [...current, result.url] : [result.url]));
           continue;
         }
 
-        const prepared = kind === "image" ? await compressImage(file) : file;
         if (prepared.size > internalMaxBytes) {
           throw new Error(
             kind === "video"

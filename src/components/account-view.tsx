@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useStore } from "@/components/store-provider";
 import { Artwork } from "@/components/artwork";
 import { AddToCart } from "@/components/add-to-cart";
+import { OrderTicketActions } from "@/components/order-ticket-actions";
+import { site } from "@/lib/site";
 import { AccountSecurity } from "@/components/account-security";
 import { AddressesPanel, ProfilePanel } from "@/components/account-profile";
 import { statusLabel } from "@/lib/status-labels";
@@ -14,7 +16,7 @@ import { ui, tr, type Locale } from "@/lib/i18n";
 import { cn, formatPrice } from "@/lib/utils";
 
 type WishProduct = { slug: string; name: string; price: number; icon: IconName; tone: Tone };
-type AccountOrder = { id: string; code: string; date: string; status: string; paymentStatus: string; total: number; items: { name: string; qty: number }[] };
+type AccountOrder = { id: string; code: string; date: string; status: string; paymentStatus: string; total: number; items: { name: string; qty: number }[]; ticketPath?: string | null; proofs?: { id: string; fileUrl: string; status: string; createdAt: string }[] };
 type AccountAddress = { id: string; label: string; address: string; reference: string | null; isDefault: boolean };
 type AccountTab = "orders" | "wishlist" | "dates" | "profile" | "addresses" | "security";
 
@@ -47,7 +49,7 @@ export function AccountView({
     { key: "security" as const, label: tr(ui.account.security, locale), icon: ShieldCheck }
   ];
   const knownCodes = new Set(serverOrders.map((order) => order.code));
-  const orders = [
+  const orders: AccountOrder[] = [
     ...serverOrders,
     ...localOrders
       .filter((order) => !knownCodes.has(order.id))
@@ -109,6 +111,17 @@ export function AccountView({
                   </div>
                   <p className="mt-1 text-xs text-muted dark:text-ivory/50">{new Date(o.date).toLocaleDateString(locale === "es" ? "es-ES" : "en-GB")} · {o.items.length} {tr(ui.common.items, locale)} · {formatPrice(o.total)}</p>
                   <ul className="mt-2 text-xs text-ink/70 dark:text-ivory/60">{o.items.map((i) => <li key={i.name}>{i.qty}× {i.name}</li>)}</ul>
+                  {o.ticketPath && (
+                    <OrderTicketActions
+                      orderId={o.id}
+                      code={o.code}
+                      total={o.total}
+                      ticketPath={o.ticketPath}
+                      locale={locale}
+                      whatsappPhone={site.whatsapp}
+                      proofs={o.proofs}
+                    />
+                  )}
                 </div>
               ))}
             </div>

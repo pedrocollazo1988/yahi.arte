@@ -56,7 +56,7 @@ export default async function NewProductPage({ searchParams }: { searchParams: P
             <h2 className="font-serif text-xl">{es ? "Multimedia" : "Media"}</h2>
             <p className="mt-1 text-xs text-muted dark:text-white/50">{es ? "Formatos recomendados: WebP/AVIF para imágenes, MP4 H.264 o WebM para vídeo y GLB o USDZ para 3D." : "Recommended formats: WebP/AVIF images, MP4 H.264 or WebM video, and GLB or USDZ for 3D."}</p>
             <div className="mt-4 space-y-4">
-              <MediaUpload blobEnabled={blobEnabled} name="imageUrl" kind="image" multiple label={es ? "Imágenes (la primera será la portada)" : "Images (the first one is the cover)"} />
+              <MediaUpload blobEnabled={blobEnabled} name="imageUrl" kind="image" multiple label={es ? "Imágenes (la primera será la portada)" : "Images (the first one is the cover)"} hint={es ? "Se recortan a 4:5 en las tarjetas sin deformarse." : "Cropped to 4:5 in cards without distortion."} />
               <MediaUpload blobEnabled={blobEnabled} name="videoUrl" kind="video" label={es ? "Vídeo" : "Video"} />
               <MediaUpload blobEnabled={blobEnabled} name="modelUrl" kind="model" label={es ? "Modelo 3D" : "3D model"} />
             </div>

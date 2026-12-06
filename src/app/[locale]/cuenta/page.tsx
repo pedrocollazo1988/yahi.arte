@@ -9,6 +9,7 @@ import { Container } from "@/components/ui";
 import { PageIntro } from "@/components/page-intro";
 import { AccountView } from "@/components/account-view";
 import { AccountBar } from "@/components/account-bar";
+import { ticketPath } from "@/lib/ticket-token";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
           { buyerEmail: { equals: email, mode: "insensitive" as const } }
         ]
       },
-      include: { items: true },
+      include: { items: true, proofs: { orderBy: { createdAt: "desc" } } },
       orderBy: { createdAt: "desc" },
       take: 20
     }),
@@ -66,7 +67,9 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
             status: order.status,
             paymentStatus: order.paymentStatus,
             total: Number(order.totalUsd),
-            items: order.items.map((item) => ({ name: item.name, qty: item.quantity }))
+            items: order.items.map((item) => ({ name: item.name, qty: item.quantity })),
+            ticketPath: ticketPath(order.id, locale),
+            proofs: order.proofs.map((proof) => ({ id: proof.id, fileUrl: proof.fileUrl, status: proof.status, createdAt: proof.createdAt.toISOString() }))
           }))}
           addresses={addresses.map((address) => ({ id: address.id, label: address.label, address: address.address, reference: address.reference, isDefault: address.isDefault }))}
           security={{ hasPassword: Boolean(customer.account.passwordHash), email }}

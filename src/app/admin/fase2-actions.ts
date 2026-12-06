@@ -431,7 +431,7 @@ export async function saveSubscriberAction(formData: FormData) {
   const auth = await requirePermission("marketing.edit");
   const email = str(formData, "email").toLowerCase();
   if (!email.includes("@")) redirect("/admin/marketing?error=invalid");
-  await prisma.subscriber.upsert({ where: { email }, update: { name: optional(formData, "name"), status: "active", unsubscribedAt: null }, create: { email, name: optional(formData, "name"), source: "admin", consentAt: new Date(), status: "active" } });
+  await prisma.subscriber.upsert({ where: { email }, update: { name: optional(formData, "name"), status: "active", confirmedAt: new Date(), unsubscribedAt: null }, create: { email, name: optional(formData, "name"), source: "admin", consentAt: new Date(), confirmedAt: new Date(), status: "active" } });
   await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "marketing", action: "subscriber_saved", entity: "subscriber", entityId: email });
   touch("/admin/marketing");
   redirect("/admin/marketing?saved=subscriber");

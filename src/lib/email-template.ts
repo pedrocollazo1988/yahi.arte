@@ -5,6 +5,7 @@ type BrandEmailInput = {
   intro: string;
   code?: string;
   action?: { label: string; href: string };
+  secondaryAction?: { label: string; href: string };
   note?: string;
   locale?: "es" | "en";
 };
@@ -12,7 +13,7 @@ type BrandEmailInput = {
 const esc = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export function brandEmail({ title, intro, code, action, note, locale = "es" }: BrandEmailInput) {
+export function brandEmail({ title, intro, code, action, secondaryAction, note, locale = "es" }: BrandEmailInput) {
   const logo = `${site.url}/logo.png`;
   const t = locale === "es"
     ? {
@@ -47,6 +48,10 @@ export function brandEmail({ title, intro, code, action, note, locale = "es" }: 
     ? `<p style="margin:24px 0 0;text-align:center"><a href="${esc(action.href)}" style="display:inline-block;border-radius:999px;background:#C8167B;color:#FFF8F3;text-decoration:none;font-weight:700;font-size:14px;padding:13px 24px">${esc(action.label)}</a></p>`
     : "";
 
+  const secondaryBlock = secondaryAction
+    ? `<p style="margin:16px 0 0;text-align:center;font-size:12px;line-height:1.6"><a href="${esc(secondaryAction.href)}" style="color:#8C4A73;text-decoration:underline">${esc(secondaryAction.label)}</a></p>`
+    : "";
+
   const noteBlock = note
     ? `<p style="margin:18px 0 0;font-size:12px;line-height:1.6;color:#6E5F66;text-align:center">${esc(note)}</p>`
     : "";
@@ -67,6 +72,7 @@ export function brandEmail({ title, intro, code, action, note, locale = "es" }: 
             <p style="margin:0;font-size:15px;line-height:1.65;color:#4A3F45">${esc(intro)}</p>
             ${codeBlock}
             ${actionBlock}
+            ${secondaryBlock}
             ${noteBlock}
           </td></tr>
           <tr><td style="padding:20px 28px;background:#FFF8F3;border-top:1px solid #F7E7EE;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;color:#6E5F66">
@@ -88,6 +94,7 @@ export function brandEmail({ title, intro, code, action, note, locale = "es" }: 
     intro,
     code ? `\n${locale === "es" ? "Código" : "Code"}: ${code}` : "",
     action ? `\n${action.label}: ${action.href}` : "",
+    secondaryAction ? `${secondaryAction.label}: ${secondaryAction.href}` : "",
     note ? `\n${note}` : "",
     "",
     `${site.name} · ${t.tagline}`,

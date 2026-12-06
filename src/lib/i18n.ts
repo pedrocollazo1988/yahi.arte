@@ -78,7 +78,7 @@ export const ui = {
     },
     emailPlaceholder: { es: "Tu correo electrónico", en: "Your email address" },
     subscribe: { es: "Suscribirme", en: "Subscribe" },
-    subscribed: { es: "¡Listo! Revisa tu correo.", en: "You're in! Check your inbox." },
+    subscribed: { es: "Revisa tu correo para confirmar.", en: "Check your inbox to confirm." },
     privacy: { es: "Privacidad", en: "Privacy" },
     terms: { es: "Términos", en: "Terms" },
     cookies: { es: "Cookies", en: "Cookies" },

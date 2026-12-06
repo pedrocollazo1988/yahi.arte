@@ -8,6 +8,7 @@ import { formatPrice } from "@/lib/utils";
 import { AdminCard, AdminPageHeader, AdminTable, Badge, EmptyState, StatCard } from "@/components/admin/ui";
 import { buttonClass, buttonGhostClass, Checkbox, Field, Input, Notice, Select, Textarea } from "@/components/admin/forms";
 import { ListSearch, Pagination } from "@/components/admin/list-tools";
+import { MediaUpload } from "@/components/admin/media-upload";
 import { saveComboAction, toggleComboAction } from "@/app/admin/fase2-actions";
 import { deleteComboAction } from "@/app/admin/gestion-actions";
 
@@ -71,7 +72,7 @@ export default async function CombosPage({ searchParams }: { searchParams: Promi
             <Field label={es ? "Precio Especial (USD)" : "Special price (USD)"}><Input name="priceUsd" type="number" min="0" step="0.01" defaultValue={editing?.priceUsd ? Number(editing.priceUsd) : ""} /></Field>
             <Field label={es ? "Precio Premium (USD)" : "Premium price (USD)"}><Input name="pricePremiumUsd" type="number" min="0" step="0.01" defaultValue={editing?.pricePremiumUsd ? Number(editing.pricePremiumUsd) : ""} /></Field>
             <Field label={es ? "Nivel" : "Level"}><Select name="level" defaultValue={editing?.level ?? "special"}><option value="essential">essential</option><option value="special">special</option><option value="premium">premium</option><option value="deluxe">deluxe</option></Select></Field>
-            <Field label={es ? "Imagen (URL)" : "Image (URL)"}><Input name="imageUrl" defaultValue={editing?.imageUrl ?? ""} /></Field>
+            <div className="sm:col-span-2"><MediaUpload blobEnabled={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} name="imageUrl" kind="image" defaultValue={editing?.imageUrl ?? undefined} label={es ? "Imagen del combo" : "Combo image"} hint={es ? "Se recorta a 4:3 en la tarjeta sin deformarse." : "Cropped to 4:3 in the card without distortion."} /></div>
             <Field label="Icon"><Input name="icon" defaultValue={editing?.icon ?? "gift"} /></Field>
             <Field label="Tone"><Input name="tone" defaultValue={editing?.tone ?? "sand"} /></Field>
             <Field label={es ? "Válido desde" : "Valid from"}><Input type="date" name="validFrom" defaultValue={editing?.validFrom ? editing.validFrom.toISOString().slice(0, 10) : ""} /></Field>

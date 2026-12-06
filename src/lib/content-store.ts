@@ -157,7 +157,8 @@ export const getStoreServices = cache(async (): Promise<Service[]> => {
         includes: jsonText(row.includes),
         icon: (row.icon as IconName | null) ?? base?.icon ?? "sparkles",
         tone: (row.tone as Tone | null) ?? base?.tone ?? "sand",
-        priceFrom: Number(row.priceFromUsd)
+        priceFrom: Number(row.priceFromUsd),
+        imageUrl: row.imageUrl
       };
     });
   } catch (error) {
