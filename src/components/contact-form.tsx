@@ -12,7 +12,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
     const formElement = e.currentTarget;
     const form = new FormData(formElement);
     try {
-      const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(form)) });
+      const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...Object.fromEntries(form), locale }) });
       setStatus(res.ok ? "done" : "error");
       if (res.ok) formElement.reset();
     } catch { setStatus("error"); }

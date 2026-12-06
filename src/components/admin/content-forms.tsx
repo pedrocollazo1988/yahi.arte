@@ -73,6 +73,9 @@ export function SectionForm({
       <Field label={spanish ? "Posición" : "Position"}><Input name="position" type="number" defaultValue={section?.position ?? 10} /></Field>
       <div className="flex items-center gap-4 pt-6"><Checkbox name="visible" label={spanish ? "Sección visible" : "Section visible"} defaultChecked={section?.visible ?? true} /></div>
 
+      <details className="sm:col-span-2 rounded-2xl border border-ink/10 bg-ivory/40 p-3 dark:border-white/10 dark:bg-white/[0.03]">
+        <summary className="cursor-pointer text-xs font-semibold text-ink/70 dark:text-white/70">{spanish ? "Opciones avanzadas" : "Advanced options"}</summary>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
       {showStats && (
         <div className="grid gap-3 rounded-2xl border border-ink/10 p-3 sm:col-span-2 sm:grid-cols-2 dark:border-white/10">
           <p className="text-xs font-semibold sm:col-span-2">{spanish ? "Cifras de la portada" : "Hero stats"}</p>
@@ -245,6 +248,9 @@ export function SectionForm({
       {showLimit && !showSource && (
         <Field label={spanish ? "Elementos a mostrar" : "Items to show"}><Input name="limit" type="number" min="1" max="24" defaultValue={Number(setting(settings, "limit") ?? 3)} /></Field>
       )}
+
+        </div>
+      </details>
 
       <div className="flex items-center gap-2 sm:col-span-2">
         <button type="submit" className={buttonClass}><Save className="h-4 w-4" /> {spanish ? "Guardar sección" : "Save section"}</button>

@@ -39,6 +39,7 @@ export async function POST(request: Request) {
     });
 
     const content = brandEmail({
+      locale: body.locale === "en" ? "en" : "es",
       title: "Recibimos tu mensaje",
       intro: `Gracias, ${name}. Nuestro equipo revisará tu mensaje y te responderá en menos de 24 horas laborables.`,
       note: `Asunto: ${subject}`

@@ -49,6 +49,7 @@ export async function POST(request: Request) {
     });
 
     const content = brandEmail({
+      locale: body.locale === "en" ? "en" : "es",
       title: "Recibimos tu solicitud de evento",
       intro: `Gracias, ${body.name}. Ya tenemos los datos de tu ${body.eventType ?? "evento"} para el ${body.date} en ${body.place}. Te contactaremos en menos de 24 horas laborables con una propuesta.`,
       note: `Referencia: ${record.code}`

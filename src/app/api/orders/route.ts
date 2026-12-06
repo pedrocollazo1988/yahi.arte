@@ -72,6 +72,7 @@ export async function POST(request: Request) {
     });
 
     const content = brandEmail({
+      locale: body.locale === "en" ? "en" : "es",
       title: "Recibimos tu pedido",
       intro: `Gracias por comprar en Yahi@rte. Tu pedido ${order.code} quedó registrado y nuestro equipo lo confirmará en menos de 24 horas laborables.`,
       note: `Total: ${formatPrice(Number(order.totalUsd))} · Entrega: ${body.address}`
