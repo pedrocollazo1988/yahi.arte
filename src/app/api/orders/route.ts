@@ -65,7 +65,7 @@ export async function POST(request: Request) {
         subtotalUsd: Math.max(0, Number(body.subtotal) || 0),
         shippingUsd: Math.max(0, Number(body.shipping) || 0),
         totalUsd: Math.max(0, Number(body.total) || 0),
-        notesCustomer: body.notes ? String(body.notes).slice(0, 1000) : null,
+        notesCustomer: [body.notes ? String(body.notes) : "", body.payment ? `Pago: ${String(body.payment)}` : ""].filter(Boolean).join(" · ").slice(0, 1000) || null,
         items: { create: items }
       },
       include: { items: true }
