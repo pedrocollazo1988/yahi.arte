@@ -33,6 +33,24 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const valueItems = values.length
     ? values.map((value) => ({ title: locale === "es" ? value.titleEs ?? "" : value.titleEn ?? value.titleEs ?? "", text: locale === "es" ? value.textEs ?? "" : value.textEn ?? value.textEs ?? "" }))
     : ui.about.values.map((value) => ({ title: pick(value.title, locale), text: pick(value.text, locale) }));
+  const team = Array.isArray(story?.settings.team) ? (story.settings.team as Array<{ titleEs?: string; titleEn?: string; textEs?: string; textEn?: string }>) : [];
+  const teamItems = team.length
+    ? team.map((item) => ({ title: locale === "es" ? item.titleEs ?? "" : item.titleEn ?? item.titleEs ?? "", text: locale === "es" ? item.textEs ?? "" : item.textEn ?? item.textEs ?? "" }))
+    : [
+        { title: tr(ui.about.teamTitle, locale), text: tr(ui.about.teamText, locale) },
+        { title: tr(ui.about.zoneTitle, locale), text: tr(ui.about.zoneText, locale) },
+        { title: locale === "es" ? "Materiales con cuidado" : "Careful materials", text: locale === "es" ? "Elegimos flores de temporada y proveedores locales siempre que es posible." : "We choose seasonal flowers and local suppliers whenever possible." }
+      ];
+  const stats = Array.isArray(story?.settings.stats) ? (story.settings.stats as Array<{ value?: string; labelEs?: string; labelEn?: string }>) : [];
+  const statItems = stats.length
+    ? stats.map((item) => ({ value: item.value ?? "", label: locale === "es" ? item.labelEs ?? "" : item.labelEn ?? item.labelEs ?? "" }))
+    : [
+        { value: "500+", label: locale === "es" ? "regalos entregados" : "gifts delivered" },
+        { value: "15", label: locale === "es" ? "provincias" : "provinces" },
+        { value: "4.9", label: locale === "es" ? "valoración media" : "average rating" }
+      ];
+  const heroStat = String(hero?.settings.stat ?? "500+");
+  const heroStatLabel = String(locale === "es" ? hero?.settings.statLabelEs ?? "regalos entregados" : hero?.settings.statLabelEn ?? "gifts delivered");
   return (
     <>
       {hero?.visible !== false && <PageIntro
@@ -50,7 +68,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         }
         imageUrl={hero?.imageUrl || pageImage("about")}
         imageAlt={hero?.title[locale] || tr(ui.about.title, locale)}
-        visual={{ icons: ["flower", "gift"], tones: ["rose", "champagne"], badge: String(hero?.settings.badgeEs ?? (locale === "es" ? "Hecho a mano" : "Handmade")), stat: "500+", statLabel: locale === "es" ? "regalos entregados" : "gifts delivered" }}
+        visual={{ icons: ["flower", "gift"], tones: ["rose", "champagne"], badge: String(hero?.settings.badgeEs ?? (locale === "es" ? "Hecho a mano" : "Handmade")), stat: heroStat, statLabel: heroStatLabel }}
       />}
 
       <Container className="py-12">
@@ -86,30 +104,28 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       </div>
 
       <div className="mt-14 grid gap-4 sm:grid-cols-3">
-        {[
-          { icon: HeartHandshake, title: tr(ui.about.teamTitle, locale), text: tr(ui.about.teamText, locale) },
-          { icon: MapPin, title: tr(ui.about.zoneTitle, locale), text: tr(ui.about.zoneText, locale) },
-          { icon: Leaf, title: locale === "es" ? "Materiales con cuidado" : "Careful materials", text: locale === "es" ? "Elegimos flores de temporada y proveedores locales siempre que es posible." : "We choose seasonal flowers and local suppliers whenever possible." }
-        ].map((item, index) => (
-          <div key={item.title} data-reveal style={{ animationDelay: `${index * 80}ms` }} className="border-t border-line pt-5 dark:border-ivory/15">
-            <item.icon className="h-6 w-6 text-champagne-deep dark:text-champagne" strokeWidth={1.4} />
-            <p className="mt-3 font-serif text-xl text-ink dark:text-ivory">{item.title}</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted dark:text-ivory/55">{item.text}</p>
-          </div>
-        ))}
+        {teamItems.map((item, index) => {
+          const Icon = [HeartHandshake, MapPin, Leaf][index % 3];
+          return (
+            <div key={`${item.title}-${index}`} data-reveal style={{ animationDelay: `${index * 80}ms` }} className="border-t border-line pt-5 dark:border-ivory/15">
+              <Icon className="h-6 w-6 text-champagne-deep dark:text-champagne" strokeWidth={1.4} />
+              <p className="mt-3 font-serif text-xl text-ink dark:text-ivory">{item.title}</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted dark:text-ivory/55">{item.text}</p>
+            </div>
+          );
+        })}
       </div>
 
       <div className="mt-12 grid gap-6 border-y border-line py-6 sm:grid-cols-3 dark:border-ivory/10">
-        {[
-          { value: "500+", label: locale === "es" ? "regalos entregados" : "gifts delivered", icon: HeartHandshake },
-          { value: "15", label: locale === "es" ? "provincias" : "provinces", icon: MapPin },
-          { value: "4.9", label: locale === "es" ? "valoración media" : "average rating", icon: Star }
-        ].map((stat) => (
-          <div key={stat.label} className="flex items-center gap-3">
-            <stat.icon className="h-5 w-5 text-champagne-deep dark:text-champagne" strokeWidth={1.5} aria-hidden />
-            <div><p className="font-serif text-2xl text-ink dark:text-ivory">{stat.value}</p><p className="text-[10px] uppercase tracking-[0.16em] text-muted dark:text-ivory/50">{stat.label}</p></div>
-          </div>
-        ))}
+        {statItems.map((stat, index) => {
+          const Icon = [HeartHandshake, MapPin, Star][index % 3];
+          return (
+            <div key={`${stat.label}-${index}`} className="flex items-center gap-3">
+              <Icon className="h-5 w-5 text-champagne-deep dark:text-champagne" strokeWidth={1.5} aria-hidden />
+              <div><p className="font-serif text-2xl text-ink dark:text-ivory">{stat.value}</p><p className="text-[10px] uppercase tracking-[0.16em] text-muted dark:text-ivory/50">{stat.label}</p></div>
+            </div>
+          );
+        })}
       </div>
 
       <div className="mt-12">

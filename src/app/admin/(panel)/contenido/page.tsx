@@ -8,7 +8,7 @@ import { AdminCard, AdminPageHeader, AdminTable, Badge, EmptyState, StatCard } f
 import { statusLabel } from "@/lib/status-labels";
 import { buttonClass, buttonGhostClass, Notice } from "@/components/admin/forms";
 import { ListSearch, Pagination } from "@/components/admin/list-tools";
-import { contentPages, pagePath as contentPath, sectionLabel, type ContentPageKey } from "@/lib/site-content";
+import { contentPages, contentPageLabel, pagePath as contentPath, sectionLabel, type ContentPageKey } from "@/lib/site-content";
 import { getSiteSections } from "@/lib/content-store";
 import { getGoogleReviewsConfig } from "@/lib/google-reviews";
 import { BlogForm, PortfolioForm, SectionForm, ServiceForm, TestimonialForm } from "@/components/admin/content-forms";
@@ -27,6 +27,15 @@ import {
 
 const PAGE_SIZE = 10;
 const tabs = ["secciones", "servicios", "portafolio", "testimonios", "blog", "resenas"] as const;
+const managedPages: Array<{ key: ContentPageKey; itemLabelEs?: string; itemLabelEn?: string; itemHref?: string; sectionKey?: string }> = [
+  { key: "combos", itemLabelEs: "Combos", itemLabelEn: "Combos", itemHref: "/admin/combos" },
+  { key: "services", itemLabelEs: "Servicios", itemLabelEn: "Services", itemHref: "/admin/contenido?tab=servicios" },
+  { key: "portfolio", itemLabelEs: "Trabajos", itemLabelEn: "Portfolio", itemHref: "/admin/contenido?tab=portafolio" },
+  { key: "blog", itemLabelEs: "Artículos", itemLabelEn: "Posts", itemHref: "/admin/contenido?tab=blog" },
+  { key: "about", itemLabelEs: "Historia y equipo", itemLabelEn: "Story and team", sectionKey: "story" },
+  { key: "build-gift", itemLabelEs: "Constructor", itemLabelEn: "Builder", sectionKey: "builder" },
+  { key: "contact", itemLabelEs: "Datos y formulario", itemLabelEn: "Details and form", sectionKey: "info" }
+];
 type Tab = (typeof tabs)[number];
 
 const tabLabel = (tab: Tab, es: boolean) =>
@@ -61,7 +70,7 @@ export default async function ContentPage({
       <AdminPageHeader
         eyebrow={es ? "Contenido" : "Content"}
         title={es ? "Tienda editable" : "Editable store"}
-        text={es ? "Gestiona los textos, secciones, servicios, portafolio, testimonios y blog. Activa o desactiva cada bloque sin tocar código." : "Manage copy, sections, services, portfolio, testimonials and blog. Turn each block on or off without touching code."}
+        text={es ? "Gestiona textos, secciones, combos, servicios, portafolio, blog, sobre, arma tu regalo y contacto. Activa o desactiva cada bloque sin tocar código." : "Manage copy, sections, combos, services, portfolio, blog, about, gift builder and contact. Turn each block on or off without touching code."}
         actions={<Link href={`/${locale}`} target="_blank" className={buttonGhostClass}><ExternalLink className="h-3.5 w-3.5" /> {es ? "Ver tienda" : "View store"}</Link>}
       />
 
@@ -73,6 +82,31 @@ export default async function ContentPage({
         <StatCard label={es ? "Servicios" : "Services"} value={String(await prisma.service.count())} icon={<Star className="h-4 w-4" />} tone="copper-deep" />
         <StatCard label={es ? "Portafolio" : "Portfolio"} value={String(await prisma.portfolioItem.count())} icon={<ImagePlus className="h-4 w-4" />} tone="success" />
         <StatCard label={es ? "Artículos" : "Posts"} value={String(await prisma.post.count())} icon={<Newspaper className="h-4 w-4" />} tone="warning" />
+      </section>
+
+      <section className="mb-5">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="font-serif text-xl">{es ? "Páginas gestionables" : "Manageable pages"}</h2>
+            <p className="text-xs text-muted dark:text-white/55">{es ? "Accesos directos a los textos, secciones y fichas de cada página." : "Direct access to each page's copy, sections and records."}</p>
+          </div>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          {managedPages.map((item) => (
+            <div key={item.key} className="rounded-xl border border-ink/10 bg-white p-3 dark:border-white/10 dark:bg-white/5">
+              <p className="text-sm font-semibold text-ink dark:text-white">{contentPageLabel(item.key, locale)}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+                <Link href={`/admin/contenido?tab=secciones&pageKey=${item.key}${item.sectionKey ? `&editKey=${item.sectionKey}` : ""}`} className="font-semibold text-copper">
+                  {item.sectionKey ? (es ? "Editar bloque" : "Edit block") : (es ? "Secciones" : "Sections")}
+                </Link>
+                {item.itemHref && <Link href={item.itemHref} className="font-semibold text-copper">{es ? item.itemLabelEs : item.itemLabelEn}</Link>}
+                <Link href={`/${locale}${contentPath(item.key)}`} target="_blank" className="inline-flex items-center gap-1 text-muted hover:text-copper dark:text-white/50">
+                  {es ? "Ver" : "View"} <ExternalLink className="h-3 w-3" />
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
 
       <div className="mb-5 flex flex-wrap gap-1 rounded-full border border-ink/10 bg-white p-1 dark:border-white/10 dark:bg-white/5">

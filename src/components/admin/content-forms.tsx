@@ -11,6 +11,8 @@ import { saveBlogPostAction, savePortfolioItemAction, saveSectionAction, saveSer
 const es = (locale: "es" | "en") => locale === "es";
 const setting = (settings: Record<string, unknown>, key: string) => settings[key];
 const arr = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
+const builderLine = (item: { id?: string; nameEs?: string; nameEn?: string; labelEs?: string; labelEn?: string; price?: number; visible?: boolean }) =>
+  [item.id ?? "", item.nameEs ?? item.labelEs ?? "", item.nameEn ?? item.labelEn ?? "", item.price ?? 0, item.visible === false ? "0" : "1"].join(" | ");
 
 export function SectionForm({
   locale,
@@ -33,6 +35,10 @@ export function SectionForm({
   const cards = arr<{ titleEs?: string; titleEn?: string; textEs?: string; textEn?: string; href?: string; icon?: string; tone?: string; imageUrl?: string }>(setting(settings, "cards"));
   const steps = arr<{ es?: string; en?: string; textEs?: string; textEn?: string }>(setting(settings, "steps"));
   const tiers = arr<{ labelEs?: string; labelEn?: string; textEs?: string; textEn?: string }>(setting(settings, "tiers"));
+  const builderBases = arr<{ id?: string; nameEs?: string; nameEn?: string; labelEs?: string; labelEn?: string; price?: number; visible?: boolean }>(setting(settings, "bases"));
+  const builderExtras = arr<{ id?: string; nameEs?: string; nameEn?: string; labelEs?: string; labelEn?: string; price?: number; visible?: boolean }>(setting(settings, "extras"));
+  const team = arr<{ titleEs?: string; titleEn?: string; textEs?: string; textEn?: string }>(setting(settings, "team"));
+  const aboutStats = arr<{ value?: string; labelEs?: string; labelEn?: string }>(setting(settings, "stats"));
   const values = arr<{ titleEs?: string; titleEn?: string; textEs?: string; textEn?: string }>(setting(settings, "items"));
   const faqItems = arr<{ qEs?: string; qEn?: string; aEs?: string; aEn?: string }>(setting(settings, "items"));
   const sectionKey = section?.sectionKey ?? "";
@@ -46,6 +52,8 @@ export function SectionForm({
   const showCards = sectionKey === "cards";
   const showSteps = sectionKey === "process" || (pageKey === "services" && sectionKey === "steps");
   const showTiers = pageKey === "combos" && sectionKey === "hero";
+  const showBuilder = pageKey === "build-gift" && sectionKey === "builder";
+  const showAboutTeam = pageKey === "about" && sectionKey === "story";
   const showSource = sectionKey === "testimonials";
   const showLimit = ["featured", "combos", "services", "portfolio", "blog", "testimonials"].includes(sectionKey);
   const options = sectionCatalog[pageKey] ?? [];
@@ -246,6 +254,53 @@ export function SectionForm({
                 <Field label={`Nivel EN ${index}`}><Input name={`tierLabelEn${index}`} defaultValue={item.labelEn ?? fallback.label} /></Field>
                 <Field label={`Texto ES ${index}`}><Input name={`tierTextEs${index}`} defaultValue={item.textEs ?? fallback.text} /></Field>
                 <Field label={`Texto EN ${index}`}><Input name={`tierTextEn${index}`} defaultValue={item.textEn ?? fallback.text} /></Field>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {showBuilder && (
+        <div className="grid gap-3 rounded-2xl border border-ink/10 p-3 sm:col-span-2 dark:border-white/10">
+          <p className="text-xs font-semibold">{spanish ? "Constructor de regalo" : "Gift builder"}</p>
+          <Field
+            label={spanish ? "Bases (una por línea)" : "Bases (one per line)"}
+            hint={spanish ? "Formato: id | Nombre ES | Nombre EN | Precio | visible (1/0)." : "Format: id | Name ES | Name EN | Price | visible (1/0)."}
+          >
+            <Textarea name="builderBases" defaultValue={builderBases.map(builderLine).join("\n")} className="min-h-24 font-mono text-xs" placeholder="box | Caja clásica | Classic box | 12 | 1" />
+          </Field>
+          <Field
+            label={spanish ? "Extras (uno por línea)" : "Extras (one per line)"}
+            hint={spanish ? "Formato: id | Nombre ES | Nombre EN | Precio | visible (1/0)." : "Format: id | Name ES | Name EN | Price | visible (1/0)."}
+          >
+            <Textarea name="builderExtras" defaultValue={builderExtras.map(builderLine).join("\n")} className="min-h-40 font-mono text-xs" placeholder="p1 | Ramo de orquídeas | Orchid bouquet | 35 | 1" />
+          </Field>
+        </div>
+      )}
+
+      {showAboutTeam && (
+        <div className="grid gap-3 rounded-2xl border border-ink/10 p-3 sm:col-span-2 dark:border-white/10">
+          <p className="text-xs font-semibold sm:col-span-2">{spanish ? "Equipo y cifras de Sobre Yahi@rte" : "About team and figures"}</p>
+          {[1, 2, 3].map((index) => {
+            const item = team[index - 1] ?? {};
+            return (
+              <div key={`team-${index}`} className="grid gap-2 rounded-xl bg-ivory/60 p-3 dark:bg-white/5">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-muted dark:text-white/50">{spanish ? "Tarjeta" : "Card"} {index}</p>
+                <Field label={`Título ES ${index}`}><Input name={`teamTitleEs${index}`} defaultValue={item.titleEs ?? ""} /></Field>
+                <Field label={`Título EN ${index}`}><Input name={`teamTitleEn${index}`} defaultValue={item.titleEn ?? ""} /></Field>
+                <Field label={`Texto ES ${index}`}><Textarea name={`teamTextEs${index}`} defaultValue={item.textEs ?? ""} className="min-h-16" /></Field>
+                <Field label={`Texto EN ${index}`}><Textarea name={`teamTextEn${index}`} defaultValue={item.textEn ?? ""} className="min-h-16" /></Field>
+              </div>
+            );
+          })}
+          <p className="mt-1 text-xs font-semibold sm:col-span-2">{spanish ? "Cifras" : "Figures"}</p>
+          {[1, 2, 3].map((index) => {
+            const item = aboutStats[index - 1] ?? {};
+            return (
+              <div key={`stat-${index}`} className="grid gap-2 rounded-xl bg-ivory/60 p-3 dark:bg-white/5">
+                <Field label={`Valor ${index}`}><Input name={`aboutStatValue${index}`} defaultValue={item.value ?? ""} placeholder="500+" /></Field>
+                <Field label={`Etiqueta ES ${index}`}><Input name={`aboutStatLabelEs${index}`} defaultValue={item.labelEs ?? ""} /></Field>
+                <Field label={`Etiqueta EN ${index}`}><Input name={`aboutStatLabelEn${index}`} defaultValue={item.labelEn ?? ""} /></Field>
               </div>
             );
           })}

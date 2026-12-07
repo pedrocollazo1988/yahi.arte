@@ -1,5 +1,5 @@
 import { ui } from "./i18n";
-import { faqs } from "@/data";
+import { faqs, products } from "@/data";
 import { site } from "./site";
 
 export const contentPages = [
@@ -558,7 +558,7 @@ export const defaultSections: SiteSectionSeed[] = [
     titleEn: pair(ui.about.title).en,
     textEs: pair(ui.about.subtitle).es,
     textEn: pair(ui.about.subtitle).en,
-    settings: { badgeEs: "Hecho a mano", badgeEn: "Handmade", stat: "1–3", statLabelEs: "días de preparación", statLabelEn: "preparation days" },
+    settings: { badgeEs: "Hecho a mano", badgeEn: "Handmade", stat: "500+", statLabelEs: "regalos entregados", statLabelEn: "gifts delivered" },
     position: 10
   },
   {
@@ -568,6 +568,18 @@ export const defaultSections: SiteSectionSeed[] = [
     titleEn: pair(ui.about.storyTitle).en,
     textEs: pair(ui.about.story).es,
     textEn: pair(ui.about.story).en,
+    settings: {
+      team: [
+        { titleEs: pair(ui.about.teamTitle).es, titleEn: pair(ui.about.teamTitle).en, textEs: pair(ui.about.teamText).es, textEn: pair(ui.about.teamText).en },
+        { titleEs: pair(ui.about.zoneTitle).es, titleEn: pair(ui.about.zoneTitle).en, textEs: pair(ui.about.zoneText).es, textEn: pair(ui.about.zoneText).en },
+        { titleEs: "Materiales con cuidado", titleEn: "Careful materials", textEs: "Elegimos flores de temporada y proveedores locales siempre que es posible.", textEn: "We choose seasonal flowers and local suppliers whenever possible." }
+      ],
+      stats: [
+        { value: "500+", labelEs: "regalos entregados", labelEn: "gifts delivered" },
+        { value: "15", labelEs: "provincias", labelEn: "provinces" },
+        { value: "4.9", labelEs: "valoración media", labelEn: "average rating" }
+      ]
+    },
     position: 20
   },
   {
@@ -704,6 +716,29 @@ export const defaultSections: SiteSectionSeed[] = [
     textEn: pair(ui.combos.buildText).en,
     settings: { badgeEs: "A tu medida", badgeEn: "Made for you", stat: "3", statLabelEs: "bases para elegir", statLabelEn: "bases to choose" },
     position: 10
+  },
+  {
+    pageKey: "build-gift",
+    sectionKey: "builder",
+    titleEs: "Arma tu combinación",
+    titleEn: "Build your combination",
+    textEs: "Elige una base y añade los detalles que quieras. El precio se actualiza al instante.",
+    textEn: "Choose a base and add the details you want. The price updates instantly.",
+    settings: {
+      bases: [
+        { id: "box", nameEs: "Caja clásica", nameEn: "Classic box", price: 12, visible: true },
+        { id: "basket", nameEs: "Cesta de mimbre", nameEn: "Wicker basket", price: 18, visible: true },
+        { id: "premium", nameEs: "Box premium", nameEn: "Premium box", price: 25, visible: true }
+      ],
+      extras: products.map((product) => ({
+        id: product.id,
+        nameEs: product.name.es,
+        nameEn: product.name.en,
+        price: product.price,
+        visible: true
+      }))
+    },
+    position: 20
   }
 ];
 
@@ -811,7 +846,8 @@ export const sectionCatalog: Record<ContentPageKey, { key: string; labelEs: stri
   ],
   "build-gift": [
     { key: "page", labelEs: "Página activa", labelEn: "Page enabled" },
-    { key: "hero", labelEs: "Portada", labelEn: "Hero" }
+    { key: "hero", labelEs: "Portada", labelEn: "Hero" },
+    { key: "builder", labelEs: "Constructor de regalo", labelEn: "Gift builder" }
   ]
 };
 

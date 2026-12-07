@@ -20,6 +20,19 @@ const checked = (formData: FormData, key: string) => ["on", "true", "1"].include
 const slugify = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const lines = (formData: FormData, key: string) => str(formData, key).split("\n").map((line) => line.trim()).filter(Boolean);
+const builderItems = (formData: FormData, key: string) =>
+  lines(formData, key)
+    .map((line) => {
+      const [rawId, nameEs, nameEn, rawPrice, rawVisible] = line.split("|").map((part) => part.trim());
+      return {
+        id: slugify(rawId || nameEs),
+        nameEs: nameEs || "",
+        nameEn: nameEn || nameEs || "",
+        price: Number(rawPrice) || 0,
+        visible: rawVisible ? !["0", "false", "no"].includes(rawVisible.toLowerCase()) : true
+      };
+    })
+    .filter((item) => item.id && item.nameEs);
 
 const touch = (...paths: string[]) => {
   for (const path of paths) revalidatePath(path);
@@ -139,6 +152,29 @@ function buildSectionSettings(formData: FormData, pageKey: string, sectionKey: s
 
   if (["featured", "combos", "services", "portfolio", "blog"].includes(sectionKey)) {
     settings.limit = Math.max(1, Math.min(24, int(formData, "limit", 3)));
+  }
+
+  if (pageKey === "build-gift" && sectionKey === "builder") {
+    settings.bases = builderItems(formData, "builderBases");
+    settings.extras = builderItems(formData, "builderExtras");
+  }
+
+  if (pageKey === "about" && sectionKey === "story") {
+    settings.team = [1, 2, 3]
+      .map((index) => ({
+        titleEs: str(formData, `teamTitleEs${index}`),
+        titleEn: str(formData, `teamTitleEn${index}`),
+        textEs: str(formData, `teamTextEs${index}`),
+        textEn: str(formData, `teamTextEn${index}`)
+      }))
+      .filter((item) => item.titleEs || item.titleEn || item.textEs || item.textEn);
+    settings.stats = [1, 2, 3]
+      .map((index) => ({
+        value: str(formData, `aboutStatValue${index}`),
+        labelEs: str(formData, `aboutStatLabelEs${index}`),
+        labelEn: str(formData, `aboutStatLabelEn${index}`)
+      }))
+      .filter((item) => item.value || item.labelEs || item.labelEn);
   }
 
   return settings;
