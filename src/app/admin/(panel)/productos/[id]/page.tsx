@@ -9,7 +9,7 @@ import { adminT } from "@/lib/admin-i18n";
 import { formatPrice } from "@/lib/utils";
 import { hasPermission } from "@/lib/permissions";
 import { AdminCard, AdminPageHeader, StatusBadge } from "@/components/admin/ui";
-import { buttonGhostClass, buttonClass, Notice, Select } from "@/components/admin/forms";
+import { buttonGhostClass, buttonClass, Checkbox, Field, Input, Notice, Select, Textarea } from "@/components/admin/forms";
 import { MediaUpload } from "@/components/admin/media-upload";
 import { updateProductAction } from "@/app/admin/actions";
 import { deleteProductAction } from "@/app/admin/gestion-actions";
@@ -46,7 +46,29 @@ export default async function ProductDetailPage({ params, searchParams }: { para
       />
 
       {query.saved && <div className="mb-4"><Notice tone="success">{locale === "es" ? "Producto actualizado." : "Product updated."}</Notice></div>}
-      {query.error && <div className="mb-4"><Notice tone="error">{locale === "es" ? "No se pudo completar la operación de multimedia." : "The media operation could not be completed."}</Notice></div>}
+      {query.error && (
+        <div className="mb-4">
+          <Notice tone="error">
+            {locale === "es"
+              ? {
+                  invalid: "Revisa los campos obligatorios: nombre, SKU, categoría y precio.",
+                  slug: "Ya existe otro producto con ese slug. Cambia el nombre o el slug.",
+                  sku: "Ya existe otro producto con ese SKU. Usa un código distinto.",
+                  duplicate: "Ya existe otro producto con ese slug o SKU.",
+                  category: "La categoría seleccionada ya no está disponible.",
+                  media: "No se pudo completar la operación de multimedia."
+                }[query.error] ?? "No se pudo completar la operación."
+              : {
+                  invalid: "Check the required fields: name, SKU, category and price.",
+                  slug: "Another product already uses that slug. Change the name or slug.",
+                  sku: "Another product already uses that SKU. Use a different code.",
+                  duplicate: "Another product already uses that slug or SKU.",
+                  category: "The selected category is no longer available.",
+                  media: "The media operation could not be completed."
+                }[query.error] ?? "The operation could not be completed."}
+          </Notice>
+        </div>
+      )}
 
       <div className="grid gap-5 xl:grid-cols-[0.8fr_1.2fr]">
         <AdminCard>
@@ -64,29 +86,44 @@ export default async function ProductDetailPage({ params, searchParams }: { para
           {canEdit && (
             <AdminCard>
               <h2 className="font-serif text-xl">{adminT(locale, "common.edit")}</h2>
-              <form action={updateProductAction} className="mt-4 grid gap-3 sm:grid-cols-2">
+              <form key={product.updatedAt.toISOString()} action={updateProductAction} className="mt-4 space-y-5">
                 <input type="hidden" name="productId" value={product.id} />
-                <label className="block text-xs font-semibold text-ink/65 dark:text-white/55">
-                  {adminT(locale, "products.price")} (USD)
-                  <input name="price" type="number" min="0.01" step="0.01" defaultValue={Number(product.priceUsd)} className="mt-1 h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-sm dark:border-white/10 dark:bg-white/5" />
-                </label>
-                <label className="block text-xs font-semibold text-ink/65 dark:text-white/55">
-                  {adminT(locale, "products.stock")}
-                  <input name="stock" type="number" min="0" step="1" defaultValue={product.stock} className="mt-1 h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-sm dark:border-white/10 dark:bg-white/5" />
-                </label>
-                <label className="block text-xs font-semibold text-ink/65 dark:text-white/55">
-                  {adminT(locale, "common.status")}
-                  <select name="status" defaultValue={product.status} className="mt-1 h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-sm dark:border-white/10 dark:bg-white/5">
-                    {["ACTIVE", "DRAFT", "SOLD_OUT", "ARCHIVED"].map((value) => <option key={value} value={value}>{value}</option>)}
-                  </select>
-                </label>
-                <label className="block text-xs font-semibold text-ink/65 dark:text-white/55 sm:col-span-2">
-                  {adminT(locale, "products.category")}
-                  <Select name="categoryId" defaultValue={product.categoryId} className="mt-1">
-                    {categories.map((category) => <option key={category.id} value={category.id}>{locale === "es" ? category.nameEs : category.nameEn}</option>)}
-                  </Select>
-                </label>
-                <div className="sm:col-span-2">
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label={locale === "es" ? "Nombre ES" : "Name ES"}><Input name="nameEs" defaultValue={product.nameEs} required /></Field>
+                  <Field label={locale === "es" ? "Nombre EN" : "Name EN"}><Input name="nameEn" defaultValue={product.nameEn} /></Field>
+                  <Field label="Slug"><Input name="slug" defaultValue={product.slug} /></Field>
+                  <Field label="SKU"><Input name="sku" defaultValue={product.sku} required /></Field>
+                  <Field label={locale === "es" ? "Resumen ES" : "Short ES"} className="sm:col-span-2"><Input name="shortEs" defaultValue={product.shortEs} /></Field>
+                  <Field label={locale === "es" ? "Resumen EN" : "Short EN"} className="sm:col-span-2"><Input name="shortEn" defaultValue={product.shortEn} /></Field>
+                  <Field label={locale === "es" ? "Descripción ES" : "Description ES"} className="sm:col-span-2"><Textarea name="descriptionEs" defaultValue={product.descriptionEs} /></Field>
+                  <Field label={locale === "es" ? "Descripción EN" : "Description EN"} className="sm:col-span-2"><Textarea name="descriptionEn" defaultValue={product.descriptionEn} /></Field>
+                </div>
+
+                <div className="border-t border-ink/5 pt-4 dark:border-white/10">
+                  <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted dark:text-white/50">{locale === "es" ? "Precio y stock" : "Price & stock"}</p>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Field label={`${adminT(locale, "products.price")} (USD)`}><Input name="price" type="number" min="0.01" step="0.01" defaultValue={Number(product.priceUsd)} required /></Field>
+                    <Field label={locale === "es" ? "Precio anterior (USD)" : "Compare at (USD)"}><Input name="compareAt" type="number" min="0" step="0.01" defaultValue={product.compareAtUsd ? Number(product.compareAtUsd) : ""} /></Field>
+                    <Field label={locale === "es" ? "Costo (USD)" : "Cost (USD)"}><Input name="cost" type="number" min="0" step="0.01" defaultValue={product.costUsd ? Number(product.costUsd) : ""} /></Field>
+                    <Field label={adminT(locale, "products.stock")}><Input name="stock" type="number" min="0" step="1" defaultValue={product.stock} required /></Field>
+                    <Field label={locale === "es" ? "Umbral de stock bajo" : "Low stock threshold"}><Input name="lowStockThreshold" type="number" min="0" step="1" defaultValue={product.lowStockThreshold} /></Field>
+                    <Field label={locale === "es" ? "Días de preparación" : "Preparation days"}><Input name="prepDays" type="number" min="0" step="1" defaultValue={product.prepDays} /></Field>
+                    <Field label={adminT(locale, "common.status")}><Select name="status" defaultValue={product.status}>{["ACTIVE", "DRAFT", "SOLD_OUT", "ARCHIVED"].map((value) => <option key={value} value={value}>{value}</option>)}</Select></Field>
+                    <Field label={adminT(locale, "products.category")}><Select name="categoryId" defaultValue={product.categoryId}>{categories.map((category) => <option key={category.id} value={category.id}>{locale === "es" ? category.nameEs : category.nameEn}</option>)}</Select></Field>
+                    <div className="sm:col-span-2"><Checkbox name="allowBackorder" label={locale === "es" ? "Permitir pedidos sin stock" : "Allow backorders"} defaultChecked={product.allowBackorder} /></div>
+                  </div>
+                </div>
+
+                <div className="border-t border-ink/5 pt-4 dark:border-white/10">
+                  <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted dark:text-white/50">SEO</p>
+                  <div className="grid gap-3">
+                    <Field label="SEO title"><Input name="seoTitle" defaultValue={product.seoTitle ?? ""} /></Field>
+                    <Field label="SEO description"><Textarea name="seoDescription" defaultValue={product.seoDescription ?? ""} className="min-h-20" /></Field>
+                  </div>
+                </div>
+
+                <div className="border-t border-ink/5 pt-4 dark:border-white/10">
                   <button type="submit" className={buttonClass}>{adminT(locale, "common.save")}</button>
                 </div>
               </form>

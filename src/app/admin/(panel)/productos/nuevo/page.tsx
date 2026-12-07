@@ -21,7 +21,23 @@ export default async function NewProductPage({ searchParams }: { searchParams: P
     <div>
       <Link href="/admin/productos" className="mb-4 inline-flex items-center gap-2 text-xs font-semibold text-muted hover:text-copper dark:text-white/55"><ArrowLeft className="h-3.5 w-3.5" /> {adminT(locale, "products.title")}</Link>
       <AdminPageHeader eyebrow={adminT(locale, "group.catalog")} title={es ? "Nuevo producto" : "New product"} text={es ? "Crea la ficha, el precio y el stock inicial. Después podrás añadir variantes, imágenes y preguntas." : "Create the product, price and initial stock. Add variants, images and FAQs afterwards."} />
-      {params.error && <div className="mb-4"><Notice tone="error">{es ? "No se pudo crear. Revisa nombre, SKU, categoría y precio." : "Could not create. Check name, SKU, category and price."}</Notice></div>}
+      {params.error && (
+        <div className="mb-4">
+          <Notice tone="error">
+            {es
+              ? {
+                  invalid: "No se pudo crear. Revisa nombre, SKU, categoría y precio.",
+                  slug: "Ya existe un producto con ese slug. Déjalo vacío para generarlo automáticamente o usa otro.",
+                  sku: "Ya existe un producto con ese SKU. Usa un código distinto."
+                }[params.error] ?? "No se pudo crear el producto."
+              : {
+                  invalid: "Could not create. Check name, SKU, category and price.",
+                  slug: "A product already uses that slug. Leave it empty to generate one automatically or use another.",
+                  sku: "A product already uses that SKU. Use a different code."
+                }[params.error] ?? "The product could not be created."}
+          </Notice>
+        </div>
+      )}
 
       <form action={createProductAction} className="grid gap-5 xl:grid-cols-[1.15fr_0.85fr]">
         <div className="space-y-5">

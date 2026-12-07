@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/auth";
@@ -821,50 +822,77 @@ export async function createProductAction(formData: FormData) {
   const auth = await requirePermission("catalog.edit");
   const nameEs = str(formData, "nameEs");
   const nameEn = str(formData, "nameEn") || nameEs;
-  const slug = slugify(str(formData, "slug") || nameEs);
+  const requestedSlug = str(formData, "slug");
+  const baseSlug = slugify(requestedSlug || nameEs);
   const sku = str(formData, "sku").toUpperCase();
   const categoryId = str(formData, "categoryId");
-  if (!nameEs || !slug || !sku || !categoryId) redirect("/admin/productos/nuevo?error=invalid");
+  if (!nameEs || !baseSlug || !sku || !categoryId) redirect("/admin/productos/nuevo?error=invalid");
   const category = await prisma.category.findFirst({ where: { id: categoryId, deletedAt: null }, select: { id: true } });
   if (!category) redirect("/admin/productos/nuevo?error=invalid");
   const price = num(formData, "price");
   if (price <= 0) redirect("/admin/productos/nuevo?error=invalid");
+
+  const [skuConflict, slugConflict] = await Promise.all([
+    prisma.product.findFirst({ where: { sku }, select: { id: true } }),
+    prisma.product.findFirst({ where: { slug: baseSlug }, select: { id: true } })
+  ]);
+  if (skuConflict) redirect("/admin/productos/nuevo?error=sku");
+  if (requestedSlug && slugConflict) redirect("/admin/productos/nuevo?error=slug");
+
+  let slug = baseSlug;
+  if (!requestedSlug) {
+    let suffix = 2;
+    while (await prisma.product.findFirst({ where: { slug }, select: { id: true } })) slug = `${baseSlug}-${suffix++}`;
+  }
+
   const imageUrls = [...new Set(formData.getAll("imageUrl").map((value) => mediaUrl(String(value).trim())).filter((url): url is string => Boolean(url)))].slice(0, 12);
   const videoUrl = mediaUrl(optional(formData, "videoUrl"));
   const modelUrl = mediaUrl(optional(formData, "modelUrl"));
-  const product = await prisma.$transaction(async (tx) => {
-    const created = await tx.product.create({
-      data: {
-        slug,
-        sku,
-        nameEs,
-        nameEn,
-        shortEs: str(formData, "shortEs") || nameEs,
-        shortEn: str(formData, "shortEn") || nameEn,
-        descriptionEs: str(formData, "descriptionEs") || nameEs,
-        descriptionEn: str(formData, "descriptionEn") || nameEn,
-        priceUsd: price,
-        compareAtUsd: num(formData, "compareAt") || null,
-        costUsd: num(formData, "cost") || null,
-        stock: Math.max(0, int(formData, "stock")),
-        lowStockThreshold: Math.max(0, int(formData, "lowStockThreshold", 8)),
-        allowBackorder: checked(formData, "allowBackorder"),
-        status: (str(formData, "status") || "DRAFT") as never,
-        categoryId,
-        videoUrl,
-        modelUrl,
-        prepDays: Math.max(0, int(formData, "prepDays", 1)),
-        seoTitle: optional(formData, "seoTitle"),
-        seoDescription: optional(formData, "seoDescription"),
-        publishedAt: str(formData, "status") === "ACTIVE" ? new Date() : null
+  const status = (str(formData, "status") || "DRAFT") as never;
+
+  let product;
+  try {
+    product = await prisma.$transaction(async (tx) => {
+      const created = await tx.product.create({
+        data: {
+          slug,
+          sku,
+          nameEs,
+          nameEn,
+          shortEs: str(formData, "shortEs") || nameEs,
+          shortEn: str(formData, "shortEn") || nameEn,
+          descriptionEs: str(formData, "descriptionEs") || nameEs,
+          descriptionEn: str(formData, "descriptionEn") || nameEn,
+          priceUsd: price,
+          compareAtUsd: num(formData, "compareAt") || null,
+          costUsd: num(formData, "cost") || null,
+          stock: Math.max(0, int(formData, "stock")),
+          lowStockThreshold: Math.max(0, int(formData, "lowStockThreshold", 8)),
+          allowBackorder: checked(formData, "allowBackorder"),
+          status,
+          categoryId,
+          videoUrl,
+          modelUrl,
+          prepDays: Math.max(0, int(formData, "prepDays", 1)),
+          seoTitle: optional(formData, "seoTitle"),
+          seoDescription: optional(formData, "seoDescription"),
+          publishedAt: status === "ACTIVE" ? new Date() : null
+        }
+      });
+      if (imageUrls.length > 0) {
+        await tx.productImage.createMany({ data: imageUrls.map((url, index) => ({ productId: created.id, url, alt: nameEs, position: index })) });
       }
+      if (created.stock > 0) await tx.stockMovement.create({ data: { productId: created.id, type: "in", quantity: created.stock, reason: "Stock inicial", referenceType: "manual", userId: auth.user.id } });
+      return created;
     });
-    if (imageUrls.length > 0) {
-      await tx.productImage.createMany({ data: imageUrls.map((url, index) => ({ productId: created.id, url, alt: nameEs, position: index })) });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      const target = Array.isArray(error.meta?.target) ? error.meta.target.join(",") : "";
+      redirect(`/admin/productos/nuevo?error=${target.includes("sku") ? "sku" : "slug"}`);
     }
-    if (created.stock > 0) await tx.stockMovement.create({ data: { productId: created.id, type: "in", quantity: created.stock, reason: "Stock inicial", referenceType: "manual", userId: auth.user.id } });
-    return created;
-  });
+    throw error;
+  }
+
   await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "catalog", action: "product_created", entity: "product", entityId: product.id, after: { sku, slug, price } });
   touch("/admin/productos", "/admin/inventario");
   redirect(`/admin/productos/${product.id}`);

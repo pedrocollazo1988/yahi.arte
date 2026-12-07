@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { login, completeTwoFactor, logout, requestPasswordReset, resetPassword, requireAuth, requirePermission, setupTwoFactor, enableTwoFactor, disableTwoFactor, changePassword, revokeSession, revokeOtherSessions } from "@/lib/auth";
@@ -169,53 +170,131 @@ export async function saveSettingsAction(_prev: ActionState, formData: FormData)
   return { ok: true, message: "saved" };
 }
 
+const nullableNumber = z.preprocess(
+  (value) => (value === "" || value === null || value === undefined ? null : value),
+  z.coerce.number().min(0).nullable()
+);
+
 const productSchema = z.object({
-  productId: z.string(),
+  productId: z.string().min(1),
+  nameEs: z.string().trim().min(1),
+  nameEn: z.string().trim().optional(),
+  slug: z.string().trim().optional(),
+  sku: z.string().trim().min(1),
+  shortEs: z.string().trim().optional(),
+  shortEn: z.string().trim().optional(),
+  descriptionEs: z.string().trim().optional(),
+  descriptionEn: z.string().trim().optional(),
   price: z.coerce.number().positive(),
+  compareAt: nullableNumber,
+  cost: nullableNumber,
   stock: z.coerce.number().int().min(0),
+  lowStockThreshold: z.coerce.number().int().min(0).default(8),
+  prepDays: z.coerce.number().int().min(0).default(1),
   status: z.enum(["ACTIVE", "DRAFT", "SOLD_OUT", "ARCHIVED"]),
-  categoryId: z.string().optional()
+  categoryId: z.string().min(1),
+  seoTitle: z.string().trim().optional(),
+  seoDescription: z.string().trim().optional()
 });
+
+const productSlug = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 
 export async function updateProductAction(formData: FormData) {
   const auth = await requirePermission("catalog.edit");
+  const rawId = String(formData.get("productId") ?? "");
   const parsed = productSchema.safeParse({
-    productId: formData.get("productId"),
+    productId: rawId,
+    nameEs: formData.get("nameEs"),
+    nameEn: formData.get("nameEn"),
+    slug: formData.get("slug"),
+    sku: formData.get("sku"),
+    shortEs: formData.get("shortEs"),
+    shortEn: formData.get("shortEn"),
+    descriptionEs: formData.get("descriptionEs"),
+    descriptionEn: formData.get("descriptionEn"),
     price: formData.get("price"),
+    compareAt: formData.get("compareAt"),
+    cost: formData.get("cost"),
     stock: formData.get("stock"),
+    lowStockThreshold: formData.get("lowStockThreshold"),
+    prepDays: formData.get("prepDays"),
     status: formData.get("status"),
-    categoryId: formData.get("categoryId") || undefined
+    categoryId: formData.get("categoryId"),
+    seoTitle: formData.get("seoTitle"),
+    seoDescription: formData.get("seoDescription")
   });
-  if (!parsed.success) return;
+  if (!parsed.success) redirect(rawId ? `/admin/productos/${rawId}?error=invalid` : "/admin/productos?error=invalid");
+
   const before = await prisma.product.findUnique({ where: { id: parsed.data.productId } });
-  if (!before) return;
-  if (parsed.data.categoryId) {
-    const category = await prisma.category.findFirst({ where: { id: parsed.data.categoryId, deletedAt: null }, select: { id: true } });
-    if (!category) return;
-  }
-  await prisma.$transaction(async (tx) => {
-    await tx.product.update({
-      where: { id: before.id },
-      data: {
-        priceUsd: parsed.data.price,
-        stock: parsed.data.stock,
-        status: parsed.data.status,
-        ...(parsed.data.categoryId ? { categoryId: parsed.data.categoryId } : {})
+  if (!before || before.deletedAt) redirect("/admin/productos?error=invalid");
+
+  const category = await prisma.category.findFirst({ where: { id: parsed.data.categoryId, deletedAt: null }, select: { id: true } });
+  if (!category) redirect(`/admin/productos/${before.id}?error=category`);
+
+  const slug = productSlug(parsed.data.slug || parsed.data.nameEs);
+  if (!slug) redirect(`/admin/productos/${before.id}?error=slug`);
+  const sku = parsed.data.sku.toUpperCase();
+  const [slugConflict, skuConflict] = await Promise.all([
+    prisma.product.findFirst({ where: { slug, id: { not: before.id } }, select: { id: true } }),
+    prisma.product.findFirst({ where: { sku, id: { not: before.id } }, select: { id: true } })
+  ]);
+  if (slugConflict) redirect(`/admin/productos/${before.id}?error=slug`);
+  if (skuConflict) redirect(`/admin/productos/${before.id}?error=sku`);
+
+  const nameEn = parsed.data.nameEn || parsed.data.nameEs;
+  const data = {
+    nameEs: parsed.data.nameEs,
+    nameEn,
+    slug,
+    sku,
+    shortEs: parsed.data.shortEs || parsed.data.nameEs,
+    shortEn: parsed.data.shortEn || nameEn,
+    descriptionEs: parsed.data.descriptionEs || parsed.data.nameEs,
+    descriptionEn: parsed.data.descriptionEn || nameEn,
+    priceUsd: parsed.data.price,
+    compareAtUsd: parsed.data.compareAt,
+    costUsd: parsed.data.cost,
+    stock: parsed.data.stock,
+    lowStockThreshold: parsed.data.lowStockThreshold,
+    prepDays: parsed.data.prepDays,
+    allowBackorder: formData.get("allowBackorder") === "on",
+    status: parsed.data.status,
+    categoryId: parsed.data.categoryId,
+    seoTitle: parsed.data.seoTitle || null,
+    seoDescription: parsed.data.seoDescription || null,
+    publishedAt: parsed.data.status === "ACTIVE" ? before.publishedAt ?? new Date() : before.publishedAt,
+    archivedAt: parsed.data.status === "ARCHIVED" ? before.archivedAt ?? new Date() : before.archivedAt
+  };
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.product.update({ where: { id: before.id }, data });
+      if (before.stock !== parsed.data.stock) {
+        await tx.stockMovement.create({
+          data: {
+            productId: before.id,
+            type: parsed.data.stock > before.stock ? "in" : "out",
+            quantity: parsed.data.stock - before.stock,
+            reason: "Ajuste desde ficha de producto",
+            referenceType: "manual",
+            userId: auth.user.id
+          }
+        });
       }
     });
-    if (before.stock !== parsed.data.stock) {
-      await tx.stockMovement.create({
-        data: {
-          productId: before.id,
-          type: parsed.data.stock > before.stock ? "in" : "out",
-          quantity: parsed.data.stock - before.stock,
-          reason: "Ajuste desde ficha de producto",
-          referenceType: "manual",
-          userId: auth.user.id
-        }
-      });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      redirect(`/admin/productos/${before.id}?error=duplicate`);
     }
-  });
+    throw error;
+  }
+
   await logAudit({
     userId: auth.user.id,
     actorEmail: auth.user.email,
@@ -223,13 +302,14 @@ export async function updateProductAction(formData: FormData) {
     action: "product_updated",
     entity: "product",
     entityId: before.id,
-    before: { priceUsd: before.priceUsd, stock: before.stock, status: before.status, categoryId: before.categoryId },
-    after: parsed.data
+    before: { nameEs: before.nameEs, slug: before.slug, sku: before.sku, priceUsd: before.priceUsd, stock: before.stock, status: before.status, categoryId: before.categoryId },
+    after: { nameEs: data.nameEs, slug: data.slug, sku: data.sku, priceUsd: data.priceUsd, stock: data.stock, status: data.status, categoryId: data.categoryId }
   });
   revalidatePath("/admin/productos");
   revalidatePath(`/admin/productos/${before.id}`);
   revalidatePath("/admin/inventario");
   revalidatePath("/admin/categorias");
+  redirect(`/admin/productos/${before.id}?saved=product`);
 }
 
 const eventStatusSchema = z.enum(["NEW", "CONTACTED", "QUOTE_SENT", "DEPOSIT_RECEIVED", "CONFIRMED", "COMPLETED", "LOST"]);
