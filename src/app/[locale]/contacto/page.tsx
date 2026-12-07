@@ -52,6 +52,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   return (
     <>
       {hero?.visible !== false && <PageIntro
+        showLogo
         locale={locale}
         eyebrow={txt(hero, "eyebrow", locale) || tr(ui.nav.contact, locale)}
         title={txt(hero, "title", locale) || tr(ui.contact.title, locale)}

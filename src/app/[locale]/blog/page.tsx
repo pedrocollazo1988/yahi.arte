@@ -39,6 +39,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
       <JsonLd data={jsonLdBreadcrumb([{ name: locale === "es" ? "Inicio" : "Home", path: `/${locale}` }, { name: "Blog", path: `/${locale}/blog` }])} />
       {hero?.visible && (
         <PageIntro
+        showLogo
           locale={locale}
           eyebrow={pick(hero.eyebrow, locale)}
           title={pick(hero.title, locale)}

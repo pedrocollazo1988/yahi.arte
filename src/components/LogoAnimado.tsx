@@ -44,9 +44,9 @@ export function LogoAnimado({
         height: "auto",
         "--logo-draw": drawColor,
         "--logo-ink": ink,
-        "--logo-draw-duration": `${2.2 / pace}s`,
-        "--logo-fill-delay": `${1.65 / pace}s`,
-        "--logo-fill-duration": `${0.55 / pace}s`
+        "--logo-draw-duration": `${2.9 / pace}s`,
+        "--logo-fill-delay": `${2.55 / pace}s`,
+        "--logo-fill-duration": `${0.65 / pace}s`
       } as React.CSSProperties}
     >
       {title && <title>{title}</title>}

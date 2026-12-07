@@ -41,7 +41,7 @@ export function LoginForm({
 
       {googleEnabled && (
         <>
-          <div className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-muted">
+          <div className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-muted dark:text-ivory/50">
             <span className="h-px flex-1 bg-ink/10 dark:bg-paper/15" />
             {t.or}
             <span className="h-px flex-1 bg-ink/10 dark:bg-paper/15" />

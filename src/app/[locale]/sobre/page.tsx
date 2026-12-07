@@ -36,6 +36,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   return (
     <>
       {hero?.visible !== false && <PageIntro
+        showLogo
         locale={locale}
         eyebrow={hero?.eyebrow[locale] || tr(ui.nav.about, locale)}
         title={hero?.title[locale] || tr(ui.about.title, locale)}

@@ -37,7 +37,7 @@ export function BrandLoader() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             >
-              <LogoAnimado size={132} speed={2.1} drawColor="var(--color-primary)" ink="var(--color-primary)" title="Yahi@rte Decoración & Eventos" />
+              <LogoAnimado size={132} speed={2.8} drawColor="var(--color-primary)" ink="var(--color-primary)" title="Yahi@rte Decoración & Eventos" />
             </m.div>
             <m.span
               aria-hidden

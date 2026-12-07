@@ -94,7 +94,7 @@ export function HeroLeftAnimated({
       <div className={styles.logoWrap} aria-hidden="true">
         <LogoAnimado
           size="var(--logo-size)"
-          speed={1.2}
+          speed={0.85}
           drawColor="var(--mauve)"
           ink="var(--color-primary)"
         />

@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { readNewsletterToken } from "@/lib/newsletter-token";
 import { isLocale } from "@/lib/i18n";
 import { Container } from "@/components/ui";
-import { Logo } from "@/components/logo";
+import { BrandEmblem } from "@/components/logo";
 
 export const dynamic = "force-dynamic";
 
@@ -58,19 +58,19 @@ export default async function NewsletterUnsubscribePage({ params, searchParams }
   const Icon = state === "invalid" || state === "error" ? AlertCircle : CheckCircle2;
 
   return (
-    <main className="bg-cream py-16 sm:py-24">
+    <main className="bg-cream py-16 dark:bg-night sm:py-24">
       <Container>
-        <div className="mx-auto max-w-xl overflow-hidden rounded-card border border-line bg-paper shadow-card">
-          <div className="border-b border-line bg-blush/50 px-6 py-8 text-center sm:px-10">
-            <Logo variant="emblem" size="md" className="mx-auto" />
-            <p className="eyebrow-plain mt-4 text-mauve-deep">{copy.eyebrow}</p>
+        <div className="mx-auto max-w-xl overflow-hidden rounded-card border border-line bg-paper shadow-card dark:border-ivory/10 dark:bg-night-raised">
+          <div className="border-b border-line bg-blush/50 px-6 py-8 text-center dark:border-ivory/10 dark:bg-ivory/5 sm:px-10">
+            <BrandEmblem className="mx-auto h-16 w-auto" />
+            <p className="eyebrow-plain mt-4 text-mauve-deep dark:text-champagne">{copy.eyebrow}</p>
           </div>
           <div className="px-6 py-9 text-center sm:px-10 sm:py-11">
-            <span className={`mx-auto grid h-12 w-12 place-items-center rounded-full ${state === "invalid" || state === "error" ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-700"}`}>
+            <span className={`mx-auto grid h-12 w-12 place-items-center rounded-full ${state === "invalid" || state === "error" ? "bg-error/10 text-error dark:bg-error/20 dark:text-[#E29B9B]" : "bg-success/10 text-success dark:bg-success/20 dark:text-[#A9CBB8]"}`}>
               <Icon className="h-6 w-6" strokeWidth={1.5} aria-hidden />
             </span>
-            <h1 className="mt-5 font-serif text-3xl leading-tight text-ink sm:text-4xl">{copy.title}</h1>
-            <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-muted sm:text-base">{copy.text}</p>
+            <h1 className="mt-5 font-serif text-3xl leading-tight text-ink dark:text-ivory sm:text-4xl">{copy.title}</h1>
+            <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-muted dark:text-ivory/65 sm:text-base">{copy.text}</p>
             <Link href={`/${locale}`} className="btn btn-primary mt-7">
               {copy.action} <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>

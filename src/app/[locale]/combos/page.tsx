@@ -49,6 +49,7 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
       <JsonLd data={jsonLdBreadcrumb([{ name: tr(ui.nav.home, locale), path: `/${locale}` }, { name: tr(ui.combos.title, locale), path: `/${locale}/combos` }])} />
       {hero?.visible && (
         <PageIntro
+        showLogo
           locale={locale}
           eyebrow={pick(hero.eyebrow, locale)}
           title={pick(hero.title, locale)}

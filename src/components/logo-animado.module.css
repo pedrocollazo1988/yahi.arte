@@ -7,12 +7,12 @@
 .outline {
   fill: none;
   stroke: var(--logo-draw);
-  stroke-width: 12;
+  stroke-width: 4.5;
   stroke-linecap: round;
   stroke-linejoin: round;
   /* Large enough for every path in the 2493×2560 artwork. */
-  stroke-dasharray: 12000;
-  stroke-dashoffset: 12000;
+  stroke-dasharray: 50000;
+  stroke-dashoffset: 50000;
   opacity: 0;
 }
 
@@ -32,7 +32,7 @@
 }
 
 @keyframes logo-trace {
-  from { stroke-dashoffset: 12000; }
+  from { stroke-dashoffset: 50000; }
   to { stroke-dashoffset: 0; }
 }
 

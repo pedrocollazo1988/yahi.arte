@@ -42,7 +42,7 @@ export function NewsletterForm({ locale, compact = false, tone = "dark" }: { loc
       ? (locale === "es" ? "Ya estabas suscrito. Gracias por seguir aquí." : "You're already subscribed. Thanks for staying with us.")
       : tr(ui.common.subscribed, locale);
     return (
-      <p className={cn("flex items-center gap-2 text-sm", tone === "dark" ? "text-champagne" : "text-primary", compact && "text-xs")}>
+      <p className={cn("flex items-center gap-2 text-sm", tone === "dark" ? "text-champagne" : "text-primary dark:text-champagne", compact && "text-xs")}>
         <Check className="h-4 w-4" />{message}
       </p>
     );
@@ -59,7 +59,7 @@ export function NewsletterForm({ locale, compact = false, tone = "dark" }: { loc
           "w-full border px-4 py-3 text-sm focus:outline-none",
           tone === "dark"
             ? "border-ivory/25 bg-transparent text-ivory placeholder:text-ivory/45 focus:border-champagne"
-            : "border-forest/25 bg-paper text-ink placeholder:text-muted focus:border-mauve",
+            : "border-forest/25 bg-paper text-ink placeholder:text-muted focus:border-mauve dark:border-ivory/25 dark:bg-transparent dark:text-ivory dark:placeholder:text-ivory/45 dark:focus:border-champagne",
           compact && "py-2.5 text-xs"
         )}
       />
@@ -68,7 +68,7 @@ export function NewsletterForm({ locale, compact = false, tone = "dark" }: { loc
         disabled={status === "sending"}
         className={cn(
           "inline-flex min-h-11 items-center justify-center gap-2 rounded-pill px-5 py-3 text-sm font-semibold transition disabled:opacity-60",
-          tone === "dark" ? "bg-ivory text-primary hover:bg-white" : "bg-primary text-white hover:bg-primary-dark",
+          tone === "dark" ? "bg-ivory text-primary hover:bg-white" : "bg-primary text-white hover:bg-primary-dark dark:bg-ivory dark:text-primary-dark dark:hover:bg-white",
           compact && "py-2.5 text-xs"
         )}
       >

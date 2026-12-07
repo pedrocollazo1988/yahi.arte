@@ -47,6 +47,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
       <JsonLd data={services.map((s) => jsonLdService({ name: pick(s.name, locale), description: pick(s.description, locale), slug: s.slug, priceFrom: s.priceFrom }))} />
       {hero?.visible && (
         <PageIntro
+        showLogo
           locale={locale}
           eyebrow={pick(hero.eyebrow, locale)}
           title={pick(hero.title, locale)}

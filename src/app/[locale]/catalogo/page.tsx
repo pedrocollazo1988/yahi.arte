@@ -93,6 +93,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
       ])} />
 
       {hero?.visible !== false && <PageIntro
+        showLogo
         locale={locale}
         eyebrow={pick(hero?.eyebrow ?? { es: "", en: "" }, locale) || tr(ui.catalog.title, locale)}
         title={title}
@@ -103,7 +104,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
         visual={{ icons: ["gift", "flower"], tones: ["rose", "champagne"], badge: locale === "es" ? "Selección curada" : "Curated selection", stat: String(list.length), statLabel: tr(ui.catalog.results, locale) }}
       >
         <form action={`/${locale}/catalogo`} className="flex max-w-xl items-center gap-2 overflow-hidden rounded-pill border border-line bg-paper px-3 py-1.5 transition focus-within:border-primary dark:border-ivory/15 dark:bg-night-raised">
-          <Search className="h-4 w-4 text-muted" aria-hidden />
+          <Search className="h-4 w-4 text-muted dark:text-ivory/50" aria-hidden />
           <input name="q" defaultValue={q} placeholder={tr(ui.common.searchPlaceholder, locale)} aria-label={tr(ui.catalog.searchLabel, locale)} className="w-full bg-transparent py-1.5 text-sm text-ink placeholder:text-muted focus:outline-none dark:text-ivory" />
           {categoria && <input type="hidden" name="categoria" value={categoria} />}
           {ocasion && <input type="hidden" name="ocasion" value={ocasion} />}

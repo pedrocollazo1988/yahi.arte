@@ -41,6 +41,7 @@ export default async function PortfolioPage({ params }: { params: Promise<{ loca
     <>
       {hero?.visible && (
         <PageIntro
+        showLogo
           locale={locale}
           eyebrow={pick(hero.eyebrow, locale)}
           title={pick(hero.title, locale)}

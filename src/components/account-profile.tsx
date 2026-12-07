@@ -107,7 +107,7 @@ export function AddressesPanel({ locale, addresses }: { locale: Locale; addresse
                 <form action={deleteAddressAction}>
                   <input type="hidden" name="locale" value={locale} />
                   <input type="hidden" name="id" value={address.id} />
-                  <button type="submit" aria-label={t.remove} className="text-muted transition hover:text-red-500"><Trash2 className="h-4 w-4" /></button>
+                  <button type="submit" aria-label={t.remove} className="text-muted transition hover:text-red-500 dark:text-ivory/50"><Trash2 className="h-4 w-4" /></button>
                 </form>
               </div>
             </li>

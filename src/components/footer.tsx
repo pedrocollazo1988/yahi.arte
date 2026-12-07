@@ -41,15 +41,15 @@ export function Footer({ locale, hidden = [] }: { locale: Locale; hidden?: strin
   return (
     <footer className="relative mt-20 overflow-hidden bg-plum text-ivory sm:mt-24">
       {/* Newsletter band */}
-      <div className="relative border-b border-forest/10 bg-clay text-forest">
+      <div className="relative border-b border-forest/10 bg-clay text-forest dark:border-ivory/10 dark:bg-night-soft dark:text-ivory">
         <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
           <div className="relative px-4 py-12 sm:px-8 lg:px-12 lg:py-16">
-            <Orchid className="pointer-events-none absolute -bottom-10 right-4 h-52 w-auto text-forest/[0.06]" strokeWidth={1} />
-            <p className="eyebrow text-mauve-deep">{locale === "es" ? "Newsletter" : "Newsletter"}</p>
-            <h2 className="mt-4 max-w-md font-serif text-3xl leading-[1.05] sm:text-4xl">{tr(ui.footer.newsletterTitle, locale)}</h2>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-ink/70">{tr(ui.common.newsletterText, locale)}</p>
+            <Orchid className="pointer-events-none absolute -bottom-10 right-4 h-52 w-auto text-forest/[0.06] dark:text-champagne/10" strokeWidth={1} />
+            <p className="eyebrow text-mauve-deep dark:!text-champagne">{locale === "es" ? "Newsletter" : "Newsletter"}</p>
+            <h2 className="mt-4 max-w-md font-serif text-3xl leading-[1.05] text-forest dark:!text-ivory sm:text-4xl">{tr(ui.footer.newsletterTitle, locale)}</h2>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-ink/70 dark:text-ivory/65">{tr(ui.common.newsletterText, locale)}</p>
             <div className="mt-6"><NewsletterForm locale={locale} tone="light" /></div>
-            <p className="mt-3 text-[11px] text-ink/50">{locale === "es" ? "Sin ruido. Solo ideas y fechas que importan." : "No noise. Only ideas and dates that matter."}</p>
+            <p className="mt-3 text-[11px] text-ink/50 dark:text-ivory/45">{locale === "es" ? "Sin ruido. Solo ideas y fechas que importan." : "No noise. Only ideas and dates that matter."}</p>
           </div>
           <div className="relative hidden min-h-[18rem] lg:block">
             {/* eslint-disable-next-line @next/next/no-img-element */}

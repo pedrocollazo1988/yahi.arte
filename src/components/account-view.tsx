@@ -64,7 +64,7 @@ export function AccountView({
       }))
   ];
 
-  if (!mounted) return <p className="py-16 text-center text-sm text-muted">{tr(ui.common.loading, locale)}</p>;
+  if (!mounted) return <p className="py-16 text-center text-sm text-muted dark:text-ivory/60">{tr(ui.common.loading, locale)}</p>;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[220px_1fr]">

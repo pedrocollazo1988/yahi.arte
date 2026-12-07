@@ -43,7 +43,7 @@ export default async function OffersPage({ params }: { params: Promise<{ locale:
             </div>
           ))}
         </div>
-        {offers.length === 0 && <p className="text-center text-sm text-muted">{tr(ui.common.noResults, locale)}</p>}
+        {offers.length === 0 && <p className="text-center text-sm text-muted dark:text-ivory/60">{tr(ui.common.noResults, locale)}</p>}
       </Container>
       <Container className="pb-16">
         {cta?.visible !== false && (

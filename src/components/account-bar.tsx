@@ -44,7 +44,7 @@ export function AccountBar({
           </span>
         )}
         <div className="text-sm">
-          <p className="text-xs uppercase tracking-[0.2em] text-muted">{t.hi}</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-muted dark:text-ivory/50">{t.hi}</p>
           <p className="font-medium text-ink dark:text-ivory">{name ?? email}</p>
         </div>
       </div>

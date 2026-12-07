@@ -1,5 +1,5 @@
 .logoWrap {
-  --logo-size: clamp(150px, 18vw, 240px);
+  --logo-size: clamp(138px, 16vw, 212px);
   position: relative;
   z-index: 2;
   width: var(--logo-size);
@@ -25,8 +25,8 @@
   width: var(--petal-size);
   height: calc(var(--petal-size) * 1.45);
   border-radius: 62% 38% 55% 45% / 58% 42% 58% 42%;
-  background: rgb(200 22 123 / 0.42);
-  background: color-mix(in srgb, var(--mauve) 42%, transparent);
+  background: rgb(200 22 123 / 0.3);
+  background: color-mix(in srgb, var(--mauve) 30%, transparent);
   opacity: 0;
   animation: petal-fall var(--petal-duration) linear var(--petal-delay) infinite;
   animation-delay: calc(2.5s + var(--petal-delay));

@@ -80,7 +80,7 @@ export function MiniCart({ locale }: { locale: Locale }) {
                           <span className="text-sm font-semibold tabular-nums text-ink dark:text-ivory">{formatPrice(item.price * item.qty)}</span>
                         </div>
                       </div>
-                      <button type="button" onClick={() => remove(item.key)} className="self-start text-muted transition hover:text-error" aria-label={tr(ui.common.remove, locale)}><Trash2 className="h-4 w-4" /></button>
+                      <button type="button" onClick={() => remove(item.key)} className="self-start text-muted transition hover:text-error dark:text-ivory/50" aria-label={tr(ui.common.remove, locale)}><Trash2 className="h-4 w-4" /></button>
                     </m.li>
                   ))}
                 </ul>

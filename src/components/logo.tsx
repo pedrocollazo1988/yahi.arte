@@ -4,6 +4,22 @@ import { cn } from "@/lib/utils";
 const wordSizes = { sm: "h-9", md: "h-10", lg: "h-11" } as const;
 const emblemSizes = { sm: "h-12", md: "h-13", lg: "h-13 sm:h-16" } as const;
 
+export function BrandEmblem({
+  className,
+  label = "Yahi@rte Decoración & Eventos"
+}: {
+  className?: string;
+  label?: string;
+}) {
+  return (
+    <span
+      role="img"
+      aria-label={label}
+      className={cn("logo-emblem-color text-primary dark:text-champagne", className)}
+    />
+  );
+}
+
 export function Logo({
   className,
   imageClassName,
