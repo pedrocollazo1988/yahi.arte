@@ -1,9 +1,16 @@
 .logoWrap {
   --logo-size: clamp(138px, 16vw, 212px);
+  --hero-logo-draw: var(--mauve);
+  --hero-logo-ink: var(--color-primary);
   position: relative;
   z-index: 2;
   width: var(--logo-size);
   margin-bottom: clamp(1.5rem, 2.4vw, 2.25rem);
+}
+
+:global(.dark) .logoWrap {
+  --hero-logo-draw: #fff8f3;
+  --hero-logo-ink: #fff8f3;
 }
 
 .content {
@@ -12,11 +19,16 @@
 }
 
 .petals {
+  --petal-color: var(--mauve);
   position: absolute;
   inset: 0;
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
+}
+
+:global(.dark) .petals {
+  --petal-color: #fff8f3;
 }
 
 .petal {
@@ -25,8 +37,7 @@
   width: var(--petal-size);
   height: calc(var(--petal-size) * 1.45);
   border-radius: 62% 38% 55% 45% / 58% 42% 58% 42%;
-  background: rgb(200 22 123 / 0.3);
-  background: color-mix(in srgb, var(--mauve) 30%, transparent);
+  background: color-mix(in srgb, var(--petal-color) 30%, transparent);
   opacity: 0;
   animation: petal-fall var(--petal-duration) linear var(--petal-delay) infinite;
   animation-delay: calc(2.5s + var(--petal-delay));
@@ -38,6 +49,37 @@
   9% { opacity: 0.42; }
   72% { opacity: 0.32; }
   100% { opacity: 0; transform: translate3d(var(--petal-drift), 720px, 0) rotate(var(--petal-spin)); }
+}
+
+:global(.dark) .petal {
+  background: #ffffff;
+  animation-name: petal-fall-dark;
+}
+
+@keyframes petal-fall-dark {
+  0% { opacity: 0; transform: translate3d(0, -12%, 0) rotate(0deg); }
+  9% { opacity: 0.9; }
+  72% { opacity: 0.7; }
+  100% { opacity: 0; transform: translate3d(var(--petal-drift), 720px, 0) rotate(var(--petal-spin)); }
+}
+
+:global(.dark) .actions :global(.btn-primary) {
+  background: #fff8f3;
+  color: var(--color-text);
+}
+
+:global(.dark) .actions :global(.btn-primary):hover {
+  background: #ffffff;
+}
+
+:global(.dark) .actions :global(.btn-outline) {
+  border-color: #fff8f3;
+  color: #fff8f3;
+}
+
+:global(.dark) .actions :global(.btn-outline):hover {
+  background: #fff8f3;
+  color: var(--color-text);
 }
 
 @media (max-width: 1023px) {

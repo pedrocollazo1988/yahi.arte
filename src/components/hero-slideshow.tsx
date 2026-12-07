@@ -145,14 +145,14 @@ export function HeroSlideshow({
                       onClick={() => setPaused((value) => !value)}
                       aria-label={paused ? (locale === "es" ? "Reproducir carrusel" : "Play carousel") : (locale === "es" ? "Pausar carrusel" : "Pause carousel")}
                       aria-pressed={paused}
-                      className="grid h-11 w-11 place-items-center border border-ivory/40 bg-forest/80 text-ivory transition hover:bg-forest"
+                      className="grid h-11 w-11 place-items-center border border-ivory/40 bg-forest/80 text-ivory transition hover:bg-forest dark:border-ivory dark:bg-ivory dark:text-ink dark:hover:bg-white"
                     >
                       {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
                     </button>
-                    <button type="button" onClick={previous} aria-label={locale === "es" ? "Slide anterior" : "Previous slide"} className="grid h-11 w-11 place-items-center border border-ivory/40 bg-forest/80 text-ivory transition hover:bg-forest">
+                    <button type="button" onClick={previous} aria-label={locale === "es" ? "Slide anterior" : "Previous slide"} className="grid h-11 w-11 place-items-center border border-ivory/40 bg-forest/80 text-ivory transition hover:bg-forest dark:border-ivory dark:bg-ivory dark:text-ink dark:hover:bg-white">
                       <ChevronLeft className="h-4 w-4" />
                     </button>
-                    <button type="button" onClick={next} aria-label={locale === "es" ? "Slide siguiente" : "Next slide"} className="grid h-11 w-11 place-items-center border border-ivory/40 bg-forest/80 text-ivory transition hover:bg-forest">
+                    <button type="button" onClick={next} aria-label={locale === "es" ? "Slide siguiente" : "Next slide"} className="grid h-11 w-11 place-items-center border border-ivory/40 bg-forest/80 text-ivory transition hover:bg-forest dark:border-ivory dark:bg-ivory dark:text-ink dark:hover:bg-white">
                       <ChevronRight className="h-4 w-4" />
                     </button>
                   </div>

@@ -95,8 +95,8 @@ export function HeroLeftAnimated({
         <LogoAnimado
           size="var(--logo-size)"
           speed={0.85}
-          drawColor="var(--mauve)"
-          ink="var(--color-primary)"
+          drawColor="var(--hero-logo-draw)"
+          ink="var(--hero-logo-ink)"
         />
       </div>
 
@@ -129,7 +129,7 @@ export function HeroLeftAnimated({
           {text}
         </m.p>
 
-        <m.div data-hero-reveal variants={item} className="mt-7 flex flex-col gap-3 sm:flex-row">
+        <m.div data-hero-reveal variants={item} className={`mt-7 flex flex-col gap-3 sm:flex-row ${styles.actions}`}>
           <m.div className="flex flex-1 sm:flex-none">
             <ButtonLink href={primaryHref} className="w-full px-6 sm:w-auto">
               {primaryLabel} <ArrowRight className="h-4 w-4" aria-hidden />
