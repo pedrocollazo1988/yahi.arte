@@ -3,7 +3,8 @@ export const site = {
   tagline: { es: "Decoración & Eventos", en: "Decor & Events" },
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://yahi-arte.vercel.app").replace(/\/$/, ""),
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP ?? "5353221563",
-  email: process.env.NEXT_PUBLIC_EMAIL ?? "ventas@yahiarte.com",
+  // Hasta que exista el buzón de yahiarte.com en Hostinger, la tienda usa el Gmail de siempre (Pedro, dic 2026).
+  email: process.env.NEXT_PUBLIC_EMAIL && process.env.NEXT_PUBLIC_EMAIL !== "ventas@yahiarte.com" ? process.env.NEXT_PUBLIC_EMAIL : "yahiarte02@gmail.com",
   instagram: process.env.NEXT_PUBLIC_INSTAGRAM ?? "https://instagram.com/yahi.arte",
   facebook: process.env.NEXT_PUBLIC_FACEBOOK ?? "https://facebook.com/yahi.arte",
   address: process.env.NEXT_PUBLIC_ADDRESS ?? "Artemisa, Cuba",

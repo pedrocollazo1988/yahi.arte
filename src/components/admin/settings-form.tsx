@@ -26,7 +26,7 @@ export function SettingsForm({
       </label>
       <label className="block text-xs font-semibold text-ink/65 dark:text-white/55">
         {adminT(locale, "auth.email")}
-        <input name="businessEmail" type="email" required defaultValue={business.email ?? "ventas@yahiarte.com"} className="mt-1 h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-sm dark:border-white/10 dark:bg-white/5" />
+        <input name="businessEmail" type="email" required defaultValue={business.email ?? "yahiarte02@gmail.com"} className="mt-1 h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-sm dark:border-white/10 dark:bg-white/5" />
       </label>
       <label className="block text-xs font-semibold text-ink/65 dark:text-white/55">
         {locale === "es" ? "Teléfono / WhatsApp" : "Phone / WhatsApp"}
