@@ -6,9 +6,9 @@ export type ColumnaExport = { titulo: string; ancho?: number; numero?: boolean; 
 export type HojaExport = { nombre: string; columnas: ColumnaExport[]; filas: (string | number | null)[][] };
 export type ImagenExport = { titulo: string; dataUrl: string; ancho: number; alto: number; jpeg?: string };
 
-const MARINO = "5E3F8F";
-const MARINO_RGB: [number, number, number] = [94, 63, 143];
-const DORADO_RGB: [number, number, number] = [217, 198, 240];
+const MARINO = "C8167B";
+const MARINO_RGB: [number, number, number] = [200, 22, 123];
+const DORADO_RGB: [number, number, number] = [246, 215, 227];
 
 /** Nombre de archivo sin acentos ni espacios, con la fecha del día. */
 export function nombreArchivo(base: string, ext: string) {
@@ -180,9 +180,9 @@ export async function exportarPdf(titulo: string, subtitulo: string, bloques: Bl
         margin: { left: M, right: M, top: 72 },
         head: [b.hoja.columnas.map((c) => c.titulo)],
         body: b.hoja.filas.map((f) => f.map((v, i) => (v == null ? "" : typeof v === "number" && b.hoja.columnas[i]?.numero ? v.toLocaleString("es-ES", { minimumFractionDigits: b.hoja.columnas[i]?.formato === "0" ? 0 : 2, maximumFractionDigits: b.hoja.columnas[i]?.formato === "0" ? 0 : 2 }) : String(v)))),
-        styles: { fontSize: 8, cellPadding: 4, textColor: [30, 41, 59], overflow: "linebreak" },
+        styles: { fontSize: 8, cellPadding: 4, textColor: [35, 26, 31], overflow: "linebreak" },
         headStyles: { fillColor: MARINO_RGB, textColor: 255, fontStyle: "bold" },
-        alternateRowStyles: { fillColor: [251, 248, 253] },
+        alternateRowStyles: { fillColor: [255, 247, 250] },
         columnStyles: Object.fromEntries(b.hoja.columnas.map((c, i) => [i, c.numero ? { halign: "right" as const } : {}])),
         didDrawPage: () => cabecera(),
       });

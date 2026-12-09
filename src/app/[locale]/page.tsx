@@ -114,7 +114,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const heroImageSlide = hero?.imageUrl
     ? [{ src: hero.imageUrl, altEs: "Yahi@rte", altEn: "Yahi@rte", position: "center" }, ...defaultHeroSlides]
     : defaultHeroSlides;
-  const heroSlides: HeroSlide[] = (configuredSlides.length ? configuredSlides : heroImageSlide).map((slide) => ({
+  // Pedro quiere fija la caja de regalo rosa en la portada (dic 2026).
+  const giftSlide: HeroSlideSetting = { src: "/hero/caja-regalo.webp", altEs: "Caja de regalo rosa con detalles de belleza y una tarjeta", altEn: "Pink gift box with beauty treats and a card", position: "28% center" };
+  const heroSlides: HeroSlide[] = [giftSlide, ...(configuredSlides.length ? configuredSlides : heroImageSlide)].slice(0, 1).map((slide) => ({
     src: String(slide.src),
     alt: (es ? slide.altEs : slide.altEn) || (es ? "Detalle artesanal de Yahi@rte" : "Handmade detail by Yahi@rte"),
     position: slide.position
@@ -180,11 +182,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {isVisible("hero") && hero && (
         <>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: "try{if(!sessionStorage.getItem('yahi-brand-loaded'))document.documentElement.style.setProperty('--hero-wait','1.35s')}catch(e){}"
-          }}
-        />
         <HeroSlideshow
           locale={locale}
           eyebrow={stripHeroLocation(pick(hero.eyebrow, locale) || tr(ui.home.heroEyebrow, locale))}
@@ -454,9 +451,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={aboutSection.imageUrl || pageImage("about")} alt={es ? "Orquídeas hechas a mano" : "Handmade orchids"} loading="lazy" className="aspect-[4/5] w-full rounded-field photo-warm object-cover" />
                 </div>
-                <span className="absolute -bottom-5 -right-4 grid h-24 w-24 place-items-center rounded-full border border-mauve/30 bg-ivory text-ink shadow-card dark:bg-night dark:text-ivory">
-                  <span className="logo-emblem h-16 w-16" aria-hidden />
-                </span>
               </div>
               <div data-reveal className="lg:col-span-7">
                 <div className="flex items-center gap-3">

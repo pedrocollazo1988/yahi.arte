@@ -15,7 +15,6 @@ import { CookieBanner } from "@/components/cookie-banner";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { PageTransition } from "@/components/page-transition";
-import { BrandLoader } from "@/components/brand-loader";
 import { MiniCart } from "@/components/mini-cart";
 import { AnalyticsScript } from "@/components/analytics-script";
 import { MotionProvider } from "@/components/motion-provider";
@@ -68,7 +67,6 @@ export default async function LocaleLayout({
         <StoreProvider>
           <MotionProvider>
           <noscript><style>{`[data-reveal]{opacity:1!important;translate:none!important}`}</style></noscript>
-          <BrandLoader />
           <SmoothScroll />
           <ScrollReveal />
           <a href="#main" className="skip-link">{tr(ui.common.skipToContent, locale)}</a>

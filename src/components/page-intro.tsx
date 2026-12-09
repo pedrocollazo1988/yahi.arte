@@ -132,7 +132,6 @@ function PageIntroMedia({
             {visual?.stat && <p className="mt-1 font-serif text-4xl leading-none [text-shadow:0_1px_12px_rgba(17,24,20,.35)]">{visual.stat}</p>}
             {visual?.statLabel && <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-ivory/80">{visual.statLabel}</p>}
           </div>
-          <span className="logo-emblem h-12 w-12 text-ivory/70" aria-hidden />
         </div>
       </div>
       <p className="mt-3 text-[11px] italic text-muted dark:text-ivory/45">{locale === "es" ? "Hecho a mano en La Habana." : "Handmade in Havana."}</p>

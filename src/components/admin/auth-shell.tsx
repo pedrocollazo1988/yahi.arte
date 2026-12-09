@@ -20,7 +20,7 @@ export function AuthShell({
 }) {
   return (
     <div className="grid min-h-screen bg-ivory dark:bg-night lg:grid-cols-[1.05fr_0.95fr]">
-      <div className="relative hidden overflow-hidden bg-gradient-to-br from-plum via-plum-deep to-[#7458A8] p-10 text-white lg:flex lg:flex-col lg:justify-between">
+      <div className="relative hidden overflow-hidden bg-gradient-to-br from-plum via-plum-deep to-[#A23A6E] p-10 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="absolute -left-24 top-20 h-72 w-72 rounded-full border border-champagne/20" />
         <div className="absolute -right-20 bottom-10 h-80 w-80 rounded-full border border-champagne/15" />
         <div className="relative">

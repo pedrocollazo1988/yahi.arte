@@ -79,7 +79,6 @@ export function Footer({ locale, hidden = [] }: { locale: Locale; hidden?: strin
       <div className="relative mx-auto max-w-[84rem] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr_1fr_1fr]">
           <div>
-            <Logo variant="emblem" onDark size="lg" />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-ivory/60">{tr(ui.footer.about, locale)}</p>
             <ul className="mt-6 space-y-3 text-sm text-ivory/60">
               <li className="flex items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-champagne" strokeWidth={1.5} /><span>{site.address}</span></li>

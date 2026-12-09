@@ -6,39 +6,39 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        /* Sistema Yahi@rte: lila, lavanda, blanco malva y tinta ciruela */
-        primary: { DEFAULT: "#5E3F8F", dark: "#46306d", bright: "#46306d", soft: "#EFE6F7" },
-        ink: "#2B2138",
-        forest: { DEFAULT: "#5E3F8F", deep: "#46306d", soft: "#EFE6F7" },
-        plum: { DEFAULT: "#5B4291", deep: "#432F6D", soft: "#7458A8" },
-        ivory: "#FBF8FD",
+        /* Sistema Yahi@rte: fucsia orquídea #C8167B, vino #7B1E4B, rosa empolvado #F6D7E3, blanco rosado #FFF7FA y tinta del logo #231A1F */
+        primary: { DEFAULT: "#C8167B", dark: "#9e1062", bright: "#9e1062", soft: "#F6D7E3" },
+        ink: "#231A1F",
+        forest: { DEFAULT: "#C8167B", deep: "#9e1062", soft: "#F6D7E3" },
+        plum: { DEFAULT: "#7B1E4B", deep: "#5E1639", soft: "#A23A6E" },
+        ivory: "#FFF7FA",
         paper: "#FFFFFF",
-        cream: "#FBF8FD",
-        sand: "#EFE6F7",
-        line: "#E7DCF0",
-        muted: "#6B6178",
+        cream: "#FFF7FA",
+        sand: "#F6D7E3",
+        line: "#F1D9E3",
+        muted: "#6E5A63",
         /* Acentos */
-        sage: { DEFAULT: "#EFE6F7", soft: "#EFE6F7", deep: "#46306d" },
-        clay: "#EFE6F7",
-        blush: "#EFE6F7",
-        mauve: { DEFAULT: "#5E3F8F", deep: "#46306d", soft: "#EFE6F7", hover: "#46306d", active: "#36245A" },
-        champagne: { DEFAULT: "#D9C6F0", deep: "#7D55B0", soft: "#F3ECFA" },
-        gold: { DEFAULT: "#7D55B0", deep: "#5E3F8F", soft: "#EFE6F7" },
+        sage: { DEFAULT: "#F6D7E3", soft: "#F6D7E3", deep: "#9e1062" },
+        clay: "#F6D7E3",
+        blush: "#F6D7E3",
+        mauve: { DEFAULT: "#C8167B", deep: "#9e1062", soft: "#F6D7E3", hover: "#9e1062", active: "#7B1E4B" },
+        champagne: { DEFAULT: "#F2B8CF", deep: "#B0306A", soft: "#FCEAF1" },
+        gold: { DEFAULT: "#B0306A", deep: "#C8167B", soft: "#F6D7E3" },
         /* Funcionales */
         coral: "#A33A3A",
         success: { DEFAULT: "#2F6B4A", soft: "#A9CBB8" },
         error: { DEFAULT: "#A33A3A", soft: "#E29B9B" },
         warning: "#B7791F",
         /* Superficies oscuras */
-        night: { DEFAULT: "#1E1828", soft: "#251E31", raised: "#2E253C" },
+        night: { DEFAULT: "#1F1519", soft: "#281B21", raised: "#33232B" },
         /* Alias heredados */
-        orchid: { DEFAULT: "#5E3F8F", soft: "#EFE6F7", hover: "#46306d", active: "#36245A" },
+        orchid: { DEFAULT: "#C8167B", soft: "#F6D7E3", hover: "#9e1062", active: "#7B1E4B" },
         copper: {
           DEFAULT: "rgb(var(--copper) / <alpha-value>)",
-          solid: "#5E3F8F",
+          solid: "#C8167B",
           soft: "rgb(var(--copper-soft) / <alpha-value>)",
           deep: "rgb(var(--copper-deep) / <alpha-value>)",
-          glow: "#EFE6F7",
+          glow: "#F6D7E3",
           light: "rgb(var(--copper-soft) / <alpha-value>)",
           dark: "rgb(var(--copper-deep) / <alpha-value>)"
         }
@@ -49,10 +49,10 @@ const config: Config = {
         script: ["var(--font-script)", "Great Vibes", "cursive"]
       },
       boxShadow: {
-        soft: "0 1px 2px rgba(43,33,56,.04), 0 8px 24px rgba(43,33,56,.035)",
-        card: "0 1px 2px rgba(43,33,56,.045), 0 10px 28px rgba(43,33,56,.05)",
-        lift: "0 2px 4px rgba(43,33,56,.05), 0 18px 40px rgba(43,33,56,.08)",
-        nav: "0 1px 2px rgba(43,33,56,.05), 0 8px 24px rgba(43,33,56,.05)"
+        soft: "0 1px 2px rgba(35,26,31,.04), 0 8px 24px rgba(35,26,31,.035)",
+        card: "0 1px 2px rgba(35,26,31,.045), 0 10px 28px rgba(35,26,31,.05)",
+        lift: "0 2px 4px rgba(35,26,31,.05), 0 18px 40px rgba(35,26,31,.08)",
+        nav: "0 1px 2px rgba(35,26,31,.05), 0 8px 24px rgba(35,26,31,.05)"
       },
       borderRadius: {
         none: "0px",

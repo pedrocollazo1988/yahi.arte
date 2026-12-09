@@ -85,7 +85,7 @@ export function HeroSlideshow({
         if (Math.abs(end - start) > 48) (end < start ? next : previous)();
       }}
     >
-      <div className="hero-photo absolute inset-x-0 top-0 -z-20 h-[58%] lg:inset-0 lg:h-auto">
+      <div className="hero-photo absolute inset-x-0 top-0 -z-20 h-[58%] lg:inset-y-0 lg:left-auto lg:right-0 lg:h-auto lg:w-[64%]">
         {slides.map((slide, slideIndex) => (
           <div
             key={`${slide.src}-${slideIndex}`}
@@ -100,7 +100,7 @@ export function HeroSlideshow({
               loading={slideIndex === 0 ? "eager" : "lazy"}
               quality={78}
               sizes="100vw"
-              className={cn("object-cover transition-transform duration-[7000ms] ease-out", slideIndex === index ? "scale-[1.04]" : "scale-100")}
+              className="hero-gift object-cover"
               style={{ objectPosition: slide.position ?? "center" }}
             />
           </div>
@@ -108,6 +108,21 @@ export function HeroSlideshow({
       </div>
 
       <div className="hero-veil pointer-events-none absolute inset-0 -z-10" aria-hidden />
+
+      {/* Destellos sobre la caja: aparecen tras la entrada y titilan suave. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[58%] lg:inset-y-0 lg:left-auto lg:h-auto lg:w-[60%]" aria-hidden>
+        {[
+          { top: "14%", left: "22%", size: 22, d: "2.1s" },
+          { top: "30%", left: "78%", size: 16, d: "2.5s" },
+          { top: "64%", left: "12%", size: 14, d: "2.8s" },
+          { top: "72%", left: "70%", size: 24, d: "2.3s" },
+          { top: "8%", left: "58%", size: 12, d: "3s" }
+        ].map((spark, sparkIndex) => (
+          <svg key={sparkIndex} className="hero-spark absolute text-white" style={{ top: spark.top, left: spark.left, width: spark.size, height: spark.size, ["--d" as string]: spark.d }} viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0c.8 6.4 4.8 10.6 12 12-7.2 1.4-11.2 5.6-12 12-.8-6.4-4.8-10.6-12-12 7.2-1.4 11.2-5.6 12-12Z" />
+          </svg>
+        ))}
+      </div>
 
       <div className="mx-auto flex w-full max-w-[84rem] items-end px-4 pb-24 pt-[min(52vh,22rem)] sm:px-6 sm:pb-24 lg:items-center lg:px-8 lg:pb-20 lg:pt-12">
         <div className="max-w-[36rem]">

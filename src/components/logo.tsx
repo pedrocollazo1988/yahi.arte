@@ -2,7 +2,7 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 const wordSizes = { sm: "h-9", md: "h-10", lg: "h-11" } as const;
-const emblemSizes = { sm: "h-12", md: "h-14 sm:h-16", lg: "h-16 sm:h-20" } as const;
+const emblemSizes = { sm: "h-14 sm:h-16", md: "h-[4.5rem] sm:h-24", lg: "h-24 sm:h-28" } as const;
 
 export function BrandEmblem({
   className,
@@ -46,7 +46,7 @@ export function Logo({
         width={390}
         height={400}
         priority={priority}
-        sizes="96px"
+        sizes="(max-width: 640px) 80px, 120px"
         className={cn("w-auto shrink-0 object-contain", emblemSizes[size], imageClassName, extra)}
       />
     );

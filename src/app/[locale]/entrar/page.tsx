@@ -65,7 +65,6 @@ export default async function LoginPage({
       <Orchid className="pointer-events-none absolute -left-16 top-0 h-80 w-auto text-forest/[0.05] dark:text-ivory/[0.05]" strokeWidth={0.9} />
       <div className="relative grid items-center gap-6 lg:grid-cols-2 lg:gap-10">
         <div data-reveal className="hidden lg:block">
-          <Logo size="lg" />
           <p className="mt-8 text-xs uppercase tracking-[0.3em] text-champagne-deep dark:text-champagne">{t.eyebrow}</p>
           <h1 className="mt-3 font-serif text-4xl leading-tight text-ink dark:text-ivory">{t.title}</h1>
           <p className="mt-4 max-w-md text-sm text-muted dark:text-ivory/60">{t.lead}</p>

@@ -22,7 +22,12 @@ const toneMap: Record<Tone, string> = {
 };
 
 /** Single-line orchid taken from the brand emblem: used as divider, watermark and empty state. */
-export function Orchid({ className, strokeWidth = 1.2 }: { className?: string; strokeWidth?: number }) {
+// Decoración de orquídea retirada a petición de Pedro: el logo solo va en la cabecera.
+export function Orchid(_: { className?: string; strokeWidth?: number }) {
+  return null;
+}
+
+export function OrchidLegacy({ className, strokeWidth = 1.2 }: { className?: string; strokeWidth?: number }) {
   return (
     <svg viewBox="0 0 120 160" fill="none" className={className} aria-hidden>
       <g stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
