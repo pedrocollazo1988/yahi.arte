@@ -4,19 +4,19 @@
 import type { Chart, ChartConfiguration } from "chart.js";
 
 // Paletas de la marca: verde bosque y dorado primero, luego tonos que se
-// distinguen bien en claro (#ffffff) y en oscuro (#27352f).
-export const SERIES_CLARO = ["#1f3a32", "#b8893f", "#5b8a72", "#8a6630", "#a65b5b", "#5b6b8a"];
-export const SERIES_OSCURO = ["#7fb79c", "#e2c48f", "#a8cdb8", "#d9a95b", "#d98c8c", "#9fb0d0"];
+// distinguen bien en claro (#ffffff) y en oscuro (#2e253c).
+export const SERIES_CLARO = ["#5e3f8f", "#c27aa8", "#8f7cc0", "#7d55b0", "#a65b5b", "#5b6b8a"];
+export const SERIES_OSCURO = ["#b69be0", "#d9c6f0", "#e3a6c8", "#9f86d6", "#d98c8c", "#9fb0d0"];
 
 export type Tema = { oscuro: boolean; series: string[]; texto: string; suave: string; rejilla: string; fondo: string; neutro: string };
 export const temaDe = (oscuro: boolean): Tema => ({
   oscuro,
   series: oscuro ? SERIES_OSCURO : SERIES_CLARO,
-  texto: oscuro ? "#f4efe6" : "#1b2420",
-  suave: oscuro ? "#b5bdb8" : "#5b625e",
-  rejilla: oscuro ? "rgba(244,239,230,0.10)" : "rgba(27,36,32,0.07)",
-  fondo: oscuro ? "#27352f" : "#ffffff",
-  neutro: oscuro ? "#6b7570" : "#a3aaa6",
+  texto: oscuro ? "#f3eef8" : "#2b2138",
+  suave: oscuro ? "#c0b7cc" : "#6b6178",
+  rejilla: oscuro ? "rgba(243,238,248,0.10)" : "rgba(43,33,56,0.07)",
+  fondo: oscuro ? "#2e253c" : "#ffffff",
+  neutro: oscuro ? "#6b7570" : "#a99fb6",
 });
 
 let cargado: Promise<typeof import("chart.js")> | null = null;

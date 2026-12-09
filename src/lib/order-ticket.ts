@@ -50,13 +50,13 @@ const MARGIN = 42;
 const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
 
 const colors = {
-  ink: rgb(0.106, 0.141, 0.125),
-  muted: rgb(0.36, 0.4, 0.376),
-  primary: rgb(0.122, 0.227, 0.196),
-  primaryDark: rgb(0.078, 0.157, 0.133),
-  blush: rgb(0.937, 0.91, 0.863),
-  cream: rgb(0.98, 0.969, 0.945),
-  line: rgb(0.902, 0.867, 0.8),
+  ink: rgb(0.169, 0.129, 0.22),
+  muted: rgb(0.42, 0.38, 0.47),
+  primary: rgb(0.369, 0.247, 0.561),
+  primaryDark: rgb(0.275, 0.188, 0.427),
+  blush: rgb(0.937, 0.902, 0.969),
+  cream: rgb(0.984, 0.973, 0.992),
+  line: rgb(0.906, 0.863, 0.941),
   white: rgb(1, 1, 1),
   success: rgb(0.184, 0.42, 0.29),
   warning: rgb(0.718, 0.475, 0.122)

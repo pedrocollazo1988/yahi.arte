@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, CalendarCheck, HandHeart, MapPin, ShieldCheck, Truck } from "lucide-react";
+import { ArrowRight, CalendarCheck, Gift, HandHeart, MapPin, ShieldCheck, Truck } from "lucide-react";
 import { occasions, type IconName, type Tone } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdOrganization, jsonLdWebsite } from "@/lib/seo";
@@ -179,6 +179,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <JsonLd data={[jsonLdOrganization(), jsonLdWebsite()]} />
 
       {isVisible("hero") && hero && (
+        <>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "try{if(!sessionStorage.getItem('yahi-brand-loaded'))document.documentElement.style.setProperty('--hero-wait','1.35s')}catch(e){}"
+          }}
+        />
         <HeroSlideshow
           locale={locale}
           eyebrow={stripHeroLocation(pick(hero.eyebrow, locale) || tr(ui.home.heroEyebrow, locale))}
@@ -192,6 +198,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           stats={heroStats}
           slides={heroSlides}
         />
+        </>
       )}
 
       {isVisible("trust") && trustItems.length > 0 && (
@@ -231,7 +238,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     )}
                   </div>
                   <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
-                    <h2 className="text-[12px] font-semibold uppercase tracking-[0.2em] text-ink dark:text-ivory">{es ? card.titleEs : card.titleEn}</h2>
+                    <h2 className="font-serif text-xl leading-tight text-ink dark:text-ivory">{es ? card.titleEs : card.titleEn}</h2>
                     <p className="text-sm leading-relaxed text-muted dark:text-ivory/55">{es ? card.textEs : card.textEn}</p>
                     <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-xs font-semibold text-mauve-deep transition group-hover:text-forest dark:text-champagne">
                       {copy.viewMore} <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" aria-hidden />
@@ -311,6 +318,59 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               action={combosSection.ctaHref ? <LocalLink href={combosSection.ctaHref} className="inline-flex items-center gap-1.5 text-sm font-semibold text-mauve-deep hover:text-forest dark:text-champagne">{pick(combosSection.ctaLabel, locale) || tr(ui.common.viewAll, locale)} <ArrowRight className="h-4 w-4" /></LocalLink> : undefined}
             />
             <div className="grid gap-4 md:grid-cols-3">{topCombos.map((c) => <ComboCard key={c.id} combo={c} locale={locale} />)}</div>
+          </Container>
+        </section>
+      )}
+
+      {combosEnabled && (
+        <section className="relative overflow-hidden bg-champagne-soft py-16 sm:py-20 dark:bg-night-soft">
+          <Orchid className="pointer-events-none absolute -right-10 -top-10 h-80 w-auto text-plum/[0.07] dark:text-champagne/10" strokeWidth={1} />
+          <Container className="relative">
+            <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="relative lg:col-span-5">
+                <div className="overflow-hidden rounded-[2rem] rounded-tl-[9rem] shadow-lift">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/hero/regalos.jpg" alt={es ? "Caja de regalo armada a mano con lazo" : "Hand-packed gift box with a ribbon"} loading="lazy" className="aspect-[4/5] w-full object-cover sm:aspect-[5/4] lg:aspect-[4/5]" />
+                </div>
+              </div>
+              <div className="lg:col-span-7">
+                <h2 className="font-serif text-[clamp(2rem,3.6vw,3rem)] leading-[1.05] text-ink dark:text-ivory">
+                  {es ? "Arma tu caja" : "Build your box"}
+                  <span className="mt-1 block font-script text-[1.15em] font-normal text-plum dark:text-champagne">{es ? "a su gusto" : "just for them"}</span>
+                </h2>
+                <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted dark:text-ivory/65">
+                  {es
+                    ? "Tú eliges cada detalle y nosotros lo envolvemos, le ponemos el lazo y lo llevamos el día que digas."
+                    : "You pick every detail; we wrap it, tie the ribbon and deliver it on the day you choose."}
+                </p>
+                <ol className="mt-8 grid gap-4 sm:grid-cols-3">
+                  {(es
+                    ? [
+                        { icon: Gift, title: "Elige la caja", text: "Tamaño y estilo para la ocasión." },
+                        { icon: HandHeart, title: "Llénala", text: "Flores, dulces, peluches y más." },
+                        { icon: CalendarCheck, title: "Pon tu mensaje", text: "Tarjeta escrita y fecha de entrega." }
+                      ]
+                    : [
+                        { icon: Gift, title: "Pick the box", text: "Size and style for the occasion." },
+                        { icon: HandHeart, title: "Fill it", text: "Flowers, sweets, plush toys and more." },
+                        { icon: CalendarCheck, title: "Add your note", text: "Handwritten card and delivery date." }
+                      ]
+                  ).map(({ icon: StepIcon, title, text }, stepIndex) => (
+                    <li key={title} className="relative rounded-card bg-paper p-5 shadow-card dark:bg-night-raised">
+                      <span className="absolute right-4 top-3 font-serif text-3xl leading-none text-plum/15 dark:text-champagne/20" aria-hidden>{stepIndex + 1}</span>
+                      <span className="grid h-11 w-11 place-items-center rounded-full bg-champagne-soft text-plum dark:bg-night dark:text-champagne">
+                        <StepIcon className="h-5 w-5" strokeWidth={1.5} aria-hidden />
+                      </span>
+                      <h3 className="mt-4 font-serif text-lg leading-tight text-ink dark:text-ivory">{title}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-muted dark:text-ivory/60">{text}</p>
+                    </li>
+                  ))}
+                </ol>
+                <div className="mt-8">
+                  <ButtonLink href="/arma-tu-regalo">{es ? "Empezar mi caja" : "Start my box"} <ArrowRight className="h-4 w-4" /></ButtonLink>
+                </div>
+              </div>
+            </div>
           </Container>
         </section>
       )}
