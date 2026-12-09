@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const configured = Boolean(process.env.DATABASE_URL);
   const authSecret = Boolean(process.env.AUTH_SECRET);
-  const email = emailConfigured();
+  const email = await emailConfigured();
   const emailProvider = process.env.RESEND_API_KEY ? "resend" : process.env.BREVO_API_KEY ? "brevo" : null;
   let database = false;
   if (configured) {

@@ -383,3 +383,51 @@ export async function revokeOtherSessionsAction() {
   await revokeOtherSessions(auth.user.id, auth.session.id);
   revalidatePath("/admin/perfil");
 }
+
+const smtpSchema = z.object({
+  host: z.string().trim().min(3).max(120),
+  port: z.coerce.number().int().min(1).max(65535),
+  user: z.string().trim().email(),
+  fromName: z.string().trim().min(1).max(80),
+  password: z.string().max(200).optional(),
+  clear: z.string().optional()
+});
+
+export async function saveSmtpAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const auth = await requirePermission("settings.edit");
+  const parsed = smtpSchema.safeParse({
+    host: formData.get("host"),
+    port: formData.get("port"),
+    user: formData.get("user"),
+    fromName: formData.get("fromName"),
+    password: (formData.get("password") as string | null) ?? undefined,
+    clear: (formData.get("clear") as string | null) ?? undefined
+  });
+  if (!parsed.success) return { error: "invalid" };
+  const { saveSmtpSettings } = await import("@/lib/smtp");
+  // Las contraseñas de aplicación de Gmail se muestran con espacios: se quitan al guardar.
+  const password = parsed.data.password?.replace(/\s+/g, "") || undefined;
+  await saveSmtpSettings({ ...parsed.data, password, clear: parsed.data.clear === "1" });
+  await logAudit({ userId: auth.user.id, actorEmail: auth.user.email, module: "settings", action: "updated", entity: "smtp", after: { host: parsed.data.host, port: parsed.data.port, user: parsed.data.user, passwordChanged: Boolean(password) } });
+  revalidatePath("/admin/configuracion");
+  return { ok: true, message: "saved" };
+}
+
+export async function testSmtpAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const auth = await requirePermission("settings.edit");
+  const to = String(formData.get("to") || auth.user.email).trim();
+  if (!z.string().email().safeParse(to).success) return { error: "invalid" };
+  const { sendWithSmtp } = await import("@/lib/smtp");
+  try {
+    const result = await sendWithSmtp({
+      to,
+      subject: "Prueba de correo · Yahi@rte",
+      text: "Si lees esto, la tienda ya puede enviar correos (códigos de acceso, pedidos y avisos).",
+      html: "<p>Si lees esto, la tienda ya puede enviar correos (códigos de acceso, pedidos y avisos).</p>"
+    });
+    if (!result.ok) return { error: "not_configured", message: "Falta guardar el usuario y la contraseña de aplicación." };
+    return { ok: true, message: `Correo de prueba enviado a ${to}.` };
+  } catch (error) {
+    return { error: "send_failed", message: error instanceof Error ? error.message.slice(0, 220) : "No se pudo enviar." };
+  }
+}

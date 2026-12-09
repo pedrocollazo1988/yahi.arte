@@ -130,7 +130,7 @@ export function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email) && email.length <= 254;
 }
 
-export function emailConfigured() {
+export async function emailConfigured() {
   return providerConfigured();
 }
 
@@ -161,7 +161,7 @@ export async function requestCustomerCode(
     return { ok: false, error: "rate-limited" };
   }
 
-  if (process.env.NODE_ENV === "production" && !emailConfigured()) {
+  if (process.env.NODE_ENV === "production" && !(await emailConfigured())) {
     return { ok: false, error: "email-not-configured" };
   }
 
@@ -210,7 +210,7 @@ export async function requestCustomerCode(
   if (!sent.ok) return { ok: false, error: "send-failed" };
 
   const devCode = process.env.NODE_ENV === "production" ? undefined : code;
-  return { ok: true, devCode, emailConfigured: emailConfigured() };
+  return { ok: true, devCode, emailConfigured: await emailConfigured() };
 }
 
 async function consumeCustomerCode(email: string, rawCode: string, purpose: CustomerCodePurpose) {

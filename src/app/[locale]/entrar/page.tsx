@@ -82,7 +82,7 @@ export default async function LoginPage({
             locale={locale}
             next={next}
             googleEnabled={googleConfigured()}
-            emailEnabled={emailConfigured()}
+            emailEnabled={await emailConfigured()}
           />
         </div>
       </div>

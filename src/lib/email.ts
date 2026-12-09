@@ -1,9 +1,10 @@
 import "server-only";
+import { sendWithSmtp, smtpReady } from "@/lib/smtp";
 
 type EmailInput = { to: string; subject: string; html: string; text?: string };
 
 export type EmailResult =
-  | { ok: true; dev?: boolean; provider?: "resend" | "brevo" }
+  | { ok: true; dev?: boolean; provider?: "resend" | "brevo" | "smtp" }
   | { ok: false; reason: "not_configured" | "provider_error"; detail?: string };
 
 const fromAddress = () => process.env.EMAIL_FROM ?? "Yahi@rte <no-reply@yahi-arte.com>";
@@ -14,8 +15,13 @@ function splitFrom(value: string) {
   return { name: match[1].replace(/^"|"$/g, "") || "Yahi@rte", email: match[2].trim() };
 }
 
-export function emailConfigured() {
+function apiConfigured() {
   return Boolean(process.env.RESEND_API_KEY || process.env.BREVO_API_KEY);
+}
+
+// Hay envío si existe una clave de Resend/Brevo o un SMTP completo guardado en el panel.
+export async function emailConfigured() {
+  return apiConfigured() || (await smtpReady());
 }
 
 async function sendWithResend(input: EmailInput): Promise<EmailResult> {
@@ -55,12 +61,24 @@ async function sendWithBrevo(input: EmailInput): Promise<EmailResult> {
 }
 
 export async function sendEmail(input: EmailInput): Promise<EmailResult> {
-  if (!emailConfigured()) {
+  const smtp = await smtpReady();
+  if (smtp) {
+    const result = await sendWithSmtp(input).catch((error) => ({
+      ok: false as const,
+      reason: "provider_error" as const,
+      detail: error instanceof Error ? error.message : "Error de SMTP"
+    }));
+    if (result.ok) return { ok: true, provider: "smtp" };
+    if (result.reason === "provider_error") console.error("[email:smtp]", "detail" in result ? result.detail : "");
+    if (!apiConfigured()) return { ok: false, reason: "provider_error", detail: "detail" in result ? result.detail : undefined };
+  }
+
+  if (!apiConfigured()) {
     if (process.env.NODE_ENV !== "production") {
       console.info(`[email:dev] to=${input.to} subject=${input.subject}`);
       return { ok: true, dev: true };
     }
-    console.error("[email:error] No hay RESEND_API_KEY ni BREVO_API_KEY configuradas.");
+    console.error("[email:error] No hay SMTP en el panel ni RESEND_API_KEY/BREVO_API_KEY.");
     return { ok: false, reason: "not_configured" };
   }
 

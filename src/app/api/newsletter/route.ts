@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     if (!process.env.AUTH_SECRET) {
       return NextResponse.json({ error: "not_configured" }, { status: 503 });
     }
-    if (!emailConfigured()) {
+    if (!(await emailConfigured())) {
       return NextResponse.json({ error: "email_not_configured" }, { status: 503 });
     }
 

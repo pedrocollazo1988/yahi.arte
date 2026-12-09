@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { CreditCard, MapPinned, Settings, Truck, Wallet } from "lucide-react";
+import { CreditCard, Mail, MapPinned, Settings, Truck, Wallet } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
 import { getAdminLocale } from "@/lib/admin-locale";
 import { prisma } from "@/lib/prisma";
 import { adminT } from "@/lib/admin-i18n";
 import { AdminCard, AdminPageHeader, Badge } from "@/components/admin/ui";
 import { SettingsForm } from "@/components/admin/settings-form";
+import { SmtpForm } from "@/components/admin/smtp-form";
+import { getSmtpSettings } from "@/lib/smtp";
 
 export default async function SettingsPage() {
   await requirePermission("settings.view");
@@ -18,6 +20,7 @@ export default async function SettingsPage() {
     prisma.municipality.count(),
     prisma.zone.count()
   ]);
+  const smtp = await getSmtpSettings();
   const business = (settings.find((item) => item.key === "business")?.value ?? {}) as { name?: string; email?: string; phone?: string; address?: string };
   const currency = (settings.find((item) => item.key === "currency")?.value ?? {}) as { rate?: number };
   const rate = Number(rateRow?.rate ?? currency.rate ?? 1);
@@ -35,7 +38,15 @@ export default async function SettingsPage() {
           </div>
         </AdminCard>
 
-        <div className="space-y-5">
+        <AdminCard className="xl:col-span-1">
+          <h2 className="flex items-center gap-2 font-serif text-xl"><Mail className="h-4 w-4 text-copper" /> Envío de correos</h2>
+          <p className="mt-1 text-xs text-muted dark:text-white/55">Desde aquí salen los códigos de acceso, los avisos de pedidos y el boletín. Con Gmail: servidor smtp.gmail.com, puerto 587.</p>
+          <div className="mt-5">
+            <SmtpForm host={smtp?.host ?? "smtp.gmail.com"} port={smtp?.port ?? 587} user={smtp?.user ?? business.email ?? "yahiarte02@gmail.com"} fromName={smtp?.fromName ?? "Yahi@rte"} hasPassword={Boolean(smtp?.passEnc)} />
+          </div>
+        </AdminCard>
+
+        <div className="space-y-5 xl:col-start-2 xl:row-span-2 xl:row-start-1">
           <AdminCard>
             <h2 className="flex items-center gap-2 font-serif text-xl"><Wallet className="h-4 w-4 text-copper" /> {adminT(locale, "settings.currency")}</h2>
             <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
