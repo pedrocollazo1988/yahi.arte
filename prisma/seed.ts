@@ -240,7 +240,7 @@ async function seedGeography() {
 
 async function seedSettings() {
   const settings = [
-    ["business", { name: "Yahi@rte Decoración & Eventos", email: "ventas@yahiarte.com", phone: "+53 5555 5555", address: "La Habana, Cuba", whatsapp: "+53 5555 5555", instagram: "https://instagram.com/yahi.arte", hours: "Lun–Sáb, 9:00–18:00" }],
+    ["business", { name: "Yahi@rte Decoración & Eventos", email: "ventas@yahiarte.com", phone: "+53 5 3221563", address: "Artemisa, Cuba", whatsapp: "+53 5 3221563", instagram: "https://instagram.com/yahi.arte", hours: "Lun–Sáb, 9:00–18:00" }],
     ["currency", { base: "USD", quote: "CUP", rate: 350, rounding: "nearest", lastUpdated: new Date().toISOString() }],
     ["notifications", { newOrder: true, paymentReview: true, newEvent: true, lowStock: true, channel: "panel" }],
     ["maintenance", { enabled: false, message: "Estamos actualizando la tienda. Volvemos pronto." }],

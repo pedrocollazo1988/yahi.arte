@@ -2,7 +2,7 @@ export const site = {
   name: "Yahi@rte",
   tagline: { es: "Decoración & Eventos", en: "Decor & Events" },
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://yahi-arte.vercel.app").replace(/\/$/, ""),
-  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP ?? "5355555555",
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP ?? "5353221563",
   email: process.env.NEXT_PUBLIC_EMAIL ?? "ventas@yahiarte.com",
   instagram: process.env.NEXT_PUBLIC_INSTAGRAM ?? "https://instagram.com/yahi.arte",
   facebook: process.env.NEXT_PUBLIC_FACEBOOK ?? "https://facebook.com/yahi.arte",

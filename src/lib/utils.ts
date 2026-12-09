@@ -11,7 +11,7 @@ export const formatPrice = (amount: number) =>
 export const formatCup = (amount: number, rate: number) =>
   `${Math.round(amount * rate).toLocaleString("es-CU")} CUP`;
 
-export function whatsappLink(message: string, phone = process.env.NEXT_PUBLIC_WHATSAPP ?? "5355555555") {
+export function whatsappLink(message: string, phone = process.env.NEXT_PUBLIC_WHATSAPP ?? "5353221563") {
   return `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 }
 

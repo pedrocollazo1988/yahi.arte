@@ -179,7 +179,7 @@ export async function createOrderTicketPdf({ order, locale, verificationUrl }: T
 
   const drawFooter = (current: PDFPage, pageNumber: number, totalPages: number) => {
     current.drawLine({ start: { x: MARGIN, y: 54 }, end: { x: PAGE_WIDTH - MARGIN, y: 54 }, thickness: 0.6, color: colors.line });
-    current.drawText(clean(`${copy.fiscal} · ${copy.address} · WhatsApp +${process.env.NEXT_PUBLIC_WHATSAPP ?? "5355555555"}`), { x: MARGIN, y: 40, size: 6.8, font: regular, color: colors.muted });
+    current.drawText(clean(`${copy.fiscal} · ${copy.address} · WhatsApp +${process.env.NEXT_PUBLIC_WHATSAPP ?? "5353221563"}`), { x: MARGIN, y: 40, size: 6.8, font: regular, color: colors.muted });
     current.drawText(`${copy.page} ${pageNumber} / ${totalPages}`, { x: PAGE_WIDTH - MARGIN - 48, y: 40, size: 6.8, font: regular, color: colors.muted });
   };
 
@@ -303,7 +303,7 @@ export async function createOrderTicketPdf({ order, locale, verificationUrl }: T
     page.drawText(clean(copy.verify), { x: PAGE_WIDTH - MARGIN - 76, y: 62, size: 6.5, font: regular, color: colors.muted });
   }
   page.drawText(clean(copy.thanks), { x: MARGIN, y: 92, size: 8, font: bold, color: colors.ink });
-  page.drawText(clean(`${copy.address} · WhatsApp +${process.env.NEXT_PUBLIC_WHATSAPP ?? "5355555555"}`), { x: MARGIN, y: 78, size: 7.5, font: regular, color: colors.muted });
+  page.drawText(clean(`${copy.address} · WhatsApp +${process.env.NEXT_PUBLIC_WHATSAPP ?? "5353221563"}`), { x: MARGIN, y: 78, size: 7.5, font: regular, color: colors.muted });
   page.drawText(clean(`${process.env.NEXT_PUBLIC_SITE_URL ?? "https://yahi-arte.vercel.app"}`), { x: MARGIN, y: 66, size: 7.5, font: regular, color: colors.primaryDark });
 
   const pages = doc.getPages();
