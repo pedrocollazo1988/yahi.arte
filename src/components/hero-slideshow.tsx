@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, CalendarCheck, ChevronLeft, ChevronRight, Gift, HandHeart, Pause, Play } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
@@ -33,7 +32,6 @@ export function HeroSlideshow({
 }: Props) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const reduceMotion = useReducedMotion() ?? false;
   const touchStart = useRef<number | null>(null);
   const es = locale === "es";
 
@@ -42,10 +40,10 @@ export function HeroSlideshow({
   const previous = useCallback(() => goTo(index - 1), [goTo, index]);
 
   useEffect(() => {
-    if (paused || reduceMotion || slides.length < 2) return;
-    const timer = window.setTimeout(() => setIndex((current) => (current + 1) % slides.length), 7000);
+    if (paused || slides.length < 2) return;
+    const timer = window.setTimeout(() => setIndex((current) => (current + 1) % slides.length), 6000);
     return () => window.clearTimeout(timer);
-  }, [index, paused, reduceMotion, slides.length]);
+  }, [index, paused, slides.length]);
 
   if (slides.length === 0) return null;
 
@@ -66,12 +64,6 @@ export function HeroSlideshow({
       className="hero-stage relative isolate flex min-h-[clamp(600px,calc(100svh-10rem),780px)] overflow-hidden bg-champagne-soft text-ink dark:bg-night dark:text-ivory"
       aria-roledescription={es ? "carrusel" : "carousel"}
       aria-label={title}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node)) setPaused(false);
-      }}
       onKeyDown={(event) => {
         if (event.key === "ArrowRight") { event.preventDefault(); next(); }
         if (event.key === "ArrowLeft") { event.preventDefault(); previous(); }
