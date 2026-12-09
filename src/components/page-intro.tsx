@@ -48,7 +48,7 @@ export function PageIntro({
       <Orchid className="pointer-events-none absolute -right-10 -top-10 hidden h-72 w-auto text-forest/[0.05] lg:block dark:text-ivory/[0.05]" strokeWidth={0.9} />
       <Container className={cn("relative", compact ? "py-8 sm:py-10" : "py-10 sm:py-14 lg:py-16")}>
         {breadcrumb && breadcrumb.length > 0 && (
-          <nav aria-label="Breadcrumb" className="mb-7 flex flex-wrap items-center gap-2 text-[11px] text-muted dark:text-ivory/50">
+          <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 text-[11px] text-muted dark:text-ivory/50">
             <LocalLink href="/" className="transition hover:text-mauve-deep dark:hover:text-champagne">{tr(ui.nav.home, locale)}</LocalLink>
             {breadcrumb.map((crumb) => (
               <span key={`${crumb.label}-${crumb.href ?? "current"}`} className="inline-flex items-center gap-2">
@@ -59,8 +59,8 @@ export function PageIntro({
           </nav>
         )}
 
-        <div className={visual || imageUrl ? "grid items-center gap-10 lg:grid-cols-12 lg:gap-12" : ""}>
-          <div data-reveal className={visual || imageUrl ? "lg:col-span-6" : ""}>
+        <div className={visual || imageUrl ? "grid items-start gap-10 lg:grid-cols-12 lg:gap-12" : ""}>
+          <div data-reveal className={visual || imageUrl ? "lg:col-span-6 lg:pt-10" : ""}>
             <span className="eyebrow text-mauve-deep dark:text-champagne">{eyebrow}</span>
             <h1 className={cn("mt-4 max-w-2xl font-serif font-medium leading-[1.04] tracking-[-0.02em] text-ink dark:text-ivory", compact ? "text-3xl sm:text-4xl" : "text-[clamp(2.3rem,5vw,3.9rem)]")}>
               {title}
