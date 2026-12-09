@@ -8,17 +8,17 @@ export function Container({ className, children }: { className?: string; childre
 }
 
 export function SectionHeading({
-  eyebrow, title, text, align = "center", action, index
+  eyebrow, title, text, align = "center", action
 }: {
   eyebrow?: string; title: string; text?: string; align?: "center" | "left"; action?: React.ReactNode; index?: string;
 }) {
   return (
     <div data-reveal className={cn("mb-10 flex flex-col gap-4 sm:mb-12", align === "center" ? "items-center text-center" : "items-start text-left")}>
-      {(index || eyebrow) && (
+      {eyebrow && (
         <div className={cn("flex items-center gap-3", align === "center" && "justify-center")}>
-          {index && <span className="num-editorial">{index}</span>}
-          {index && eyebrow && <span className="h-px w-6 bg-mauve/30" aria-hidden />}
-          {eyebrow && <span className="eyebrow-plain text-mauve-deep dark:text-champagne">{eyebrow}</span>}
+          <span className="h-px w-6 bg-gold/50 dark:bg-champagne/50" aria-hidden />
+          <span className="eyebrow-plain text-gold dark:text-champagne">{eyebrow}</span>
+          {align === "center" && <span className="h-px w-6 bg-gold/50 dark:bg-champagne/50" aria-hidden />}
         </div>
       )}
       <h2 className={cn("section-title max-w-[22ch]", align === "center" && "mx-auto")}>{title}</h2>

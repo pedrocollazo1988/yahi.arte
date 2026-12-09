@@ -2,7 +2,7 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 const wordSizes = { sm: "h-9", md: "h-10", lg: "h-11" } as const;
-const emblemSizes = { sm: "h-12", md: "h-13", lg: "h-13 sm:h-16" } as const;
+const emblemSizes = { sm: "h-12", md: "h-14 sm:h-16", lg: "h-16 sm:h-20" } as const;
 
 export function BrandEmblem({
   className,
@@ -38,17 +38,26 @@ export function Logo({
   priority?: boolean;
 }) {
   if (variant === "emblem") {
+    // Logo de orquídeas en raster ligero (el SVG original pesa 260 KB).
+    const img = (src: string, extra?: string) => (
+      <Image
+        src={src}
+        alt="Yahi@rte Decoración & Eventos"
+        width={390}
+        height={400}
+        priority={priority}
+        sizes="96px"
+        className={cn("w-auto shrink-0 object-contain", emblemSizes[size], imageClassName, extra)}
+      />
+    );
     return (
-      <span className={cn("inline-flex shrink-0 items-center", onDark ? "text-ivory" : "text-ink", className)}>
-        <Image
-          src={onDark ? "/yahiarte-logo-cream.svg" : "/yahiarte-logo-ink.svg"}
-          alt="Yahi@rte Decoración & Eventos"
-          width={2493}
-          height={2560}
-          priority={priority}
-          sizes="(max-width: 640px) 64px, 80px"
-          className={cn("w-auto shrink-0 object-contain", emblemSizes[size], imageClassName)}
-        />
+      <span className={cn("inline-flex shrink-0 items-center", className)}>
+        {onDark ? img("/brand/logo-cream.webp") : (
+          <>
+            {img("/brand/logo-ink.webp", "dark:hidden")}
+            {img("/brand/logo-cream.webp", "hidden dark:block")}
+          </>
+        )}
       </span>
     );
   }

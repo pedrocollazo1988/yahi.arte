@@ -4,7 +4,6 @@ import { occasions, type IconName, type Tone } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdOrganization, jsonLdWebsite } from "@/lib/seo";
 import { Artwork, Orchid } from "@/components/artwork";
-import { Icon } from "@/components/icon";
 import { ButtonLink, Container, SectionHeading } from "@/components/ui";
 import { LocalLink } from "@/components/locale";
 import { ProductCard } from "@/components/product-card";
@@ -157,6 +156,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       imageUrl: "/hero/globos.jpg"
     }
   ];
+  const occasionFallbacks = ["/hero/pastel.jpg", "/hero/mesa.jpg", "/hero/flores.jpg", "/hero/regalos.jpg", "/hero/globos.jpg", pageImage("combos")];
+  const occasionTiles = occasions
+    .map((o, index) => {
+      const withImage = products.find((p) => p.occasions.includes(o.slug) && (p.imageUrl || p.images?.[0]?.url));
+      return { ...o, image: withImage?.imageUrl || withImage?.images?.[0]?.url || occasionFallbacks[index % occasionFallbacks.length], real: Boolean(withImage) };
+    })
+    .sort((a, b) => Number(b.real) - Number(a.real))
+    .slice(0, 6);
   const processSteps = asArray<ProcessStep>(processSection?.settings.steps);
   const stripHeroLocation = (text: string) => text.replace(/\s+(?:en|in)\s+[^,|]+$/i, "").trim();
   const heroBadge = stripHeroLocation(valueOr(settingString(hero?.settings ?? {}, es ? "badgeEs" : "badgeEn"), es ? "Hecho a mano" : "Handmade"));
@@ -164,8 +171,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const heroSecondaryHref = valueOr(settingString(hero?.settings ?? {}, "secondaryCtaHref"), "/solicitar-evento");
 
   const copy = es
-    ? { categories: "Compra por categoría", categoriesEyebrow: "Categorías", viewMore: "Ver más", personalEyebrow: "Toque personal", servicesEyebrow: "Decoración y eventos", servicesCta: "Solicitar una propuesta", aboutEyebrow: "Sobre nosotros" }
-    : { categories: "Shop by category", categoriesEyebrow: "Categories", viewMore: "View more", personalEyebrow: "Personal touch", servicesEyebrow: "Decor and events", servicesCta: "Request a proposal", aboutEyebrow: "About us" };
+    ? { categories: "Compra por categoría", categoriesEyebrow: "Categorías", viewMore: "Ver más", personalEyebrow: "Toque personal", servicesEyebrow: "Decoración y eventos", servicesCta: "Solicitar una propuesta", aboutEyebrow: "Sobre nosotros", abroadEyebrow: "Desde el exterior", abroadTitle: "¿Vives fuera de Cuba?", abroadText: "Pagas desde donde estés y lo entregamos a tu familia el día que elijas.", abroadCta: "Elegir un regalo" }
+    : { categories: "Shop by category", categoriesEyebrow: "Categories", viewMore: "View more", personalEyebrow: "Personal touch", servicesEyebrow: "Decor and events", servicesCta: "Request a proposal", aboutEyebrow: "About us", abroadEyebrow: "From abroad", abroadTitle: "Living outside Cuba?", abroadText: "Pay from wherever you are and we deliver to your family on the day you choose.", abroadCta: "Choose a gift" };
 
   return (
     <>
@@ -188,16 +195,18 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("trust") && trustItems.length > 0 && (
-        <section className="border-y border-line bg-paper dark:border-ivory/10 dark:bg-night-soft">
+        <section className="bg-champagne-soft dark:bg-night-soft">
           <Container>
-            <div className="grid grid-cols-2 divide-line sm:grid-cols-4 sm:divide-x dark:divide-ivory/10">
+            <div className="grid grid-cols-2 gap-y-1 py-3 sm:grid-cols-4 sm:py-4">
               {trustItems.map((item, index) => {
                 const icons = [HandHeart, Truck, ShieldCheck, CalendarCheck];
                 const ItemIcon = icons[index % icons.length];
                 return (
-                  <div key={`${item.textEs}-${index}`} className="flex items-center gap-3 px-2 py-4 sm:justify-center sm:px-4">
-                    <ItemIcon className="h-5 w-5 shrink-0 text-champagne-deep dark:text-champagne" strokeWidth={1.5} aria-hidden />
-                    <span className="text-[11.5px] leading-snug text-ink/75 dark:text-ivory/70">{es ? item.textEs : item.textEn}</span>
+                  <div key={`${item.textEs}-${index}`} className="flex items-center gap-3 px-2 py-3 sm:justify-center sm:px-4">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-paper text-gold shadow-card dark:bg-night-raised dark:text-champagne">
+                      <ItemIcon className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden />
+                    </span>
+                    <span className="text-[12.5px] font-medium leading-snug text-ink/80 dark:text-ivory/75">{es ? item.textEs : item.textEn}</span>
                   </div>
                 );
               })}
@@ -209,7 +218,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {isVisible("cards") && homeCards.length > 0 && (
         <section className="py-16 sm:py-20">
           <Container>
-            <SectionHeading align="left" index="01" eyebrow={copy.categoriesEyebrow} title={copy.categories} />
+            <SectionHeading align="left" eyebrow={copy.categoriesEyebrow} title={copy.categories} />
             <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
               {categoryCards.map((card, index) => (
                 <LocalLink key={`${card.href}-${index}`} href={card.href || "/catalogo"} className={cn("group flex flex-col overflow-hidden rounded-card border border-line bg-paper shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised", index === 0 && "col-span-2 lg:col-span-1")}>
@@ -220,7 +229,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     ) : (
                       <Artwork icon={(card.icon as IconName) || "gift"} tone={(card.tone as Tone) || (index === 0 ? "champagne" : "ink")} className={cn("w-full transition duration-500 group-hover:scale-[1.03]", index === 0 ? "aspect-[16/10] lg:aspect-square" : "aspect-square")} />
                     )}
-                    <span className="absolute left-4 top-4 bg-ivory/90 px-2 py-1 text-[10px] font-semibold tracking-[0.18em] text-forest">{String(index + 1).padStart(2, "0")}</span>
                   </div>
                   <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
                     <h2 className="text-[12px] font-semibold uppercase tracking-[0.2em] text-ink dark:text-ivory">{es ? card.titleEs : card.titleEn}</h2>
@@ -255,16 +263,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <section className="py-14 sm:py-16">
           <Container>
             <SectionHeading eyebrow={pick(occasionsSection.eyebrow, locale) || (es ? "Por ocasión" : "By occasion")} title={pick(occasionsSection.title, locale)} text={pick(occasionsSection.text, locale)} />
-            <div className="flex flex-wrap justify-center gap-2.5 pb-3">
-              {occasions.map((o) => (
-                <LocalLink key={o.slug} href={`/catalogo?ocasion=${o.slug}`} className="group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-line bg-paper px-4 py-2.5 text-xs font-medium text-ink transition hover:-translate-y-0.5 hover:border-forest/40 hover:shadow-card dark:border-ivory/15 dark:bg-night-raised dark:text-ivory">
-                  <Icon name={o.icon} className="h-4 w-4 text-champagne-deep" />
-                  {pick(o.name, locale)}
-                </LocalLink>
+            <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-6">
+              {occasionTiles.map((o) => (
+                <li key={o.slug} className="w-[38%] shrink-0 snap-start sm:w-auto">
+                  <LocalLink href={`/catalogo?ocasion=${o.slug}`} className="group block text-center">
+                    <span className="block overflow-hidden rounded-t-full border border-line bg-champagne-soft p-1.5 transition duration-300 group-hover:border-gold/50 group-hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={o.image} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-t-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
+                    </span>
+                    <span className="mt-3 block font-serif text-lg leading-tight text-ink transition group-hover:text-gold dark:text-ivory">{pick(o.name, locale)}</span>
+                  </LocalLink>
+                </li>
               ))}
-              <LocalLink href="/catalogo" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-forest bg-forest px-4 py-2.5 text-xs font-semibold text-ivory transition hover:bg-forest-deep">
-                {tr(ui.common.viewAll, locale)} <ArrowRight className="h-3.5 w-3.5" />
-              </LocalLink>
+            </ul>
+            <div className="mt-6 text-center">
+              <ButtonLink href="/catalogo" variant="outline">{tr(ui.common.viewAll, locale)} <ArrowRight className="h-4 w-4" /></ButtonLink>
             </div>
           </Container>
         </section>
@@ -275,17 +288,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <Container>
             <SectionHeading
               align="left"
-              index="02"
               eyebrow={pick(featuredSection.eyebrow, locale) || (es ? "Tienda" : "Shop")}
               title={pick(featuredSection.title, locale)}
               text={pick(featuredSection.text, locale)}
               action={featuredSection.ctaHref ? <LocalLink href={featuredSection.ctaHref} className="inline-flex items-center gap-1.5 text-sm font-semibold text-mauve-deep hover:text-forest dark:text-champagne">{pick(featuredSection.ctaLabel, locale) || tr(ui.common.viewAll, locale)} <ArrowRight className="h-4 w-4" /></LocalLink> : undefined}
             />
-            <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
-              <div className="lg:col-span-5">{featured[0] && <ProductCard product={featured[0]} locale={locale} variant="feature" />}</div>
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-7 lg:grid-cols-3">
-                {featured.slice(1, 7).map((p) => <ProductCard key={p.id} product={p} locale={locale} />)}
-              </div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+              {featured.map((p) => <ProductCard key={p.id} product={p} locale={locale} />)}
             </div>
           </Container>
         </section>
@@ -296,7 +305,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <Container>
             <SectionHeading
               align="left"
-              index="03"
               eyebrow={pick(combosSection.eyebrow, locale) || (es ? "Combos" : "Gift sets")}
               title={pick(combosSection.title, locale)}
               text={pick(combosSection.text, locale)}
@@ -308,23 +316,31 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("giftfinder") && giftfinder && (
-        <section className="relative overflow-hidden bg-sand/35 py-16 sm:py-20 dark:bg-night-soft">
-          <Orchid className="pointer-events-none absolute -right-12 -top-16 h-80 w-auto text-forest/[0.07] dark:text-ivory/[0.05]" />
-          <Container className="relative">
-            <div className="grid items-center gap-10 lg:grid-cols-12">
-              <div className="relative lg:col-span-6">
-                <span className="pointer-events-none absolute -left-3 -top-3 h-24 w-24 border-l border-t border-champagne/60" aria-hidden />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={pageImage("about")} alt={es ? "Detalle de un regalo hecho a mano" : "A handmade gift detail"} loading="lazy" className="aspect-[5/4] w-full rounded-card photo-warm object-cover shadow-card" />
-                <span className="pointer-events-none absolute -bottom-3 -right-3 h-24 w-24 border-b border-r border-champagne/60" aria-hidden />
+        <section className="py-16 sm:py-20">
+          <Container>
+            <div className="grid gap-5 lg:grid-cols-2">
+              <div className="relative overflow-hidden rounded-card bg-champagne-soft dark:bg-night-raised">
+                <div className="grid h-full sm:grid-cols-2">
+                  <div className="flex flex-col justify-center p-7 sm:p-9">
+                    <span className="eyebrow text-gold dark:text-champagne">{copy.personalEyebrow}</span>
+                    <h2 className="mt-3 font-serif text-[clamp(1.7rem,2.6vw,2.3rem)] leading-[1.08] text-ink dark:text-ivory">{pick(giftfinder.title, locale)}</h2>
+                    <p className="mt-3 text-sm leading-relaxed text-muted dark:text-ivory/65">{pick(giftfinder.text, locale)}</p>
+                    <div className="mt-6"><ButtonLink href={giftfinder.ctaHref || "/regalo-ideal"}>{pick(giftfinder.ctaLabel, locale)} <ArrowRight className="h-4 w-4" /></ButtonLink></div>
+                  </div>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={pageImage("combos")} alt={es ? "Caja de regalo armada a mano" : "Hand-packed gift box"} loading="lazy" className="h-56 w-full photo-warm object-cover sm:h-full" />
+                </div>
               </div>
-              <div className="lg:col-span-6 lg:pl-6">
-                <span className="eyebrow text-mauve-deep">{copy.personalEyebrow}</span>
-                <h2 className="mt-4 max-w-lg font-serif text-[clamp(1.9rem,3.4vw,2.8rem)] leading-[1.06] text-ink dark:text-ivory">{pick(giftfinder.title, locale)}</h2>
-                <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted dark:text-ivory/65">{pick(giftfinder.text, locale)}</p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <ButtonLink href={giftfinder.ctaHref || "/regalo-ideal"}>{pick(giftfinder.ctaLabel, locale)} <ArrowRight className="h-4 w-4" /></ButtonLink>
-                  <ButtonLink href="/solicitar-evento" variant="outline">{tr(ui.common.requestEvent, locale)}</ButtonLink>
+              <div className="relative overflow-hidden rounded-card bg-primary text-ivory">
+                <div className="grid h-full sm:grid-cols-2">
+                  <div className="flex flex-col justify-center p-7 sm:p-9">
+                    <span className="eyebrow text-champagne">{copy.abroadEyebrow}</span>
+                    <h2 className="mt-3 font-serif text-[clamp(1.7rem,2.6vw,2.3rem)] leading-[1.08]">{copy.abroadTitle}</h2>
+                    <p className="mt-3 text-sm leading-relaxed text-ivory/70">{copy.abroadText}</p>
+                    <div className="mt-6"><ButtonLink href="/catalogo" variant="light">{copy.abroadCta} <ArrowRight className="h-4 w-4" /></ButtonLink></div>
+                  </div>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/hero/flores.jpg" alt={es ? "Ramo de flores listo para entregar" : "Bouquet ready for delivery"} loading="lazy" className="h-56 w-full photo-warm object-cover sm:h-full" />
                 </div>
               </div>
             </div>
@@ -339,7 +355,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
               <div className="lg:col-span-4">
                 <div className="flex items-center gap-3">
-                  <span className="num-editorial text-champagne">04</span>
                   <span className="h-px w-6 bg-champagne/60" aria-hidden />
                   <span className="eyebrow-plain text-champagne/90">{pick(servicesSection.eyebrow, locale) || copy.servicesEyebrow}</span>
                 </div>
@@ -385,16 +400,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </div>
               <div data-reveal className="lg:col-span-7">
                 <div className="flex items-center gap-3">
-                  <span className="num-editorial">05</span>
-                  <span className="h-px w-6 bg-mauve/30" aria-hidden />
+                  <span className="h-px w-6 bg-gold/40" aria-hidden />
                   <span className="eyebrow-plain text-mauve-deep dark:text-champagne">{pick(aboutSection.eyebrow, locale) || copy.aboutEyebrow}</span>
                 </div>
                 <h2 className="mt-4 max-w-xl font-serif text-[clamp(1.9rem,3.4vw,2.8rem)] leading-[1.06] text-ink dark:text-ivory">{pick(aboutSection.title, locale)}</h2>
                 <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted dark:text-ivory/65">{pick(aboutSection.text, locale)}</p>
                 <ul className="mt-6 divide-y divide-line border-y border-line dark:divide-ivory/10 dark:border-ivory/10">
-                  {ui.about.values.slice(0, 3).map((value, index) => (
+                  {ui.about.values.slice(0, 3).map((value) => (
                     <li key={value.title.es} className="flex items-baseline gap-4 py-3">
-                      <span className="num-editorial shrink-0">{String(index + 1).padStart(2, "0")}</span>
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rotate-45 bg-gold dark:bg-champagne" aria-hidden />
                       <span>
                         <span className="block font-serif text-lg text-ink dark:text-ivory">{pick(value.title, locale)}</span>
                         <span className="mt-0.5 block text-xs leading-relaxed text-muted dark:text-ivory/55">{pick(value.text, locale)}</span>
@@ -412,7 +426,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {isVisible("testimonials") && testimonialsSection && testimonials && testimonials.items.length > 0 && (
         <section className="bg-paper py-16 sm:py-20 dark:bg-night-soft">
           <Container>
-            <SectionHeading index="06" eyebrow={pick(testimonialsSection.eyebrow, locale) || (es ? "Testimonios" : "Reviews")} title={pick(testimonialsSection.title, locale)} text={pick(testimonialsSection.text, locale)} />
+            <SectionHeading eyebrow={pick(testimonialsSection.eyebrow, locale) || (es ? "Testimonios" : "Reviews")} title={pick(testimonialsSection.title, locale)} text={pick(testimonialsSection.text, locale)} />
             <TestimonialCarousel items={testimonials.items} locale={locale} google={testimonials.google} />
           </Container>
         </section>
@@ -421,11 +435,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {isVisible("process") && processSection && processSteps.length > 0 && (
         <section className="border-y border-line bg-paper py-16 sm:py-20 dark:border-ivory/10 dark:bg-night-soft">
           <Container>
-            <SectionHeading align="left" index="07" eyebrow={pick(processSection.eyebrow, locale) || (es ? "Nuestro proceso" : "Our process")} title={pick(processSection.title, locale)} />
+            <SectionHeading align="left" eyebrow={pick(processSection.eyebrow, locale) || (es ? "Nuestro proceso" : "Our process")} title={pick(processSection.title, locale)} />
             <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
               {processSteps.map((step, i) => (
                 <li key={`${step.es}-${i}`} className="border-t border-line pt-4 dark:border-ivory/15">
-                  <span className="font-serif text-3xl leading-none text-champagne-deep dark:text-champagne">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="grid h-9 w-9 place-items-center rounded-full border border-gold/40 font-serif text-base text-gold dark:border-champagne/40 dark:text-champagne">{i + 1}</span>
                   <p className="mt-3 text-sm leading-snug text-ink dark:text-ivory">{es ? step.es : step.en}</p>
                 </li>
               ))}
@@ -439,7 +453,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <Container>
             <SectionHeading
               align="left"
-              index="08"
               eyebrow={pick(portfolioSection.eyebrow, locale) || (es ? "Portafolio" : "Portfolio")}
               title={pick(portfolioSection.title, locale)}
               text={pick(portfolioSection.text, locale)}
@@ -455,7 +468,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <Container>
             <SectionHeading
               align="left"
-              index="09"
               eyebrow={pick(blogSection.eyebrow, locale) || "Blog"}
               title={pick(blogSection.title, locale)}
               text={pick(blogSection.text, locale)}

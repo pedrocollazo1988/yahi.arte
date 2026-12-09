@@ -5,7 +5,6 @@ import { m, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { HeroLeftAnimated } from "@/components/HeroLeftAnimated";
-import { Orchid } from "@/components/artwork";
 import { cn } from "@/lib/utils";
 
 export type HeroSlide = { src: string; alt: string; position?: string };
@@ -45,11 +44,7 @@ export function HeroSlideshow({
 
   if (slides.length === 0) return null;
 
-  const words = title.trim().split(/\s+/);
-  const accent = words.length > 1 ? words.pop() ?? "" : "";
-  const lead = words.join(" ");
-
-  return (
+    return (
     <section
       className="relative isolate overflow-hidden bg-ivory text-ink texture dark:bg-night"
       aria-roledescription={locale === "es" ? "carrusel" : "carousel"}
@@ -74,8 +69,6 @@ export function HeroSlideshow({
         if (Math.abs(end - start) > 48) (end < start ? next : previous)();
       }}
     >
-      <Orchid className="pointer-events-none absolute -right-16 top-10 hidden h-[28rem] w-auto text-forest/[0.045] lg:block dark:text-ivory/[0.05]" strokeWidth={0.9} />
-
       <div className="mx-auto grid w-full max-w-[84rem] items-center gap-10 px-4 pb-12 pt-8 sm:px-6 sm:pb-16 sm:pt-10 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:pb-20 lg:pt-14">
         <HeroLeftAnimated
           locale={locale}
@@ -96,8 +89,6 @@ export function HeroSlideshow({
           className="relative lg:col-span-7"
         >
           <div className="relative mx-auto max-w-xl lg:max-w-none">
-            <span className="pointer-events-none absolute -left-3 -top-3 hidden h-24 w-24 border-l border-t border-champagne/50 sm:block" aria-hidden />
-            <span className="pointer-events-none absolute -bottom-3 -right-3 hidden h-24 w-24 border-b border-r border-champagne/50 sm:block" aria-hidden />
             <figure className="relative">
               <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-sand shadow-card sm:aspect-[16/11] lg:aspect-[6/5]">
                 {slides.map((slide, slideIndex) => (
@@ -119,7 +110,7 @@ export function HeroSlideshow({
                     />
                   </div>
                 ))}
-                <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-plum/35 via-transparent to-transparent" aria-hidden />
+                <span className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-plum/40 to-transparent" aria-hidden />
                 <span className="absolute left-4 top-4 inline-flex items-center rounded-pill border border-ivory/40 bg-plum/80 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-ivory">{badge || (locale === "es" ? "Hecho a mano" : "Handmade")}</span>
 
                 <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
@@ -157,6 +148,10 @@ export function HeroSlideshow({
                     </button>
                   </div>
                 </div>
+              </div>
+              <div className="relative z-10 mx-4 -mt-10 max-w-[17rem] rounded-card bg-paper p-4 shadow-lift sm:absolute sm:-left-6 sm:bottom-14 sm:mx-0 sm:mt-0 dark:bg-night-raised">
+                <p className="font-serif text-xl font-semibold leading-tight text-ink dark:text-ivory">{locale === "es" ? "Entrega programada" : "Scheduled delivery"}</p>
+                <p className="mt-1.5 text-[13px] leading-snug text-muted dark:text-ivory/70">{locale === "es" ? "Eliges el día y la franja horaria al hacer el pedido." : "Pick the day and time slot when you order."}</p>
               </div>
               <figcaption className="mt-3 flex items-center justify-between gap-4 text-[11px] italic text-muted dark:text-ivory/45">
                 <span>{slides[index]?.alt}</span>

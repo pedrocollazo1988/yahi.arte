@@ -50,13 +50,13 @@ const MARGIN = 42;
 const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
 
 const colors = {
-  ink: rgb(0.118, 0.102, 0.114),
+  ink: rgb(0.106, 0.141, 0.125),
   muted: rgb(0.36, 0.4, 0.376),
-  primary: rgb(0.784, 0.086, 0.482),
-  primaryDark: rgb(0.639, 0.071, 0.416),
-  blush: rgb(0.988, 0.894, 0.945),
-  cream: rgb(1, 0.973, 0.953),
-  line: rgb(0.91, 0.86, 0.88),
+  primary: rgb(0.122, 0.227, 0.196),
+  primaryDark: rgb(0.078, 0.157, 0.133),
+  blush: rgb(0.937, 0.91, 0.863),
+  cream: rgb(0.98, 0.969, 0.945),
+  line: rgb(0.902, 0.867, 0.8),
   white: rgb(1, 1, 1),
   success: rgb(0.184, 0.42, 0.29),
   warning: rgb(0.718, 0.475, 0.122)
@@ -108,7 +108,7 @@ export async function createOrderTicketPdf({ order, locale, verificationUrl }: T
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const logoBytes = await readFile(path.join(process.cwd(), "public", "logo.png")).catch(() => null);
   const logo = logoBytes ? await doc.embedPng(logoBytes).catch(() => null) : null;
-  const qrBytes = await QRCode.toBuffer(verificationUrl, { margin: 1, width: 220, color: { dark: "#1E1A1D", light: "#FFF8F3" } }).catch(() => null);
+  const qrBytes = await QRCode.toBuffer(verificationUrl, { margin: 1, width: 220, color: { dark: "#1B2420", light: "#FAF7F1" } }).catch(() => null);
   const qr = qrBytes ? await doc.embedPng(qrBytes).catch(() => null) : null;
 
   const es = locale === "es";

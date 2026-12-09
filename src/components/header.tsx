@@ -91,7 +91,7 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
           </button>
 
           <LocalLink href="/" className="group flex shrink-0 items-center" aria-label={`Yahi@rte ${tr(ui.nav.home, locale)}`}>
-            <Logo variant="wordmark" size={scrolled ? "sm" : "md"} priority imageClassName="transition-all duration-300 dark:invert" />
+            <Logo variant="emblem" size={scrolled ? "sm" : "md"} priority imageClassName="transition-all duration-300" />
           </LocalLink>
 
           <nav className="mx-auto hidden items-center gap-1 xl:flex" aria-label="Main">
@@ -170,7 +170,7 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
             <m.button type="button" aria-label={tr(ui.common.close, locale)} className="absolute inset-0 bg-plum/60" onClick={() => setOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
             <m.div initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", stiffness: 330, damping: 34 }} className="absolute inset-0 flex w-full flex-col overflow-y-auto bg-ivory p-5 sm:p-8 dark:bg-night">
               <div className="flex items-center justify-between">
-                <Logo variant="wordmark" size="md" priority imageClassName="dark:invert" />
+                <Logo variant="emblem" size="md" />
                 <button type="button" onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center text-ink transition hover:text-forest dark:text-ivory dark:hover:text-champagne" aria-label={tr(ui.common.close, locale)}>
                   <X className="h-5 w-5" />
                 </button>
