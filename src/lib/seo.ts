@@ -31,7 +31,7 @@ export function buildMetadata(opts: {
       images: [{ url: image ?? absolute("/opengraph-image"), width: 1200, height: 630, alt: site.name }]
     },
     twitter: { card: "summary_large_image", title, description, images: [image ?? absolute("/opengraph-image")] },
-    robots: noindex ? { index: false, follow: false } : { index: true, follow: true }
+    robots: noindex || site.preview ? { index: false, follow: false } : { index: true, follow: true }
   };
 }
 
@@ -42,9 +42,11 @@ export const jsonLdOrganization = () => ({
   name: site.name,
   description: "Regalos y decoración de eventos hechos a mano en Cuba.",
   url: site.url,
-  telephone: `+${site.whatsapp}`,
+  telephone: site.phone,
   email: site.email,
-  address: { "@type": "PostalAddress", addressLocality: "La Habana", addressCountry: "CU" },
+  address: { "@type": "PostalAddress", addressLocality: site.locality, addressCountry: "CU" },
+  image: absolute("/opengraph-image"),
+  logo: absolute("/icon-512.png"),
   areaServed: provinces.map((province) => province.name.es),
   openingHours: "Mo-Sa 09:00-18:00",
   sameAs: [site.instagram, site.facebook],
@@ -58,7 +60,7 @@ export const jsonLdWebsite = () => ({
   url: site.url,
   potentialAction: {
     "@type": "SearchAction",
-    target: `${site.url}/{locale}/catalogo?q={search_term_string}`,
+    target: `${site.url}/es/catalogo?q={search_term_string}`,
     "query-input": "required name=search_term_string"
   }
 });

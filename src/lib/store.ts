@@ -23,7 +23,7 @@ const staticCategories = new Map(fallbackCategories.map((category) => [category.
 function mapProduct(row: ProductRow): Product {
   const base = staticBySlug.get(row.slug);
   const ratings = row.reviews.map((review) => review.rating);
-  const rating = ratings.length ? Math.round((ratings.reduce((sum, value) => sum + value, 0) / ratings.length) * 10) / 10 : base?.rating ?? 0;
+  const rating = ratings.length ? Math.round((ratings.reduce((sum, value) => sum + value, 0) / ratings.length) * 10) / 10 : 0;
   const category = staticCategories.get(row.category.slug);
 
   return {
@@ -41,7 +41,7 @@ function mapProduct(row: ProductRow): Product {
     recipients: row.recipients.map((item) => item.recipient.slug),
     tags: row.tags.flatMap((item) => [item.tag.nameEs, item.tag.nameEn]),
     rating,
-    reviews: ratings.length || base?.reviews || 0,
+    reviews: ratings.length,
     icon: base?.icon ?? category?.icon ?? "gift",
     tone: base?.tone ?? category?.tone ?? "sand",
     prepDays: row.prepDays,

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { guides, policies } from "@/data";
 import { site } from "@/lib/site";
-import { getStoreCombos, getStorePosts, getStoreServices, isPageEnabled } from "@/lib/content-store";
+import { getStorePosts, getStoreServices, isPageEnabled } from "@/lib/content-store";
 import { getStoreProducts } from "@/lib/store";
 
 const paths = [
@@ -12,12 +12,13 @@ const paths = [
 
 export const dynamic = "force-dynamic";
 
+const alt = (path: string) => ({ languages: { es: `${site.url}/es${path}`, en: `${site.url}/en${path}`, "x-default": `${site.url}/es${path}` } });
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];
-  const [posts, services, combos, products, combosEnabled, servicesEnabled, portfolioEnabled, blogEnabled] = await Promise.all([
+  const [posts, services, products, combosEnabled, servicesEnabled, portfolioEnabled, blogEnabled] = await Promise.all([
     getStorePosts(),
     getStoreServices(),
-    getStoreCombos(),
     getStoreProducts(),
     isPageEnabled("combos"),
     isPageEnabled("services"),
@@ -30,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const locale of ["es", "en"] as const) {
       entries.push({
         url: `${site.url}/${locale}${path}`,
-        lastModified: new Date("2026-12-01"),
+        lastModified: new Date(),
         changeFrequency: path === "" || path === "/catalogo" ? "daily" : "weekly",
         priority: path === "" ? 1 : 0.7,
         alternates: { languages: { es: `${site.url}/es${path}`, en: `${site.url}/en${path}`, "x-default": `${site.url}/es${path}` } }
@@ -39,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   for (const product of products) {
     for (const locale of ["es", "en"] as const) {
-      entries.push({ url: `${site.url}/${locale}/producto/${product.slug}`, lastModified: new Date(product.createdAt), changeFrequency: "weekly", priority: 0.8 });
+      entries.push({ url: `${site.url}/${locale}/producto/${product.slug}`, lastModified: new Date(product.createdAt), changeFrequency: "weekly", priority: 0.8, alternates: alt(`/producto/${product.slug}`) });
     }
   }
   if (servicesEnabled) {
@@ -51,25 +52,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   for (const policy of policies) {
     for (const locale of ["es", "en"] as const) {
-      entries.push({ url: `${site.url}/${locale}/politicas/${policy.slug}`, lastModified: new Date(policy.updated), changeFrequency: "yearly", priority: 0.3 });
+      entries.push({ url: `${site.url}/${locale}/politicas/${policy.slug}`, lastModified: new Date(policy.updated), changeFrequency: "yearly", priority: 0.3, alternates: alt(`/politicas/${policy.slug}`) });
     }
   }
   for (const guide of guides) {
     for (const locale of ["es", "en"] as const) {
-      entries.push({ url: `${site.url}/${locale}/guias/${guide.slug}`, lastModified: new Date(guide.date), changeFrequency: "monthly", priority: 0.6 });
+      entries.push({ url: `${site.url}/${locale}/guias/${guide.slug}`, lastModified: new Date(guide.date), changeFrequency: "monthly", priority: 0.6, alternates: alt(`/guias/${guide.slug}`) });
     }
   }
   if (blogEnabled) {
     for (const post of posts) {
       for (const locale of ["es", "en"] as const) {
         entries.push({ url: `${site.url}/${locale}/blog/${post.slug}`, lastModified: post.updatedAt, changeFrequency: "monthly", priority: 0.6 });
-      }
-    }
-  }
-  if (combosEnabled) {
-    for (const combo of combos) {
-      for (const locale of ["es", "en"] as const) {
-        entries.push({ url: `${site.url}/${locale}/combos#${combo.slug}`, lastModified: new Date("2026-12-01"), changeFrequency: "weekly", priority: 0.6 });
       }
     }
   }

@@ -18,8 +18,6 @@ import { PageTransition } from "@/components/page-transition";
 import { BrandLoader } from "@/components/brand-loader";
 import { MiniCart } from "@/components/mini-cart";
 import { AnalyticsScript } from "@/components/analytics-script";
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import { MotionProvider } from "@/components/motion-provider";
 import { getHiddenPublicPaths } from "@/lib/content-store";
 
@@ -82,8 +80,6 @@ export default async function LocaleLayout({
           <MobileTabBar locale={locale} />
           <CookieBanner locale={locale} />
           <AnalyticsScript />
-          <Analytics />
-          <SpeedInsights />
           </MotionProvider>
         </StoreProvider>
         </CustomerProvider>
