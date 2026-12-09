@@ -20,6 +20,7 @@ import { getAdminLocale } from "@/lib/admin-locale";
 import { prisma } from "@/lib/prisma";
 import { adminT } from "@/lib/admin-i18n";
 import { formatPrice } from "@/lib/utils";
+import { SalesByDayChart, CategoryChart } from "@/components/admin/dashboard-charts";
 import { AdminCard, AdminPageHeader, EmptyState, StatCard, StatusBadge } from "@/components/admin/ui";
 import { DashboardCustomizer } from "@/components/admin/dashboard-customizer";
 import { statusLabel } from "@/lib/status-labels";
@@ -112,9 +113,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const daily = Array.from({ length: 7 }, (_, index) => {
     const date = addDays(todayStart, index - 6);
     const key = dayKey(date);
-    return { date, total: paidForChart.filter((order) => dayKey(order.createdAt) === key).reduce((sum, order) => sum + Number(order.totalUsd), 0) };
+    const ofDay = paidForChart.filter((order) => dayKey(order.createdAt) === key);
+    return { date, total: ofDay.reduce((sum, order) => sum + Number(order.totalUsd), 0), orders: ofDay.length };
   });
-  const maxDaily = Math.max(1, ...daily.map((day) => day.total));
 
   const productMap = new Map<string, { name: string; quantity: number; revenue: number }>();
   const categoryMap = new Map<string, number>();
@@ -233,19 +234,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </section>
 
           <section id="dashboard-charts" className="grid gap-5 lg:grid-cols-2">
-            <AdminCard>
-              <h2 className="font-serif text-xl">{adminT(locale, "dashboard.salesChart")}</h2>
-              <div className="mt-6 flex h-44 items-end gap-2">
-                {daily.map((day) => (
-                  <div key={dayKey(day.date)} className="flex flex-1 flex-col items-center gap-2">
-                    <div className="flex w-full flex-1 items-end">
-                      <div className="w-full rounded-t-lg bg-gradient-to-t from-copper to-copper/30" style={{ height: `${Math.max(4, (day.total / maxDaily) * 100)}%` }} title={formatPrice(day.total)} />
-                    </div>
-                    <span className="text-[9px] text-muted dark:text-white/50">{dateLabel(day.date)}</span>
-                  </div>
-                ))}
-              </div>
-            </AdminCard>
+            <SalesByDayChart title={adminT(locale, "dashboard.salesChart")} locale={locale} days={daily.map((day) => ({ label: dateLabel(day.date), total: day.total, orders: day.orders }))} />
 
             <AdminCard>
               <h2 className="font-serif text-xl">{adminT(locale, "dashboard.topProducts")}</h2>
@@ -265,17 +254,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               </div>
             </AdminCard>
 
-            <AdminCard>
-              <h2 className="font-serif text-xl">{locale === "es" ? "Ventas por categoría" : "Sales by category"}</h2>
-              <div className="mt-4 space-y-3">
-                {categories.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{adminT(locale, "common.noResults")}</p> : categories.map(([name, total]) => (
-                  <div key={name} className="flex items-center justify-between text-sm">
-                    <span className="capitalize text-ink/70 dark:text-white/65">{name}</span>
-                    <span className="font-medium">{formatPrice(total)}</span>
-                  </div>
-                ))}
-              </div>
-            </AdminCard>
+            <CategoryChart title={locale === "es" ? "Ventas por categoría (mes)" : "Sales by category (month)"} locale={locale} rows={categories.map(([label, total]) => ({ label, total }))} />
 
             <AdminCard>
               <h2 className="font-serif text-xl">{locale === "es" ? "Embudo de eventos" : "Event funnel"}</h2>
