@@ -52,10 +52,10 @@ export function Logo({
     );
     return (
       <span className={cn("inline-flex shrink-0 items-center", className)}>
-        {onDark ? img("/brand/logo-cream.webp") : (
+        {onDark ? img("/brand/logo-rosa-claro.webp") : (
           <>
-            {img("/brand/logo-ink.webp", "dark:hidden")}
-            {img("/brand/logo-cream.webp", "hidden dark:block")}
+            {img("/brand/logo-rosa.webp", "dark:hidden")}
+            {img("/brand/logo-rosa-claro.webp", "hidden dark:block")}
           </>
         )}
       </span>

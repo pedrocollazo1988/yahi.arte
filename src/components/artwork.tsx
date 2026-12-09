@@ -27,10 +27,11 @@ export function Orchid(_: { className?: string; strokeWidth?: number }) {
   return null;
 }
 
-export function OrchidLegacy({ className, strokeWidth = 1.2 }: { className?: string; strokeWidth?: number }) {
+// Orquídea de línea. Con `filled`, los pétalos llevan un velo del mismo color (se usa en la cabecera).
+export function OrchidLegacy({ className, strokeWidth = 1.2, filled = false }: { className?: string; strokeWidth?: number; filled?: boolean }) {
   return (
     <svg viewBox="0 0 120 160" fill="none" className={className} aria-hidden>
-      <g stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <g stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" fill={filled ? "currentColor" : "none"} fillOpacity={filled ? 0.35 : undefined}>
         <path d="M60 156c-2-24 2-42 0-64" />
         <path d="M59 126c-16-3-28-13-33-28 14 2 27 12 33 28Z" />
         <path d="M61 120c14-5 25-15 30-29-14 3-25 13-30 29Z" />
