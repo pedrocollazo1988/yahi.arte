@@ -74,7 +74,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
   const editingId = params.edit?.trim();
   const where: Prisma.CategoryWhereInput = {
     deletedAt: null,
-    ...(q ? { OR: [{ nameEs: { contains: q, mode: "insensitive" } }, { nameEn: { contains: q, mode: "insensitive" } }, { slug: { contains: q, mode: "insensitive" } }] } : {})
+    ...(q ? { OR: [{ nameEs: { contains: q } }, { nameEn: { contains: q } }, { slug: { contains: q } }] } : {})
   };
   const [rows, total, editing, allCategories] = await Promise.all([
     prisma.category.findMany({

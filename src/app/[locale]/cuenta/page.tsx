@@ -33,7 +33,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
       where: {
         OR: [
           ...(customerId ? [{ customerId }] : []),
-          { buyerEmail: { equals: email, mode: "insensitive" as const } }
+          { buyerEmail: { equals: email } }
         ]
       },
       include: { items: true, proofs: { orderBy: { createdAt: "desc" } } },

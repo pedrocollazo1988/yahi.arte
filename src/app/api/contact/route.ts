@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     const email = String(body.email).trim().toLowerCase();
     const name = String(body.name).trim().slice(0, 120);
     const phone = String(body.phone ?? "").trim().slice(0, 40);
-    const customer = await prisma.customer.findFirst({ where: { email: { equals: email, mode: "insensitive" }, deletedAt: null } })
+    const customer = await prisma.customer.findFirst({ where: { email: { equals: email }, deletedAt: null } })
       ?? await prisma.customer.create({ data: { name, email, phone, source: "contact" } });
 
     const subject = String(body.subject ?? "").trim().slice(0, 160) || "Contacto desde la web";

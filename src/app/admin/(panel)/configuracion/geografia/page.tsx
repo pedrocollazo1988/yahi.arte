@@ -14,7 +14,7 @@ export default async function GeographyPage({ searchParams }: { searchParams: Pr
   const params = await searchParams;
   const q = params.q?.trim() ?? "";
   const provinces = await prisma.province.findMany({
-    where: q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { municipalities: { some: { name: { contains: q, mode: "insensitive" } } } }] } : undefined,
+    where: q ? { OR: [{ name: { contains: q } }, { municipalities: { some: { name: { contains: q } } } }] } : undefined,
     include: { municipalities: { orderBy: { name: "asc" }, include: { _count: { select: { zones: true } } } }, zones: { orderBy: { name: "asc" }, include: { municipality: true } }, _count: { select: { municipalities: true, zones: true } } },
     orderBy: { code: "asc" }
   });

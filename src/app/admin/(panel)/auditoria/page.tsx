@@ -21,10 +21,10 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
     ...(q
       ? {
           OR: [
-            { actorEmail: { contains: q, mode: "insensitive" } },
-            { action: { contains: q, mode: "insensitive" } },
-            { entityId: { contains: q, mode: "insensitive" } },
-            { entity: { contains: q, mode: "insensitive" } }
+            { actorEmail: { contains: q } },
+            { action: { contains: q } },
+            { entityId: { contains: q } },
+            { entity: { contains: q } }
           ]
         }
       : {})

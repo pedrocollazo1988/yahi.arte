@@ -18,7 +18,7 @@ export async function GET(request: Request) {
   const where: Prisma.OrderWhereInput = {
     ...(status ? { status: status as never } : {}),
     ...(payment ? { paymentStatus: payment as never } : {}),
-    ...(q ? { OR: [{ code: { contains: q, mode: "insensitive" } }, { buyerName: { contains: q, mode: "insensitive" } }, { buyerPhone: { contains: q } }] } : {})
+    ...(q ? { OR: [{ code: { contains: q } }, { buyerName: { contains: q } }, { buyerPhone: { contains: q } }] } : {})
   };
 
   const orders = await prisma.order.findMany({ where, include: { customer: true }, orderBy: { createdAt: "desc" }, take: 5000 });

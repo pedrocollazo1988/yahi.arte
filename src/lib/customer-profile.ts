@@ -10,7 +10,7 @@ export async function ensureCustomerForAccount(account: CustomerAccount) {
   }
 
   const existing = await prisma.customer.findFirst({
-    where: { email: { equals: account.email, mode: "insensitive" }, deletedAt: null },
+    where: { email: { equals: account.email }, deletedAt: null },
     orderBy: { createdAt: "asc" }
   });
   const customer = existing ?? await prisma.customer.create({

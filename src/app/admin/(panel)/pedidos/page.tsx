@@ -30,10 +30,10 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     ...(q
       ? {
           OR: [
-            { code: { contains: q, mode: "insensitive" } },
-            { buyerName: { contains: q, mode: "insensitive" } },
+            { code: { contains: q } },
+            { buyerName: { contains: q } },
             { buyerPhone: { contains: q } },
-            { customer: { is: { name: { contains: q, mode: "insensitive" } } } },
+            { customer: { is: { name: { contains: q } } } },
             { customer: { is: { phone: { contains: q } } } }
           ]
         }

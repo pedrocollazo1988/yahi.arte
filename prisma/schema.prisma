@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -107,9 +107,9 @@ model User {
   id               String      @id @default(cuid())
   email            String      @unique
   passwordHash     String
-  name             String
+  name             String @db.Text
   phone            String?
-  avatarUrl        String?
+  avatarUrl        String? @db.Text
   locale           AdminLocale @default(ES)
   theme            ThemePref   @default(SYSTEM)
   status           UserStatus  @default(ACTIVE)
@@ -159,9 +159,9 @@ model User {
 model Role {
   id          String           @id @default(cuid())
   key         String           @unique
-  nameEs      String
-  nameEn      String
-  description String?
+  nameEs      String @db.Text
+  nameEn      String @db.Text
+  description String? @db.Text
   isSystem    Boolean          @default(false)
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
@@ -174,7 +174,7 @@ model Permission {
   key         String           @unique
   module      String
   action      String
-  description String?
+  description String? @db.Text
   roles       RolePermission[]
   users       UserPermission[]
   @@index([module])
@@ -202,9 +202,9 @@ model Session {
   id         String    @id @default(cuid())
   userId     String
   tokenHash  String    @unique
-  userAgent  String?
+  userAgent  String? @db.Text
   ip         String?
-  location   String?
+  location   String? @db.Text
   rememberMe Boolean   @default(false)
   expiresAt  DateTime
   lastSeenAt DateTime  @default(now())
@@ -218,7 +218,7 @@ model Session {
 model TwoFactor {
   id            String    @id @default(cuid())
   userId        String    @unique
-  secret        String
+  secret        String @db.Text
   enabled       Boolean   @default(false)
   recoveryCodes Json?
   confirmedAt   DateTime?
@@ -242,7 +242,7 @@ model LoginAttempt {
   email     String
   ip        String?
   success   Boolean
-  userAgent String?
+  userAgent String? @db.Text
   createdAt DateTime @default(now())
   @@index([email, createdAt])
   @@index([ip, createdAt])
@@ -259,7 +259,7 @@ model AuditLog {
   before     Json?
   after      Json?
   ip         String?
-  userAgent  String?
+  userAgent  String? @db.Text
   createdAt  DateTime @default(now())
   user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   @@index([module, createdAt])
@@ -277,7 +277,7 @@ model ApprovalRequest {
   approvedById  String?
   status        ApprovalStatus @default(PENDING)
   payload       Json?
-  reason        String?
+  reason        String? @db.Text
   createdAt     DateTime       @default(now())
   decidedAt     DateTime?
   requester     User           @relation("ApprovalRequester", fields: [requestedById], references: [id])
@@ -290,9 +290,9 @@ model Notification {
   id        String    @id @default(cuid())
   userId    String
   type      String
-  title     String
-  body      String?
-  href      String?
+  title     String @db.Text
+  body      String? @db.Text
+  href      String? @db.Text
   readAt    DateTime?
   createdAt DateTime  @default(now())
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -301,8 +301,8 @@ model Notification {
 
 model Task {
   id           String       @id @default(cuid())
-  title        String
-  description  String?
+  title        String @db.Text
+  description  String? @db.Text
   status       TaskStatus   @default(TODO)
   priority     TaskPriority @default(MEDIUM)
   dueAt        DateTime?
@@ -320,7 +320,7 @@ model Task {
 
 model Comment {
   id         String   @id @default(cuid())
-  body       String
+  body       String @db.Text
   authorId   String
   entityType String
   entityId   String
@@ -361,7 +361,7 @@ model ReportSchedule {
 model Province {
   id                String              @id @default(cuid())
   code              String              @unique
-  name              String
+  name              String @db.Text
   slug              String              @unique
   municipalities    Municipality[]
   zones             Zone[]
@@ -372,7 +372,7 @@ model Province {
 model Municipality {
   id                String              @id @default(cuid())
   provinceId        String
-  name              String
+  name              String @db.Text
   slug              String
   province          Province            @relation(fields: [provinceId], references: [id], onDelete: Cascade)
   zones             Zone[]
@@ -408,7 +408,7 @@ model Zone {
 
 model DeliverySlot {
   id       String  @id @default(cuid())
-  name     String
+  name     String @db.Text
   startTime String
   endTime  String
   capacity Int     @default(20)
@@ -418,7 +418,7 @@ model DeliverySlot {
 
 model Courier {
   id                  String          @id @default(cuid())
-  name                String
+  name                String @db.Text
   phone               String?
   active              Boolean         @default(true)
   costPerDeliveryUsd  Decimal         @default(0) @db.Decimal(12, 2)
@@ -432,7 +432,7 @@ model DeliveryRoute {
   courierId String
   zoneId    String
   status    String               @default("planned")
-  notes     String?
+  notes     String? @db.Text
   createdAt DateTime             @default(now())
   courier   Courier              @relation(fields: [courierId], references: [id])
   zone      Zone                 @relation(fields: [zoneId], references: [id])
@@ -446,10 +446,10 @@ model DeliveryRouteOrder {
   orderId        String    @unique
   position       Int       @default(0)
   status         String    @default("pending")
-  proofUrl       String?
-  signatureUrl   String?
+  proofUrl       String? @db.Text
+  signatureUrl   String? @db.Text
   incidentType   String?
-  incidentNote   String?
+  incidentNote   String? @db.Text
   rescheduledTo  DateTime?
   route          DeliveryRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
   order          Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
@@ -458,15 +458,15 @@ model DeliveryRouteOrder {
 model BlockedDate {
   id     String   @id @default(cuid())
   date   DateTime @unique
-  reason String
+  reason String @db.Text
   type   String   @default("general")
 }
 
 model PickupLocation {
   id      String  @id @default(cuid())
-  name    String
-  address String
-  hours   String
+  name    String @db.Text
+  address String @db.Text
+  hours   String @db.Text
   active  Boolean @default(true)
 }
 
@@ -474,15 +474,15 @@ model Category {
   id             String     @id @default(cuid())
   parentId       String?
   slug           String     @unique
-  nameEs         String
-  nameEn         String
+  nameEs         String @db.Text
+  nameEn         String @db.Text
   descriptionEs  String?
   descriptionEn  String?
-  imageUrl       String?
+  imageUrl       String? @db.Text
   position       Int        @default(0)
   visible        Boolean    @default(true)
-  seoTitle       String?
-  seoDescription String?
+  seoTitle       String? @db.Text
+  seoDescription String? @db.Text
   deletedAt      DateTime?
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
@@ -494,8 +494,8 @@ model Category {
 model Occasion {
   id        String   @id @default(cuid())
   slug      String   @unique
-  nameEs    String
-  nameEn    String
+  nameEs    String @db.Text
+  nameEn    String @db.Text
   icon      String?
   position  Int      @default(0)
   visible   Boolean  @default(true)
@@ -506,8 +506,8 @@ model Occasion {
 model Recipient {
   id       String            @id @default(cuid())
   slug     String            @unique
-  nameEs   String
-  nameEn   String
+  nameEs   String @db.Text
+  nameEn   String @db.Text
   position Int               @default(0)
   visible  Boolean           @default(true)
   products ProductRecipient[]
@@ -516,18 +516,18 @@ model Recipient {
 model Tag {
   id       String       @id @default(cuid())
   slug     String       @unique
-  nameEs   String
-  nameEn   String
+  nameEs   String @db.Text
+  nameEn   String @db.Text
   products ProductTag[]
 }
 
 model Collection {
   id          String              @id @default(cuid())
   slug        String              @unique
-  nameEs      String
-  nameEn      String
-  description String?
-  bannerUrl   String?
+  nameEs      String @db.Text
+  nameEn      String @db.Text
+  description String? @db.Text
+  bannerUrl   String? @db.Text
   startsAt    DateTime?
   endsAt      DateTime?
   visible     Boolean             @default(true)
@@ -539,10 +539,10 @@ model Product {
   id               String        @id @default(cuid())
   slug             String        @unique
   sku              String        @unique
-  nameEs           String
-  nameEn           String
-  shortEs          String
-  shortEn          String
+  nameEs           String @db.Text
+  nameEn           String @db.Text
+  shortEs          String @db.Text
+  shortEn          String @db.Text
   descriptionEs    String        @db.Text
   descriptionEn    String        @db.Text
   priceUsd         Decimal       @db.Decimal(12, 2)
@@ -554,13 +554,13 @@ model Product {
   status           ProductStatus @default(DRAFT)
   categoryId       String
   prepDays         Int           @default(1)
-  measures         String?
-  contents         String?
+  measures         String? @db.Text
+  contents         String? @db.Text
   weightGrams      Int?
-  videoUrl         String?
-  modelUrl         String?
-  seoTitle         String?
-  seoDescription   String?
+  videoUrl         String? @db.Text
+  modelUrl         String? @db.Text
+  seoTitle         String? @db.Text
+  seoDescription   String? @db.Text
   publishedAt      DateTime?
   archivedAt       DateTime?
   deletedAt        DateTime?
@@ -590,7 +590,7 @@ model Product {
 model ProductImage {
   id        String  @id @default(cuid())
   productId String
-  url       String
+  url       String @db.Text
   alt       String?
   position  Int     @default(0)
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -599,7 +599,7 @@ model ProductImage {
 model ProductVariant {
   id        String      @id @default(cuid())
   productId String
-  name      String
+  name      String @db.Text
   sku       String      @unique
   priceUsd  Decimal     @db.Decimal(12, 2)
   stock     Int         @default(0)
@@ -614,8 +614,8 @@ model PersonalizationField {
   id          String  @id @default(cuid())
   productId   String
   type        String
-  labelEs     String
-  labelEn     String
+  labelEs     String @db.Text
+  labelEn     String @db.Text
   required    Boolean @default(false)
   maxLength   Int?
   options     Json?
@@ -637,8 +637,8 @@ model ProductRelation {
 model ProductFaq {
   id         String  @id @default(cuid())
   productId  String
-  questionEs String
-  questionEn String
+  questionEs String @db.Text
+  questionEn String @db.Text
   answerEs   String  @db.Text
   answerEn   String  @db.Text
   position   Int     @default(0)
@@ -690,8 +690,8 @@ model CollectionProduct {
 model Combo {
   id             String        @id @default(cuid())
   slug           String        @unique
-  nameEs         String
-  nameEn         String
+  nameEs         String @db.Text
+  nameEn         String @db.Text
   descriptionEs  String        @db.Text
   descriptionEn  String        @db.Text
   occasionId     String?
@@ -700,7 +700,7 @@ model Combo {
   priceUsd       Decimal?      @db.Decimal(12, 2)
   priceEssentialUsd Decimal?   @db.Decimal(12, 2)
   pricePremiumUsd   Decimal?   @db.Decimal(12, 2)
-  imageUrl       String?
+  imageUrl       String? @db.Text
   icon           String?
   tone           String?
   validFrom      DateTime?
@@ -721,7 +721,7 @@ model ComboItem {
   variantId          String?
   quantity           Int     @default(1)
   allowSubstitution  Boolean @default(false)
-  substitutionRules  String?
+  substitutionRules  String? @db.Text
   combo              Combo   @relation(fields: [comboId], references: [id], onDelete: Cascade)
   product            Product @relation(fields: [productId], references: [id])
   variant            ProductVariant? @relation(fields: [variantId], references: [id])
@@ -730,7 +730,7 @@ model ComboItem {
 
 model ComboBuilderRule {
   id          String  @id @default(cuid())
-  name        String
+  name        String @db.Text
   categoryId  String?
   minQty      Int     @default(1)
   maxQty      Int     @default(3)
@@ -742,36 +742,36 @@ model ComboBuilderRule {
 model Service {
   id             String  @id @default(cuid())
   slug           String  @unique
-  nameEs         String
-  nameEn         String
-  shortEs        String
-  shortEn        String
+  nameEs         String @db.Text
+  nameEn         String @db.Text
+  shortEs        String @db.Text
+  shortEn        String @db.Text
   descriptionEs  String  @db.Text
   descriptionEn  String  @db.Text
   includes       Json?
   priceFromUsd   Decimal @db.Decimal(12, 2)
-  imageUrl       String?
+  imageUrl       String? @db.Text
   icon           String?
   tone           String?
   position       Int     @default(0)
   visible        Boolean @default(true)
-  seoTitle       String?
-  seoDescription String?
+  seoTitle       String? @db.Text
+  seoDescription String? @db.Text
   quoteItems     QuoteItem[]
 }
 
 model PortfolioItem {
   id               String      @id @default(cuid())
-  titleEs          String
-  titleEn          String
+  titleEs          String @db.Text
+  titleEn          String @db.Text
   eventType        String
-  style            String?
-  colors           String?
+  style            String? @db.Text
+  colors           String? @db.Text
   eventDate        DateTime?
   municipalityId   String?
-  coverUrl         String
+  coverUrl         String @db.Text
   media            Json?
-  instagramUrl     String?
+  instagramUrl     String? @db.Text
   clientPermission Boolean     @default(false)
   featured         Boolean     @default(false)
   visible          Boolean     @default(true)
@@ -783,7 +783,7 @@ model PortfolioItem {
 model Testimonial {
   id         String   @id @default(cuid())
   customerId String?
-  name       String
+  name       String @db.Text
   event      String?
   quote      String   @db.Text
   rating     Int      @default(5)
@@ -797,16 +797,16 @@ model SiteSection {
   id          String   @id @default(cuid())
   pageKey     String
   sectionKey  String
-  eyebrowEs   String?
-  eyebrowEn   String?
-  titleEs     String?
-  titleEn     String?
+  eyebrowEs   String? @db.Text
+  eyebrowEn   String? @db.Text
+  titleEs     String? @db.Text
+  titleEn     String? @db.Text
   textEs      String?  @db.Text
   textEn      String?  @db.Text
   ctaLabelEs  String?
   ctaLabelEn  String?
-  ctaHref     String?
-  imageUrl    String?
+  ctaHref     String? @db.Text
+  imageUrl    String? @db.Text
   settings    Json?
   position    Int      @default(0)
   visible     Boolean  @default(true)
@@ -820,8 +820,8 @@ model GoogleReview {
   id           String   @id @default(cuid())
   externalId   String   @unique
   authorName   String
-  authorUrl    String?
-  authorPhoto  String?
+  authorUrl    String? @db.Text
+  authorPhoto  String? @db.Text
   rating       Int
   text         String   @db.Text
   relativeTime String?
@@ -842,7 +842,7 @@ model Review {
   body       String   @db.Text
   photos     Json?
   status     String   @default("pending")
-  response   String?
+  response   String? @db.Text
   featured   Boolean  @default(false)
   createdAt  DateTime @default(now())
   product    Product? @relation(fields: [productId], references: [id])
@@ -851,12 +851,12 @@ model Review {
 
 model Customer {
   id               String   @id @default(cuid())
-  name             String
+  name             String @db.Text
   email            String?
   phone            String
   type             String   @default("gifts")
   tags             Json?
-  notes            String?
+  notes            String? @db.Text
   totalSpentUsd    Decimal  @default(0) @db.Decimal(12, 2)
   avgTicketUsd     Decimal  @default(0) @db.Decimal(12, 2)
   lastOrderAt      DateTime?
@@ -889,11 +889,11 @@ model Customer {
 model CustomerAddress {
   id             String  @id @default(cuid())
   customerId     String
-  label          String  @default("Casa")
+  label          String  @default("Casa") @db.Text
   provinceId     String?
   municipalityId String?
-  address        String
-  reference      String?
+  address        String @db.Text
+  reference      String? @db.Text
   isDefault      Boolean @default(false)
   customer       Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
   province       Province? @relation(fields: [provinceId], references: [id])
@@ -905,7 +905,7 @@ model CustomerDate {
   customerId String
   type       String
   date       DateTime
-  note       String?
+  note       String? @db.Text
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
   @@index([date])
 }
@@ -914,12 +914,12 @@ model Order {
   id               String        @id @default(cuid())
   code             String        @unique
   customerId       String?
-  buyerName        String
+  buyerName        String @db.Text
   buyerEmail       String?
   buyerPhone       String
-  recipientName    String?
+  recipientName    String? @db.Text
   recipientPhone   String?
-  address          String?
+  address          String? @db.Text
   provinceId       String?
   municipalityId   String?
   deliveryDate     DateTime?
@@ -943,7 +943,7 @@ model Order {
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
   cancelledAt      DateTime?
-  cancelReason     String?
+  cancelReason     String? @db.Text
   customer         Customer?     @relation(fields: [customerId], references: [id])
   province         Province?     @relation(fields: [provinceId], references: [id])
   municipality     Municipality? @relation(fields: [municipalityId], references: [id])
@@ -971,13 +971,13 @@ model OrderItem {
   productId      String?
   comboId        String?
   variantId      String?
-  name           String
+  name           String @db.Text
   quantity       Int      @default(1)
   unitPriceUsd   Decimal  @db.Decimal(12, 2)
   costUsd        Decimal  @default(0) @db.Decimal(12, 2)
   personalization Json?
-  cardMessage    String?
-  previewUrl     String?
+  cardMessage    String? @db.Text
+  previewUrl     String? @db.Text
   order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product        Product? @relation(fields: [productId], references: [id])
   combo          Combo?   @relation(fields: [comboId], references: [id])
@@ -989,7 +989,7 @@ model OrderStatusHistory {
   orderId        String
   fromStatus     OrderStatus?
   toStatus       OrderStatus
-  note           String?
+  note           String? @db.Text
   userId         String?
   notifyCustomer Boolean     @default(true)
   createdAt      DateTime    @default(now())
@@ -1000,9 +1000,9 @@ model OrderStatusHistory {
 model PaymentMethod {
   id            String    @id @default(cuid())
   key           String    @unique
-  nameEs        String
-  nameEn        String
-  instructions  String?
+  nameEs        String @db.Text
+  nameEn        String @db.Text
+  instructions  String? @db.Text
   accountData   Json?
   commissionPct Decimal   @default(0) @db.Decimal(5, 2)
   active        Boolean   @default(true)
@@ -1018,7 +1018,7 @@ model Payment {
   amountUsd      Decimal       @db.Decimal(12, 2)
   currency       String        @default("USD")
   status         PaymentStatus @default(PENDING)
-  reference      String?
+  reference      String? @db.Text
   proofId        String?
   commissionUsd  Decimal       @default(0) @db.Decimal(12, 2)
   paidAt         DateTime?
@@ -1036,11 +1036,11 @@ model PaymentProof {
   id           String    @id @default(cuid())
   orderId      String?
   paymentId    String?
-  fileUrl      String
+  fileUrl      String @db.Text
   uploadedBy   String?
   status       String    @default("pending")
   reviewedById String?
-  reason       String?
+  reason       String? @db.Text
   createdAt    DateTime  @default(now())
   order        Order?    @relation(fields: [orderId], references: [id])
   payment      Payment?  @relation(fields: [paymentId], references: [id])
@@ -1052,7 +1052,7 @@ model Refund {
   orderId      String
   paymentId    String?
   amountUsd    Decimal  @db.Decimal(12, 2)
-  reason       String
+  reason       String @db.Text
   status       String   @default("pending")
   approvedById String?
   createdAt    DateTime @default(now())
@@ -1068,7 +1068,7 @@ model CashClose {
   cashReceivedUsd Decimal  @default(0) @db.Decimal(12, 2)
   depositsUsd     Decimal  @default(0) @db.Decimal(12, 2)
   differenceUsd   Decimal  @default(0) @db.Decimal(12, 2)
-  notes           String?
+  notes           String? @db.Text
   closedById      String?
   createdAt       DateTime @default(now())
   closer          User?    @relation("CashCloser", fields: [closedById], references: [id])
@@ -1140,7 +1140,7 @@ model LoyaltyTransaction {
   id        String   @id @default(cuid())
   accountId String
   points    Int
-  reason    String
+  reason    String @db.Text
   createdAt DateTime @default(now())
   account   LoyaltyAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
 }
@@ -1164,11 +1164,11 @@ model EventRequest {
   eventType       String
   eventDate       DateTime
   startTime       String?
-  place           String
+  place           String @db.Text
   municipalityId  String?
   guests          Int                @default(0)
-  style           String?
-  colors          String?
+  style           String? @db.Text
+  colors          String? @db.Text
   services        Json?
   budgetUsd       Decimal?           @db.Decimal(12, 2)
   inspirationUrls Json?
@@ -1176,8 +1176,8 @@ model EventRequest {
   priority        String             @default("medium")
   assignedToId    String?
   source          String             @default("web")
-  notes           String?
-  lostReason      String?
+  notes           String? @db.Text
+  lostReason      String? @db.Text
   isDemo          Boolean            @default(false)
   createdAt       DateTime           @default(now())
   firstResponseAt DateTime?
@@ -1197,14 +1197,14 @@ model Event {
   date           DateTime
   startTime      String?
   endTime        String?
-  venue          String
+  venue          String @db.Text
   municipalityId String?
   guests         Int         @default(0)
   status         String      @default("confirmed")
   totalUsd       Decimal     @default(0) @db.Decimal(12, 2)
   depositUsd     Decimal     @default(0) @db.Decimal(12, 2)
   balanceUsd     Decimal     @default(0) @db.Decimal(12, 2)
-  notes          String?
+  notes          String? @db.Text
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
   request        EventRequest @relation(fields: [requestId], references: [id])
@@ -1231,8 +1231,8 @@ model Quote {
   discountUsd   Decimal     @default(0) @db.Decimal(12, 2)
   taxUsd        Decimal     @default(0) @db.Decimal(12, 2)
   totalUsd      Decimal     @default(0) @db.Decimal(12, 2)
-  terms         String?
-  pdfUrl        String?
+  terms         String? @db.Text
+  pdfUrl        String? @db.Text
   sentAt        DateTime?
   acceptedAt    DateTime?
   acceptedIp    String?
@@ -1249,7 +1249,7 @@ model QuoteItem {
   id          String  @id @default(cuid())
   quoteId     String
   serviceId   String?
-  description String
+  description String @db.Text
   quantity    Int     @default(1)
   unitPriceUsd Decimal @db.Decimal(12, 2)
   costUsd     Decimal @default(0) @db.Decimal(12, 2)
@@ -1272,11 +1272,11 @@ model Contract {
   id                 String   @id @default(cuid())
   eventId            String   @unique
   quoteId            String?
-  pdfUrl             String?
+  pdfUrl             String? @db.Text
   signedAt           DateTime?
   signedIp           String?
-  signatureUrl       String?
-  cancellationPolicy String?
+  signatureUrl       String? @db.Text
+  cancellationPolicy String? @db.Text
   createdAt          DateTime @default(now())
   event              Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
   quote              Quote?   @relation(fields: [quoteId], references: [id])
@@ -1298,8 +1298,8 @@ model EventPayment {
 model EventTask {
   id          String    @id @default(cuid())
   eventId     String
-  title       String
-  description String?
+  title       String @db.Text
+  description String? @db.Text
   assigneeId  String?
   dueAt       DateTime?
   status      String    @default("todo")
@@ -1314,7 +1314,7 @@ model EventCost {
   id          String  @id @default(cuid())
   eventId     String
   type        String
-  description String
+  description String @db.Text
   amountUsd   Decimal @db.Decimal(12, 2)
   supplierId  String?
   createdAt   DateTime @default(now())
@@ -1339,7 +1339,7 @@ model EventReview {
   eventId     String
   customerId  String?
   rating      Int
-  quote       String?
+  quote       String? @db.Text
   photos      Json?
   status      String   @default("pending")
   publishedAt DateTime?
@@ -1349,13 +1349,13 @@ model EventReview {
 
 model Supplier {
   id           String  @id @default(cuid())
-  name         String
-  contact      String?
+  name         String @db.Text
+  contact      String? @db.Text
   phone        String?
   email        String?
-  address      String?
+  address      String? @db.Text
   leadTimeDays Int     @default(3)
-  notes        String?
+  notes        String? @db.Text
   products     SupplierProduct[]
   purchaseOrders PurchaseOrder[]
   eventCosts   EventCost[]
@@ -1376,7 +1376,7 @@ model PurchaseOrder {
   status     String   @default("draft")
   expectedAt DateTime?
   totalUsd   Decimal  @default(0) @db.Decimal(12, 2)
-  notes      String?
+  notes      String? @db.Text
   createdById String?
   createdAt  DateTime @default(now())
   supplier   Supplier @relation(fields: [supplierId], references: [id])
@@ -1400,7 +1400,7 @@ model StockMovement {
   variantId     String?
   type          String
   quantity      Int
-  reason        String?
+  reason        String? @db.Text
   referenceType String?
   referenceId   String?
   userId        String?
@@ -1412,7 +1412,7 @@ model StockMovement {
 
 model MediaAsset {
   id          String   @id @default(cuid())
-  filename    String
+  filename    String @db.Text
   contentType String
   kind        String
   size        Int
@@ -1424,13 +1424,13 @@ model MediaAsset {
 
 model Asset {
   id        String  @id @default(cuid())
-  name      String
+  name      String @db.Text
   type      String
   quantity  Int     @default(1)
   unitCostUsd Decimal @default(0) @db.Decimal(12, 2)
-  location  String?
+  location  String? @db.Text
   status    String  @default("available")
-  notes     String?
+  notes     String? @db.Text
   reservations AssetReservation[]
 }
 
@@ -1468,7 +1468,7 @@ model StockCountItem {
 model Subscriber {
   id           String    @id @default(cuid())
   email        String    @unique
-  name         String?
+  name         String? @db.Text
   source       String?
   locale       String?
   consentAt    DateTime?
@@ -1481,7 +1481,7 @@ model Subscriber {
 
 model Segment {
   id     String  @id @default(cuid())
-  name   String
+  name   String @db.Text
   rules  Json?
   dynamic Boolean @default(true)
   count  Int     @default(0)
@@ -1490,9 +1490,9 @@ model Segment {
 
 model Campaign {
   id          String   @id @default(cuid())
-  name        String
-  subject     String
-  preview     String?
+  name        String @db.Text
+  subject     String @db.Text
+  preview     String? @db.Text
   segmentId   String?
   templateId  String?
   scheduledAt DateTime?
@@ -1504,7 +1504,7 @@ model Campaign {
 
 model Automation {
   id        String   @id @default(cuid())
-  name      String
+  name      String @db.Text
   trigger   String
   status    String   @default("draft")
   segmentId String?
@@ -1526,8 +1526,8 @@ model AutomationStep {
 model EmailTemplate {
   id        String   @id @default(cuid())
   key       String   @unique
-  name      String
-  subject   String
+  name      String @db.Text
+  subject   String @db.Text
   html      String   @db.Text
   text      String?
   locale    String   @default("es")
@@ -1537,7 +1537,7 @@ model EmailTemplate {
 model WhatsAppTemplate {
   id        String  @id @default(cuid())
   key       String  @unique
-  name      String
+  name      String @db.Text
   body      String  @db.Text
   variables Json?
   status    String  @default("draft")
@@ -1545,9 +1545,9 @@ model WhatsAppTemplate {
 
 model Banner {
   id        String    @id @default(cuid())
-  title     String
-  imageUrl  String
-  href      String?
+  title     String @db.Text
+  imageUrl  String @db.Text
+  href      String? @db.Text
   startAt   DateTime?
   endAt     DateTime?
   zones     Json?
@@ -1557,10 +1557,10 @@ model Banner {
 
 model Popup {
   id        String    @id @default(cuid())
-  title     String
-  body      String?
-  imageUrl  String?
-  href      String?
+  title     String @db.Text
+  body      String? @db.Text
+  imageUrl  String? @db.Text
+  href      String? @db.Text
   startAt   DateTime?
   endAt     DateTime?
   frequency String?
@@ -1570,7 +1570,7 @@ model Popup {
 model InboxThread {
   id           String   @id @default(cuid())
   channel      String
-  subject      String
+  subject      String @db.Text
   customerId   String?
   status       String   @default("open")
   assigneeId   String?
@@ -1598,9 +1598,9 @@ model Incident {
   orderId     String?
   customerId  String?
   type        String
-  description String
+  description String @db.Text
   status      String   @default("open")
-  resolution  String?
+  resolution  String? @db.Text
   assigneeId  String?
   createdAt   DateTime @default(now())
   order       Order?   @relation(fields: [orderId], references: [id])
@@ -1612,13 +1612,13 @@ model Page {
   id             String    @id @default(cuid())
   slug           String    @unique
   locale         String    @default("es")
-  title          String
-  seoTitle       String?
-  seoDescription String?
-  ogImage        String?
-  canonical      String?
+  title          String @db.Text
+  seoTitle       String? @db.Text
+  seoDescription String? @db.Text
+  ogImage        String? @db.Text
+  canonical      String? @db.Text
   noindex        Boolean   @default(false)
-  directAnswer   String?
+  directAnswer   String? @db.Text
   faq            Json?
   publishedAt    DateTime?
   version        Int       @default(1)
@@ -1628,14 +1628,14 @@ model Page {
 model Post {
   id          String    @id @default(cuid())
   slug        String    @unique
-  title       String
-  excerpt     String?
+  title       String @db.Text
+  excerpt     String? @db.Text
   body        String    @db.Text
   category    String?
   authorId    String?
-  coverImage  String?
-  seoTitle    String?
-  seoDescription String?
+  coverImage  String? @db.Text
+  seoTitle    String? @db.Text
+  seoDescription String? @db.Text
   status      String    @default("draft")
   publishedAt DateTime?
   updatedAt   DateTime  @updatedAt
@@ -1644,7 +1644,7 @@ model Post {
 model Policy {
   id          String   @id @default(cuid())
   slug        String   @unique
-  title       String
+  title       String @db.Text
   body        String   @db.Text
   version     Int      @default(1)
   effectiveAt DateTime @default(now())
@@ -1668,7 +1668,7 @@ model ContentBlock {
 model Faq {
   id       String  @id @default(cuid())
   topic    String?
-  question String
+  question String @db.Text
   answer   String  @db.Text
   pageKey  String?
   position Int     @default(0)
@@ -1684,8 +1684,8 @@ model MenuItem {
   id       String  @id @default(cuid())
   menuId   String
   parentId String?
-  label    String
-  href     String
+  label    String @db.Text
+  href     String @db.Text
   position Int     @default(0)
   visible  Boolean @default(true)
   menu     Menu    @relation(fields: [menuId], references: [id], onDelete: Cascade)
@@ -1695,8 +1695,8 @@ model MenuItem {
 
 model MediaFile {
   id        String   @id @default(cuid())
-  url       String
-  pathname  String?
+  url       String @db.Text
+  pathname  String? @db.Text
   mime      String
   size      Int
   width     Int?
@@ -1710,7 +1710,7 @@ model MediaFile {
 model Redirect {
   id         String   @id @default(cuid())
   fromPath   String   @unique
-  toPath     String
+  toPath     String @db.Text
   statusCode Int      @default(301)
   hits       Int      @default(0)
   createdAt  DateTime @default(now())
@@ -1718,7 +1718,7 @@ model Redirect {
 
 model SeoAudit {
   id        String   @id @default(cuid())
-  url       String
+  url       String @db.Text
   score     Int
   issues    Json?
   checkedAt DateTime @default(now())
@@ -1749,9 +1749,9 @@ model Pixel {
 
 model WebhookEndpoint {
   id         String   @id @default(cuid())
-  name       String
-  url        String
-  secret     String?
+  name       String @db.Text
+  url        String @db.Text
+  secret     String? @db.Text
   events     Json?
   active     Boolean  @default(true)
   lastStatus String?
@@ -1760,7 +1760,7 @@ model WebhookEndpoint {
 
 model ApiKey {
   id          String   @id @default(cuid())
-  name        String
+  name        String @db.Text
   keyHash     String   @unique
   permissions Json?
   lastUsedAt  DateTime?
@@ -1771,8 +1771,8 @@ model ApiKey {
 model ErrorLog {
   id        String   @id @default(cuid())
   level     String
-  message   String
-  stack     String?
+  message   String @db.Text
+  stack     String? @db.Text
   path      String?
   userId    String?
   resolvedAt DateTime?
@@ -1781,7 +1781,7 @@ model ErrorLog {
 
 model Backup {
   id         String   @id @default(cuid())
-  filename   String
+  filename   String @db.Text
   size       Int?
   status     String   @default("completed")
   restoredAt DateTime?
@@ -1811,9 +1811,9 @@ model ExchangeRate {
 model CustomerAccount {
   id                String    @id @default(cuid())
   email             String    @unique
-  name              String?
+  name              String? @db.Text
   phone             String?
-  avatarUrl         String?
+  avatarUrl         String? @db.Text
   googleId          String?   @unique
   provider          String    @default("code")
   emailVerifiedAt   DateTime?
@@ -1836,7 +1836,7 @@ model CustomerSession {
   accountId  String
   tokenHash  String          @unique
   provider   String          @default("code")
-  userAgent  String?
+  userAgent  String? @db.Text
   ip         String?
   expiresAt  DateTime
   lastSeenAt DateTime        @default(now())

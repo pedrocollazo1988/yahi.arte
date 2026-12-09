@@ -570,7 +570,7 @@ export async function setCustomerPassword(accountId: string, newPassword: string
 export async function linkCustomer(account: CustomerAccount) {
   if (account.customerId) return;
   const customer = await prisma.customer.findFirst({
-    where: { email: { equals: account.email, mode: "insensitive" }, deletedAt: null },
+    where: { email: { equals: account.email }, deletedAt: null },
     orderBy: { createdAt: "asc" }
   });
   if (!customer) return;

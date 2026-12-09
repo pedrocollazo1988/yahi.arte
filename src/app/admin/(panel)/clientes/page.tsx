@@ -26,9 +26,9 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
     ...(q
       ? {
           OR: [
-            { name: { contains: q, mode: "insensitive" } },
+            { name: { contains: q } },
             { phone: { contains: q } },
-            { email: { contains: q, mode: "insensitive" } }
+            { email: { contains: q } }
           ]
         }
       : {})

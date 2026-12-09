@@ -24,7 +24,7 @@ export default async function CombosPage({ searchParams }: { searchParams: Promi
   const editingId = params.edit?.trim();
   const isNew = params.new === "1";
 
-  const where: Prisma.ComboWhereInput = q ? { OR: [{ nameEs: { contains: q, mode: "insensitive" } }, { nameEn: { contains: q, mode: "insensitive" } }, { slug: { contains: q, mode: "insensitive" } }] } : {};
+  const where: Prisma.ComboWhereInput = q ? { OR: [{ nameEs: { contains: q } }, { nameEn: { contains: q } }, { slug: { contains: q } }] } : {};
   const [combos, total, visibleCount, itemsCount, occasions, editing] = await Promise.all([
     prisma.combo.findMany({ where, orderBy: [{ visible: "desc" }, { createdAt: "desc" }], include: { occasion: true, _count: { select: { items: true } } }, skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE }),
     prisma.combo.count({ where }),

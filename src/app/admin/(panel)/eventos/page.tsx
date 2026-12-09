@@ -28,10 +28,10 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     ...(q
       ? {
           OR: [
-            { code: { contains: q, mode: "insensitive" } },
-            { contactName: { contains: q, mode: "insensitive" } },
+            { code: { contains: q } },
+            { contactName: { contains: q } },
             { phone: { contains: q } },
-            { place: { contains: q, mode: "insensitive" } }
+            { place: { contains: q } }
           ]
         }
       : {})

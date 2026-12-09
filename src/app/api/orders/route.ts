@@ -16,7 +16,7 @@ export async function GET() {
     where: {
       OR: [
         ...(customer.account.customerId ? [{ customerId: customer.account.customerId }] : []),
-        { buyerEmail: { equals: customer.account.email, mode: "insensitive" } }
+        { buyerEmail: { equals: customer.account.email } }
       ]
     },
     include: { items: true },

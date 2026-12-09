@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     if (body.company) return NextResponse.json({ ok: true }, { status: 201 });
 
     const email = String(body.email).trim().toLowerCase();
-    const customer = await prisma.customer.findFirst({ where: { email: { equals: email, mode: "insensitive" }, deletedAt: null } })
+    const customer = await prisma.customer.findFirst({ where: { email: { equals: email }, deletedAt: null } })
       ?? await prisma.customer.create({ data: { name: String(body.name).slice(0, 120), email, phone: String(body.phone).slice(0, 40), source: "event" } });
 
     const eventDate = new Date(`${body.date}T12:00:00`);

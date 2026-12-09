@@ -198,7 +198,7 @@ async function SectionsTab({ locale, pageKey, q, page, editingId, editingKey, is
 
 async function ServicesTab({ locale, q, page, editingId, isNew }: { locale: "es" | "en"; q: string; page: number; editingId?: string; isNew: boolean }) {
   const es = locale === "es";
-  const where: Prisma.ServiceWhereInput = q ? { OR: [{ nameEs: { contains: q, mode: "insensitive" } }, { nameEn: { contains: q, mode: "insensitive" } }, { slug: { contains: q, mode: "insensitive" } }] } : {};
+  const where: Prisma.ServiceWhereInput = q ? { OR: [{ nameEs: { contains: q } }, { nameEn: { contains: q } }, { slug: { contains: q } }] } : {};
   const [rows, total, editing] = await Promise.all([
     prisma.service.findMany({ where, orderBy: [{ position: "asc" }, { nameEs: "asc" }], skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE }),
     prisma.service.count({ where }),
@@ -251,7 +251,7 @@ async function ServicesTab({ locale, q, page, editingId, isNew }: { locale: "es"
 
 async function PortfolioTab({ locale, q, page, editingId, isNew }: { locale: "es" | "en"; q: string; page: number; editingId?: string; isNew: boolean }) {
   const es = locale === "es";
-  const where: Prisma.PortfolioItemWhereInput = q ? { OR: [{ titleEs: { contains: q, mode: "insensitive" } }, { titleEn: { contains: q, mode: "insensitive" } }, { eventType: { contains: q, mode: "insensitive" } }] } : {};
+  const where: Prisma.PortfolioItemWhereInput = q ? { OR: [{ titleEs: { contains: q } }, { titleEn: { contains: q } }, { eventType: { contains: q } }] } : {};
   const [rows, total, editing] = await Promise.all([
     prisma.portfolioItem.findMany({ where, orderBy: [{ featured: "desc" }, { position: "asc" }, { createdAt: "desc" }], skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE }),
     prisma.portfolioItem.count({ where }),
@@ -304,7 +304,7 @@ async function PortfolioTab({ locale, q, page, editingId, isNew }: { locale: "es
 
 async function TestimonialsTab({ locale, q, page, editingId, isNew }: { locale: "es" | "en"; q: string; page: number; editingId?: string; isNew: boolean }) {
   const es = locale === "es";
-  const where: Prisma.TestimonialWhereInput = q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { quote: { contains: q, mode: "insensitive" } }] } : {};
+  const where: Prisma.TestimonialWhereInput = q ? { OR: [{ name: { contains: q } }, { quote: { contains: q } }] } : {};
   const [rows, total, editing] = await Promise.all([
     prisma.testimonial.findMany({ where, orderBy: [{ featured: "desc" }, { createdAt: "desc" }], skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE }),
     prisma.testimonial.count({ where }),
@@ -357,7 +357,7 @@ async function TestimonialsTab({ locale, q, page, editingId, isNew }: { locale: 
 
 async function BlogTab({ locale, q, page, editingId, isNew }: { locale: "es" | "en"; q: string; page: number; editingId?: string; isNew: boolean }) {
   const es = locale === "es";
-  const where: Prisma.PostWhereInput = q ? { OR: [{ title: { contains: q, mode: "insensitive" } }, { excerpt: { contains: q, mode: "insensitive" } }, { slug: { contains: q, mode: "insensitive" } }] } : {};
+  const where: Prisma.PostWhereInput = q ? { OR: [{ title: { contains: q } }, { excerpt: { contains: q } }, { slug: { contains: q } }] } : {};
   const [rows, total, editing] = await Promise.all([
     prisma.post.findMany({ where, orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }], skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE }),
     prisma.post.count({ where }),
@@ -415,7 +415,7 @@ async function BlogTab({ locale, q, page, editingId, isNew }: { locale: "es" | "
 async function GoogleTab({ locale, q, page }: { locale: "es" | "en"; q: string; page: number }) {
   const es = locale === "es";
   const config = await getGoogleReviewsConfig();
-  const where: Prisma.GoogleReviewWhereInput = q ? { OR: [{ authorName: { contains: q, mode: "insensitive" } }, { text: { contains: q, mode: "insensitive" } }] } : {};
+  const where: Prisma.GoogleReviewWhereInput = q ? { OR: [{ authorName: { contains: q } }, { text: { contains: q } }] } : {};
   const [rows, total] = await Promise.all([
     prisma.googleReview.findMany({ where, orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }], skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE }),
     prisma.googleReview.count({ where })

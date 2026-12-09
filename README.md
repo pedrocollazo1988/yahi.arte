@@ -40,7 +40,7 @@ Copia `.env.example` a `.env.local` y ajusta:
 | `NEXT_PUBLIC_EMAIL` | Correo de contacto. |
 | `NEXT_PUBLIC_INSTAGRAM` / `NEXT_PUBLIC_FACEBOOK` | Redes sociales. |
 | `NEXT_PUBLIC_CUP_RATE` | Tasa USD → CUP mostrada al cliente. |
-| `DATABASE_URL` | Postgres en local y producción. En Vercel se usa Supabase o Neon. |
+| `DATABASE_URL` | MySQL/MariaDB, p. ej. `mysql://usuario:clave@127.0.0.1:3306/base` (Hostinger). |
 | `AUTH_SECRET` | Secreto de sesiones y tokens. Genera uno con `openssl rand -base64 32`. |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Cuenta propietaria creada por `npm run db:seed`. |
 | `SEED_DEMO` | `true` crea usuarios y datos de demostración. Se ignora con `NODE_ENV=production`. |

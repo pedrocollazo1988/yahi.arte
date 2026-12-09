@@ -18,7 +18,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
 
   const [products, movements, counts, stats] = await Promise.all([
     prisma.product.findMany({
-      where: { deletedAt: null, ...(q ? { OR: [{ nameEs: { contains: q, mode: "insensitive" } }, { nameEn: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } : {}) },
+      where: { deletedAt: null, ...(q ? { OR: [{ nameEs: { contains: q } }, { nameEn: { contains: q } }, { sku: { contains: q } }] } : {}) },
       orderBy: [{ stock: "asc" }, { nameEs: "asc" }],
       take: 120,
       select: { id: true, sku: true, nameEs: true, nameEn: true, stock: true, lowStockThreshold: true, priceUsd: true, status: true, category: { select: { nameEs: true, nameEn: true } } }
