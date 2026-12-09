@@ -15,7 +15,7 @@ const nextConfig = {
           { key: "X-DNS-Prefetch-Control", value: "on" },
           { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-          ...(process.env.SITE_PREVIEW === "1" ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : [])
+          ...(process.env.SITE_PREVIEW === "1" || /hostingersite\.com/.test(process.env.NEXT_PUBLIC_SITE_URL ?? "") ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : [])
         ]
       }
     ];
