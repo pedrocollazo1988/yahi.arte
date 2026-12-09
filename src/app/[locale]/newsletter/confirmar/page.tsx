@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 import { readNewsletterToken } from "@/lib/newsletter-token";
 import { isLocale } from "@/lib/i18n";
 import { Container } from "@/components/ui";
-import { BrandEmblem } from "@/components/logo";
 
 export const dynamic = "force-dynamic";
 
@@ -77,7 +76,6 @@ export default async function NewsletterConfirmPage({ params, searchParams }: { 
       <Container>
         <div className="mx-auto max-w-xl overflow-hidden rounded-card border border-line bg-paper shadow-card dark:border-ivory/10 dark:bg-night-raised">
           <div className="border-b border-line bg-blush/50 px-6 py-8 text-center dark:border-ivory/10 dark:bg-ivory/5 sm:px-10">
-            <BrandEmblem className="mx-auto h-16 w-auto" />
             <p className="eyebrow-plain mt-4 text-mauve-deep dark:text-champagne">{copy.eyebrow}</p>
           </div>
           <div className="px-6 py-9 text-center sm:px-10 sm:py-11">

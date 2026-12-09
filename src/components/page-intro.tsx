@@ -2,7 +2,6 @@ import { ArrowRight } from "lucide-react";
 import type { IconName, Tone } from "@/data";
 import { tr, ui, type Locale } from "@/lib/i18n";
 import { Artwork, Orchid } from "@/components/artwork";
-import { BrandEmblem } from "@/components/logo";
 import { ButtonLink, Container } from "@/components/ui";
 import { LocalLink } from "@/components/locale";
 import { cn } from "@/lib/utils";
@@ -62,7 +61,6 @@ export function PageIntro({
 
         <div className={visual || imageUrl ? "grid items-center gap-10 lg:grid-cols-12 lg:gap-12" : ""}>
           <div data-reveal className={visual || imageUrl ? "lg:col-span-6" : ""}>
-            {showLogo && <BrandEmblem className="mb-6 h-24 w-auto sm:h-28 lg:h-32" />}
             <span className="eyebrow text-mauve-deep dark:text-champagne">{eyebrow}</span>
             <h1 className={cn("mt-4 max-w-2xl font-serif font-medium leading-[1.04] tracking-[-0.02em] text-ink dark:text-ivory", compact ? "text-3xl sm:text-4xl" : "text-[clamp(2.3rem,5vw,3.9rem)]")}>
               {title}

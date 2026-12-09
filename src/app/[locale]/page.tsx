@@ -114,9 +114,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const heroImageSlide = hero?.imageUrl
     ? [{ src: hero.imageUrl, altEs: "Yahi@rte", altEn: "Yahi@rte", position: "center" }, ...defaultHeroSlides]
     : defaultHeroSlides;
-  // Pedro quiere fija la caja de regalo rosa en la portada (dic 2026).
+  // Pedro (dic 2026): la caja de regalo rosa va siempre primera y luego las fotos de siempre, pasando solas.
   const giftSlide: HeroSlideSetting = { src: "/hero/caja-regalo.webp", altEs: "Caja de regalo rosa con detalles de belleza y una tarjeta", altEn: "Pink gift box with beauty treats and a card", position: "28% center" };
-  const heroSlides: HeroSlide[] = [giftSlide, ...(configuredSlides.length ? configuredSlides : heroImageSlide)].slice(0, 1).map((slide) => ({
+  const heroSlides: HeroSlide[] = [giftSlide, ...(configuredSlides.length ? configuredSlides : heroImageSlide).filter((slide) => slide.src !== giftSlide.src)].map((slide) => ({
     src: String(slide.src),
     alt: (es ? slide.altEs : slide.altEn) || (es ? "Detalle artesanal de Yahi@rte" : "Handmade detail by Yahi@rte"),
     position: slide.position
