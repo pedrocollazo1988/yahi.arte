@@ -457,22 +457,28 @@ input:focus, select:focus, textarea:focus { border-color: var(--color-primary); 
   .hero-stage .hero-swash path { animation: none !important; stroke-dashoffset: 0; }
 }
 
-/* Cajita de regalo que camina por la barra de navegación (components/walking-gift.tsx). */
-.walking-gift { animation: gift-walk 38s linear infinite; }
-.walking-gift-turn { animation: gift-turn 38s steps(1, end) infinite; }
+/* Cajita de regalo: sale de la mano del logo, camina hasta el final y vuelve (components/walking-gift.tsx). */
+.walking-gift { opacity: 0; transform-origin: 50% 100%; }
+.walking-gift[data-ready="1"] { animation: gift-walk 44s linear infinite; }
+.walking-gift-turn { animation: gift-turn 44s steps(1, end) infinite; }
 .walking-gift-body { animation: gift-bob 0.5s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 .walking-gift-leg-a, .walking-gift-leg-b { transform-box: fill-box; transform-origin: 50% 0; }
 .walking-gift-leg-a { animation: gift-leg 0.5s ease-in-out infinite alternate; }
 .walking-gift-leg-b { animation: gift-leg 0.5s ease-in-out infinite alternate-reverse; }
 @keyframes gift-walk {
-  0% { left: -3rem; }
-  50% { left: calc(100% + 1rem); }
-  100% { left: -3rem; }
+  0% { opacity: 0; transform: translate(var(--gift-start), var(--gift-hand)) scale(0.15); }
+  2% { opacity: 1; transform: translate(var(--gift-start), calc(var(--gift-hand) - 4px)) scale(0.7); }
+  5% { opacity: 1; transform: translate(calc(var(--gift-start) + 34px), 0) scale(1); }
+  46% { opacity: 1; transform: translate(var(--gift-end), 0) scale(1); }
+  50% { opacity: 1; transform: translate(var(--gift-end), 0) scale(1); }
+  91% { opacity: 1; transform: translate(calc(var(--gift-start) + 34px), 0) scale(1); }
+  94% { opacity: 1; transform: translate(var(--gift-start), calc(var(--gift-hand) - 4px)) scale(0.7); }
+  96%, 100% { opacity: 0; transform: translate(var(--gift-start), var(--gift-hand)) scale(0.15); }
 }
-@keyframes gift-turn { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+@keyframes gift-turn { 0% { transform: scaleX(1); } 48% { transform: scaleX(-1); } 93% { transform: scaleX(1); } }
 @keyframes gift-bob { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-2px) rotate(3deg); } }
 @keyframes gift-leg { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .walking-gift { animation: none; left: auto; right: 1rem; }
+  .walking-gift[data-ready="1"] { animation: none; opacity: 1; transform: translate(var(--gift-start), var(--gift-hand)) scale(0.6); }
   .walking-gift-turn, .walking-gift-body, .walking-gift-leg-a, .walking-gift-leg-b { animation: none; }
 }

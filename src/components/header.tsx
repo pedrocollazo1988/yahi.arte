@@ -100,15 +100,16 @@ export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: s
           <OrchidLegacy filled strokeWidth={1} className="absolute -top-10 right-[30%] hidden h-40 w-auto rotate-[160deg] text-primary/[0.08] xl:block dark:text-champagne/[0.07]" />
           <OrchidLegacy filled strokeWidth={1} className="absolute -bottom-12 -right-4 h-36 w-auto -rotate-[28deg] text-primary/[0.14] sm:h-40 dark:text-champagne/[0.1]" />
         </div>
-        <WalkingGift />
         <div className={cn("relative mx-auto flex max-w-[84rem] items-center gap-3 px-4 transition-all duration-300 sm:px-6 lg:px-6 2xl:px-8", scrolled ? "py-2" : "py-3.5")}>
           <button type="button" onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center text-ink transition hover:text-forest xl:hidden dark:text-ivory dark:hover:text-champagne" aria-label={tr(ui.common.menu, locale)} aria-expanded={open}>
             <Menu className="h-5 w-5" strokeWidth={1.5} />
           </button>
 
-          <LocalLink href="/" className="group flex shrink-0 items-center" aria-label={`Yahi@rte ${tr(ui.nav.home, locale)}`}>
+          <LocalLink href="/" data-gift-anchor className="group flex shrink-0 items-center" aria-label={`Yahi@rte ${tr(ui.nav.home, locale)}`}>
             <Logo variant="emblem" size={scrolled ? "sm" : "md"} priority imageClassName="transition-all duration-300" />
           </LocalLink>
+
+          <WalkingGift />
 
           <nav className="mx-auto hidden items-center gap-1 xl:flex" aria-label="Main">
             {visibleNav.map((item) => (
