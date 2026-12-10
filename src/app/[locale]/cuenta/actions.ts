@@ -1,33 +1,51 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { changeCustomerPassword, getCustomer, setCustomerPassword } from "@/lib/customer-auth";
+import { changeCustomerPassword, getCustomer, requestPasswordChangeCode, setCustomerPassword } from "@/lib/customer-auth";
 import { prisma } from "@/lib/prisma";
 import { ensureCustomerForAccount } from "@/lib/customer-profile";
 import type { PasswordEvaluation } from "@/lib/password-rules";
 
 export type SecurityState = {
-  status: "idle" | "ok" | "error";
+  status: "idle" | "ok" | "error" | "code-sent";
+  /** true cuando ya se envió el código y falta escribirlo. */
+  awaitingCode?: boolean;
+  maskedEmail?: string;
+  devCode?: string;
   message?: string;
   evaluation?: PasswordEvaluation;
 };
 
+// Cambio de contraseña en dos pasos: "send" comprueba los datos y envía un código al correo;
+// "save" exige ese código (guardado en la base de datos) antes de cambiar la contraseña.
 export async function updatePasswordAction(prev: SecurityState, formData: FormData): Promise<SecurityState> {
   const customer = await getCustomer();
   if (!customer) return { ...prev, status: "error", message: "unauthorized" };
 
   const locale = String(formData.get("locale") ?? "es") === "en" ? "en" : "es";
+  const intent = String(formData.get("intent") ?? "send");
   const current = String(formData.get("current") ?? "");
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
 
+  if (intent === "cancel") return { status: "idle" };
   if (password !== confirm) return { ...prev, status: "error", message: "password-mismatch" };
 
-  const result = customer.account.passwordHash
-    ? await changeCustomerPassword(customer.account.id, customer.sessionId, current, password)
-    : await setCustomerPassword(customer.account.id, password);
+  if (intent !== "save") {
+    const sent = await requestPasswordChangeCode(customer.account.id, current, password);
+    if (!sent.ok) return { ...prev, status: "error", message: sent.error, evaluation: sent.evaluation };
+    return { status: "code-sent", awaitingCode: true, maskedEmail: sent.maskedEmail, devCode: sent.devCode };
+  }
 
-  if (!result.ok) return { ...prev, status: "error", message: result.error, evaluation: result.evaluation };
+  const code = String(formData.get("code") ?? "");
+  const result = customer.account.passwordHash
+    ? await changeCustomerPassword(customer.account.id, customer.sessionId, current, password, code)
+    : await setCustomerPassword(customer.account.id, password, code);
+
+  if (!result.ok) {
+    const restart = result.error === "expired" || result.error === "too-many-attempts" || result.error === "not-found";
+    return { ...prev, status: "error", awaitingCode: !restart, message: result.error, evaluation: result.evaluation };
+  }
 
   revalidatePath(`/${locale}/cuenta`);
   return { status: "ok" };
