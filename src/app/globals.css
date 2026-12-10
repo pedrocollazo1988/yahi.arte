@@ -456,3 +456,23 @@ input:focus, select:focus, textarea:focus { border-color: var(--color-primary); 
   .hero-stage .hero-photo, .hero-stage .hero-gift, .hero-stage .hero-spark, .hero-stage .hero-veil, .hero-stage .hero-rise, .hero-stage .hero-write, .hero-stage .hero-fade { animation: none !important; }
   .hero-stage .hero-swash path { animation: none !important; stroke-dashoffset: 0; }
 }
+
+/* Cajita de regalo que camina por la barra de navegación (components/walking-gift.tsx). */
+.walking-gift { animation: gift-walk 38s linear infinite; }
+.walking-gift-turn { animation: gift-turn 38s steps(1, end) infinite; }
+.walking-gift-body { animation: gift-bob 0.5s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.walking-gift-leg-a, .walking-gift-leg-b { transform-box: fill-box; transform-origin: 50% 0; }
+.walking-gift-leg-a { animation: gift-leg 0.5s ease-in-out infinite alternate; }
+.walking-gift-leg-b { animation: gift-leg 0.5s ease-in-out infinite alternate-reverse; }
+@keyframes gift-walk {
+  0% { left: -3rem; }
+  50% { left: calc(100% + 1rem); }
+  100% { left: -3rem; }
+}
+@keyframes gift-turn { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+@keyframes gift-bob { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-2px) rotate(3deg); } }
+@keyframes gift-leg { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .walking-gift { animation: none; left: auto; right: 1rem; }
+  .walking-gift-turn, .walking-gift-body, .walking-gift-leg-a, .walking-gift-leg-b { animation: none; }
+}

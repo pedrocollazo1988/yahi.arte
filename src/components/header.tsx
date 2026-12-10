@@ -12,6 +12,7 @@ import { OrchidLegacy } from "@/components/artwork";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ZonePicker, type DeliveryArea } from "@/components/zone-picker";
+import { WalkingGift } from "@/components/walking-gift";
 import { ui, tr } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -99,6 +100,7 @@ export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: s
           <OrchidLegacy filled strokeWidth={1} className="absolute -top-10 right-[30%] hidden h-40 w-auto rotate-[160deg] text-primary/[0.08] xl:block dark:text-champagne/[0.07]" />
           <OrchidLegacy filled strokeWidth={1} className="absolute -bottom-12 -right-4 h-36 w-auto -rotate-[28deg] text-primary/[0.14] sm:h-40 dark:text-champagne/[0.1]" />
         </div>
+        <WalkingGift />
         <div className={cn("relative mx-auto flex max-w-[84rem] items-center gap-3 px-4 transition-all duration-300 sm:px-6 lg:px-6 2xl:px-8", scrolled ? "py-2" : "py-3.5")}>
           <button type="button" onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center text-ink transition hover:text-forest xl:hidden dark:text-ivory dark:hover:text-champagne" aria-label={tr(ui.common.menu, locale)} aria-expanded={open}>
             <Menu className="h-5 w-5" strokeWidth={1.5} />
