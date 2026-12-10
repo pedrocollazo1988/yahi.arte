@@ -1,7 +1,8 @@
 import "server-only";
 import { sendWithSmtp, smtpReady } from "@/lib/smtp";
 
-type EmailInput = { to: string; subject: string; html: string; text?: string };
+export type EmailAttachment = { filename: string; content: string; contentType: string };
+type EmailInput = { to: string; subject: string; html: string; text?: string; attachments?: EmailAttachment[]; replyTo?: string };
 
 export type EmailResult =
   | { ok: true; dev?: boolean; provider?: "resend" | "brevo" | "smtp" }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CreditCard, Mail, MapPinned, Settings, Truck, Wallet } from "lucide-react";
+import { CreditCard, Hash, Mail, MapPinned, Settings, Truck, Wallet } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
 import { getAdminLocale } from "@/lib/admin-locale";
 import { prisma } from "@/lib/prisma";
@@ -8,9 +8,11 @@ import { AdminCard, AdminPageHeader, Badge } from "@/components/admin/ui";
 import { SettingsForm } from "@/components/admin/settings-form";
 import { SmtpForm } from "@/components/admin/smtp-form";
 import { getSmtpSettings } from "@/lib/smtp";
+import { NumberingForm } from "@/components/admin/numbering-form";
+import { getSeriesStatus } from "@/lib/order-number";
 
 export default async function SettingsPage() {
-  await requirePermission("settings.view");
+  const auth = await requirePermission("settings.view");
   const locale = await getAdminLocale();
   const [settings, rateRow, paymentMethods, provinceCount, municipalityCount, zoneCount] = await Promise.all([
     prisma.setting.findMany(),
@@ -21,6 +23,8 @@ export default async function SettingsPage() {
     prisma.zone.count()
   ]);
   const smtp = await getSmtpSettings();
+  const series = await getSeriesStatus();
+  const canEditNumbering = ["OWNER", "ADMIN"].includes(auth.roleKey) && auth.permissionKeys.has("settings.edit");
   const business = (settings.find((item) => item.key === "business")?.value ?? {}) as { name?: string; email?: string; phone?: string; address?: string };
   const currency = (settings.find((item) => item.key === "currency")?.value ?? {}) as { rate?: number };
   const rate = Number(rateRow?.rate ?? currency.rate ?? 1);
@@ -46,12 +50,20 @@ export default async function SettingsPage() {
           </div>
         </AdminCard>
 
+        <AdminCard>
+          <h2 className="flex items-center gap-2 font-serif text-xl"><Hash className="h-4 w-4 text-copper" /> Numeración de pedidos</h2>
+          <p className="mt-1 text-xs text-muted dark:text-white/55">Consecutivo por año, asignado por el servidor al confirmar cada pedido (web y panel).</p>
+          <div className="mt-5">
+            <NumberingForm prefix={series.numbering.prefix} digits={series.numbering.digits} next={series.next} year={series.year} last={series.last} canEdit={canEditNumbering} />
+          </div>
+        </AdminCard>
+
         <div className="space-y-5 xl:col-start-2 xl:row-span-2 xl:row-start-1">
           <AdminCard>
             <h2 className="flex items-center gap-2 font-serif text-xl"><Wallet className="h-4 w-4 text-copper" /> {adminT(locale, "settings.currency")}</h2>
             <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-              <div><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Base</p><p className="mt-1 font-semibold">USD</p></div>
-              <div><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Quote</p><p className="mt-1 font-semibold">CUP</p></div>
+              <div><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Moneda base</p><p className="mt-1 font-semibold">USD</p></div>
+              <div><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Equivale a</p><p className="mt-1 font-semibold">CUP</p></div>
               <div className="col-span-2"><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">{adminT(locale, "settings.exchangeRate")}</p><p className="mt-1 font-serif text-2xl text-copper">1 USD = {rate.toFixed(2)} CUP</p></div>
             </div>
             <p className="mt-3 text-[11px] text-muted dark:text-white/50">{rateRow ? new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en", { dateStyle: "medium", timeStyle: "short" }).format(rateRow.effectiveAt) : "—"}</p>

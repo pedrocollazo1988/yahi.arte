@@ -132,7 +132,7 @@ function PageIntroMedia({
           </div>
         </div>
       </div>
-      <p className="mt-3 text-[11px] italic text-muted dark:text-ivory/45">{locale === "es" ? "Hecho a mano en La Habana." : "Handmade in Havana."}</p>
+      <p className="mt-3 text-[11px] italic text-muted dark:text-ivory/45">{locale === "es" ? "Hecho a mano en Artemisa." : "Handmade in Artemisa."}</p>
     </div>
   );
 }

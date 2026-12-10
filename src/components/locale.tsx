@@ -28,7 +28,7 @@ export function LocalLink({
   href: string;
   children: React.ReactNode;
   className?: string;
-  onClick?: () => void;
+  onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
 } & Omit<React.ComponentProps<typeof Link>, "href" | "children" | "className" | "onClick">) {
   const locale = useLocale();
   const target = href.startsWith("/") ? `/${locale}${href === "/" ? "" : href}` : href;

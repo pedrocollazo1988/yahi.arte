@@ -32,7 +32,9 @@ export function ComboBuilder({ bases, extras, locale }: { bases: Base[]; extras:
       slug: "arma-tu-regalo",
       name: `${tr(ui.combos.buildTitle, locale)} · ${base.name}`,
       price: total,
-      note
+      note,
+      baseId: base.id,
+      extras: chosenExtras.map((e) => e.id)
     });
     setAdding(false);
     if (added) notify(tr(ui.common.added, locale));

@@ -70,7 +70,7 @@ export async function saveSmtpSettings(input: { host: string; port: number; user
   await prisma.setting.upsert({ where: { key: KEY }, update: { value: json }, create: { key: KEY, value: json } });
 }
 
-export async function sendWithSmtp(input: { to: string; subject: string; html: string; text?: string }) {
+export async function sendWithSmtp(input: { to: string; subject: string; html: string; text?: string; attachments?: { filename: string; content: string; contentType: string }[]; replyTo?: string }) {
   const settings = await getSmtpSettings();
   if (!settings?.passEnc) return { ok: false as const, reason: "not_configured" as const };
   const nodemailer = await import("nodemailer");
@@ -88,7 +88,9 @@ export async function sendWithSmtp(input: { to: string; subject: string; html: s
     to: input.to,
     subject: input.subject,
     html: input.html,
-    text: input.text
+    text: input.text,
+    replyTo: input.replyTo,
+    attachments: input.attachments?.map((file) => ({ filename: file.filename, content: file.content, contentType: file.contentType }))
   });
   return { ok: true as const };
 }

@@ -15,8 +15,12 @@ import { deleteOrderAction } from "@/app/admin/gestion-actions";
 import { statusLabel } from "@/lib/status-labels";
 import { ticketPath } from "@/lib/ticket-token";
 import { OrderTicketActions } from "@/components/order-ticket-actions";
+import { MediaUpload } from "@/components/admin/media-upload";
+import { saveDeliveryPhotoAction } from "@/app/admin/tienda-actions";
 
-export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function OrderDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ foto?: string }> }) {
+  const { foto } = await searchParams;
+  const blobEnabled = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
   const auth = await requirePermission("orders.view");
   const locale = await getAdminLocale();
   const { id } = await params;
@@ -166,6 +170,28 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           </AdminCard>
 
           <AdminCard>
+            <h2 className="font-serif text-xl">Foto de la entrega</h2>
+            <p className="mt-1 text-xs text-muted dark:text-white/55">Para quien regala desde fuera de Cuba: sube la foto al entregar y le avisamos por correo.</p>
+            {foto === "ok" && <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300">Foto guardada.</p>}
+            {foto === "error" && <p className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-300">La dirección de la foto no es válida.</p>}
+            {order.deliveryPhotoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <a href={order.deliveryPhotoUrl} target="_blank" rel="noreferrer" className="mt-3 block"><img src={order.deliveryPhotoUrl} alt="Foto de la entrega" className="max-h-56 w-full rounded-xl object-cover" /></a>
+            )}
+            {canEdit && (
+              <form action={saveDeliveryPhotoAction} className="mt-3 space-y-2">
+                <input type="hidden" name="orderId" value={order.id} />
+                <MediaUpload blobEnabled={blobEnabled} name="deliveryPhotoUrl" kind="image" defaultValue={order.deliveryPhotoUrl ?? undefined} />
+                <label className="flex items-center gap-2 text-xs text-ink/70 dark:text-white/65">
+                  <input type="checkbox" name="notify" defaultChecked={!order.deliveryPhotoUrl && Boolean(order.buyerEmail)} disabled={!order.buyerEmail} className="h-4 w-4 accent-copper-solid" />
+                  {order.buyerEmail ? `Enviar la foto a ${order.buyerEmail}` : "El pedido no tiene correo del comprador"}
+                </label>
+                <button type="submit" className="h-10 w-full rounded-full bg-copper-solid text-xs font-semibold text-white">Guardar foto</button>
+              </form>
+            )}
+          </AdminCard>
+
+          <AdminCard>
             <h2 className="font-serif text-xl">Pagos</h2>
             <div className="mt-4 space-y-2">
               {order.payments.length === 0 ? <p className="text-sm text-muted dark:text-white/55">Sin pagos registrados.</p> : order.payments.map((payment) => (
@@ -176,7 +202,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               ))}
               {order.proofs.map((proof) => (
                 <a key={proof.id} href={proof.fileUrl} target="_blank" rel="noreferrer" className="block rounded-xl border border-dashed border-copper/30 p-3 text-xs text-copper">
-                  Ver comprobante · {proof.status}
+                  Ver comprobante · {statusLabel(proof.status, locale)}
                 </a>
               ))}
             </div>
@@ -210,7 +236,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           )}
 
           <AdminCard>
-            <p className="flex items-center gap-2 text-xs text-muted dark:text-white/55"><Package className="h-4 w-4" /> {order.orderType} · {order.channel}</p>
+            <p className="flex items-center gap-2 text-xs text-muted dark:text-white/55"><Package className="h-4 w-4" /> {statusLabel(order.orderType, locale)} · {statusLabel(order.channel, locale)} · {statusLabel(order.fulfillment.toUpperCase(), locale)}</p>
           </AdminCard>
           {canDelete && (
             <AdminCard>

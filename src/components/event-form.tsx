@@ -2,13 +2,13 @@
 
 import { CalendarCheck, Check, ChevronLeft, ChevronRight, Send } from "lucide-react";
 import { useState } from "react";
-import { blockedDates } from "@/data/zones";
 import { pick, ui, tr, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Orchid } from "@/components/artwork";
 import { track } from "@/lib/analytics";
 
-export function EventForm({ locale }: { locale: Locale }) {
+export function EventForm({ locale, blocked = [] }: { locale: Locale; blocked?: string[] }) {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Havana" }).format(new Date());
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
   const [sending, setSending] = useState(false);
@@ -26,7 +26,7 @@ export function EventForm({ locale }: { locale: Locale }) {
 
   function checkDate(value: string) {
     set("date", value);
-    if (value) setAvailable(!blockedDates.includes(value));
+    setAvailable(value ? value >= today && !blocked.includes(value) : null);
   }
 
   function toggleService(value: string) {
@@ -36,14 +36,15 @@ export function EventForm({ locale }: { locale: Locale }) {
   function validateStep(index: number): string | null {
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
     if (index === 0) {
-      if (!form.name.trim()) return locale === "es" ? "Escribe tu nombre." : "Enter your name.";
-      if (!form.phone.trim()) return locale === "es" ? "Escribe tu teléfono." : "Enter your phone number.";
+      if (form.name.trim().length < 2) return locale === "es" ? "Escribe tu nombre (mínimo 2 letras)." : "Enter your name (at least 2 letters).";
+      if (!/^\+?\d{8,15}$/.test(form.phone.replace(/[\s()-]/g, ""))) return locale === "es" ? "Escribe un teléfono válido, por ejemplo +53 5 1234567." : "Enter a valid phone, e.g. +53 5 1234567.";
       if (!emailOk) return locale === "es" ? "Escribe un correo válido." : "Enter a valid email.";
     }
     if (index === 1) {
       if (!form.date) return locale === "es" ? "Elige la fecha del evento." : "Choose the event date.";
-      if (available === false) return locale === "es" ? "Esa fecha no está disponible." : "That date is not available.";
-      if (!form.place.trim()) return locale === "es" ? "Escribe el lugar del evento." : "Enter the event location.";
+      if (form.date < today) return locale === "es" ? "La fecha no puede ser anterior a hoy." : "The date cannot be in the past.";
+      if (available === false) return locale === "es" ? "Esa fecha no está disponible. Elige otra." : "That date is not available. Choose another.";
+      if (form.place.trim().length < 3) return locale === "es" ? "Escribe el lugar del evento." : "Enter the event location.";
     }
     return null;
   }
@@ -66,6 +67,11 @@ export function EventForm({ locale }: { locale: Locale }) {
     setSending(true);
     try {
       const res = await fetch("/api/event-requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, locale }) });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (data?.error === "invalid_date") { setStep(1); setStepError(locale === "es" ? "La fecha no puede ser anterior a hoy." : "The date cannot be in the past."); return; }
+        if (data?.error === "invalid_phone") { setStep(0); setStepError(locale === "es" ? "Escribe un teléfono válido, por ejemplo +53 5 1234567." : "Enter a valid phone, e.g. +53 5 1234567."); return; }
+      }
       if (res.ok) {
         track("generate_lead", { form: "event_page", event_type: form.eventType, value: Number(form.budget) || 0, currency: "USD" });
         setDone(true);
@@ -126,7 +132,7 @@ export function EventForm({ locale }: { locale: Locale }) {
             </select>
           </label>
           <label className="block text-xs text-muted dark:text-ivory/60">{tr(ui.event.date, locale)}
-            <input type="date" required value={form.date} onChange={(e) => checkDate(e.target.value)} className={input} />
+            <input type="date" required min={today} value={form.date} onChange={(e) => checkDate(e.target.value)} className={input} />
           </label>
           {available !== null && (
             <p className={cn("flex items-center gap-2 rounded-btn border px-3 py-2 text-xs", available ? "border-success/30 bg-success/10 text-success dark:text-success-soft" : "border-error/30 bg-error/10 text-error dark:text-error-soft")}>

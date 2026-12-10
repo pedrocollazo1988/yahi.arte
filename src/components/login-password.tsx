@@ -679,18 +679,24 @@ function ResetPanel({ t, locale, next, emailEnabled, email, setEmail, onMode }: 
   );
 }
 
+export type AuthMode = Mode;
+
 export function PasswordLogin({
   locale,
   next,
-  emailEnabled
+  emailEnabled,
+  initialMode = "login",
+  initialEmail = ""
 }: {
   locale: Locale;
   next: string;
   emailEnabled: boolean;
+  initialMode?: Mode;
+  initialEmail?: string;
 }) {
   const t = copy[locale];
-  const [mode, setMode] = useState<Mode>("login");
-  const [email, setEmail] = useState("");
+  const [mode, setMode] = useState<Mode>(initialMode);
+  const [email, setEmail] = useState(initialEmail);
 
   return (
     <div className="space-y-4">

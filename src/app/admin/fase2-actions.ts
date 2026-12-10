@@ -1,5 +1,6 @@
 "use server";
 
+import { nextOrderNumber } from "@/lib/order-number";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
@@ -943,12 +944,13 @@ export async function createManualOrderAction(formData: FormData) {
     ? await prisma.customer.update({ where: { id: customerIdInput }, data: { name: buyerName, phone: buyerPhone, email: buyerEmail } })
     : await prisma.customer.create({ data: { name: buyerName, phone: buyerPhone, email: buyerEmail, source: "admin", consentWhatsapp: checked(formData, "consent") } });
 
-  const dateCode = new Date().toISOString().slice(2, 10).replaceAll("-", "");
-  const code = `YH-${dateCode}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
   const order = await prisma.$transaction(async (tx) => {
+    const numero = await nextOrderNumber(tx);
     const created = await tx.order.create({
       data: {
-        code,
+        code: numero.code,
+        year: numero.year,
+        seq: numero.seq,
         customerId: customer.id,
         buyerName,
         buyerEmail,
@@ -996,7 +998,7 @@ export async function createManualOrderAction(formData: FormData) {
     });
     return created;
   });
-  await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "orders", action: "manual_order_created", entity: "order", entityId: order.id, after: { code, total, items: lines.length } });
+  await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "orders", action: "manual_order_created", entity: "order", entityId: order.id, after: { code: order.code, total, items: lines.length } });
   touch("/admin/pedidos", "/admin");
   redirect(`/admin/pedidos/${order.id}?saved=created`);
 }

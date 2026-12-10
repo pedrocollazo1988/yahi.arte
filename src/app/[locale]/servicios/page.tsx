@@ -61,7 +61,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
           }
           imageUrl={hero.imageUrl || pageImage("services")}
           imageAlt={pick(hero.title, locale)}
-          visual={{ icons: ["flower", "sparkles"], tones: ["rose", "sage"], badge: locale === "es" ? "Eventos con alma" : "Events with soul", stat: "15", statLabel: locale === "es" ? "provincias" : "provinces" }}
+          visual={{ icons: ["flower", "sparkles"], tones: ["rose", "sage"], badge: locale === "es" ? "Eventos con alma" : "Events with soul", stat: "24 h", statLabel: locale === "es" ? "para responderte" : "to reply" }}
         />
       )}
 

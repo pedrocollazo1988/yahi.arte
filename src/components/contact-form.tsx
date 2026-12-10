@@ -7,13 +7,27 @@ import { track } from "@/lib/analytics";
 
 export function ContactForm({ locale }: { locale: Locale }) {
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [message, setMessage] = useState("");
+  const es = locale === "es";
+  const messages: Record<string, string> = {
+    phone: es ? "Escribe un teléfono válido, por ejemplo +53 5 1234567, o déjalo vacío." : "Enter a valid phone, e.g. +53 5 1234567, or leave it empty.",
+    missing_fields: es ? "Revisa tu nombre, tu correo y que el mensaje tenga al menos 10 caracteres." : "Check your name, your email and that the message has at least 10 characters.",
+    too_many_requests: es ? "Has enviado varios mensajes seguidos. Espera unos minutos." : "Too many messages. Please wait a few minutes."
+  };
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setStatus("sending");
     const formElement = e.currentTarget;
     const form = new FormData(formElement);
+    const phone = String(form.get("phone") ?? "").replace(/[\s()-]/g, "");
+    if (phone && !/^\+?\d{8,15}$/.test(phone)) { setMessage(messages.phone); setStatus("error"); return; }
+    setMessage("");
+    setStatus("sending");
     try {
       const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...Object.fromEntries(form), locale }) });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setMessage(messages[String(data?.error ?? "")] ?? "");
+      }
       setStatus(res.ok ? "done" : "error");
       if (res.ok) { track("contact_submit", { subject: String(form.get("subject") ?? "") }); formElement.reset(); }
     } catch { setStatus("error"); }
@@ -33,7 +47,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
       <label className="block text-xs text-muted dark:text-ivory/60">{tr(ui.contact.message, locale)}<textarea name="message" required minLength={10} rows={5} className={input} /></label>
       <input type="text" name="company" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       <button type="submit" disabled={status === "sending"} className="rounded-btn bg-forest px-6 py-3 text-sm font-semibold text-ivory disabled:opacity-60">{status === "sending" ? tr(ui.common.sending, locale) : tr(ui.contact.send, locale)}</button>
-      {status === "error" && <p className="text-xs text-red-600">{tr(ui.common.error, locale)}</p>}
+      {status === "error" && <p role="alert" className="text-xs text-red-600">{message || tr(ui.common.error, locale)}</p>}
     </form>
   );
 }

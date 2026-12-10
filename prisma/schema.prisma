@@ -872,6 +872,7 @@ model Customer {
   addresses        CustomerAddress[]
   dates            CustomerDate[]
   orders           Order[]
+  appointments     Appointment[]
   eventRequests    EventRequest[]
   events           Event[]
   reviews          Review[]
@@ -944,6 +945,18 @@ model Order {
   updatedAt        DateTime      @updatedAt
   cancelledAt      DateTime?
   cancelReason     String? @db.Text
+  /// Consecutivo por año: código AAAA-0001 (con prefijo). Los pedidos antiguos no lo tienen.
+  year             Int?
+  seq              Int?
+  /// "delivery" (envío a domicilio) o "pickup" (recogida en el local).
+  fulfillment      String        @default("delivery")
+  timeSlot         String?
+  couponCode       String?
+  /// Enlace seguro para consultar el pedido sin cuenta (compra como invitado).
+  accessToken      String?       @unique
+  /// Foto de la entrega para quien regala desde fuera.
+  deliveryPhotoUrl String?       @db.Text
+  deliveryPhotoAt  DateTime?
   customer         Customer?     @relation(fields: [customerId], references: [id])
   province         Province?     @relation(fields: [provinceId], references: [id])
   municipality     Municipality? @relation(fields: [municipalityId], references: [id])
@@ -959,6 +972,7 @@ model Order {
   couponRedemptions CouponRedemption[]
   giftCardTransactions GiftCardTransaction[]
   incidents        Incident[]
+  @@unique([year, seq])
   @@index([status])
   @@index([paymentStatus])
   @@index([deliveryDate])
@@ -1860,4 +1874,112 @@ model CustomerLoginCode {
   account    CustomerAccount? @relation(fields: [accountId], references: [id], onDelete: Cascade)
   @@index([email, createdAt])
   @@index([email, purpose, createdAt])
+}
+
+/// Serie de numeración de pedidos por año (hora de Cuba). lastSeq es el último número usado.
+model OrderSeries {
+  year      Int      @id
+  lastSeq   Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+/// Carrito de invitado guardado en el servidor para el recordatorio de carrito abandonado.
+/// Se borra solo a las 24 horas.
+model GuestCart {
+  id             String    @id @default(cuid())
+  token          String    @unique
+  email          String?
+  name           String?   @db.Text
+  items          Json
+  totalUsd       Decimal   @default(0) @db.Decimal(12, 2)
+  consent        Boolean   @default(false)
+  reminderSentAt DateTime?
+  expiresAt      DateTime
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  @@index([expiresAt])
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  RESCHEDULED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+/// Tipo de cita que el cliente puede reservar (consulta, visita, día para evento, alquiler…).
+model AppointmentType {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  nameEs         String        @db.Text
+  nameEn         String?       @db.Text
+  descriptionEs  String?       @db.Text
+  descriptionEn  String?       @db.Text
+  /// "slot" = por horas; "day" = día completo.
+  mode           String        @default("slot")
+  durationMin    Int           @default(60)
+  bufferMin      Int           @default(15)
+  capacityPerDay Int           @default(1)
+  autoConfirm    Boolean       @default(false)
+  active         Boolean       @default(true)
+  position       Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  appointments   Appointment[]
+}
+
+/// Kit de decoración que se alquila por días, con depósito de garantía.
+model RentalKit {
+  id            String        @id @default(cuid())
+  slug          String        @unique
+  nameEs        String        @db.Text
+  nameEn        String?       @db.Text
+  descriptionEs String?       @db.Text
+  descriptionEn String?       @db.Text
+  includesEs    String?       @db.Text
+  imageUrl      String?       @db.Text
+  priceUsd      Decimal       @default(0) @db.Decimal(12, 2)
+  depositUsd    Decimal       @default(0) @db.Decimal(12, 2)
+  quantity      Int           @default(1)
+  active        Boolean       @default(true)
+  position      Int           @default(0)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  appointments  Appointment[]
+}
+
+model Appointment {
+  id              String            @id @default(cuid())
+  code            String            @unique
+  typeId          String
+  kitId           String?
+  customerId      String?
+  /// Día de la cita (medianoche de Cuba) y horas exactas de inicio y fin.
+  day             DateTime
+  startAt         DateTime
+  endAt           DateTime
+  allDay          Boolean           @default(false)
+  days            Int               @default(1)
+  name            String            @db.Text
+  email           String
+  phone           String
+  notes           String?           @db.Text
+  status          AppointmentStatus @default(PENDING)
+  token           String            @unique
+  googleEventId   String?
+  googleSyncError String?           @db.Text
+  reminderSentAt  DateTime?
+  cancelledAt     DateTime?
+  cancelReason    String?           @db.Text
+  internalNotes   String?           @db.Text
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  type            AppointmentType   @relation(fields: [typeId], references: [id])
+  kit             RentalKit?        @relation(fields: [kitId], references: [id])
+  customer        Customer?         @relation(fields: [customerId], references: [id])
+  @@index([day])
+  @@index([status])
+  @@index([email])
 }

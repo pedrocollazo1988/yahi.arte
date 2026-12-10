@@ -47,7 +47,7 @@ export async function updateProfileAction(prev: ProfileState, formData: FormData
   const phone = String(formData.get("phone") ?? "").trim();
 
   if (name.length < 2 || name.length > 80) return { ...prev, status: "error", message: "invalid-name" };
-  if (phone && (phone.length < 5 || phone.length > 30)) return { ...prev, status: "error", message: "invalid-phone" };
+  if (phone && !/^\+?\d{8,15}$/.test(phone.replace(/[\s()-]/g, ""))) return { ...prev, status: "error", message: "invalid-phone" };
 
   await prisma.customerAccount.update({
     where: { id: customer.account.id },

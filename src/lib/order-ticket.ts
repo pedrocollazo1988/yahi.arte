@@ -140,7 +140,7 @@ export async function createOrderTicketPdf({ order, locale, verificationUrl }: T
         verify: "Verifica este ticket",
         fiscal: "Documento no fiscal. No sustituye una factura oficial.",
         thanks: "Gracias por elegir Yahi@rte.",
-        address: "La Habana, Cuba",
+        address: "Artemisa, Cuba",
         page: "Página"
       }
     : {
@@ -170,7 +170,7 @@ export async function createOrderTicketPdf({ order, locale, verificationUrl }: T
         verify: "Verify this receipt",
         fiscal: "Non-fiscal document. It does not replace an official invoice.",
         thanks: "Thank you for choosing Yahi@rte.",
-        address: "Havana, Cuba",
+        address: "Artemisa, Cuba",
         page: "Page"
       };
 

@@ -109,7 +109,7 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
                       <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-mauve-deep dark:text-champagne">{t.label}</p>
                       <p className="mt-1 font-serif text-xl text-ink dark:text-ivory">{formatPrice(combo.prices[t.key])}</p>
                       <AddToCart locale={locale} className="mt-2 w-full px-3 py-2 text-xs" label={tr(ui.common.addToCart, locale)}
-                        item={{ key: `combo-${combo.id}-${t.key}`, id: combo.id, kind: "combo", slug: combo.slug, name: `${pick(combo.name, locale)} · ${t.label}`, price: combo.prices[t.key], tier: t.label }} />
+                        item={{ key: `combo-${combo.id}-${t.key}`, id: combo.id, kind: "combo", slug: combo.slug, name: `${pick(combo.name, locale)} · ${t.label}`, price: combo.prices[t.key], tier: t.label, tierKey: t.key }} />
                     </div>
                   ))}
                 </div>

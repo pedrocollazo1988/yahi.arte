@@ -130,8 +130,8 @@ export const ui = {
     shopCardText: { es: "Flores, chocolates, combos y detalles listos para sorprender.", en: "Flowers, chocolates, gift sets and details ready to surprise." },
     eventCardTitle: { es: "Solicita tu evento", en: "Plan your event" },
     eventCardText: { es: "Bodas, quinceañeros y celebraciones con estilo propio.", en: "Weddings, quinceañeras and celebrations with your own style." },
-    zoneTitle: { es: "Entregamos en toda Cuba", en: "We deliver across Cuba" },
-    zoneText: { es: "Elige tu provincia para ver disponibilidad y tiempo de entrega.", en: "Choose your province to see availability and delivery time." },
+    zoneTitle: { es: "Entregas en Artemisa", en: "Delivery in Artemisa" },
+    zoneText: { es: "Envío a domicilio en Artemisa o recogida gratis en el local.", en: "Home delivery in Artemisa or free pickup at the store." },
     occasionsTitle: { es: "Regalos por ocasión", en: "Gifts by occasion" },
     occasionsText: { es: "Encuentra el detalle perfecto para cada momento.", en: "Find the perfect detail for every moment." },
     featuredTitle: { es: "Los más queridos", en: "Most loved" },
@@ -191,7 +191,7 @@ export const ui = {
     related: { es: "También te puede gustar", en: "You may also like" },
     faqTitle: { es: "Preguntas sobre este producto", en: "Questions about this product" },
     deliveryTitle: { es: "Entrega y disponibilidad", en: "Delivery and availability" },
-    zones: { es: "Entregamos en las 15 provincias de Cuba y en la Isla de la Juventud. Consulta tu zona al pagar.", en: "We deliver to all 15 Cuban provinces and to Isla de la Juventud. Check your area at checkout." },
+    zones: { es: "Por ahora entregamos a domicilio en el municipio Artemisa y puedes recoger gratis en nuestro local de Artemisa. La tarifa y la fecha se muestran en el carrito y al pagar.", en: "For now we deliver to homes in the municipality of Artemisa, and you can pick up for free at our store in Artemisa. The fee and date are shown in the cart and at checkout." },
     outOfStock: { es: "Sin existencias por ahora", en: "Out of stock for now" },
     stockNote: { es: "Preparación en", en: "Ready in" }
   },
@@ -250,7 +250,7 @@ export const ui = {
     teamTitle: { es: "Nuestro equipo", en: "Our team" },
     teamText: { es: "Un equipo pequeño de diseñadores, floristas y montadores que ama lo que hace.", en: "A small team of designers, florists and installers who love what they do." },
     zoneTitle: { es: "Zona de cobertura", en: "Service area" },
-    zoneText: { es: "Trabajamos en las 15 provincias de Cuba y en la Isla de la Juventud. La tarifa y el plazo se calculan al elegir tu provincia y municipio.", en: "We work across all 15 Cuban provinces and Isla de la Juventud. The fee and lead time are calculated when you choose your province and municipality." }
+    zoneText: { es: "Por ahora entregamos a domicilio en el municipio Artemisa y puedes recoger gratis en nuestro local de Artemisa. La tarifa y la fecha se muestran en el carrito y al pagar.", en: "For now we deliver to homes in the municipality of Artemisa, and you can pick up for free at our store in Artemisa. The fee and date are shown in the cart and at checkout." }
   },
   contact: {
     title: { es: "Contacto", en: "Contact" },
@@ -263,7 +263,7 @@ export const ui = {
     send: { es: "Enviar mensaje", en: "Send message" },
     sent: { es: "Mensaje enviado. ¡Gracias!", en: "Message sent. Thank you!" },
     hoursText: { es: "Lunes a sábado, 9:00 – 18:00", en: "Monday to Saturday, 9:00 – 18:00" },
-    addressText: { es: "La Habana, Cuba", en: "Havana, Cuba" }
+    addressText: { es: "Artemisa, Cuba", en: "Artemisa, Cuba" }
   },
   faq: {
     title: { es: "Preguntas frecuentes", en: "Frequently asked questions" },

@@ -46,7 +46,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
     ? stats.map((item) => ({ value: item.value ?? "", label: locale === "es" ? item.labelEs ?? "" : item.labelEn ?? item.labelEs ?? "" }))
     : [
         { value: "500+", label: locale === "es" ? "regalos entregados" : "gifts delivered" },
-        { value: "15", label: locale === "es" ? "provincias" : "provinces" },
+        { value: "Artemisa", label: locale === "es" ? "envío y recogida" : "delivery and pickup" },
         { value: "4.9", label: locale === "es" ? "valoración media" : "average rating" }
       ];
   const heroStat = String(hero?.settings.stat ?? "500+");

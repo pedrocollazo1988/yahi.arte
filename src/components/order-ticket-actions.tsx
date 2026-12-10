@@ -17,7 +17,8 @@ export function OrderTicketActions({
   whatsappPhone,
   proofs = [],
   admin = false,
-  canUpload = true
+  canUpload = true,
+  accessToken
 }: {
   orderId: string;
   code: string;
@@ -28,6 +29,8 @@ export function OrderTicketActions({
   proofs?: Proof[];
   admin?: boolean;
   canUpload?: boolean;
+  /** Enlace seguro del pedido de invitado: permite subir el comprobante sin cuenta. */
+  accessToken?: string;
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -81,7 +84,7 @@ export function OrderTicketActions({
     try {
       const form = new FormData();
       form.append("file", file);
-      const response = await fetch(`/api/orders/${orderId}/proof`, { method: "POST", body: form });
+      const response = await fetch(`/api/orders/${orderId}/proof${accessToken ? `?t=${encodeURIComponent(accessToken)}` : ""}`, { method: "POST", body: form });
       if (!response.ok) throw new Error("upload_failed");
       setMessage(copy.uploaded);
       router.refresh();

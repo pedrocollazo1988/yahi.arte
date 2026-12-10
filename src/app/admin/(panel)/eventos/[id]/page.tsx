@@ -12,8 +12,20 @@ import { buttonClass, buttonGhostClass, Field, Input, Select, Textarea } from "@
 import { updateEventStatusAction } from "@/app/admin/actions";
 import { deleteEventRequestAction, saveEventRequestAction } from "@/app/admin/gestion-actions";
 import { statusLabel } from "@/lib/status-labels";
+import { markEventPaymentAction, savePaymentPlanAction } from "@/app/admin/tienda-actions";
 
-export default async function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
+const PLAN_MESSAGES: Record<string, { tone: "ok" | "error"; text: string }> = {
+  ok: { tone: "ok", text: "Plan de pagos guardado." },
+  invalid: { tone: "error", text: "Revisa el plan: el total debe ser mayor que 0, la seña entre 0 y 100 % y hasta 6 plazos." },
+  late: { tone: "error", text: "No da tiempo a cobrar en plazos antes del evento. Usa menos días de margen o un solo pago." },
+  paid: { tone: "error", text: "Ya hay pagos cobrados: no se puede rehacer el plan. Marca los cobros uno a uno." }
+};
+const paymentLabel = (type: string) => type === "deposit" ? "Seña" : type.startsWith("installment-") ? `Plazo ${type.split("-")[1]}` : type;
+const PRIORITY: Record<string, string> = { low: "Baja", medium: "Media", high: "Alta" };
+const SOURCE: Record<string, string> = { web: "Web", whatsapp: "WhatsApp", admin: "Panel", phone: "Teléfono", instagram: "Instagram", facebook: "Facebook" };
+
+export default async function EventDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ plan?: string }> }) {
+  const { plan } = await searchParams;
   const auth = await requirePermission("events.view");
   const locale = await getAdminLocale();
   const { id } = await params;
@@ -76,12 +88,44 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
                     <span>Cotización v{quote.version} · {formatPrice(Number(quote.totalUsd))}</span><StatusBadge status={quote.status} locale={locale} />
                   </div>
                 ))}
-                {event.payments.map((payment) => (
-                  <div key={payment.id} className="flex items-center justify-between rounded-xl border border-ink/8 p-3 text-sm dark:border-white/10">
-                    <span>{payment.type} · {formatPrice(Number(payment.amountUsd))}</span><StatusBadge status={payment.status} locale={locale} />
+                {[...event.payments].sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime()).map((payment) => (
+                  <div key={payment.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-ink/8 p-3 text-sm dark:border-white/10">
+                    <span>{paymentLabel(payment.type)} · {formatPrice(Number(payment.amountUsd))} <span className="text-xs text-muted dark:text-white/55">· vence {date(payment.dueDate)}</span></span>
+                    <span className="flex items-center gap-2">
+                      <StatusBadge status={payment.status === "paid" ? "PAID" : "PENDING"} locale={locale} />
+                      {canEdit && (
+                        <form action={markEventPaymentAction}>
+                          <input type="hidden" name="id" value={payment.id} />
+                          <input type="hidden" name="requestId" value={request.id} />
+                          <input type="hidden" name="paid" value={payment.status === "paid" ? "0" : "1"} />
+                          <button className={buttonGhostClass}>{payment.status === "paid" ? "Deshacer" : "Marcar cobrado"}</button>
+                        </form>
+                      )}
+                    </span>
                   </div>
                 ))}
               </div>
+            </AdminCard>
+          )}
+
+          {canEdit && (
+            <AdminCard>
+              <h2 className="font-serif text-xl">Aparta tu fecha en plazos</h2>
+              <p className="mt-1 text-xs text-muted dark:text-white/55">Crea la seña y los plazos iguales hasta unos días antes del evento. Se puede rehacer mientras no haya cobros.</p>
+              {plan && PLAN_MESSAGES[plan] && (
+                <p className={PLAN_MESSAGES[plan].tone === "ok" ? "mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300" : "mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-300"}>{PLAN_MESSAGES[plan].text}</p>
+              )}
+              <form action={savePaymentPlanAction} className="mt-4 grid gap-3 sm:grid-cols-4">
+                <input type="hidden" name="requestId" value={request.id} />
+                <Field label="Total (USD)"><Input type="number" name="total" min={1} step="0.01" required defaultValue={event ? Number(event.totalUsd) || "" : request.budgetUsd ? Number(request.budgetUsd) : ""} /></Field>
+                <Field label="Seña (%)"><Input type="number" name="depositPct" min={0} max={100} defaultValue={30} /></Field>
+                <Field label="Plazos"><Select name="installments" defaultValue="2">{[0, 1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n === 0 ? "Pago único" : n}</option>)}</Select></Field>
+                <Field label="Último pago (días antes)"><Input type="number" name="finalDays" min={0} max={60} defaultValue={7} /></Field>
+                <label className="flex items-center gap-2 text-xs text-ink/70 sm:col-span-3 dark:text-white/65">
+                  <input type="checkbox" name="notify" defaultChecked className="h-4 w-4 accent-copper-solid" /> Enviar el plan al cliente ({request.email})
+                </label>
+                <button type="submit" className={buttonClass}>Guardar plan</button>
+              </form>
             </AdminCard>
           )}
 
@@ -117,7 +161,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
                   <Field label={locale === "es" ? "Estilo" : "Style"}><Input name="style" defaultValue={request.style ?? ""} /></Field>
                   <Field label={locale === "es" ? "Colores" : "Colors"}><Input name="colors" defaultValue={request.colors ?? ""} /></Field>
                   <Field label={adminT(locale, "common.status")}><Select name="status" defaultValue={request.status}>{statuses.map((status) => <option key={status} value={status}>{statusLabel(status, locale)}</option>)}</Select></Field>
-                  <Field label={locale === "es" ? "Prioridad" : "Priority"}><Select name="priority" defaultValue={request.priority}><option value="low">low</option><option value="medium">medium</option><option value="high">high</option></Select></Field>
+                  <Field label={locale === "es" ? "Prioridad" : "Priority"}><Select name="priority" defaultValue={request.priority}><option value="low">Baja</option><option value="medium">Media</option><option value="high">Alta</option></Select></Field>
                   <Field label={locale === "es" ? "Notas" : "Notes"}><Textarea name="notes" defaultValue={request.notes ?? ""} className="min-h-16" /></Field>
                   <button type="submit" className={buttonClass}>{adminT(locale, "common.save")}</button>
                 </form>
@@ -145,8 +189,8 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
           </AdminCard>
           <AdminCard>
             <h2 className="font-serif text-xl">Origen</h2>
-            <p className="mt-3 text-sm capitalize">{request.source}</p>
-            <p className="mt-1 text-xs text-muted dark:text-white/55">Prioridad: {request.priority}</p>
+            <p className="mt-3 text-sm">{SOURCE[request.source] ?? request.source}</p>
+            <p className="mt-1 text-xs text-muted dark:text-white/55">Prioridad: {PRIORITY[request.priority] ?? request.priority}</p>
           </AdminCard>
           {canDelete && (
             <AdminCard>

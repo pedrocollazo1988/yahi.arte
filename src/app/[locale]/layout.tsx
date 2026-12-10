@@ -8,6 +8,8 @@ import { LocaleProvider } from "@/components/locale";
 import { StoreProvider } from "@/components/store-provider";
 import { CustomerProvider } from "@/components/customer-provider";
 import { Header } from "@/components/header";
+import { deliveryAreas, getDeliveryOptions } from "@/lib/delivery";
+import { getRentalKits } from "@/lib/agenda-public";
 import { Footer } from "@/components/footer";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
@@ -16,6 +18,8 @@ import { ScrollReveal } from "@/components/scroll-reveal";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { PageTransition } from "@/components/page-transition";
 import { MiniCart } from "@/components/mini-cart";
+import { AuthModal } from "@/components/auth-modal";
+import { BackToTop } from "@/components/back-to-top";
 import { AnalyticsScript } from "@/components/analytics-script";
 import { MotionProvider } from "@/components/motion-provider";
 import { getHiddenPublicPaths } from "@/lib/content-store";
@@ -58,7 +62,8 @@ export default async function LocaleLayout({
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const locale = raw as Locale;
-  const hidden = await getHiddenPublicPaths();
+  const [hidden, delivery, rental] = await Promise.all([getHiddenPublicPaths(), getDeliveryOptions(), getRentalKits(locale)]);
+  const areas = deliveryAreas(delivery.zones);
 
   return (
     <ThemeProvider>
@@ -70,10 +75,12 @@ export default async function LocaleLayout({
           <SmoothScroll />
           <ScrollReveal />
           <a href="#main" className="skip-link">{tr(ui.common.skipToContent, locale)}</a>
-          <Header hidden={hidden} />
-          <main id="main" className="pb-16 md:pb-0"><PageTransition>{children}</PageTransition></main>
-          <Footer locale={locale} hidden={hidden} />
+          <Header hidden={hidden} areas={areas} pickup={Boolean(delivery.pickup)} />
+          <main id="main" tabIndex={-1} className="pb-16 outline-none md:pb-0"><PageTransition>{children}</PageTransition></main>
+          <Footer locale={locale} hidden={hidden} rental={rental.kits.length > 0} />
           <MiniCart locale={locale} />
+          <AuthModal locale={locale} />
+          <BackToTop locale={locale} />
           <WhatsAppFloat locale={locale} />
           <MobileTabBar locale={locale} />
           <CookieBanner locale={locale} />

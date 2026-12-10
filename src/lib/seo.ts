@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
-import { provinces } from "@/data/zones";
 
 export const absolute = (path: string) => `${site.url}${path.startsWith("/") ? path : `/${path}`}`;
 
@@ -47,7 +46,8 @@ export const jsonLdOrganization = () => ({
   address: { "@type": "PostalAddress", addressLocality: site.locality, addressCountry: "CU" },
   image: absolute("/opengraph-image"),
   logo: absolute("/icon-512.png"),
-  areaServed: provinces.map((province) => province.name.es),
+  // Pedro (dic 2026): por ahora solo entregas y recogida en Artemisa.
+  areaServed: { "@type": "City", name: site.locality, containedInPlace: { "@type": "Country", name: "Cuba" } },
   openingHours: "Mo-Sa 09:00-18:00",
   sameAs: [site.instagram, site.facebook],
   priceRange: "$$"

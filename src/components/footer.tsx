@@ -7,7 +7,7 @@ import { Orchid } from "@/components/artwork";
 import { site } from "@/lib/site";
 import { pick, ui, tr, type Locale } from "@/lib/i18n";
 
-export function Footer({ locale, hidden = [] }: { locale: Locale; hidden?: string[] }) {
+export function Footer({ locale, hidden = [], rental = false }: { locale: Locale; hidden?: string[]; rental?: boolean }) {
   const shop = [
     { href: "/catalogo", label: tr(ui.nav.catalog, locale) },
     { href: "/combos", label: tr(ui.nav.combos, locale) },
@@ -21,6 +21,8 @@ export function Footer({ locale, hidden = [] }: { locale: Locale; hidden?: strin
     { href: "/portafolio", label: tr(ui.nav.portfolio, locale) },
     { href: "/blog", label: tr(ui.nav.blog, locale) },
     { href: "/solicitar-evento", label: tr(ui.nav.event, locale) },
+    { href: "/reservar-cita", label: locale === "es" ? "Reservar una cita" : "Book an appointment" },
+    ...(rental ? [{ href: "/alquiler", label: locale === "es" ? "Alquila decoración" : "Rent decoration" }] : []),
     { href: "/guias", label: tr(ui.nav.guides, locale) }
   ];
   const help = [
@@ -63,7 +65,7 @@ export function Footer({ locale, hidden = [] }: { locale: Locale; hidden?: strin
       <div className="border-b border-ivory/10">
         <div className="mx-auto grid max-w-[84rem] grid-cols-2 gap-px px-4 py-4 sm:grid-cols-4 sm:px-6 lg:px-8">
           {[
-            { icon: Truck, es: "Entrega en La Habana y provincias", en: "Delivery in Havana and provinces" },
+            { icon: Truck, es: "Envío en Artemisa y recogida gratis", en: "Delivery in Artemisa and free pickup" },
             { icon: HandHeart, es: "Hecho a mano, pieza por pieza", en: "Handmade, piece by piece" },
             { icon: Wallet, es: "Transferencia, efectivo o Zelle", en: "Transfer, cash or Zelle" },
             { icon: MessageCircle, es: "Atención directa por WhatsApp", en: "Direct support on WhatsApp" }

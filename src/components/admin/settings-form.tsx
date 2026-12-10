@@ -34,7 +34,7 @@ export function SettingsForm({
       </label>
       <label className="block text-xs font-semibold text-ink/65 dark:text-white/55">
         {locale === "es" ? "Dirección" : "Address"}
-        <input name="businessAddress" required defaultValue={business.address ?? "La Habana, Cuba"} className="mt-1 h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-sm dark:border-white/10 dark:bg-white/5" />
+        <input name="businessAddress" required defaultValue={business.address ?? "Artemisa, Cuba"} className="mt-1 h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-sm dark:border-white/10 dark:bg-white/5" />
       </label>
       <label className="block text-xs font-semibold text-ink/65 dark:text-white/55">
         {adminT(locale, "settings.exchangeRate")}

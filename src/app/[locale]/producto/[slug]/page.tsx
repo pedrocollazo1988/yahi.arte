@@ -53,7 +53,7 @@ export default async function ProductPage({ params }: { params: Params }) {
     },
     {
       q: locale === "es" ? "¿Dónde lo entregan?" : "Where do you deliver?",
-      a: locale === "es" ? "Entregamos en las 15 provincias de Cuba y en la Isla de la Juventud. La tarifa y el plazo se muestran al elegir tu provincia y municipio en el checkout." : "We deliver to all 15 Cuban provinces and to Isla de la Juventud. The fee and lead time are shown when you choose your province and municipality at checkout."
+      a: locale === "es" ? "Por ahora entregamos a domicilio en el municipio Artemisa y puedes recoger gratis en nuestro local de Artemisa. La tarifa y la fecha se muestran en el carrito y al pagar." : "For now we deliver to homes in the municipality of Artemisa, and you can pick up for free at our store in Artemisa. The fee and date are shown in the cart and at checkout."
     }
   ];
 

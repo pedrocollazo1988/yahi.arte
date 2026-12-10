@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useCustomer } from "@/components/customer-provider";
+import { useLocale } from "@/components/locale";
 
 export type CartItem = {
   key: string;
@@ -13,7 +14,15 @@ export type CartItem = {
   qty: number;
   note?: string;
   tier?: string;
+  /** Combos: "essential" | "special" | "premium". */
+  tierKey?: "essential" | "special" | "premium";
+  /** Regalo armado: base y extras elegidos (el servidor recalcula el precio). */
+  baseId?: string;
+  extras?: string[];
 };
+
+/** El carrito de quien no tiene sesión se vacía a las 24 horas sin cambios (carrito abandonado). */
+export const GUEST_CART_TTL_MS = 24 * 60 * 60 * 1000;
 
 export type SavedOrder = {
   id: string;
@@ -49,6 +58,9 @@ type StoreContextValue = {
   removeSpecialDate: (id: string) => void;
   toast: string | null;
   notify: (message: string) => void;
+  /** Momento en que caduca el carrito de invitado (null si hay sesión o está vacío). */
+  cartExpiresAt: number | null;
+  cartToken: string;
 };
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -70,8 +82,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [specialDates, setSpecialDates] = useState<SpecialDate[]>([]);
   const [toast, setToast] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
+  const [cartMeta, setCartMeta] = useState<{ updatedAt: number; token: string }>({ updatedAt: 0, token: "" });
+  const { authenticated, loaded: sessionLoaded } = useCustomer();
+  const currentLocale = useLocale();
 
   useEffect(() => {
+    const meta = read<{ updatedAt?: number; token?: string }>("yahi-cart-meta-v1", {});
+    setCartMeta({ updatedAt: Number(meta.updatedAt) || Date.now(), token: meta.token || crypto.randomUUID() });
     setCart(read("yahi-cart-v1", []));
     setWishlist(read("yahi-wishlist-v1", []));
     setOrders(read("yahi-orders-v1", []));
@@ -80,6 +97,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => { if (mounted) localStorage.setItem("yahi-cart-v1", JSON.stringify(cart)); }, [cart, mounted]);
+  useEffect(() => { if (mounted && cartMeta.token) localStorage.setItem("yahi-cart-meta-v1", JSON.stringify(cartMeta)); }, [cartMeta, mounted]);
   useEffect(() => { if (mounted) localStorage.setItem("yahi-wishlist-v1", JSON.stringify(wishlist)); }, [wishlist, mounted]);
   useEffect(() => { if (mounted) localStorage.setItem("yahi-orders-v1", JSON.stringify(orders)); }, [orders, mounted]);
   useEffect(() => { if (mounted) localStorage.setItem("yahi-dates-v1", JSON.stringify(specialDates)); }, [specialDates, mounted]);
@@ -89,9 +107,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     window.setTimeout(() => setToast(null), 2200);
   }, []);
 
-  const { requireAuth } = useCustomer();
+  const touch = useCallback(() => setCartMeta((meta) => ({ ...meta, updatedAt: Date.now() })), []);
+
+  // Carrito abandonado de invitado: sin sesión y 24 h sin cambios, se vacía solo.
+  useEffect(() => {
+    if (!mounted || !sessionLoaded || authenticated) return;
+    const check = () => {
+      if (cart.length > 0 && cartMeta.updatedAt && Date.now() - cartMeta.updatedAt > GUEST_CART_TTL_MS) {
+        setCart([]);
+        setCartMeta({ updatedAt: Date.now(), token: crypto.randomUUID() });
+        setToast(currentLocale === "es" ? "Tu carrito se vació porque pasaron 24 horas sin completar la compra." : "Your cart was emptied after 24 hours without checkout.");
+        window.setTimeout(() => setToast(null), 5000);
+      }
+    };
+    check();
+    const timer = window.setInterval(check, 60_000);
+    return () => window.clearInterval(timer);
+  }, [mounted, sessionLoaded, authenticated, cart.length, cartMeta.updatedAt, currentLocale]);
+
+  // Compra como invitado (Pedro, dic 2026): ya no hace falta iniciar sesión para añadir al carrito.
   const add = useCallback(async (item: Omit<CartItem, "qty"> & { qty?: number }) => {
-    if (!(await requireAuth())) return false;
+    touch();
     const qty = item.qty ?? 1;
     setCart((current) => {
       const found = current.find((c) => c.key === item.key);
@@ -100,13 +136,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     });
     setCartOpen(true);
     return true;
-  }, [requireAuth]);
+  }, [touch]);
 
-  const remove = useCallback((key: string) => setCart((c) => c.filter((i) => i.key !== key)), []);
+  const remove = useCallback((key: string) => { touch(); setCart((c) => c.filter((i) => i.key !== key)); }, [touch]);
   const setQty = useCallback((key: string, qty: number) => {
+    touch();
     setCart((c) => (qty <= 0 ? c.filter((i) => i.key !== key) : c.map((i) => (i.key === key ? { ...i, qty } : i))));
-  }, []);
-  const clear = useCallback(() => setCart([]), []);
+  }, [touch]);
+  const clear = useCallback(() => { setCart([]); setCartMeta({ updatedAt: Date.now(), token: crypto.randomUUID() }); }, []);
   const toggleWish = useCallback((slug: string) => {
     setWishlist((w) => (w.includes(slug) ? w.filter((s) => s !== slug) : [...w, slug]));
   }, []);
@@ -123,7 +160,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const value: StoreContextValue = {
     mounted, cart, add, remove, setQty, clear, cartOpen,
     openCart: () => setCartOpen(true), closeCart: () => setCartOpen(false),
-    count, subtotal, wishlist, toggleWish, hasWish, orders, addOrder, specialDates, addSpecialDate, removeSpecialDate, toast, notify
+    count, subtotal, wishlist, toggleWish, hasWish, orders, addOrder, specialDates, addSpecialDate, removeSpecialDate, toast, notify,
+    cartExpiresAt: !authenticated && cart.length > 0 && cartMeta.updatedAt ? cartMeta.updatedAt + GUEST_CART_TTL_MS : null,
+    cartToken: cartMeta.token
   };
 
   return (

@@ -11,17 +11,23 @@ import { Logo } from "@/components/logo";
 import { OrchidLegacy } from "@/components/artwork";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { ZonePicker } from "@/components/zone-picker";
+import { ZonePicker, type DeliveryArea } from "@/components/zone-picker";
 import { ui, tr } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const NOTICE_KEY = "yahi-notice-dismissed";
 
-export function Header({ hidden = [] }: { hidden?: string[] }) {
+export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: string[]; areas?: DeliveryArea[]; pickup?: boolean }) {
   const locale = useLocale();
   const pathname = usePathname() || `/${locale}`;
   const { count, wishlist, mounted, openCart } = useStore();
-  const { authenticated, email, name } = useCustomer();
+  const { authenticated, email, name, openAuth } = useCustomer();
+  // Sin sesión, la cuenta y los favoritos abren la ventana de acceso en vez de cambiar de página.
+  const accountClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (authenticated) return;
+    event.preventDefault();
+    openAuth({ next: `/${locale}/cuenta` });
+  };
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -78,7 +84,7 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
             </span>
             <span className="hidden sm:inline">{tr(ui.home.firstPurchase, locale)}</span>
           </p>
-          <div className="hidden shrink-0 sm:block"><ZonePicker compact onCopper /></div>
+          <div className="hidden shrink-0 sm:block"><ZonePicker compact onCopper areas={areas} pickup={pickup} /></div>
           <button type="button" onClick={dismissNotice} aria-label={tr(ui.common.close, locale)} className="grid h-11 w-11 shrink-0 place-items-center text-ivory/70 transition hover:text-ivory">
             <X className="h-3.5 w-3.5" strokeWidth={1.6} />
           </button>
@@ -124,7 +130,7 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
             <button type="button" onClick={() => setSearchOpen((s) => !s)} className="grid h-11 w-11 place-items-center rounded-full text-ink/70 transition duration-200 hover:bg-clay/70 hover:text-primary hover:shadow-nav dark:text-ivory/70 dark:hover:bg-ivory/10 dark:hover:text-ivory" aria-label={tr(ui.common.search, locale)} aria-expanded={searchOpen}>
               <Search className="h-[18px] w-[18px]" strokeWidth={1.5} />
             </button>
-            <LocalLink href="/cuenta" aria-label={accountLabel}
+            <LocalLink href="/cuenta" onClick={accountClick} aria-label={accountLabel}
               className={cn(
                 "hidden h-11 items-center rounded-full transition duration-200 sm:grid",
                 authenticated && accountName
@@ -143,7 +149,7 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
                 <User className="h-[18px] w-[18px]" />
               )}
             </LocalLink>
-            <LocalLink href="/cuenta" className="relative hidden h-11 w-11 place-items-center rounded-full text-ink/70 transition duration-200 hover:bg-clay/70 hover:text-primary hover:shadow-nav sm:grid dark:text-ivory/70 dark:hover:bg-ivory/10 dark:hover:text-ivory" aria-label={tr(ui.account.wishlist, locale)}>
+            <LocalLink href="/cuenta" onClick={accountClick} className="relative hidden h-11 w-11 place-items-center rounded-full text-ink/70 transition duration-200 hover:bg-clay/70 hover:text-primary hover:shadow-nav sm:grid dark:text-ivory/70 dark:hover:bg-ivory/10 dark:hover:text-ivory" aria-label={tr(ui.account.wishlist, locale)}>
               <Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />
               {mounted && wishlist.length > 0 && <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-mauve" />}
             </LocalLink>
@@ -183,7 +189,7 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <div className="mt-6 border-y border-line py-3 dark:border-ivory/10"><ZonePicker /></div>
+              <div className="mt-6 border-y border-line py-3 dark:border-ivory/10"><ZonePicker areas={areas} pickup={pickup} /></div>
               <nav className="mt-4 grid flex-1 content-start gap-x-8 sm:grid-cols-2" aria-label="Mobile">
                 {visibleNav.map((item) => (
                   <LocalLink key={item.href} href={item.href} onClick={() => setOpen(false)} aria-current={isActive(item.href) ? "page" : undefined}
@@ -193,7 +199,7 @@ export function Header({ hidden = [] }: { hidden?: string[] }) {
                 ))}
                 <LocalLink href="/regalo-ideal" onClick={() => setOpen(false)} className="nav-pill my-0.5 flex min-h-12 items-center px-4 py-3 font-serif text-xl text-primary dark:text-champagne">{tr(ui.nav.giftFinder, locale)}</LocalLink>
                 <LocalLink href="/solicitar-evento" onClick={() => setOpen(false)} className="nav-pill my-0.5 flex min-h-12 items-center px-4 py-3 font-serif text-xl text-primary dark:text-champagne">{tr(ui.nav.event, locale)}</LocalLink>
-                <LocalLink href="/cuenta" onClick={() => setOpen(false)} className="nav-pill my-0.5 flex min-h-12 items-center gap-3 px-4 py-3 font-serif text-xl text-ink/80 dark:text-ivory/80">
+                <LocalLink href="/cuenta" onClick={(event) => { setOpen(false); accountClick(event); }} className="nav-pill my-0.5 flex min-h-12 items-center gap-3 px-4 py-3 font-serif text-xl text-ink/80 dark:text-ivory/80">
                   {authenticated && accountName ? (
                     <>
                       <span className="relative grid h-9 w-9 shrink-0 place-items-center bg-mauve text-xs font-bold text-ivory">

@@ -4,11 +4,11 @@ export type StatusTone = "neutral" | "success" | "warning" | "danger" | "info";
 
 const labels: Record<string, { es: string; en: string; tone: StatusTone }> = {
   PENDING: { es: "Pendiente", en: "Pending", tone: "warning" },
-  PENDING_WHATSAPP: { es: "Pendiente WhatsApp", en: "Pending WhatsApp", tone: "warning" },
-  PAYMENT_REVIEW: { es: "Pago por confirmar", en: "Payment review", tone: "info" },
+  PENDING_WHATSAPP: { es: "Pendiente por WhatsApp", en: "Pending WhatsApp", tone: "warning" },
+  PAYMENT_REVIEW: { es: "Pago en revisión", en: "Payment review", tone: "info" },
   PAID: { es: "Pagado", en: "Paid", tone: "success" },
   PREPARING: { es: "En preparación", en: "Preparing", tone: "info" },
-  READY: { es: "Listo", en: "Ready", tone: "info" },
+  READY: { es: "Listo para entregar", en: "Ready", tone: "info" },
   OUT_FOR_DELIVERY: { es: "En camino", en: "Out for delivery", tone: "info" },
   DELIVERED: { es: "Entregado", en: "Delivered", tone: "success" },
   CANCELLED: { es: "Cancelado", en: "Cancelled", tone: "danger" },
@@ -26,10 +26,10 @@ const labels: Record<string, { es: string; en: string; tone: StatusTone }> = {
   DRAFT: { es: "Borrador", en: "Draft", tone: "neutral" },
   SOLD_OUT: { es: "Agotado", en: "Sold out", tone: "danger" },
   ARCHIVED: { es: "Archivado", en: "Archived", tone: "neutral" },
-  REVIEW: { es: "Por confirmar", en: "Review", tone: "warning" },
+  REVIEW: { es: "En revisión", en: "Review", tone: "warning" },
   FAILED: { es: "Fallido", en: "Failed", tone: "danger" },
   REFUNDED: { es: "Reembolsado", en: "Refunded", tone: "neutral" },
-  PARTIAL: { es: "Parcial", en: "Partial", tone: "warning" },
+  PARTIAL: { es: "Pago parcial", en: "Partial", tone: "warning" },
   TODO: { es: "Por hacer", en: "To do", tone: "neutral" },
   IN_PROGRESS: { es: "En curso", en: "In progress", tone: "info" },
   DONE: { es: "Completada", en: "Done", tone: "success" },
@@ -58,12 +58,24 @@ const labels: Record<string, { es: string; en: string; tone: StatusTone }> = {
   PENDING_SUBSCRIBER: { es: "Pendiente de confirmar", en: "Pending confirmation", tone: "warning" },
   ACTIVE_SUBSCRIBER: { es: "Activo", en: "Active", tone: "success" },
   UNSUBSCRIBED: { es: "Desuscrito", en: "Unsubscribed", tone: "neutral" },
+  RESCHEDULED: { es: "Reprogramada", en: "Rescheduled", tone: "info" },
+  NO_SHOW: { es: "No asistió", en: "No show", tone: "danger" },
+  LATE: { es: "Llegó tarde", en: "Late", tone: "warning" },
+  RESERVED: { es: "Reservado", en: "Reserved", tone: "info" },
+  AVAILABLE: { es: "Disponible", en: "Available", tone: "success" },
+  PLANNED: { es: "Planificada", en: "Planned", tone: "info" },
+  DELIVERY: { es: "Envío a domicilio", en: "Delivery", tone: "neutral" },
+  PICKUP: { es: "Recogida en el local", en: "Pickup", tone: "info" },
   BOUNCED: { es: "Rebotado", en: "Bounced", tone: "danger" }
 };
 
-export function statusLabel(status: string, locale: Locale) {
+// Pedro (dic 2026): los estados se muestran SIEMPRE en español, también con la tienda o el panel en inglés.
+// `locale` se mantiene en la firma para no tocar a quien ya la llama.
+export function statusLabel(status: string, _locale?: Locale) {
   const entry = labels[status] ?? labels[status.toUpperCase()];
-  return entry?.[locale] ?? status.replaceAll("_", " ").toLowerCase();
+  if (entry) return entry.es;
+  const plain = status.replaceAll("_", " ").toLowerCase();
+  return plain.charAt(0).toUpperCase() + plain.slice(1);
 }
 
 export function statusTone(status: string): StatusTone {

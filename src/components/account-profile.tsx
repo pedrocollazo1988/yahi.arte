@@ -18,7 +18,7 @@ const copy = {
     saving: "Guardando…",
     saved: "Datos guardados.",
     invalidName: "Escribe un nombre de al menos 2 caracteres.",
-    invalidPhone: "Escribe un teléfono válido o déjalo vacío.",
+    invalidPhone: "Escribe un teléfono válido (8 a 15 dígitos, por ejemplo +53 5 1234567) o déjalo vacío.",
     addresses: "Mis direcciones",
     addressesText: "Guarda direcciones para usarlas en tus próximos pedidos.",
     label: "Etiqueta",

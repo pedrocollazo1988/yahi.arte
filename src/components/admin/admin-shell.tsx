@@ -109,7 +109,10 @@ export function AdminShell({
     },
     {
       label: adminT(locale, "group.events"),
-      items: [{ href: "/admin/eventos", label: adminT(locale, "nav.events"), icon: CalendarDays, permission: "events.view" }]
+      items: [
+        { href: "/admin/eventos", label: adminT(locale, "nav.events"), icon: CalendarDays, permission: "events.view" },
+        { href: "/admin/citas", label: locale === "es" ? "Citas y alquiler" : "Bookings & rental", icon: CalendarClock, permission: "events.view" }
+      ]
     },
     {
       label: adminT(locale, "group.customers"),

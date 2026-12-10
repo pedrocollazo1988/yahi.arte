@@ -6,6 +6,8 @@ import { Container } from "@/components/ui";
 import { getSiteSection, isPageEnabled } from "@/lib/content-store";
 import { PageIntro } from "@/components/page-intro";
 import { EventForm } from "@/components/event-form";
+import { getEventBlockedDays } from "@/lib/agenda-public";
+import Link from "next/link";
 import { pageImage } from "@/lib/page-images";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -23,7 +25,7 @@ export default async function EventPage({ params }: { params: Promise<{ locale: 
   const { locale: raw } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
   if (!(await isPageEnabled("event"))) notFound();
-  const hero = await getSiteSection("event", "hero");
+  const [hero, blocked] = await Promise.all([getSiteSection("event", "hero"), getEventBlockedDays()]);
   return (
     <>
       <PageIntro
@@ -37,7 +39,13 @@ export default async function EventPage({ params }: { params: Promise<{ locale: 
         imageAlt={locale === "es" ? "Montaje de decoración para un evento" : "Event decoration setup"}
       />
       <Container className="py-10">
-        <EventForm locale={locale} />
+        <EventForm locale={locale} blocked={blocked} />
+        <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-muted dark:text-ivory/60">
+          {locale === "es" ? "¿Prefieres hablarlo en persona? " : "Prefer to talk in person? "}
+          <Link href={`/${locale}/reservar-cita`} className="font-semibold text-mauve-deep underline-offset-4 hover:underline dark:text-champagne">
+            {locale === "es" ? "Reserva una cita o aparta tu fecha" : "Book an appointment or hold your date"}
+          </Link>
+        </p>
       </Container>
     </>
   );

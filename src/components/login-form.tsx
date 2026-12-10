@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { PasswordLogin } from "@/components/login-password";
+import { PasswordLogin, type AuthMode } from "@/components/login-password";
 import { cn } from "@/lib/utils";
 
 type Locale = "es" | "en";
@@ -25,19 +25,23 @@ export function LoginForm({
   locale,
   next,
   googleEnabled,
-  emailEnabled
+  emailEnabled,
+  initialMode,
+  initialEmail
 }: {
   locale: Locale;
   next: string;
   googleEnabled: boolean;
   emailEnabled: boolean;
+  initialMode?: AuthMode;
+  initialEmail?: string;
 }) {
   const t = copy[locale];
   const googleHref = `/api/auth/google/start?locale=${locale}${next ? `&next=${encodeURIComponent(next)}` : ""}`;
 
   return (
     <div className="space-y-6">
-      <PasswordLogin locale={locale} next={next} emailEnabled={emailEnabled} />
+      <PasswordLogin locale={locale} next={next} emailEnabled={emailEnabled} initialMode={initialMode} initialEmail={initialEmail} />
 
       {googleEnabled && (
         <>

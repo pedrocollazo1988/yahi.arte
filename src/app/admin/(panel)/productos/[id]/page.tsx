@@ -14,6 +14,7 @@ import { MediaUpload } from "@/components/admin/media-upload";
 import { updateProductAction } from "@/app/admin/actions";
 import { deleteProductAction } from "@/app/admin/gestion-actions";
 import { addProductImagesAction, deleteProductImageAction, moveProductImageAction, saveProductMediaAction, setPrimaryProductImageAction } from "@/app/admin/catalogo-actions";
+import { statusLabel } from "@/lib/status-labels";
 
 export default async function ProductDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const auth = await requirePermission("catalog.view");
@@ -109,7 +110,7 @@ export default async function ProductDetailPage({ params, searchParams }: { para
                     <Field label={adminT(locale, "products.stock")}><Input name="stock" type="number" min="0" step="1" defaultValue={product.stock} required /></Field>
                     <Field label={locale === "es" ? "Umbral de stock bajo" : "Low stock threshold"}><Input name="lowStockThreshold" type="number" min="0" step="1" defaultValue={product.lowStockThreshold} /></Field>
                     <Field label={locale === "es" ? "Días de preparación" : "Preparation days"}><Input name="prepDays" type="number" min="0" step="1" defaultValue={product.prepDays} /></Field>
-                    <Field label={adminT(locale, "common.status")}><Select name="status" defaultValue={product.status}>{["ACTIVE", "DRAFT", "SOLD_OUT", "ARCHIVED"].map((value) => <option key={value} value={value}>{value}</option>)}</Select></Field>
+                    <Field label={adminT(locale, "common.status")}><Select name="status" defaultValue={product.status}>{["ACTIVE", "DRAFT", "SOLD_OUT", "ARCHIVED"].map((value) => <option key={value} value={value}>{statusLabel(value, locale)}</option>)}</Select></Field>
                     <Field label={adminT(locale, "products.category")}><Select name="categoryId" defaultValue={product.categoryId}>{categories.map((category) => <option key={category.id} value={category.id}>{locale === "es" ? category.nameEs : category.nameEn}</option>)}</Select></Field>
                     <div className="sm:col-span-2"><Checkbox name="allowBackorder" label={locale === "es" ? "Permitir pedidos sin stock" : "Allow backorders"} defaultChecked={product.allowBackorder} /></div>
                   </div>

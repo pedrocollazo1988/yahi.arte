@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { isLocale, type Locale } from "@/lib/i18n";
-import { emailConfigured, getCustomer, googleConfigured } from "@/lib/customer-auth";
+import { getCustomer } from "@/lib/customer-auth";
 import { safeRelativePath } from "@/lib/safe-redirect";
-import { LoginForm } from "@/components/login-form";
-import { Logo } from "@/components/logo";
+import { AuthLauncher } from "@/components/auth-launcher";
 import { Orchid } from "@/components/artwork";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +15,8 @@ const copy = {
     eyebrow: "Tu cuenta",
     title: "Entra a Yahi@rte",
     lead: "Guarda tus favoritos, tus fechas especiales y sigue tus pedidos desde un solo lugar.",
+    open: "Entrar o crear cuenta",
+    guest: "¿Solo quieres comprar? No necesitas cuenta: añade al carrito y paga como invitado.",
     googleErrors: {
       "google-config": "El acceso con Google no está configurado en este entorno.",
       "google-state": "La sesión de Google caducó. Inténtalo de nuevo.",
@@ -28,6 +29,8 @@ const copy = {
     eyebrow: "Your account",
     title: "Sign in to Yahi@rte",
     lead: "Keep your favourites, special dates and orders in one place.",
+    open: "Sign in or create account",
+    guest: "Just want to shop? No account needed: add to cart and check out as a guest.",
     googleErrors: {
       "google-config": "Google sign-in is not configured in this environment.",
       "google-state": "Your Google session expired. Please try again.",
@@ -43,12 +46,14 @@ export default async function LoginPage({
   searchParams
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; modo?: string; email?: string }>;
 }) {
   const { locale: raw } = await params;
   if (!isLocale(raw)) redirect("/es/entrar");
   const locale = raw as Locale;
-  const { next: rawNext, error: rawError } = await searchParams;
+  const { next: rawNext, error: rawError, modo, email: rawEmail } = await searchParams;
+  const mode = modo === "registro" ? "create" : modo === "recuperar" ? "reset" : "login";
+  const email = typeof rawEmail === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail) ? rawEmail.slice(0, 120) : "";
   const next = safeRelativePath(rawNext);
 
   const customer = await getCustomer();
@@ -78,12 +83,11 @@ export default async function LoginPage({
               {googleError}
             </p>
           )}
-          <LoginForm
-            locale={locale}
-            next={next}
-            googleEnabled={googleConfigured()}
-            emailEnabled={await emailConfigured()}
-          />
+          <p className="text-sm text-muted dark:text-ivory/60 lg:hidden">{t.lead}</p>
+          <div className="mt-4 lg:mt-0">
+            <AuthLauncher mode={mode} email={email} next={next || `/${locale}/cuenta`} label={t.open} autoOpen={!googleError} />
+          </div>
+          <p className="mt-4 text-xs leading-relaxed text-muted dark:text-ivory/55">{t.guest}</p>
         </div>
       </div>
     </section>

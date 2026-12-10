@@ -1,7 +1,7 @@
 "use client";
 
 import { Minus, Plus, Tag, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "@/components/store-provider";
 import { LocalLink } from "@/components/locale";
 import { ButtonLink } from "@/components/ui";
@@ -9,25 +9,40 @@ import { Orchid } from "@/components/artwork";
 import { CheckoutSteps } from "@/components/checkout-steps";
 import { ui, tr, type Locale } from "@/lib/i18n";
 import { formatPrice } from "@/lib/utils";
-import { provinces } from "@/data/zones";
+import { COUPON_KEY, useCartQuote } from "@/components/use-cart-quote";
 
 export function CartView({ locale }: { locale: Locale }) {
-  const { cart, setQty, remove, clear, subtotal, mounted } = useStore();
+  const { cart, setQty, remove, clear, subtotal, mounted, cartExpiresAt } = useStore();
   const [coupon, setCoupon] = useState("");
-  const [applied, setApplied] = useState(false);
-  const [invalid, setInvalid] = useState(false);
+  const [appliedCode, setAppliedCode] = useState("");
 
-  const discount = applied ? Math.round(subtotal * 0.05 * 100) / 100 : 0;
-  const zoneIndex = typeof window !== "undefined" ? Number(localStorage.getItem("yahi-zone") ?? "0") : 0;
-  const zone = provinces[zoneIndex] ?? provinces[0];
-  const shipping = cart.length ? zone.fee : 0;
-  const total = subtotal - discount + shipping;
+  useEffect(() => {
+    const saved = window.localStorage.getItem(COUPON_KEY) ?? "";
+    setCoupon(saved);
+    setAppliedCode(saved);
+  }, []);
+
+  const { quote, loading } = useCartQuote(cart, { locale, coupon: appliedCode || undefined, enabled: mounted && cart.length > 0 });
+  const couponState = quote?.coupon ?? null;
+  const discount = quote?.discount ?? 0;
+  const shippingLabel = quote?.delivery.pickup
+    ? (locale === "es" ? "Gratis si recoges en el local" : "Free with store pickup")
+    : null;
+  const cheapest = quote?.delivery.zones[0];
+  const issues = new Map((quote?.issues ?? []).map((issue) => [issue.key, issue]));
+  const total = quote ? Math.max(0, quote.subtotal - quote.discount) : subtotal;
 
   function applyCoupon(e: React.FormEvent) {
     e.preventDefault();
-    if (coupon.trim().toUpperCase() === "HOLA5") { setApplied(true); setInvalid(false); }
-    else { setInvalid(true); setApplied(false); }
+    const code = coupon.trim().toUpperCase();
+    setAppliedCode(code);
+    if (code) window.localStorage.setItem(COUPON_KEY, code);
+    else window.localStorage.removeItem(COUPON_KEY);
   }
+
+  useEffect(() => {
+    if (couponState && !couponState.ok) window.localStorage.removeItem(COUPON_KEY);
+  }, [couponState]);
 
   if (!mounted) {
     return (
@@ -66,6 +81,13 @@ export function CartView({ locale }: { locale: Locale }) {
                   <p className="font-serif text-lg leading-snug text-ink dark:text-ivory">{item.name}</p>
                   {item.tier && <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-mauve-deep dark:text-champagne">{item.tier}</p>}
                   {item.note && <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted dark:text-ivory/50">{item.note}</p>}
+                  {issues.get(item.key) && (
+                    <p role="alert" className="mt-1 text-[11px] font-semibold text-error">
+                      {issues.get(item.key)?.type === "unavailable"
+                        ? (locale === "es" ? "Ya no está disponible. Quítalo para continuar." : "No longer available. Remove it to continue.")
+                        : (locale === "es" ? `Solo quedan ${issues.get(item.key)?.available}. Ajusta la cantidad.` : `Only ${issues.get(item.key)?.available} left. Adjust the quantity.`)}
+                    </p>
+                  )}
                   <div className="mt-3 flex items-center justify-between gap-3">
                     <div className="inline-flex items-center rounded-pill border border-line dark:border-ivory/15">
                       <button type="button" onClick={() => setQty(item.key, item.qty - 1)} className="grid h-9 w-9 place-items-center text-ink/70 transition hover:bg-sage-soft dark:text-ivory/70 dark:hover:bg-ivory/10" aria-label={tr(ui.common.remove, locale)}><Minus className="h-3.5 w-3.5" /></button>
@@ -88,10 +110,13 @@ export function CartView({ locale }: { locale: Locale }) {
         <aside className="h-fit rounded-card border border-line bg-paper p-6 shadow-card lg:sticky lg:top-24 dark:border-ivory/10 dark:bg-night-raised">
           <h2 className="font-serif text-xl text-ink dark:text-ivory">{tr(ui.cart.title, locale)}</h2>
           <dl className="mt-4 space-y-2.5 text-sm">
-            <div className="flex justify-between text-ink/70 dark:text-ivory/60"><dt>{tr(ui.common.subtotal, locale)}</dt><dd className="tabular-nums">{formatPrice(subtotal)}</dd></div>
-            {applied && <div className="flex justify-between text-success dark:text-success-soft"><dt>{tr(ui.common.coupon, locale)} HOLA5</dt><dd className="tabular-nums">-{formatPrice(discount)}</dd></div>}
-            <div className="flex justify-between text-ink/70 dark:text-ivory/60"><dt>{tr(ui.common.shipping, locale)} · {zone.name[locale]}</dt><dd className="tabular-nums">{formatPrice(shipping)}</dd></div>
-            <div className="flex items-baseline justify-between border-t border-line pt-3 font-semibold text-ink dark:border-ivory/10 dark:text-ivory"><dt>{tr(ui.common.total, locale)}</dt><dd className="font-serif text-2xl tabular-nums">{formatPrice(total)}</dd></div>
+            <div className="flex justify-between text-ink/70 dark:text-ivory/60"><dt>{tr(ui.common.subtotal, locale)}</dt><dd className="tabular-nums">{formatPrice(quote?.subtotal ?? subtotal)}</dd></div>
+            {discount > 0 && <div className="flex justify-between text-success dark:text-success-soft"><dt>{tr(ui.common.coupon, locale)} {couponState?.code}</dt><dd className="tabular-nums">-{formatPrice(discount)}</dd></div>}
+            <div className="flex justify-between gap-3 text-ink/70 dark:text-ivory/60">
+              <dt>{tr(ui.common.shipping, locale)}</dt>
+              <dd className="text-right text-xs">{shippingLabel ?? "—"}{cheapest && <span className="block">{locale === "es" ? `Envío en ${cheapest.municipality}: ${formatPrice(cheapest.fee)}` : `Delivery in ${cheapest.municipality}: ${formatPrice(cheapest.fee)}`}</span>}</dd>
+            </div>
+            <div className="flex items-baseline justify-between border-t border-line pt-3 font-semibold text-ink dark:border-ivory/10 dark:text-ivory"><dt>{locale === "es" ? "Total sin envío" : "Total before shipping"}</dt><dd className="font-serif text-2xl tabular-nums">{loading && !quote ? "…" : formatPrice(total)}</dd></div>
           </dl>
           <form onSubmit={applyCoupon} className="mt-5 flex gap-2">
             <label className="sr-only" htmlFor="coupon">{tr(ui.common.coupon, locale)}</label>
@@ -101,10 +126,14 @@ export function CartView({ locale }: { locale: Locale }) {
             </div>
             <button type="submit" className="min-h-10 rounded-pill bg-primary px-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-primary-dark">{tr(ui.common.apply, locale)}</button>
           </form>
-          {invalid && <p className="mt-2 text-[11px] text-error">{tr(ui.common.couponInvalid, locale)}</p>}
-          {applied && <p className="mt-2 text-[11px] text-success dark:text-success-soft">{tr(ui.common.couponApplied, locale)}</p>}
+          {couponState && <p role="status" className={`mt-2 text-[11px] ${couponState.ok ? "text-success dark:text-success-soft" : "text-error"}`}>{couponState.message}</p>}
           <ButtonLink href="/checkout" className="mt-5 w-full">{tr(ui.cart.checkout, locale)}</ButtonLink>
           <p className="mt-3 text-center text-[10px] uppercase tracking-[0.14em] text-muted dark:text-ivory/40">{locale === "es" ? "Pago seguro · Coordinamos por WhatsApp" : "Secure payment · We confirm on WhatsApp"}</p>
+          {cartExpiresAt && (
+            <p className="mt-3 rounded-btn bg-mauve-soft/40 px-3 py-2 text-center text-[11px] text-ink/75 dark:bg-mauve/15 dark:text-ivory/70">
+              {locale === "es" ? "Compras sin cuenta: tu carrito se guarda durante 24 horas." : "Shopping as a guest: your cart is kept for 24 hours."}
+            </p>
+          )}
         </aside>
       </div>
     </div>

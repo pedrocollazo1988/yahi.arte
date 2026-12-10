@@ -1,5 +1,5 @@
 import { site } from "@/lib/site";
-import { provinces } from "@/data/zones";
+import { getDeliveryOptions } from "@/lib/delivery";
 import { getStoreProducts } from "@/lib/store";
 import { getStoreServices, getStoreCombos } from "@/lib/content-store";
 
@@ -43,11 +43,14 @@ ${contact()}
 }
 
 export async function llmsFull() {
-  const [products, services, combos] = await Promise.all([getStoreProducts(), getStoreServices(), getStoreCombos()]);
-  const zones = provinces.map((p) => `- ${p.name.es}: desde $${p.fee} USD, ${p.days} ${p.days === 1 ? "día" : "días"}`).join("\n");
+  const [products, services, combos, delivery] = await Promise.all([getStoreProducts(), getStoreServices(), getStoreCombos(), getDeliveryOptions()]);
+  const zones = [
+    ...(delivery.pickup ? [`- Recogida gratis en el local: ${delivery.pickup.address} (${delivery.pickup.hours})`] : []),
+    ...delivery.zones.map((z) => `- Envío a ${z.municipality} (${z.province}): $${z.fee} USD, ${z.days} ${z.days === 1 ? "día" : "días"}`)
+  ].join("\n");
   return `${llmsSummary()}
 ## Entrega
-Zonas con entrega y tarifa orientativa (el precio exacto sale al elegir municipio en el carrito):
+Formas de entrega activas (el precio exacto sale en el carrito):
 ${zones}
 
 ## Pagos

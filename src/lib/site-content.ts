@@ -68,7 +68,7 @@ export const defaultSections: SiteSectionSeed[] = [
       ],
       stats: [
         { value: "1–3", labelEs: "días de preparación", labelEn: "preparation days" },
-        { value: "15", labelEs: "provincias con entrega", labelEn: "provinces with delivery" }
+        { value: "Artemisa", labelEs: "envío y recogida", labelEn: "delivery and pickup" }
       ]
     },
     position: 10
@@ -265,7 +265,7 @@ export const defaultSections: SiteSectionSeed[] = [
     ctaLabelEs: "Conoce nuestra historia",
     ctaLabelEn: "Meet our story",
     ctaHref: "/sobre",
-    settings: { stat: "15", statLabelEs: "provincias con entrega", statLabelEn: "provinces with delivery" },
+    settings: { stat: "Artemisa", statLabelEs: "envío y recogida", statLabelEn: "delivery and pickup" },
     position: 135
   },
   {
@@ -576,7 +576,7 @@ export const defaultSections: SiteSectionSeed[] = [
       ],
       stats: [
         { value: "500+", labelEs: "regalos entregados", labelEn: "gifts delivered" },
-        { value: "15", labelEs: "provincias", labelEn: "provinces" },
+        { value: "Artemisa", labelEs: "envío y recogida", labelEn: "delivery and pickup" },
         { value: "4.9", labelEs: "valoración media", labelEn: "average rating" }
       ]
     },

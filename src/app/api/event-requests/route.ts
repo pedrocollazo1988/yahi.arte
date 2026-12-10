@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { brandEmail } from "@/lib/email-template";
 import { rateLimit } from "@/lib/rate-limit";
+import { getAuth } from "@/lib/auth";
+import { hasPermission } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +14,10 @@ const clientIp = (request: Request) =>
   request.headers.get("x-real-ip") ||
   "unknown";
 
+// Solo para el equipo: antes respondía a cualquiera con nombres, correos y teléfonos de los clientes.
 export async function GET() {
+  const auth = await getAuth();
+  if (!auth || !hasPermission(auth, "events.view")) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const requests = await prisma.eventRequest.findMany({ orderBy: { createdAt: "desc" }, take: 50 });
   return NextResponse.json({ requests });
 }
@@ -28,6 +33,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "missing_fields" }, { status: 400 });
     }
     if (body.company) return NextResponse.json({ ok: true }, { status: 201 });
+    if (!/^\+?\d{8,15}$/.test(String(body.phone).replace(/[\s()-]/g, ""))) return NextResponse.json({ error: "invalid_phone" }, { status: 400 });
+    const todayCuba = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Havana" }).format(new Date());
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(body.date)) || String(body.date) < todayCuba) return NextResponse.json({ error: "invalid_date" }, { status: 400 });
 
     const email = String(body.email).trim().toLowerCase();
     const customer = await prisma.customer.findFirst({ where: { email: { equals: email }, deletedAt: null } })

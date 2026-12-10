@@ -388,7 +388,7 @@ export const testimonials: Testimonial[] = [
 
 export const faqs: Faq[] = [
   { q: { es: "¿Cómo puedo pagar mi pedido?", en: "How can I pay for my order?" }, a: { es: "Aceptamos Tropipay, Transfermóvil, EnZona, Zelle y efectivo contra entrega. Puedes subir tu comprobante y lo confirmamos manualmente.", en: "We accept Tropipay, Transfermóvil, EnZona, Zelle and cash on delivery. You can upload your receipt and we confirm it manually." } },
-  { q: { es: "¿Entregan en toda Cuba?", en: "Do you deliver across Cuba?" }, a: { es: "Sí: entregamos en las 15 provincias de Cuba y en la Isla de la Juventud. Al elegir tu provincia y municipio verás la tarifa y el tiempo estimado.", en: "Yes: we deliver to all 15 Cuban provinces and to Isla de la Juventud. When you choose your province and municipality you will see the fee and estimated time." } },
+  { q: { es: "¿Dónde entregan?", en: "Where do you deliver?" }, a: { es: "Por ahora entregamos a domicilio en el municipio Artemisa y puedes recoger gratis en nuestro local de Artemisa. La tarifa y la fecha se muestran en el carrito y al pagar.", en: "For now we deliver to homes in the municipality of Artemisa, and you can pick up for free at our store in Artemisa. The fee and date are shown in the cart and at checkout." } },
   { q: { es: "¿Puedo pedir desde el exterior?", en: "Can I order from abroad?" }, a: { es: "Sí. Elige «Desde el exterior», indica los datos del destinatario y te enviamos la confirmación y una foto de la entrega.", en: "Yes. Choose “From abroad”, enter the recipient's details and we will send you confirmation and a photo of the delivery." } },
   { q: { es: "¿Con cuánta antelación debo pedir?", en: "How far in advance should I order?" }, a: { es: "Los regalos necesitan entre 1 y 3 días. Para eventos, recomendamos reservar con al menos 3 semanas de antelación.", en: "Gifts need 1 to 3 days. For events, we recommend booking at least 3 weeks in advance." } },
   { q: { es: "¿Puedo personalizar mi regalo?", en: "Can I personalise my gift?" }, a: { es: "Sí. Muchos productos admiten tarjeta, nombre, colores o foto. Verás las opciones en la ficha del producto.", en: "Yes. Many products accept a card, name, colours or photo. You will see the options on the product page." } },
@@ -403,7 +403,7 @@ export const policies: Policy[] = [
   {
     slug: "envios", title: { es: "Política de envíos", en: "Shipping policy" }, updated: "2026-12-01",
     sections: [
-      { h: { es: "Zonas y tarifas", en: "Areas and fees" }, p: { es: "Entregamos en las 15 provincias de Cuba y en la Isla de la Juventud. La tarifa y el tiempo estimado se muestran al elegir tu provincia y municipio antes de pagar.", en: "We deliver to all 15 Cuban provinces and to Isla de la Juventud. The fee and estimated time are shown when you choose your province and municipality before payment." } },
+      { h: { es: "Zonas y tarifas", en: "Areas and fees" }, p: { es: "Por ahora entregamos a domicilio en el municipio Artemisa y puedes recoger gratis en nuestro local de Artemisa. La tarifa y la fecha se muestran en el carrito y al pagar.", en: "For now we deliver to homes in the municipality of Artemisa, and you can pick up for free at our store in Artemisa. The fee and date are shown in the cart and at checkout." } },
       { h: { es: "Plazos", en: "Lead times" }, p: { es: "Los regalos se preparan en 1 a 3 días laborables. La entrega se coordina contigo según la franja elegida.", en: "Gifts are prepared in 1 to 3 business days. Delivery is arranged with you according to the chosen time slot." } },
       { h: { es: "Recogida", en: "Pickup" }, p: { es: "También puedes recoger tu pedido en nuestro local sin coste adicional. Te avisaremos cuando esté listo.", en: "You can also collect your order at our studio at no extra cost. We will let you know when it is ready." } }
     ]
@@ -464,7 +464,7 @@ export const guides: Guide[] = [
     excerpt: { es: "Paso a paso para comprar desde fuera y entregar en Cuba.", en: "Step by step to buy from abroad and deliver in Cuba." },
     sections: [
       { h: { es: "Elige el regalo", en: "Choose the gift" }, p: { es: "Selecciona un producto o combo y elige «Desde el exterior» al finalizar la compra.", en: "Select a product or gift set and choose “From abroad” at checkout." } },
-      { h: { es: "Datos del destinatario", en: "Recipient details" }, p: { es: "Indica nombre, teléfono, provincia, municipio y la dirección exacta. Si es sorpresa, marca la entrega anónima.", en: "Provide name, phone, province, municipality and exact address. If it is a surprise, tick anonymous delivery." } },
+      { h: { es: "Datos del destinatario", en: "Recipient details" }, p: { es: "Indica nombre, teléfono y la dirección exacta en Artemisa. Si es sorpresa, marca la entrega anónima.", en: "Provide name, phone and the exact address in Artemisa. If it is a surprise, tick anonymous delivery." } },
       { h: { es: "Pago y confirmación", en: "Payment and confirmation" }, p: { es: "Puedes pagar con Zelle o subir el comprobante de otra pasarela. Te confirmamos por correo o WhatsApp y te enviamos una foto de la entrega.", en: "You can pay with Zelle or upload the receipt from another gateway. We confirm by email or WhatsApp and send you a photo of the delivery." } }
     ]
   }

@@ -48,7 +48,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     (order.buyerEmail && order.buyerEmail.toLowerCase() === customer.account.email.toLowerCase())
   ));
   const canManage = Boolean(admin && hasPermission(admin, "orders.edit"));
-  if (!ownsOrder && !canManage) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  // Compra como invitado: el enlace seguro del pedido (token largo y único) también autoriza.
+  const token = new URL(request.url).searchParams.get("t");
+  const hasToken = Boolean(token && order.accessToken && token.length >= 20 && token === order.accessToken);
+  if (!ownsOrder && !canManage && !hasToken) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const form = await request.formData();
   const file = form.get("file");
@@ -73,7 +76,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         data: {
           orderId: order.id,
           fileUrl: `/api/media/${asset.id}`,
-          uploadedBy: customer?.account.email ?? admin?.user.email ?? "sistema",
+          uploadedBy: customer?.account.email ?? admin?.user.email ?? (hasToken ? order.buyerEmail ?? "invitado" : "sistema"),
           status: "pending"
         }
       });
