@@ -15,6 +15,13 @@ function runtimeDatabaseUrl() {
       url.searchParams.set("pgbouncer", "true");
       url.searchParams.set("connection_limit", "1");
     }
+    // Hostinger (MySQL compartido) limita las conexiones por usuario. Prisma abre por defecto
+    // 2 × núcleos + 1 conexiones y ese servidor tiene decenas de núcleos: el panel, que lanza
+    // muchas consultas a la vez, superaba el límite y fallaba con "Can't reach database server".
+    if (url.protocol === "mysql:") {
+      if (!url.searchParams.has("connection_limit")) url.searchParams.set("connection_limit", process.env.DB_CONNECTION_LIMIT || "5");
+      if (!url.searchParams.has("pool_timeout")) url.searchParams.set("pool_timeout", "20");
+    }
     return url.toString();
   } catch {
     return raw;
