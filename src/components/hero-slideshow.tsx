@@ -32,6 +32,9 @@ export function HeroSlideshow({
 }: Props) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  // Las demás fotos del carrusel se piden cuando la página ya terminó de cargar,
+  // para que la primera (la que se ve al entrar) no compita por la conexión.
+  const [restReady, setRestReady] = useState(false);
   const touchStart = useRef<number | null>(null);
   const es = locale === "es";
 
@@ -40,10 +43,24 @@ export function HeroSlideshow({
   const previous = useCallback(() => goTo(index - 1), [goTo, index]);
 
   useEffect(() => {
-    if (paused || slides.length < 2) return;
+    if (restReady) return;
+    const ready = () => window.setTimeout(() => setRestReady(true), 1500);
+    if (document.readyState === "complete") { const t = ready(); return () => window.clearTimeout(t); }
+    let t = 0;
+    const onLoad = () => { t = ready(); };
+    window.addEventListener("load", onLoad, { once: true });
+    return () => { window.removeEventListener("load", onLoad); window.clearTimeout(t); };
+  }, [restReady]);
+
+  useEffect(() => {
+    if (index !== 0) setRestReady(true);
+  }, [index]);
+
+  useEffect(() => {
+    if (paused || slides.length < 2 || !restReady) return;
     const timer = window.setTimeout(() => setIndex((current) => (current + 1) % slides.length), 6000);
     return () => window.clearTimeout(timer);
-  }, [index, paused, slides.length]);
+  }, [index, paused, slides.length, restReady]);
 
   if (slides.length === 0) return null;
 
@@ -84,17 +101,18 @@ export function HeroSlideshow({
             className={cn("absolute inset-0 transition-opacity duration-1000 ease-out", slideIndex === index ? "opacity-100" : "opacity-0")}
             aria-hidden={slideIndex !== index}
           >
-            <Image
+            {(slideIndex === 0 || restReady) && <Image
               src={slide.src}
               alt={slideIndex === index ? slide.alt : ""}
               fill
               priority={slideIndex === 0}
+              fetchPriority={slideIndex === 0 ? "high" : "low"}
               loading={slideIndex === 0 ? "eager" : "lazy"}
               quality={78}
-              sizes="100vw"
+              sizes="(min-width: 1024px) 64vw, 100vw"
               className="hero-gift object-cover"
               style={{ objectPosition: slide.position ?? "center" }}
-            />
+            />}
           </div>
         ))}
       </div>

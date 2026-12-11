@@ -445,7 +445,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--color-primary); 
 .hero-stage .hero-swash path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hero-draw .9s calc(0s + 1.95s) cubic-bezier(.65, 0, .35, 1) forwards; }
 .hero-stage .hero-fade { animation: hero-fade .8s calc(0s + var(--d, 1.2s)) cubic-bezier(.22, 1, .36, 1) both; }
 
-@keyframes hero-settle { 0% { transform: translateY(40px) scale(.86) rotate(-3deg); opacity: 0; } 60% { opacity: 1; transform: translateY(-6px) scale(1.01) rotate(.5deg); } 100% { transform: none; opacity: 1; } }
+@keyframes hero-settle { 0% { transform: translateY(40px) scale(.86) rotate(-3deg); opacity: .25; } 60% { opacity: 1; transform: translateY(-6px) scale(1.01) rotate(.5deg); } 100% { transform: none; opacity: 1; } }
 @keyframes hero-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(-.6deg); } }
 @keyframes hero-twinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); } 45% { opacity: 1; transform: scale(1) rotate(45deg); } 70% { opacity: .2; } }
 @keyframes hero-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
