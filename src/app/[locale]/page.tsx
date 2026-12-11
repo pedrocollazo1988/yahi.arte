@@ -18,6 +18,7 @@ import { getStoreProducts } from "@/lib/store";
 import { adaptText, getStoreOptions } from "@/lib/store-options";
 import { pageImage, postFallbackImage, serviceImage } from "@/lib/page-images";
 import { cn } from "@/lib/utils";
+import { imgProps } from "@/lib/img";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -234,7 +235,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   <div className="relative overflow-hidden">
                     {card.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={card.imageUrl} alt={es ? card.titleEs : card.titleEn} loading="lazy" className={cn("w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]", index === 0 ? "aspect-[16/10] lg:aspect-square" : "aspect-square")} />
+                      <img {...imgProps(card.imageUrl, "(min-width: 1024px) 40vw, 100vw")} alt={es ? card.titleEs : card.titleEn} loading="lazy" className={cn("w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]", index === 0 ? "aspect-[16/10] lg:aspect-square" : "aspect-square")} />
                     ) : (
                       <Artwork icon={(card.icon as IconName) || "gift"} tone={(card.tone as Tone) || (index === 0 ? "champagne" : "ink")} className={cn("w-full transition duration-500 group-hover:scale-[1.03]", index === 0 ? "aspect-[16/10] lg:aspect-square" : "aspect-square")} />
                     )}
@@ -278,7 +279,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   <LocalLink href={`/regalos/${o.slug}`} className="group block text-center">
                     <span className="block overflow-hidden rounded-t-full border border-line bg-champagne-soft p-1.5 transition duration-300 group-hover:border-gold/50 group-hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={o.image} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-t-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
+                      <img {...imgProps(o.image, "(min-width: 1024px) 16vw, 45vw")} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-t-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
                     </span>
                     <span className="mt-3 block font-serif text-lg leading-tight text-ink transition group-hover:text-gold dark:text-ivory">{pick(o.name, locale)}</span>
                   </LocalLink>
@@ -332,7 +333,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <div className="relative lg:col-span-5">
                 <div className="overflow-hidden rounded-[2rem] rounded-tl-[9rem] shadow-lift">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/hero/regalos.jpg" alt={es ? "Caja de regalo armada a mano con lazo" : "Hand-packed gift box with a ribbon"} loading="lazy" className="aspect-[4/5] w-full object-cover sm:aspect-[5/4] lg:aspect-[4/5]" />
+                  <img {...imgProps("/hero/regalos.jpg", "(min-width: 1024px) 40vw, 100vw")} alt={es ? "Caja de regalo armada a mano con lazo" : "Hand-packed gift box with a ribbon"} loading="lazy" className="aspect-[4/5] w-full object-cover sm:aspect-[5/4] lg:aspect-[4/5]" />
                 </div>
               </div>
               <div className="lg:col-span-7">
@@ -390,7 +391,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     <div className="mt-6"><ButtonLink href={giftfinder.ctaHref || "/regalo-ideal"}>{pick(giftfinder.ctaLabel, locale)} <ArrowRight className="h-4 w-4" /></ButtonLink></div>
                   </div>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={pageImage("combos")} alt={es ? "Caja de regalo armada a mano" : "Hand-packed gift box"} loading="lazy" className="h-56 w-full photo-warm object-cover sm:h-full" />
+                  <img {...imgProps(pageImage("combos"), "(min-width: 1024px) 40vw, 100vw")} alt={es ? "Caja de regalo armada a mano" : "Hand-packed gift box"} loading="lazy" className="h-56 w-full photo-warm object-cover sm:h-full" />
                 </div>
               </div>
               <div className="relative overflow-hidden rounded-card bg-primary text-ivory">
@@ -402,7 +403,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     <div className="mt-6"><ButtonLink href="/catalogo" variant="light">{copy.abroadCta} <ArrowRight className="h-4 w-4" /></ButtonLink></div>
                   </div>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/hero/flores.jpg" alt={es ? "Ramo de flores listo para entregar" : "Bouquet ready for delivery"} loading="lazy" className="h-56 w-full photo-warm object-cover sm:h-full" />
+                  <img {...imgProps("/hero/flores.jpg", "(min-width: 1024px) 40vw, 100vw")} alt={es ? "Ramo de flores listo para entregar" : "Bouquet ready for delivery"} loading="lazy" className="h-56 w-full photo-warm object-cover sm:h-full" />
                 </div>
               </div>
             </div>
@@ -431,7 +432,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 {topServices.map((s, index) => (
                   <LocalLink key={s.slug} href={`/servicios/${s.slug}`} className="group relative block overflow-hidden rounded-card border border-ivory/15 shadow-card">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={s.imageUrl || serviceImage(s.slug, index)} alt="" loading="lazy" className="aspect-square w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
+                    <img {...imgProps(s.imageUrl || serviceImage(s.slug, index), "(min-width: 1024px) 25vw, 50vw")} alt="" loading="lazy" className="aspect-square w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
                     <span className="absolute inset-0 bg-gradient-to-t from-plum-deep/90 via-plum/20 to-transparent" aria-hidden />
                     <div className="absolute inset-x-0 bottom-0 p-4">
                       <span className="tag bg-champagne text-forest-deep">{tr(ui.common.from, locale)} ${s.priceFrom}</span>
@@ -454,7 +455,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <div data-reveal className="relative mx-auto w-full max-w-md lg:col-span-5">
                 <div className="relative overflow-hidden rounded-card border border-line bg-paper p-3 shadow-card dark:border-ivory/10 dark:bg-night-raised">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={aboutSection.imageUrl || pageImage("about")} alt={es ? "Orquídeas hechas a mano" : "Handmade orchids"} loading="lazy" className="aspect-[4/5] w-full rounded-field photo-warm object-cover" />
+                  <img {...imgProps(aboutSection.imageUrl || pageImage("about"), "(min-width: 1024px) 40vw, 100vw")} alt={es ? "Orquídeas hechas a mano" : "Handmade orchids"} loading="lazy" className="aspect-[4/5] w-full rounded-field photo-warm object-cover" />
                 </div>
               </div>
               <div data-reveal className="lg:col-span-7">
@@ -537,7 +538,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <LocalLink key={post.id} href={`/blog/${post.slug}`} className="group flex flex-col overflow-hidden rounded-card border border-line bg-paper shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised">
                   <div className="overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={post.coverImage || postFallbackImage(index)} alt="" loading="lazy" className="aspect-[4/3] w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
+                    <img {...imgProps(post.coverImage || postFallbackImage(index), "(min-width: 1024px) 33vw, 100vw")} alt="" loading="lazy" className="aspect-[4/3] w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
                   </div>
                   <div className="flex flex-1 flex-col p-5">
                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mauve-deep dark:text-champagne">{post.category ?? "Blog"}</p>

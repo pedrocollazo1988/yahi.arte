@@ -5,6 +5,7 @@ import { LocalLink } from "@/components/locale";
 import { AddToCart } from "@/components/add-to-cart";
 import { formatPrice } from "@/lib/utils";
 import { pick, ui, tr, type Locale } from "@/lib/i18n";
+import { imgProps } from "@/lib/img";
 
 export function ComboCard({ combo, locale }: { combo: Combo; locale: Locale }) {
   const name = pick(combo.name, locale);
@@ -13,7 +14,7 @@ export function ComboCard({ combo, locale }: { combo: Combo; locale: Locale }) {
       <LocalLink href={`/combos#${combo.slug}`} aria-label={name} className="relative block overflow-hidden">
         {combo.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={combo.imageUrl} alt={name} loading="lazy" className="aspect-[4/3] w-full object-cover transition duration-500 [@media(hover:hover)]:group-hover:scale-[1.03]" />
+          <img {...imgProps(combo.imageUrl, "(min-width: 1024px) 33vw, 100vw")} alt={name} loading="lazy" className="aspect-[4/3] w-full object-cover transition duration-500 [@media(hover:hover)]:group-hover:scale-[1.03]" />
         ) : (
           <Artwork icon={combo.icon} tone={combo.tone} label={name} className="aspect-[4/3] w-full transition duration-500 [@media(hover:hover)]:group-hover:scale-[1.03]" />
         )}

@@ -5,6 +5,7 @@ import { Artwork, Orchid } from "@/components/artwork";
 import { ButtonLink, Container } from "@/components/ui";
 import { LocalLink } from "@/components/locale";
 import { cn } from "@/lib/utils";
+import { imgProps } from "@/lib/img";
 
 export type PageIntroVisual = {
   icons: [IconName, IconName];
@@ -117,7 +118,7 @@ function PageIntroMedia({
       <div className="relative aspect-[5/4] overflow-hidden rounded-card border border-line bg-sand shadow-card lg:aspect-[5/4] dark:border-ivory/10 dark:bg-night-raised">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={imageUrl}
+          {...imgProps(imageUrl, "(min-width: 1024px) 45vw, 100vw")}
           alt={imageAlt || visual?.badge || "Yahi@rte"}
           fetchPriority="high"
           decoding="async"

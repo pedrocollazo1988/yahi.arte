@@ -8,6 +8,7 @@ import { Stars } from "@/components/ui";
 import { discountPct, formatPrice } from "@/lib/utils";
 import { pick, ui, tr, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { imgProps } from "@/lib/img";
 
 export function ProductCard({ product, locale, variant = "default" }: { product: Product; locale: Locale; variant?: "default" | "feature" }) {
   const name = pick(product.name, locale);
@@ -21,7 +22,7 @@ export function ProductCard({ product, locale, variant = "default" }: { product:
         <LocalLink href={`/producto/${product.slug}`} aria-label={name} className="block overflow-hidden">
           {product.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={product.imageUrl} alt={name} loading="lazy" className={cn("w-full object-cover transition duration-500 [@media(hover:hover)]:group-hover:scale-[1.03]", "aspect-[4/5]")} />
+            <img {...imgProps(product.imageUrl, "(min-width: 1024px) 25vw, 50vw")} alt={name} loading="lazy" className={cn("w-full object-cover transition duration-500 [@media(hover:hover)]:group-hover:scale-[1.03]", "aspect-[4/5]")} />
           ) : (
             <Artwork icon={product.icon} tone={product.tone} label={name} className={cn("w-full transition duration-500 [@media(hover:hover)]:group-hover:scale-[1.03]", "aspect-[4/5]")} />
           )}

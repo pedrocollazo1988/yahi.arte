@@ -6,6 +6,7 @@ import { FooterColumn } from "@/components/footer-column";
 import { Orchid } from "@/components/artwork";
 import { site } from "@/lib/site";
 import { pick, ui, tr, type Locale } from "@/lib/i18n";
+import { imgProps } from "@/lib/img";
 
 /** payments: textos ya resueltos con lo que está activo en el panel (métodos de pago y recogida). */
 export type FooterPayments = { short: string; list: string; pickup: boolean };
@@ -59,7 +60,7 @@ export function Footer({ locale, hidden = [], rental = false, payments }: { loca
           </div>
           <div className="relative hidden min-h-[18rem] lg:block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/pages/sobre.webp" alt={locale === "es" ? "Detalle de un montaje de Yahi@rte" : "A Yahi@rte styling detail"} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+            <img {...imgProps("/images/pages/sobre.webp", "(min-width: 1024px) 25vw, 100vw")} alt={locale === "es" ? "Detalle de un montaje de Yahi@rte" : "A Yahi@rte styling detail"} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
             <span className="absolute inset-0 bg-plum/20" aria-hidden />
             <span className="absolute inset-0 ring-1 ring-inset ring-plum/10" aria-hidden />
           </div>

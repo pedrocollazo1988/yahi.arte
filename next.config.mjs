@@ -2,7 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  images: { formats: ["image/avif", "image/webp"] },
+  images: { formats: ["image/avif", "image/webp"], qualities: [60, 75] },
   async headers() {
     // Política de seguridad de contenido: solo se cargan scripts propios (y GA4 si se activa),
     // los datos solo van a direcciones https y la web no se puede meter en marcos ajenos.
