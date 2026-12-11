@@ -43,8 +43,9 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      { source: "/regalos/cumpleanos", destination: "/es/catalogo?ocasion=cumpleanos", permanent: false },
+      { source: "/regalos/:ocasion", destination: "/es/regalos/:ocasion", permanent: true },
       { source: "/regalos", destination: "/es/catalogo", permanent: false },
+      { source: "/:locale(es|en)/regalos", destination: "/:locale/catalogo", permanent: false },
       { source: "/combos/dia-de-las-madres", destination: "/es/combos?ocasion=dia-de-las-madres", permanent: false }
     ];
   }

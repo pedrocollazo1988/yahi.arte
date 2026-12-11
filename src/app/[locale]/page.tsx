@@ -270,7 +270,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-6">
               {occasionTiles.map((o) => (
                 <li key={o.slug} className="w-[38%] shrink-0 snap-start sm:w-auto">
-                  <LocalLink href={`/catalogo?ocasion=${o.slug}`} className="group block text-center">
+                  <LocalLink href={`/regalos/${o.slug}`} className="group block text-center">
                     <span className="block overflow-hidden rounded-t-full border border-line bg-champagne-soft p-1.5 transition duration-300 group-hover:border-gold/50 group-hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={o.image} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-t-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />

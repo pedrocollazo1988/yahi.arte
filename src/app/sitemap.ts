@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { guides, policies } from "@/data";
+import { guides, occasions, policies } from "@/data";
+import { occasionPages } from "@/data/ocasiones";
 import { site } from "@/lib/site";
 import { getStorePosts, getStoreServices, isPageEnabled } from "@/lib/content-store";
 import { getStoreProducts } from "@/lib/store";
@@ -36,6 +37,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: path === "" ? 1 : 0.7,
         alternates: { languages: { es: `${site.url}/es${path}`, en: `${site.url}/en${path}`, "x-default": `${site.url}/es${path}` } }
       });
+    }
+  }
+  for (const occasion of occasions.filter((o) => occasionPages[o.slug])) {
+    for (const locale of ["es", "en"] as const) {
+      entries.push({ url: `${site.url}/${locale}/regalos/${occasion.slug}`, lastModified: new Date("2026-12-11"), changeFrequency: "weekly", priority: 0.8, alternates: alt(`/regalos/${occasion.slug}`) });
     }
   }
   for (const product of products) {
