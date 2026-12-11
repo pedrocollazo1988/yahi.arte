@@ -482,3 +482,13 @@ input:focus, select:focus, textarea:focus { border-color: var(--color-primary); 
   .walking-gift[data-ready="1"] { animation: none; opacity: 1; transform: translate(var(--gift-start), var(--gift-hand)) scale(0.6); }
   .walking-gift-turn, .walking-gift-body, .walking-gift-leg-a, .walking-gift-leg-b { animation: none; }
 }
+
+/* Tarjetas de producto y combo: fondo rosa suave al pasar el ratón (o al llegar con el teclado).
+   En modo noche, un vino oscuro que mantiene el contraste del texto claro. */
+.tarjeta-rosa { transition-property: transform, box-shadow, border-color, background-color; }
+@media (hover: hover) {
+  .tarjeta-rosa:hover { background-color: #fceaf1; }
+  .dark .tarjeta-rosa:hover { background-color: #43263a; }
+}
+.tarjeta-rosa:has(:focus-visible) { background-color: #fceaf1; }
+.dark .tarjeta-rosa:has(:focus-visible) { background-color: #43263a; }

@@ -9,7 +9,7 @@ import { pick, ui, tr, type Locale } from "@/lib/i18n";
 export function ComboCard({ combo, locale }: { combo: Combo; locale: Locale }) {
   const name = pick(combo.name, locale);
   return (
-    <article data-reveal className="group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-paper shadow-card transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised">
+    <article data-reveal className="tarjeta-rosa group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-paper shadow-card transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised">
       <LocalLink href={`/combos#${combo.slug}`} aria-label={name} className="relative block overflow-hidden">
         {combo.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
