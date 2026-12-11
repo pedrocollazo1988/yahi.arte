@@ -97,8 +97,8 @@ export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: s
       <header className={cn("sticky top-0 z-50 border-b border-primary/30 bg-ivory transition-shadow duration-300 dark:border-champagne/25 dark:bg-night", scrolled && "shadow-card")}>
         {/* Orquídeas de fondo, en rosa y casi transparentes, para vestir la barra sin quitar protagonismo al logo. */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-          <OrchidLegacy filled strokeWidth={1} className="absolute -top-8 left-[7.5rem] h-36 w-auto -rotate-[18deg] text-primary/[0.16] sm:left-[9.5rem] sm:h-44 dark:text-champagne/[0.12]" />
-          <OrchidLegacy filled strokeWidth={1} className="absolute -bottom-16 left-[15rem] hidden h-32 w-auto rotate-[24deg] text-primary/[0.1] md:block dark:text-champagne/[0.08]" />
+          <OrchidLegacy filled strokeWidth={1} className="absolute -top-8 left-[7.5rem] h-36 w-auto -rotate-[18deg] text-primary/[0.16] sm:left-[9.5rem] sm:h-44 xl:left-[calc(max(0px,(100vw-84rem)/2)+4.25rem)] dark:text-champagne/[0.12]" />
+          <OrchidLegacy filled strokeWidth={1} className="absolute -bottom-16 left-[15rem] hidden xl:left-[calc(max(0px,(100vw-84rem)/2)+12rem)] h-32 w-auto rotate-[24deg] text-primary/[0.1] md:block dark:text-champagne/[0.08]" />
           <OrchidLegacy filled strokeWidth={1} className="absolute -bottom-12 -right-4 h-36 w-auto -rotate-[28deg] text-primary/[0.14] sm:h-40 dark:text-champagne/[0.1]" />
         </div>
         <div className={cn("relative mx-auto flex max-w-[84rem] items-center gap-1.5 px-3 transition-all min-[400px]:gap-3 min-[400px]:px-4 duration-300 sm:px-6 lg:px-6 2xl:px-8", scrolled ? "py-2" : "py-3.5")}>
@@ -112,7 +112,7 @@ export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: s
 
           <WalkingGift />
 
-          <nav className="mx-auto hidden items-center gap-1 xl:flex" aria-label="Main">
+          <nav className="mx-auto hidden items-center gap-1 pl-14 xl:flex 2xl:pl-16" aria-label="Main">
             {visibleNav.map((item) => (
               <LocalLink
                 key={item.href}
