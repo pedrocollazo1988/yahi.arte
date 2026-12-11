@@ -310,7 +310,9 @@ export function CheckoutForm({ locale, account, methods }: { locale: Locale; acc
         {formError && <p role="alert" className="mt-3 border border-error/30 bg-error/10 px-3 py-2 text-xs text-error dark:text-error-soft">{formError}</p>}
         <button type="submit" disabled={status === "sending" || !quote} className="mt-4 flex w-full items-center justify-center gap-2 rounded-btn bg-forest px-6 py-3 text-sm font-semibold text-ivory transition hover:bg-forest-deep disabled:opacity-60"><Lock className="h-4 w-4" />{status === "sending" ? tr(ui.common.sending, locale) : tr(ui.checkout.placeOrder, locale)}</button>
         <p className="mt-2 text-center text-xs text-muted dark:text-ivory/55">{payment.startsWith("cash")
-          ? (es ? "No pagas nada ahora: pagas en efectivo al recibir tu pedido." : "Nothing to pay now: you pay cash when you receive your order.")
+          ? (fulfillment === "pickup"
+            ? (es ? "No pagas nada ahora: pagas en efectivo al recoger tu pedido." : "Nothing to pay now: you pay cash when you collect your order.")
+            : (es ? "No pagas nada ahora: pagas en efectivo al recibir tu pedido." : "Nothing to pay now: you pay cash when you receive your order."))
           : (es ? "No guardamos datos de tarjetas. El pago se verifica manualmente." : "We do not store card data. Payment is verified manually.")}</p>
       </aside>
     </form>

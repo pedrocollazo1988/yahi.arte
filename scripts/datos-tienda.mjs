@@ -80,18 +80,23 @@ try {
     await marcar("citas-v1");
   }
 
-  // 6) Pedro (11 dic 2026): por ahora solo envío a domicilio y efectivo contra entrega. Las demás pasarelas
-  //    (Transfermóvil, EnZona, Zelle, Tropipay, cripto…) y la recogida en el local se ocultan UNA vez; su código
-  //    sigue ahí y se vuelven a activar en Panel → Configuración → Pagos y entrega.
+  // 6) Pedro (11 dic 2026): por ahora solo pago en efectivo (contra entrega a domicilio o al recoger en el local,
+  //    que sigue habilitada). Las demás pasarelas (Transfermóvil, EnZona, Zelle, Tropipay, cripto…) se ocultan UNA vez;
+  //    su código sigue ahí y se vuelven a activar en Panel → Configuración → Pagos y entrega.
   if (!(await hecho("pagos-solo-efectivo-v1"))) {
     const efectivo = await prisma.paymentMethod.upsert({
       where: { key: "cash" },
       update: { active: true },
       create: { key: "cash", nameEs: "Efectivo contra entrega", nameEn: "Cash on delivery", instructions: "Paga en efectivo al recibir.", active: true, position: 0 }
     });
-    const antes = await prisma.paymentMethod.findMany({ where: { active: true, id: { not: efectivo.id } }, select: { key: true } });
-    await prisma.paymentMethod.updateMany({ where: { id: { not: efectivo.id } }, data: { active: false } });
-    const recogidas = await prisma.pickupLocation.updateMany({ where: { active: true }, data: { active: false } });
+    const enLocal = await prisma.paymentMethod.upsert({
+      where: { key: "cash_store" },
+      update: { active: true },
+      create: { key: "cash_store", nameEs: "Efectivo en el local", nameEn: "Cash at store", instructions: "Paga en efectivo al recoger.", active: true, position: 1 }
+    });
+    const efectivos = [efectivo.id, enLocal.id];
+    const antes = await prisma.paymentMethod.findMany({ where: { active: true, id: { notIn: efectivos } }, select: { key: true } });
+    await prisma.paymentMethod.updateMany({ where: { id: { notIn: efectivos } }, data: { active: false } });
 
     // Textos de preguntas frecuentes y franja de garantías guardados en la base: solo se cambian si siguen
     // siendo los de fábrica (si Pedro los editó en Contenido, se respetan).
@@ -145,7 +150,7 @@ try {
         await prisma.siteSection.update({ where: { id: seccion.id }, data });
       }
     }
-    await marcar("pagos-solo-efectivo-v1", { ocultados: antes.map((m) => m.key), recogidasOcultas: recogidas.count, textos });
+    await marcar("pagos-solo-efectivo-v1", { ocultados: antes.map((m) => m.key), textos });
   }
 } catch (e) {
   console.error("[datos-tienda] no se aplicó:", e.message);
