@@ -13,7 +13,8 @@ export function Footer({ locale, hidden = [], rental = false }: { locale: Locale
     { href: "/combos", label: tr(ui.nav.combos, locale) },
     { href: "/ofertas", label: tr(ui.nav.offers, locale) },
     { href: "/regalo-ideal", label: tr(ui.nav.giftFinder, locale) },
-    { href: "/arma-tu-regalo", label: tr(ui.nav.buildCombo, locale) }
+    { href: "/arma-tu-regalo", label: tr(ui.nav.buildCombo, locale) },
+    { href: "/tarjeta-regalo", label: locale === "es" ? "Tarjeta regalo" : "Gift card" }
   ];
   const company = [
     { href: "/sobre", label: tr(ui.nav.about, locale) },

@@ -1,3 +1,4 @@
+import { chargeGiftCard } from "@/lib/gift-cards";
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCustomer } from "@/lib/customer-auth";
@@ -168,7 +169,9 @@ export async function POST(request: Request) {
       });
       await tx.orderStatusHistory.create({ data: { orderId: created.id, toStatus: "PENDING", note: customer ? "Pedido web con cuenta" : "Pedido web como invitado" } });
       if (method) await tx.payment.create({ data: { orderId: created.id, methodId: method.id, amountUsd: quote.total, status: "PENDING" } });
-      if (quote.coupon?.ok) {
+      if (quote.coupon?.ok && quote.coupon.type === "giftcard") {
+        if (!(await chargeGiftCard(tx, quote.coupon.code, quote.discount, created.id))) throw new Error("GIFT_CARD_SPENT");
+      } else if (quote.coupon?.ok) {
         const coupon = await tx.coupon.findUnique({ where: { code: quote.coupon.code } });
         if (coupon) await tx.couponRedemption.create({ data: { couponId: coupon.id, orderId: created.id, customerId: customerRow.id, amountUsd: quote.discount } });
       }

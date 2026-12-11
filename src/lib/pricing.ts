@@ -1,3 +1,4 @@
+import { findUsableGiftCard } from "@/lib/gift-cards";
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { getStoreProducts } from "@/lib/store";
@@ -111,6 +112,15 @@ export async function checkCoupon(rawCode: string, subtotal: number, email?: str
   const code = String(rawCode ?? "").trim().toUpperCase().slice(0, 40);
   if (!code) return null;
   const coupon = await prisma.coupon.findUnique({ where: { code }, include: { _count: { select: { redemptions: true } } } });
+  if (!coupon) {
+    // El mismo campo sirve para las tarjetas regalo: se descuenta su saldo, hasta el subtotal.
+    const gift = await findUsableGiftCard(code);
+    if (gift) {
+      if (!gift.usable) return { ok: false, code, reason: gift.reason };
+      const balance = Number(gift.card.balanceUsd);
+      return { ok: true, code, type: "giftcard", value: balance, discount: round(Math.min(subtotal, balance)), freeShipping: false };
+    }
+  }
   if (!coupon || !coupon.active) return { ok: false, code, reason: "not_found" };
   const now = new Date();
   if (coupon.validFrom > now || coupon.validTo < now) return { ok: false, code, reason: "expired" };
@@ -136,6 +146,12 @@ export async function checkCoupon(rawCode: string, subtotal: number, email?: str
 export function couponMessage(result: CouponResult, locale: Locale) {
   if (result.ok) {
     if (result.freeShipping) return locale === "es" ? "Cupón aplicado: envío gratis." : "Coupon applied: free shipping.";
+    if (result.type === "giftcard") {
+      const left = round(result.value - result.discount);
+      return locale === "es"
+        ? `Tarjeta regalo aplicada: se descuentan ${result.discount} USD${left > 0 ? ` y te quedan ${left} USD para otra compra` : ""}.`
+        : `Gift card applied: ${result.discount} USD off${left > 0 ? `, ${left} USD left for another order` : ""}.`;
+    }
     return locale === "es" ? `Cupón aplicado: ${result.type === "percentage" ? `${result.value}% de descuento` : `${result.value} USD de descuento`}.` : "Coupon applied.";
   }
   const es: Record<string, string> = {

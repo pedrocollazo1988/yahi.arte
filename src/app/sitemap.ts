@@ -8,7 +8,7 @@ import { getStoreProducts } from "@/lib/store";
 const paths = [
   "", "/catalogo", "/combos", "/ofertas", "/servicios", "/portafolio", "/sobre",
   "/contacto", "/faq", "/regalo-ideal", "/arma-tu-regalo", "/solicitar-evento",
-  "/guias", "/politicas", "/blog"
+  "/guias", "/politicas", "/blog", "/tarjeta-regalo"
 ];
 
 export const dynamic = "force-dynamic";

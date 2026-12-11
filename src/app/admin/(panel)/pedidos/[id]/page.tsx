@@ -17,6 +17,9 @@ import { ticketPath } from "@/lib/ticket-token";
 import { OrderTicketActions } from "@/components/order-ticket-actions";
 import { MediaUpload } from "@/components/admin/media-upload";
 import { saveDeliveryPhotoAction } from "@/app/admin/tienda-actions";
+import QRCode from "qrcode";
+import { cardSlug, dedicationFrom } from "@/lib/gift-message";
+import { site } from "@/lib/site";
 
 export default async function OrderDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ foto?: string }> }) {
   const { foto } = await searchParams;
@@ -39,6 +42,9 @@ export default async function OrderDetailPage({ params, searchParams }: { params
     }
   });
   if (!order) notFound();
+  const dedication = dedicationFrom(order.notesCustomer);
+  const cardUrl = dedication ? `${site.url}/es/tarjeta/${cardSlug(order.id)}` : null;
+  const cardQr = cardUrl ? await QRCode.toDataURL(cardUrl, { margin: 1, width: 240, color: { dark: "#231A1F", light: "#FFFFFF" } }).catch(() => null) : null;
 
   const date = (value: Date | null) => value ? new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en", { dateStyle: "medium", timeStyle: "short" }).format(value) : "—";
   const canEdit = hasPermission(auth, "orders.edit");
@@ -168,6 +174,16 @@ export default async function OrderDetailPage({ params, searchParams }: { params
               {order.routeOrder && <p className="text-xs text-muted dark:text-white/55">Ruta: {order.routeOrder.route.courier.name}</p>}
             </div>
           </AdminCard>
+
+          {dedication && cardUrl && cardQr && (
+            <AdminCard>
+              <h2 className="font-serif text-xl">Tarjeta digital</h2>
+              <p className="mt-1 text-xs text-muted">Imprime este código QR en la tarjeta del regalo: al escanearlo, quien lo recibe ve la dedicatoria en el móvil.</p>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={cardQr} alt="Código QR de la tarjeta digital" className="mt-3 h-40 w-40 rounded-xl border border-ink/10" />
+              <a href={cardUrl} target="_blank" rel="noreferrer" className="mt-2 block break-all text-xs font-semibold text-copper">{cardUrl}</a>
+            </AdminCard>
+          )}
 
           <AdminCard>
             <h2 className="font-serif text-xl">Foto de la entrega</h2>

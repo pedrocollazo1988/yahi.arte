@@ -1002,3 +1002,44 @@ export async function createManualOrderAction(formData: FormData) {
   touch("/admin/pedidos", "/admin");
   redirect(`/admin/pedidos/${order.id}?saved=created`);
 }
+
+// Tarjetas regalo: el equipo las emite al confirmar el pago y el código se envía por correo.
+export async function issueGiftCardAction(formData: FormData) {
+  const auth = await requirePermission("marketing.edit");
+  const parsed = z
+    .object({
+      amount: z.coerce.number().min(1).max(5000),
+      recipientEmail: z.string().email().optional(),
+      from: z.string().max(80).optional(),
+      message: z.string().max(300).optional(),
+      expires: z.string().optional()
+    })
+    .safeParse({
+      amount: num(formData, "amount"),
+      recipientEmail: optional(formData, "recipientEmail") ?? undefined,
+      from: optional(formData, "from") ?? undefined,
+      message: optional(formData, "message") ?? undefined,
+      expires: optional(formData, "expires") ?? undefined
+    });
+  if (!parsed.success) redirect("/admin/marketing?error=invalid");
+  const { giftCardCode, sendGiftCardEmail } = await import("@/lib/gift-cards");
+  const expiresAt = parsed.data.expires ? noon(parsed.data.expires) : null;
+  let code = giftCardCode();
+  while (await prisma.giftCard.findUnique({ where: { code } })) code = giftCardCode();
+  const card = await prisma.giftCard.create({
+    data: { code, initialBalanceUsd: parsed.data.amount, balanceUsd: parsed.data.amount, recipientEmail: parsed.data.recipientEmail?.toLowerCase() ?? null, expiresAt: expiresAt ?? null, transactions: { create: { amountUsd: parsed.data.amount, type: "issue" } } }
+  });
+  if (card.recipientEmail) await sendGiftCardEmail(card, parsed.data.from, parsed.data.message);
+  await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "marketing", action: "giftcard_issued", entity: "giftCard", entityId: card.id, after: { code, amount: parsed.data.amount, recipientEmail: card.recipientEmail } });
+  touch("/admin/marketing");
+  redirect("/admin/marketing?saved=giftcard");
+}
+
+export async function cancelGiftCardAction(formData: FormData) {
+  const auth = await requirePermission("marketing.edit");
+  const id = str(formData, "id");
+  await prisma.giftCard.update({ where: { id }, data: { status: "cancelled" } });
+  await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "marketing", action: "giftcard_cancelled", entity: "giftCard", entityId: id });
+  touch("/admin/marketing");
+  redirect("/admin/marketing?saved=giftcard");
+}

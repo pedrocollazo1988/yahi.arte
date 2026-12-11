@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { BadgePercent, Mail, Megaphone, Plus, Send, Star, Ticket, Users } from "lucide-react";
+import { BadgePercent, Gift, Mail, Megaphone, Plus, Send, Star, Ticket, Users } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
 import { getAdminLocale } from "@/lib/admin-locale";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/utils";
 import { AdminCard, AdminPageHeader, EmptyState, StatCard, StatusBadge } from "@/components/admin/ui";
 import { buttonClass, buttonGhostClass, Checkbox, Field, Input, Notice, Select, Textarea } from "@/components/admin/forms";
-import { deleteCouponAction, moderateReviewAction, saveCampaignAction, saveCouponAction, saveSegmentAction, saveSubscriberAction, toggleCouponAction, updateCampaignStatusAction } from "@/app/admin/fase2-actions";
+import { cancelGiftCardAction, deleteCouponAction, issueGiftCardAction, moderateReviewAction, saveCampaignAction, saveCouponAction, saveSegmentAction, saveSubscriberAction, toggleCouponAction, updateCampaignStatusAction } from "@/app/admin/fase2-actions";
 import { deleteCampaignAction, deleteReviewAction, deleteSegmentAction, deleteSubscriberAction, updateCampaignAction, updateSegmentAction, updateSubscriberAction } from "@/app/admin/gestion-actions";
 import { statusLabel } from "@/lib/status-labels";
 
@@ -19,7 +19,7 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
   const es = locale === "es";
   const params = await searchParams;
 
-  const [coupons, campaigns, segments, reviews, subscribers, loyalty, stats] = await Promise.all([
+  const [coupons, campaigns, segments, reviews, subscribers, loyalty, stats, giftCards] = await Promise.all([
     prisma.coupon.findMany({ orderBy: { validTo: "desc" }, take: 30, include: { _count: { select: { redemptions: true } } } }),
     prisma.campaign.findMany({ orderBy: { createdAt: "desc" }, take: 20, include: { segment: true } }),
     prisma.segment.findMany({ orderBy: { name: "asc" }, take: 30, include: { _count: { select: { campaigns: true } } } }),
@@ -31,7 +31,8 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
       prisma.subscriber.count({ where: { status: "active" } }),
       prisma.review.count({ where: { status: "pending" } }),
       prisma.campaign.count({ where: { status: { in: ["scheduled", "sent"] } } })
-    ])
+    ]),
+    prisma.giftCard.findMany({ orderBy: { createdAt: "desc" }, take: 30 })
   ]);
   const [activeCoupons, activeSubscribers, pendingReviews, activeCampaigns] = stats;
   const dateLabel = (value: Date | null) => value ? new Intl.DateTimeFormat(es ? "es-CU" : "en", { dateStyle: "medium" }).format(value) : "—";
@@ -98,6 +99,31 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
                       <div className="sm:col-span-2"><button type="submit" className={buttonGhostClass}>{es ? "Guardar" : "Save"}</button></div>
                     </form>
                   </details>
+                </div>
+              ))}
+            </div>
+          </AdminCard>
+
+          <AdminCard>
+            <div className="mb-1 flex items-center justify-between"><h2 className="font-serif text-xl">{es ? "Tarjetas regalo y bonos" : "Gift cards & vouchers"}</h2><Gift className="h-5 w-5 text-copper" /></div>
+            <p className="mb-4 text-sm text-muted">{es ? "Emítela cuando recibas el pago. El código llega por correo a quien la recibe y se canjea en el carrito, en el campo del cupón. Sirve también como bono de anticipo para decoración." : "Issue it once paid. The code is emailed to the recipient and redeemed in the cart coupon field."}</p>
+            <form action={issueGiftCardAction} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <Field label={es ? "Importe (USD)" : "Amount (USD)"}><Input name="amount" type="number" min="1" step="1" defaultValue="25" required /></Field>
+              <Field label={es ? "Correo de quien la recibe" : "Recipient email"}><Input name="recipientEmail" type="email" /></Field>
+              <Field label={es ? "De parte de" : "From"}><Input name="from" maxLength={80} /></Field>
+              <Field label={es ? "Válida hasta" : "Valid until"}><Input name="expires" type="date" /></Field>
+              <div className="sm:col-span-2 lg:col-span-4"><Field label={es ? "Mensaje" : "Message"}><Textarea name="message" rows={2} maxLength={300} /></Field></div>
+              <div className="sm:col-span-2 lg:col-span-4"><button type="submit" className={buttonClass}><Plus className="h-4 w-4" /> {es ? "Emitir tarjeta" : "Issue card"}</button></div>
+            </form>
+            <div className="mt-5 space-y-2">
+              {giftCards.length === 0 ? <p className="text-sm text-muted">{es ? "No hay tarjetas emitidas." : "No cards issued."}</p> : giftCards.map((card) => (
+                <div key={card.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-ink/8 p-3 dark:border-white/10">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-lg bg-copper/10 px-2 py-1 font-mono text-xs font-bold text-copper">{card.code}</span>
+                    <span className="text-sm">{formatPrice(Number(card.balanceUsd))} / {formatPrice(Number(card.initialBalanceUsd))}</span>
+                    <span className="text-xs text-muted">{card.status === "active" ? (es ? "Activa" : "Active") : card.status === "spent" ? (es ? "Gastada" : "Spent") : (es ? "Anulada" : "Cancelled")}{card.recipientEmail ? ` · ${card.recipientEmail}` : ""}{card.expiresAt ? ` · ${es ? "hasta" : "until"} ${dateLabel(card.expiresAt)}` : ""}</span>
+                  </div>
+                  {card.status === "active" && <form action={cancelGiftCardAction}><input type="hidden" name="id" value={card.id} /><button type="submit" className="text-xs font-semibold text-red-600">{es ? "Anular" : "Cancel"}</button></form>}
                 </div>
               ))}
             </div>
