@@ -138,7 +138,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       titleEn: "Birthdays",
       textEs: "Flores, dulces y detalles para soplar las velas.",
       textEn: "Flowers, sweets and details to blow out the candles.",
-      href: "/catalogo?ocasion=cumpleanos",
+      href: "/regalos/cumpleanos",
       imageUrl: "/hero/pastel.jpg"
     },
     {
@@ -146,7 +146,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       titleEn: "Weddings & couples",
       textEs: "Ramos, regalos y decoración para decir sí.",
       textEn: "Bouquets, gifts and decor for the big yes.",
-      href: "/catalogo?ocasion=aniversario",
+      href: "/regalos/aniversario",
       imageUrl: "/hero/mesa.jpg"
     },
     {
@@ -154,7 +154,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       titleEn: "Babies & showers",
       textEs: "Detalles suaves para dar la bienvenida.",
       textEn: "Soft details to welcome the new arrival.",
-      href: "/catalogo?ocasion=bautizo",
+      href: "/regalos/bautizo",
       imageUrl: "/hero/globos.jpg"
     }
   ];
