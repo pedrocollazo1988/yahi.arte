@@ -100,13 +100,13 @@ export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: s
           <OrchidLegacy filled strokeWidth={1} className="absolute -top-10 right-[30%] hidden h-40 w-auto rotate-[160deg] text-primary/[0.08] xl:block dark:text-champagne/[0.07]" />
           <OrchidLegacy filled strokeWidth={1} className="absolute -bottom-12 -right-4 h-36 w-auto -rotate-[28deg] text-primary/[0.14] sm:h-40 dark:text-champagne/[0.1]" />
         </div>
-        <div className={cn("relative mx-auto flex max-w-[84rem] items-center gap-3 px-4 transition-all duration-300 sm:px-6 lg:px-6 2xl:px-8", scrolled ? "py-2" : "py-3.5")}>
-          <button type="button" onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center text-ink transition hover:text-forest xl:hidden dark:text-ivory dark:hover:text-champagne" aria-label={tr(ui.common.menu, locale)} aria-expanded={open}>
+        <div className={cn("relative mx-auto flex max-w-[84rem] items-center gap-1.5 px-3 transition-all min-[400px]:gap-3 min-[400px]:px-4 duration-300 sm:px-6 lg:px-6 2xl:px-8", scrolled ? "py-2" : "py-3.5")}>
+          <button type="button" onClick={() => setOpen(true)} className="grid h-9 w-9 shrink-0 place-items-center text-ink transition hover:text-forest sm:h-11 sm:w-11 xl:hidden dark:text-ivory dark:hover:text-champagne" aria-label={tr(ui.common.menu, locale)} aria-expanded={open}>
             <Menu className="h-5 w-5" strokeWidth={1.5} />
           </button>
 
           <LocalLink href="/" data-gift-anchor className="group flex shrink-0 items-center" aria-label={`Yahi@rte ${tr(ui.nav.home, locale)}`}>
-            <Logo variant="emblem" size={scrolled ? "sm" : "md"} priority imageClassName="transition-all duration-300" />
+            <Logo variant="emblem" size={scrolled ? "sm" : "md"} priority imageClassName="transition-all duration-300 max-[359px]:h-14" />
           </LocalLink>
 
           <WalkingGift />
@@ -130,19 +130,19 @@ export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: s
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-0.5 xl:ml-0">
-            <button type="button" onClick={() => setSearchOpen((s) => !s)} className="grid h-11 w-11 place-items-center rounded-full text-ink/70 transition duration-200 hover:bg-clay/70 hover:text-primary hover:shadow-nav dark:text-ivory/70 dark:hover:bg-ivory/10 dark:hover:text-ivory" aria-label={tr(ui.common.search, locale)} aria-expanded={searchOpen}>
+            <button type="button" onClick={() => setSearchOpen((s) => !s)} className="grid h-9 w-9 place-items-center sm:h-11 sm:w-11 rounded-full text-ink/70 transition duration-200 hover:bg-clay/70 hover:text-primary hover:shadow-nav dark:text-ivory/70 dark:hover:bg-ivory/10 dark:hover:text-ivory" aria-label={tr(ui.common.search, locale)} aria-expanded={searchOpen}>
               <Search className="h-[18px] w-[18px]" strokeWidth={1.5} />
             </button>
             <LocalLink href="/cuenta" onClick={accountClick} aria-label={accountLabel}
               className={cn(
-                "hidden h-11 items-center rounded-full transition duration-200 sm:grid",
+                "grid h-9 items-center rounded-full transition duration-200 sm:h-11",
                 authenticated && accountName
-                  ? "w-11 justify-center border border-line bg-paper hover:border-primary/40 hover:bg-clay/70 hover:shadow-nav dark:border-ivory/20 dark:bg-ivory/10 2xl:w-auto 2xl:grid-cols-[2rem_minmax(0,auto)] 2xl:gap-2 2xl:px-1 2xl:pr-3"
-                  : "w-11 justify-center text-ink/70 hover:bg-clay/70 hover:text-primary hover:shadow-nav dark:text-ivory/70 dark:hover:bg-ivory/10 dark:hover:text-ivory"
+                  ? "w-9 justify-center border border-line sm:w-11 bg-paper hover:border-primary/40 hover:bg-clay/70 hover:shadow-nav dark:border-ivory/20 dark:bg-ivory/10 2xl:w-auto 2xl:grid-cols-[2rem_minmax(0,auto)] 2xl:gap-2 2xl:px-1 2xl:pr-3"
+                  : "w-9 justify-center sm:w-11 text-ink/70 hover:bg-clay/70 hover:text-primary hover:shadow-nav dark:text-ivory/70 dark:hover:bg-ivory/10 dark:hover:text-ivory"
               )}>
               {authenticated && accountName ? (
                 <>
-                  <span className="relative grid h-8 w-8 place-items-center rounded-full bg-primary text-xs font-bold text-ivory">
+                  <span className="relative grid h-7 w-7 place-items-center rounded-full bg-primary text-xs sm:h-8 sm:w-8 font-bold text-ivory">
                     {accountInitial}
                     <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 border-2 border-ivory bg-sage dark:border-night-soft" />
                   </span>
@@ -156,13 +156,13 @@ export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: s
               <Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />
               {mounted && wishlist.length > 0 && <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-mauve" />}
             </LocalLink>
-            <button type="button" onClick={openCart} className="group relative ml-1.5 grid h-11 w-11 place-items-center rounded-full bg-primary text-ivory shadow-card transition duration-200 hover:bg-primary-dark hover:shadow-nav dark:bg-ivory dark:text-primary-dark dark:hover:bg-white" aria-label={tr(ui.nav.cart, locale)} aria-haspopup="dialog">
+            <button type="button" onClick={openCart} className="group relative ml-0.5 grid h-9 w-9 place-items-center rounded-full bg-primary sm:ml-1.5 sm:h-11 sm:w-11 text-ivory shadow-card transition duration-200 hover:bg-primary-dark hover:shadow-nav dark:bg-ivory dark:text-primary-dark dark:hover:bg-white" aria-label={tr(ui.nav.cart, locale)} aria-haspopup="dialog">
               <ShoppingBag className="h-[19px] w-[19px]" strokeWidth={1.5} />
               {mounted && count > 0 && (
                 <span key={count} className="absolute -right-1.5 -top-1.5 grid h-[18px] min-w-[18px] animate-bump place-items-center rounded-full bg-champagne px-1 text-[10px] font-bold text-plum ring-2 ring-ivory dark:ring-night">{count}</span>
               )}
             </button>
-            <div className="ml-1.5 hidden items-center gap-1 border-l border-line pl-2 md:flex dark:border-ivory/15">
+            <div className="ml-1 flex items-center gap-0.5 border-l border-line pl-1 sm:ml-1.5 sm:gap-1 sm:pl-2 dark:border-ivory/15 max-sm:[&>*]:h-9 max-sm:[&>*]:w-9">
               <ThemeToggle locale={locale} compact />
               <LanguageSwitcher locale={locale} compact />
             </div>

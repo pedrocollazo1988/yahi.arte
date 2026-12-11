@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { agendaCron } from "@/lib/agenda";
+import { purgeCustomerCodes } from "@/lib/customer-auth";
 import { brandEmail } from "@/lib/email-template";
 import { sendEmail } from "@/lib/email";
 import { formatPrice } from "@/lib/utils";
@@ -30,6 +31,7 @@ export async function GET(request: Request) {
   try {
     const purged = await prisma.guestCart.deleteMany({ where: { expiresAt: { lte: now } } });
     result.purged = purged.count;
+    result.codesPurged = await purgeCustomerCodes();
 
     const due = await prisma.guestCart.findMany({
       where: { consent: true, email: { not: null }, reminderSentAt: null, expiresAt: { gt: now, lte: new Date(now.getTime() + REMIND_BEFORE_MS) } },

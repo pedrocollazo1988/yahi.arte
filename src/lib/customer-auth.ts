@@ -40,7 +40,7 @@ function authSecret() {
   return "dev-only-change-me";
 }
 
-export type CustomerCodePurpose = "login" | "password" | "2fa" | "create";
+export type CustomerCodePurpose = "login" | "password" | "2fa" | "create" | "change";
 
 export type CustomerCodeResult =
   | { ok: true; devCode?: string; emailConfigured: boolean }
@@ -87,13 +87,45 @@ export type PasswordChangeResult =
   | { ok: true }
   | {
       ok: false;
-      error: "missing" | "no-password" | "invalid-current" | "same-password" | "weak-password" | "rate-limited";
+      error:
+        | "missing"
+        | "no-password"
+        | "invalid-current"
+        | "same-password"
+        | "weak-password"
+        | "rate-limited"
+        | "invalid-code"
+        | "expired"
+        | "too-many-attempts"
+        | "not-found";
+      evaluation?: PasswordEvaluation;
+    };
+
+export type PasswordChangeCodeResult =
+  | { ok: true; maskedEmail: string; devCode?: string; emailConfigured: boolean }
+  | {
+      ok: false;
+      error:
+        | "missing"
+        | "invalid-current"
+        | "same-password"
+        | "weak-password"
+        | "rate-limited"
+        | "invalid-email"
+        | "send-failed"
+        | "email-not-configured";
       evaluation?: PasswordEvaluation;
     };
 
 const hashToken = (value: string) => createHash("sha256").update(value).digest("hex");
 
+// Los códigos se guardan en la base de datos solo como HMAC con AUTH_SECRET: aunque alguien leyera
+// la tabla, no podría probar los 6 dígitos sin conocer el secreto del servidor.
 const hashCode = (email: string, purpose: CustomerCodePurpose, code: string) =>
+  createHmac("sha256", authSecret()).update(`code:${email}:${purpose}:${code}`).digest("hex");
+
+// Formato anterior (SHA-256 sin secreto), aceptado solo para códigos emitidos antes del cambio.
+const legacyHashCode = (email: string, purpose: CustomerCodePurpose, code: string) =>
   createHash("sha256").update(`${email}:${purpose}:${code}`).digest("hex");
 
 const sign = (payload: string) => createHmac("sha256", authSecret()).update(payload).digest("base64url");
@@ -192,6 +224,10 @@ export async function requestCustomerCode(
     create: {
       subject: `Crea tu cuenta: ${code}`,
       intro: "El código para crear tu cuenta en Yahi@rte es"
+    },
+    change: {
+      subject: `Confirma el cambio de contraseña: ${code}`,
+      intro: "El código para confirmar el cambio de contraseña de tu cuenta en Yahi@rte es"
     }
   }[purpose];
 
@@ -225,7 +261,10 @@ async function consumeCustomerCode(email: string, rawCode: string, purpose: Cust
   if (record.expiresAt.getTime() < Date.now()) return { ok: false as const, error: "expired" as const };
   if (record.attempts >= CODE_MAX_ATTEMPTS) return { ok: false as const, error: "too-many-attempts" as const };
 
-  if (!safeEqual(record.codeHash, hashCode(email, purpose, code))) {
+  const matches =
+    safeEqual(record.codeHash, hashCode(email, purpose, code)) ||
+    safeEqual(record.codeHash, legacyHashCode(email, purpose, code));
+  if (!matches) {
     await prisma.customerLoginCode.update({ where: { id: record.id }, data: { attempts: { increment: 1 } } });
     return { ok: false as const, error: "invalid-code" as const };
   }
@@ -501,11 +540,47 @@ export async function resetCustomerPassword(
   return { ok: true };
 }
 
+/**
+ * Primer paso del cambio de contraseña desde «Mi cuenta»: comprueba la contraseña actual y la nueva,
+ * y envía al correo de la cuenta un código de 6 dígitos (propósito "change") guardado en la base.
+ */
+export async function requestPasswordChangeCode(
+  accountId: string,
+  currentPassword: string,
+  newPassword: string
+): Promise<PasswordChangeCodeResult> {
+  const account = await prisma.customerAccount.findUnique({ where: { id: accountId } });
+  if (!account) return { ok: false, error: "missing" };
+
+  const { ip } = await getRequestInfo();
+  if (ip && !rateLimit(`customer-change:${ip}`, 20, PASSWORD_WINDOW_MS)) {
+    return { ok: false, error: "rate-limited" };
+  }
+
+  if (account.passwordHash) {
+    const valid = await verifyPassword(currentPassword, account.passwordHash);
+    if (!valid) return { ok: false, error: "invalid-current" };
+    if (await verifyPassword(newPassword, account.passwordHash)) return { ok: false, error: "same-password" };
+  }
+
+  const validation = await validateNewPassword(newPassword, {
+    email: account.email,
+    name: account.name ?? undefined
+  });
+  if (!validation.ok) return { ok: false, error: "weak-password", evaluation: validation.evaluation };
+
+  const code = await requestCustomerCode(account.email, "change");
+  if (!code.ok) return { ok: false, error: code.error };
+  await audit(account, "password_change_code_sent");
+  return { ok: true, maskedEmail: maskEmail(account.email), devCode: code.devCode, emailConfigured: code.emailConfigured };
+}
+
 export async function changeCustomerPassword(
   accountId: string,
   sessionId: string,
   currentPassword: string,
-  newPassword: string
+  newPassword: string,
+  rawCode: string
 ): Promise<PasswordChangeResult> {
   const account = await prisma.customerAccount.findUnique({ where: { id: accountId } });
   if (!account) return { ok: false, error: "missing" };
@@ -526,6 +601,9 @@ export async function changeCustomerPassword(
   });
   if (!validation.ok) return { ok: false, error: "weak-password", evaluation: validation.evaluation };
 
+  const consumed = await consumeCustomerCode(account.email, rawCode, "change");
+  if (!consumed.ok) return { ok: false, error: consumed.error };
+
   await prisma.customerAccount.update({
     where: { id: account.id },
     data: { passwordHash: await hashPassword(newPassword), passwordUpdatedAt: new Date() }
@@ -538,7 +616,11 @@ export async function changeCustomerPassword(
   return { ok: true };
 }
 
-export async function setCustomerPassword(accountId: string, newPassword: string): Promise<PasswordChangeResult> {
+export async function setCustomerPassword(
+  accountId: string,
+  newPassword: string,
+  rawCode: string
+): Promise<PasswordChangeResult> {
   const account = await prisma.customerAccount.findUnique({ where: { id: accountId } });
   if (!account) return { ok: false, error: "missing" };
   if (account.passwordHash) return { ok: false, error: "no-password" };
@@ -553,6 +635,9 @@ export async function setCustomerPassword(accountId: string, newPassword: string
     name: account.name ?? undefined
   });
   if (!validation.ok) return { ok: false, error: "weak-password", evaluation: validation.evaluation };
+
+  const consumed = await consumeCustomerCode(account.email, rawCode, "change");
+  if (!consumed.ok) return { ok: false, error: consumed.error };
 
   await prisma.customerAccount.update({
     where: { id: account.id },
@@ -639,3 +724,12 @@ export async function signOutCustomer() {
 }
 
 export const customerIdleMs = IDLE_MS;
+
+/** Borra de la base los códigos caducados o ya usados hace más de un día (lo llama el cron de la tienda). */
+export async function purgeCustomerCodes() {
+  const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const result = await prisma.customerLoginCode.deleteMany({
+    where: { OR: [{ expiresAt: { lt: cutoff } }, { consumedAt: { lt: cutoff } }] }
+  });
+  return result.count;
+}
