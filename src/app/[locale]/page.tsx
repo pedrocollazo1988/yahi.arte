@@ -18,7 +18,7 @@ import { getStoreProducts } from "@/lib/store";
 import { adaptText, getStoreOptions } from "@/lib/store-options";
 import { pageImage, postFallbackImage, serviceImage } from "@/lib/page-images";
 import { cn } from "@/lib/utils";
-import { imgProps } from "@/lib/img";
+import { deferredImgProps } from "@/lib/img";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -226,7 +226,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("cards") && homeCards.length > 0 && (
-        <section className="py-16 sm:py-20">
+        <section className="cv-auto py-16 sm:py-20">
           <Container>
             <SectionHeading align="left" eyebrow={copy.categoriesEyebrow} title={copy.categories} />
             <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
@@ -235,7 +235,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   <div className="relative overflow-hidden">
                     {card.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img {...imgProps(card.imageUrl, "(min-width: 1024px) 40vw, 100vw")} alt={es ? card.titleEs : card.titleEn} loading="lazy" className={cn("w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]", index === 0 ? "aspect-[16/10] lg:aspect-square" : "aspect-square")} />
+                      <img {...deferredImgProps(card.imageUrl, "(min-width: 1024px) 40vw, 100vw")} alt={es ? card.titleEs : card.titleEn} loading="lazy" className={cn("w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]", index === 0 ? "aspect-[16/10] lg:aspect-square" : "aspect-square")} />
                     ) : (
                       <Artwork icon={(card.icon as IconName) || "gift"} tone={(card.tone as Tone) || (index === 0 ? "champagne" : "ink")} className={cn("w-full transition duration-500 group-hover:scale-[1.03]", index === 0 ? "aspect-[16/10] lg:aspect-square" : "aspect-square")} />
                     )}
@@ -270,7 +270,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("occasions") && occasionsSection && (
-        <section className="py-14 sm:py-16">
+        <section className="cv-auto py-14 sm:py-16">
           <Container>
             <SectionHeading eyebrow={pick(occasionsSection.eyebrow, locale) || (es ? "Por ocasión" : "By occasion")} title={pick(occasionsSection.title, locale)} text={pick(occasionsSection.text, locale)} />
             <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-6">
@@ -279,7 +279,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   <LocalLink href={`/regalos/${o.slug}`} className="group block text-center">
                     <span className="block overflow-hidden rounded-t-full border border-line bg-champagne-soft p-1.5 transition duration-300 group-hover:border-gold/50 group-hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img {...imgProps(o.image, "(min-width: 1024px) 16vw, 45vw")} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-t-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
+                      <img {...deferredImgProps(o.image, "(min-width: 1024px) 16vw, 45vw")} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-t-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
                     </span>
                     <span className="mt-3 block font-serif text-lg leading-tight text-ink transition group-hover:text-gold dark:text-ivory">{pick(o.name, locale)}</span>
                   </LocalLink>
@@ -294,7 +294,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("featured") && featuredSection && featured.length > 0 && (
-        <section className="border-y border-line bg-paper py-16 sm:py-20 dark:border-ivory/10 dark:bg-night-soft">
+        <section className="cv-auto border-y border-line bg-paper py-16 sm:py-20 dark:border-ivory/10 dark:bg-night-soft">
           <Container>
             <SectionHeading
               align="left"
@@ -311,7 +311,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("combos") && combosEnabled && combosSection && topCombos.length > 0 && (
-        <section className="bg-ivory py-16 sm:py-20 dark:bg-night-raised">
+        <section className="cv-auto bg-ivory py-16 sm:py-20 dark:bg-night-raised">
           <Container>
             <SectionHeading
               align="left"
@@ -326,14 +326,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {combosEnabled && (
-        <section className="relative overflow-hidden bg-champagne-soft py-16 sm:py-20 dark:bg-night-soft">
+        <section className="cv-auto relative overflow-hidden bg-champagne-soft py-16 sm:py-20 dark:bg-night-soft">
           <Orchid className="pointer-events-none absolute -right-10 -top-10 h-80 w-auto text-plum/[0.07] dark:text-champagne/10" strokeWidth={1} />
           <Container className="relative">
             <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="relative lg:col-span-5">
                 <div className="overflow-hidden rounded-[2rem] rounded-tl-[9rem] shadow-lift">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img {...imgProps("/hero/regalos.jpg", "(min-width: 1024px) 40vw, 100vw")} alt={es ? "Caja de regalo armada a mano con lazo" : "Hand-packed gift box with a ribbon"} loading="lazy" className="aspect-[4/5] w-full object-cover sm:aspect-[5/4] lg:aspect-[4/5]" />
+                  <img {...deferredImgProps("/hero/regalos.jpg", "(min-width: 1024px) 40vw, 100vw")} alt={es ? "Caja de regalo armada a mano con lazo" : "Hand-packed gift box with a ribbon"} loading="lazy" className="aspect-[4/5] w-full object-cover sm:aspect-[5/4] lg:aspect-[4/5]" />
                 </div>
               </div>
               <div className="lg:col-span-7">
@@ -379,7 +379,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("giftfinder") && giftfinder && (
-        <section className="py-16 sm:py-20">
+        <section className="cv-auto py-16 sm:py-20">
           <Container>
             <div className="grid gap-5 lg:grid-cols-2">
               <div className="relative overflow-hidden rounded-card bg-champagne-soft dark:bg-night-raised">
@@ -391,7 +391,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     <div className="mt-6"><ButtonLink href={giftfinder.ctaHref || "/regalo-ideal"}>{pick(giftfinder.ctaLabel, locale)} <ArrowRight className="h-4 w-4" /></ButtonLink></div>
                   </div>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img {...imgProps(pageImage("combos"), "(min-width: 1024px) 40vw, 100vw")} alt={es ? "Caja de regalo armada a mano" : "Hand-packed gift box"} loading="lazy" className="h-56 w-full photo-warm object-cover sm:h-full" />
+                  <img {...deferredImgProps(pageImage("combos"), "(min-width: 1024px) 40vw, 100vw")} alt={es ? "Caja de regalo armada a mano" : "Hand-packed gift box"} loading="lazy" className="h-56 w-full photo-warm object-cover sm:h-full" />
                 </div>
               </div>
               <div className="relative overflow-hidden rounded-card bg-primary text-ivory">
@@ -403,7 +403,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     <div className="mt-6"><ButtonLink href="/catalogo" variant="light">{copy.abroadCta} <ArrowRight className="h-4 w-4" /></ButtonLink></div>
                   </div>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img {...imgProps("/hero/flores.jpg", "(min-width: 1024px) 40vw, 100vw")} alt={es ? "Ramo de flores listo para entregar" : "Bouquet ready for delivery"} loading="lazy" className="h-56 w-full photo-warm object-cover sm:h-full" />
+                  <img {...deferredImgProps("/hero/flores.jpg", "(min-width: 1024px) 40vw, 100vw")} alt={es ? "Ramo de flores listo para entregar" : "Bouquet ready for delivery"} loading="lazy" className="h-56 w-full photo-warm object-cover sm:h-full" />
                 </div>
               </div>
             </div>
@@ -412,7 +412,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("services") && servicesEnabled && servicesSection && topServices.length > 0 && (
-        <section className="relative overflow-hidden bg-plum py-16 text-ivory sm:py-20">
+        <section className="cv-auto relative overflow-hidden bg-plum py-16 text-ivory sm:py-20">
           <Orchid className="pointer-events-none absolute -bottom-16 -left-10 h-72 w-auto text-ivory/[0.06]" />
           <Container className="relative">
             <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
@@ -432,7 +432,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 {topServices.map((s, index) => (
                   <LocalLink key={s.slug} href={`/servicios/${s.slug}`} className="group relative block overflow-hidden rounded-card border border-ivory/15 shadow-card">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img {...imgProps(s.imageUrl || serviceImage(s.slug, index), "(min-width: 1024px) 25vw, 50vw")} alt="" loading="lazy" className="aspect-square w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
+                    <img {...deferredImgProps(s.imageUrl || serviceImage(s.slug, index), "(min-width: 1024px) 25vw, 50vw")} alt="" loading="lazy" className="aspect-square w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
                     <span className="absolute inset-0 bg-gradient-to-t from-plum-deep/90 via-plum/20 to-transparent" aria-hidden />
                     <div className="absolute inset-x-0 bottom-0 p-4">
                       <span className="tag bg-champagne text-forest-deep">{tr(ui.common.from, locale)} ${s.priceFrom}</span>
@@ -449,13 +449,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("about") && aboutSection && (
-        <section className="relative overflow-hidden py-16 sm:py-20">
+        <section className="cv-auto relative overflow-hidden py-16 sm:py-20">
           <Container>
             <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div data-reveal className="relative mx-auto w-full max-w-md lg:col-span-5">
                 <div className="relative overflow-hidden rounded-card border border-line bg-paper p-3 shadow-card dark:border-ivory/10 dark:bg-night-raised">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img {...imgProps(aboutSection.imageUrl || pageImage("about"), "(min-width: 1024px) 40vw, 100vw")} alt={es ? "Orquídeas hechas a mano" : "Handmade orchids"} loading="lazy" className="aspect-[4/5] w-full rounded-field photo-warm object-cover" />
+                  <img {...deferredImgProps(aboutSection.imageUrl || pageImage("about"), "(min-width: 1024px) 40vw, 100vw")} alt={es ? "Orquídeas hechas a mano" : "Handmade orchids"} loading="lazy" className="aspect-[4/5] w-full rounded-field photo-warm object-cover" />
                 </div>
               </div>
               <div data-reveal className="lg:col-span-7">
@@ -484,7 +484,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("testimonials") && testimonialsSection && testimonials && testimonials.items.length > 0 && (
-        <section className="bg-paper py-16 sm:py-20 dark:bg-night-soft">
+        <section className="cv-auto bg-paper py-16 sm:py-20 dark:bg-night-soft">
           <Container>
             <SectionHeading eyebrow={pick(testimonialsSection.eyebrow, locale) || (es ? "Testimonios" : "Reviews")} title={pick(testimonialsSection.title, locale)} text={pick(testimonialsSection.text, locale)} />
             <TestimonialCarousel items={testimonials.items} locale={locale} google={testimonials.google} />
@@ -493,7 +493,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("process") && processSection && processSteps.length > 0 && (
-        <section className="border-y border-line bg-paper py-16 sm:py-20 dark:border-ivory/10 dark:bg-night-soft">
+        <section className="cv-auto border-y border-line bg-paper py-16 sm:py-20 dark:border-ivory/10 dark:bg-night-soft">
           <Container>
             <SectionHeading align="left" eyebrow={pick(processSection.eyebrow, locale) || (es ? "Nuestro proceso" : "Our process")} title={pick(processSection.title, locale)} />
             <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
@@ -509,7 +509,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("portfolio") && portfolioEnabled && portfolioSection && gallery.length > 0 && (
-        <section className="py-16 sm:py-20">
+        <section className="cv-auto py-16 sm:py-20">
           <Container>
             <SectionHeading
               align="left"
@@ -524,7 +524,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       )}
 
       {isVisible("blog") && blogEnabled && blogSection && blogPosts.length > 0 && (
-        <section className="bg-ivory py-16 sm:py-20 dark:bg-night-soft">
+        <section className="cv-auto bg-ivory py-16 sm:py-20 dark:bg-night-soft">
           <Container>
             <SectionHeading
               align="left"
@@ -538,7 +538,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <LocalLink key={post.id} href={`/blog/${post.slug}`} className="group flex flex-col overflow-hidden rounded-card border border-line bg-paper shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lift dark:border-ivory/10 dark:bg-night-raised">
                   <div className="overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img {...imgProps(post.coverImage || postFallbackImage(index), "(min-width: 1024px) 33vw, 100vw")} alt="" loading="lazy" className="aspect-[4/3] w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
+                    <img {...deferredImgProps(post.coverImage || postFallbackImage(index), "(min-width: 1024px) 33vw, 100vw")} alt="" loading="lazy" className="aspect-[4/3] w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
                   </div>
                   <div className="flex flex-1 flex-col p-5">
                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mauve-deep dark:text-champagne">{post.category ?? "Blog"}</p>
@@ -562,7 +562,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {customSections.map((item) => <GenericSection key={item.sectionKey} section={item} locale={locale} />)}
 
       {isVisible("cta") && cta && (
-        <section className="relative overflow-hidden bg-plum py-16 text-ivory sm:py-20">
+        <section className="cv-auto relative overflow-hidden bg-plum py-16 text-ivory sm:py-20">
           <Orchid className="pointer-events-none absolute -left-16 -top-16 h-80 w-auto text-ivory/[0.07]" />
           <Orchid className="pointer-events-none absolute -bottom-20 right-[6%] h-72 w-auto rotate-12 text-ivory/[0.05]" />
           <Container className="relative text-center">

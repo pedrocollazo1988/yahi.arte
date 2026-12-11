@@ -6,7 +6,7 @@ import { FooterColumn } from "@/components/footer-column";
 import { Orchid } from "@/components/artwork";
 import { site } from "@/lib/site";
 import { pick, ui, tr, type Locale } from "@/lib/i18n";
-import { imgProps } from "@/lib/img";
+import { deferredImgProps } from "@/lib/img";
 
 /** payments: textos ya resueltos con lo que está activo en el panel (métodos de pago y recogida). */
 export type FooterPayments = { short: string; list: string; pickup: boolean };
@@ -46,7 +46,7 @@ export function Footer({ locale, hidden = [], rental = false, payments }: { loca
   ];
 
   return (
-    <footer className="relative mt-20 overflow-hidden bg-plum text-ivory sm:mt-24">
+    <footer className="cv-auto relative mt-20 overflow-hidden bg-plum text-ivory sm:mt-24">
       {/* Newsletter band */}
       <div className="relative border-b border-forest/10 bg-clay text-forest dark:border-ivory/10 dark:bg-night-soft dark:text-ivory">
         <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
@@ -60,7 +60,7 @@ export function Footer({ locale, hidden = [], rental = false, payments }: { loca
           </div>
           <div className="relative hidden min-h-[18rem] lg:block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img {...imgProps("/images/pages/sobre.webp", "(min-width: 1024px) 25vw, 100vw")} alt={locale === "es" ? "Detalle de un montaje de Yahi@rte" : "A Yahi@rte styling detail"} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+            <img {...deferredImgProps("/images/pages/sobre.webp", "(min-width: 1024px) 25vw, 100vw")} alt={locale === "es" ? "Detalle de un montaje de Yahi@rte" : "A Yahi@rte styling detail"} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
             <span className="absolute inset-0 bg-plum/20" aria-hidden />
             <span className="absolute inset-0 ring-1 ring-inset ring-plum/10" aria-hidden />
           </div>

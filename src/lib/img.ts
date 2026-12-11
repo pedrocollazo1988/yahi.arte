@@ -10,6 +10,8 @@ function optimizable(src: string | undefined | null): src is string {
 
 const url = (src: string, w: number) => `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`;
 
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
 /** Atributos src/srcSet/sizes para un <img>. maxWidth limita el tamaño más grande que se pide. */
 export function imgProps(src: string | undefined | null, sizes = "100vw", maxWidth = 1920) {
   if (!optimizable(src)) return { src: src ?? undefined };
@@ -18,6 +20,22 @@ export function imgProps(src: string | undefined | null, sizes = "100vw", maxWid
     src: url(src, widths[widths.length - 1] >= 828 ? 828 : widths[widths.length - 1]),
     srcSet: widths.map((w) => `${url(src, w)} ${w}w`).join(", "),
     sizes,
+    decoding: "async" as const
+  };
+}
+
+/**
+ * Igual que imgProps, pero la foto no se pide hasta que se acerca a la pantalla
+ * (lo hace components/deferred-images.tsx). Solo para fotos que no se ven al entrar.
+ */
+export function deferredImgProps(src: string | undefined | null, sizes = "100vw", maxWidth = 1920) {
+  const props = imgProps(src, sizes, maxWidth);
+  if (!props.src) return props;
+  return {
+    src: BLANK,
+    "data-defer-src": props.src,
+    "data-defer-srcset": "srcSet" in props ? props.srcSet : undefined,
+    sizes: "sizes" in props ? props.sizes : undefined,
     decoding: "async" as const
   };
 }

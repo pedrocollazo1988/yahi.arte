@@ -109,7 +109,7 @@ export function HeroSlideshow({
               fetchPriority={slideIndex === 0 ? "high" : "low"}
               loading={slideIndex === 0 ? "eager" : "lazy"}
               quality={60}
-              sizes="(min-width: 1024px) 64vw, 100vw"
+              sizes="(min-width: 1024px) 64vw, (min-width: 640px) 72vw, 100vw"
               className="hero-gift object-cover"
               style={{ objectPosition: slide.position ?? "center" }}
             />}

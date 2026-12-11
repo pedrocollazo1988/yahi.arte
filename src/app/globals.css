@@ -500,3 +500,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--color-primary); 
   -webkit-mask: url("/brand/rama-orquidea.webp") center / contain no-repeat;
   mask: url("/brand/rama-orquidea.webp") center / contain no-repeat;
 }
+
+/* Secciones de la portada por debajo del primer pantallazo: el navegador no las pinta
+   ni descarga sus fotos hasta que se acercan a la pantalla (mejora la carga en móvil). */
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 720px; }

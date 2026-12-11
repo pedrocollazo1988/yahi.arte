@@ -23,6 +23,7 @@ import { AuthModal } from "@/components/auth-modal";
 import { BackToTop } from "@/components/back-to-top";
 import { AnalyticsScript } from "@/components/analytics-script";
 import { ServiceWorkerRegister } from "@/components/sw-register";
+import { DeferredImages } from "@/components/deferred-images";
 import { MotionProvider } from "@/components/motion-provider";
 import { getHiddenPublicPaths } from "@/lib/content-store";
 
@@ -90,6 +91,7 @@ export default async function LocaleLayout({
           <CookieBanner locale={locale} />
           <AnalyticsScript />
           <ServiceWorkerRegister />
+          <DeferredImages />
           </MotionProvider>
         </StoreProvider>
         </CustomerProvider>
