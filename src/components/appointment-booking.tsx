@@ -166,7 +166,7 @@ export function AppointmentBooking({ locale, types, kit, today, initialTypeId }:
                     className={cn("relative grid aspect-square place-items-center rounded-field text-sm tabular-nums transition",
                       date === ymd ? "bg-primary font-semibold text-white" :
                       open ? (day!.status === "few" ? "bg-amber-50 text-ink hover:bg-primary/15 dark:bg-amber-500/10 dark:text-ivory" : "bg-mauve-soft/50 text-ink hover:bg-primary/15 dark:bg-mauve/15 dark:text-ivory") :
-                      day?.status === "full" ? "text-ink/35 line-through dark:text-ivory/30" : "text-ink/25 dark:text-ivory/20")}>
+                      day?.status === "full" ? "text-ink/45 line-through dark:text-ivory/45" : "text-ink/35 dark:text-ivory/35")}>
                     {index + 1}
                   </button>
                 );
@@ -175,8 +175,8 @@ export function AppointmentBooking({ locale, types, kit, today, initialTypeId }:
             <div className="mt-3 flex flex-wrap gap-3 text-xs text-muted dark:text-ivory/55">
               <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded bg-mauve-soft dark:bg-mauve/30" />{es ? "Libre" : "Free"}</span>
               <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded bg-amber-100 dark:bg-amber-500/20" />{es ? "Pocas plazas" : "Few left"}</span>
-              <span className="inline-flex items-center gap-1"><span className="text-ink/35 line-through">12</span>{es ? "Ocupado" : "Booked"}</span>
-              <span className="inline-flex items-center gap-1"><span className="text-ink/25">12</span>{es ? "Cerrado o no disponible" : "Closed"}</span>
+              <span className="inline-flex items-center gap-1"><span className="text-ink/35 line-through dark:text-ivory/40">12</span>{es ? "Ocupado" : "Booked"}</span>
+              <span className="inline-flex items-center gap-1"><span className="text-ink/25 dark:text-ivory/30">12</span>{es ? "Cerrado o no disponible" : "Closed"}</span>
             </div>
           </div>
           <Err name="date" />
