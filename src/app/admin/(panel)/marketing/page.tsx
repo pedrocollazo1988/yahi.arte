@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/utils";
 import { AdminCard, AdminPageHeader, EmptyState, StatCard, StatusBadge } from "@/components/admin/ui";
 import { buttonClass, buttonGhostClass, Checkbox, Field, Input, Notice, Select, Textarea } from "@/components/admin/forms";
-import { cancelGiftCardAction, deleteCouponAction, issueGiftCardAction, moderateReviewAction, saveCampaignAction, saveCouponAction, saveSegmentAction, saveSubscriberAction, toggleCouponAction, updateCampaignStatusAction } from "@/app/admin/fase2-actions";
+import { cancelGiftCardAction, deleteCouponAction, issueGiftCardAction, moderateReviewAction, saveCampaignAction, saveCouponAction, saveSegmentAction, saveSubscriberAction, toggleAnnounceCouponAction, toggleCouponAction, updateCampaignStatusAction } from "@/app/admin/fase2-actions";
 import { deleteCampaignAction, deleteReviewAction, deleteSegmentAction, deleteSubscriberAction, updateCampaignAction, updateSegmentAction, updateSubscriberAction } from "@/app/admin/gestion-actions";
 import { statusLabel } from "@/lib/status-labels";
 
@@ -34,6 +34,8 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
     ]),
     prisma.giftCard.findMany({ orderBy: { createdAt: "desc" }, take: 30 })
   ]);
+  const announcedSetting = await prisma.setting.findUnique({ where: { key: "anuncio-cupon" } });
+  const announcedId = (announcedSetting?.value as { couponId?: string } | null)?.couponId ?? null;
   const [activeCoupons, activeSubscribers, pendingReviews, activeCampaigns] = stats;
   const dateLabel = (value: Date | null) => value ? new Intl.DateTimeFormat(es ? "es-CU" : "en", { dateStyle: "medium" }).format(value) : "—";
 
@@ -76,8 +78,9 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
               {coupons.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{es ? "No hay cupones todavía." : "No coupons yet."}</p> : coupons.map((coupon) => (
                 <div key={coupon.id} className="rounded-2xl border border-ink/8 p-3 dark:border-white/10">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2"><span className="rounded-lg bg-copper/10 px-2 py-1 font-mono text-xs font-bold text-copper">{coupon.code}</span><StatusBadge status={coupon.active ? "ACTIVE" : "DRAFT"} locale={locale} /></div>
+                    <div className="flex items-center gap-2"><span className="rounded-lg bg-copper/10 px-2 py-1 font-mono text-xs font-bold text-copper">{coupon.code}</span><StatusBadge status={coupon.active ? "ACTIVE" : "DRAFT"} locale={locale} />{announcedId === coupon.id && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">{es ? "En la barra de la tienda" : "Shown in store bar"}</span>}</div>
                     <div className="flex items-center gap-2">
+                      <form action={toggleAnnounceCouponAction}><input type="hidden" name="id" value={coupon.id} /><button type="submit" className="text-xs font-semibold text-copper" title={es ? "Muestra el cupón en la barra de arriba de la tienda. Solo uno a la vez, y solo si está activo y vigente." : "Shows the coupon in the store's top bar. One at a time, only while active and valid."}>{announcedId === coupon.id ? (es ? "Quitar de la barra" : "Remove from bar") : (es ? "Anunciar en la barra" : "Show in bar")}</button></form>
                       <form action={toggleCouponAction}><input type="hidden" name="id" value={coupon.id} /><button type="submit" className="text-xs font-semibold text-copper">{coupon.active ? (es ? "Desactivar" : "Disable") : (es ? "Activar" : "Enable")}</button></form>
                       <form action={deleteCouponAction}><input type="hidden" name="id" value={coupon.id} /><button type="submit" className="text-xs font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form>
                     </div>

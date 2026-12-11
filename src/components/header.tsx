@@ -18,7 +18,10 @@ import { cn } from "@/lib/utils";
 
 const NOTICE_KEY = "yahi-notice-dismissed";
 
-export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: string[]; areas?: DeliveryArea[]; pickup?: boolean }) {
+/** promo: cupón anunciado desde Panel → Marketing → Cupones («Anunciar en la barra»). Sin él, la barra no muestra descuentos. */
+export type HeaderPromo = { code: string; short: string; long: string } | null;
+
+export function Header({ hidden = [], areas = [], pickup = false, promo = null }: { hidden?: string[]; areas?: DeliveryArea[]; pickup?: boolean; promo?: HeaderPromo }) {
   const locale = useLocale();
   const pathname = usePathname() || `/${locale}`;
   const { count, wishlist, mounted, openCart } = useStore();
@@ -78,14 +81,18 @@ export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: s
 
   return (
     <>
-      <div className={cn("overflow-hidden bg-plum text-ivory transition-[max-height,opacity] duration-300 ease-out", !notice ? "max-h-0 opacity-0" : "max-h-16 opacity-100")}>
+      <div className={cn("overflow-hidden bg-plum text-ivory transition-[max-height,opacity] duration-300 ease-out", !promo && "hidden sm:block", !notice ? "max-h-0 opacity-0" : "max-h-16 opacity-100")}>
         <div className="mx-auto flex min-h-11 max-w-[84rem] items-center gap-3 px-4 py-2 text-[12px] sm:px-6 lg:px-8">
           <p className="min-w-0 flex-1 truncate font-medium tracking-[0.01em]">
-            <span className="flex items-center gap-2 sm:hidden">
-              <span>{locale === "es" ? "5% en tu primera compra" : "5% off your first order"}</span>
-              <span className="rounded-full bg-ivory/15 px-2 py-0.5 text-xs font-bold tracking-[0.12em]">HOLA5</span>
-            </span>
-            <span className="hidden sm:inline">{tr(ui.home.firstPurchase, locale)}</span>
+            {promo && (
+              <>
+                <span className="flex items-center gap-2 sm:hidden">
+                  <span>{promo.short}</span>
+                  <span className="rounded-full bg-ivory/15 px-2 py-0.5 text-xs font-bold tracking-[0.12em]">{promo.code}</span>
+                </span>
+                <span className="hidden sm:inline">{promo.long}</span>
+              </>
+            )}
           </p>
           <div className="hidden shrink-0 sm:block"><ZonePicker compact onCopper areas={areas} pickup={pickup} /></div>
           <button type="button" onClick={dismissNotice} aria-label={tr(ui.common.close, locale)} className="grid h-11 w-11 shrink-0 place-items-center text-ivory/70 transition hover:text-ivory">

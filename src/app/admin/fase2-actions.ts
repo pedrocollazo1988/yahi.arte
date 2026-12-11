@@ -374,6 +374,23 @@ export async function toggleCouponAction(formData: FormData) {
   await prisma.coupon.update({ where: { id }, data: { active: !coupon.active } });
   await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "marketing", action: "coupon_toggled", entity: "coupon", entityId: id, after: { active: !coupon.active } });
   touch("/admin/marketing");
+  revalidatePath("/", "layout");
+  redirect("/admin/marketing?saved=coupon");
+}
+
+// Anunciar un cupón en la barra superior de la tienda (solo uno a la vez). Sin anuncio, la barra no muestra descuentos.
+export async function toggleAnnounceCouponAction(formData: FormData) {
+  const auth = await requirePermission("marketing.edit");
+  const id = str(formData, "id");
+  const coupon = await prisma.coupon.findUnique({ where: { id } });
+  if (!coupon) redirect("/admin/marketing?error=invalid");
+  const current = await prisma.setting.findUnique({ where: { key: "anuncio-cupon" } });
+  const announced = (current?.value as { couponId?: string } | null)?.couponId === id;
+  if (announced) await prisma.setting.delete({ where: { key: "anuncio-cupon" } });
+  else await prisma.setting.upsert({ where: { key: "anuncio-cupon" }, update: { value: { couponId: id }, updatedById: auth.user.id }, create: { key: "anuncio-cupon", value: { couponId: id }, updatedById: auth.user.id } });
+  await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "marketing", action: announced ? "coupon_unannounced" : "coupon_announced", entity: "coupon", entityId: id, after: { code: coupon.code, announced: !announced } });
+  touch("/admin/marketing");
+  revalidatePath("/", "layout");
   redirect("/admin/marketing?saved=coupon");
 }
 

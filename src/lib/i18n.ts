@@ -146,7 +146,8 @@ export const ui = {
     giftFinderTitle: { es: "¿No sabes qué regalar?", en: "Not sure what to gift?" },
     giftFinderText: { es: "Responde 4 preguntas y te proponemos el regalo ideal.", en: "Answer 4 questions and we will suggest the ideal gift." },
     giftFinderCta: { es: "Encontrar mi regalo", en: "Find my gift" },
-    firstPurchase: { es: "5% en tu primera compra con el código HOLA5", en: "5% off your first order with code HOLA5" },
+    // Ya no se usa: el aviso de la barra sale del cupón anunciado en el panel (src/lib/promo.ts).
+    firstPurchase: { es: "", en: "" },
     processTitle: { es: "Cómo trabajamos", en: "How we work" }
   },
   process: {
