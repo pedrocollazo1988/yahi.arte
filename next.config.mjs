@@ -24,6 +24,7 @@ const nextConfig = {
       ...(dev ? [] : ["upgrade-insecure-requests"])
     ].join("; ");
     return [
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, max-age=0" }, { key: "Service-Worker-Allowed", value: "/" }] },
       {
         source: "/(.*)",
         headers: [

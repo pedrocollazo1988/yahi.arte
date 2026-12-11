@@ -20,6 +20,7 @@ import { MiniCart } from "@/components/mini-cart";
 import { AuthModal } from "@/components/auth-modal";
 import { BackToTop } from "@/components/back-to-top";
 import { AnalyticsScript } from "@/components/analytics-script";
+import { ServiceWorkerRegister } from "@/components/sw-register";
 import { MotionProvider } from "@/components/motion-provider";
 import { getHiddenPublicPaths } from "@/lib/content-store";
 
@@ -83,6 +84,7 @@ export default async function LocaleLayout({
           <MobileTabBar locale={locale} />
           <CookieBanner locale={locale} />
           <AnalyticsScript />
+          <ServiceWorkerRegister />
           </MotionProvider>
         </StoreProvider>
         </CustomerProvider>
