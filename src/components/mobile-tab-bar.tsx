@@ -15,7 +15,7 @@ export function MobileTabBar({ locale }: { locale: Locale }) {
   const clean = pathname.replace(/^\/(es|en)/, "") || "/";
   const isActive = (href: string) => (href === "/" ? clean === "/" : clean.startsWith(href));
 
-  const item = "flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium tracking-wide transition";
+  const item = "flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 text-xs font-medium tracking-wide transition";
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ivory/95 pb-[env(safe-area-inset-bottom)] md:hidden dark:border-ivory/10 dark:bg-night/95"

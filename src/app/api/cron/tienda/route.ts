@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { agendaCron } from "@/lib/agenda";
+import { specialDateReminders } from "@/lib/special-dates";
 import { purgeCustomerCodes } from "@/lib/customer-auth";
 import { brandEmail } from "@/lib/email-template";
 import { sendEmail } from "@/lib/email";
@@ -14,7 +15,8 @@ const REMIND_BEFORE_MS = 6 * 60 * 60 * 1000;
 // Tareas de la tienda (ejecutar cada hora desde el cron de Hostinger):
 // 1) borra los carritos de invitado que pasaron sus 24 horas,
 // 2) manda un único recordatorio de carrito abandonado unas 6 horas antes de que caduque,
-// 3) recordatorios de citas y reintentos con Google Calendar.
+// 3) recordatorios de citas y reintentos con Google Calendar,
+// 4) recordatorio de fechas especiales de los clientes (7 días antes).
 function authorized(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret) return process.env.NODE_ENV !== "production";
@@ -59,6 +61,7 @@ export async function GET(request: Request) {
     result.reminded = reminded;
 
     result.agenda = await agendaCron();
+    result.specialDates = await specialDateReminders();
     return NextResponse.json({ ok: true, ...result });
   } catch (error) {
     console.error("[cron/tienda]", error);

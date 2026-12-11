@@ -81,7 +81,7 @@ export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: s
           <p className="min-w-0 flex-1 truncate font-medium tracking-[0.01em]">
             <span className="flex items-center gap-2 sm:hidden">
               <span>{locale === "es" ? "5% en tu primera compra" : "5% off your first order"}</span>
-              <span className="rounded-full bg-ivory/15 px-2 py-0.5 text-[10px] font-bold tracking-[0.12em]">HOLA5</span>
+              <span className="rounded-full bg-ivory/15 px-2 py-0.5 text-xs font-bold tracking-[0.12em]">HOLA5</span>
             </span>
             <span className="hidden sm:inline">{tr(ui.home.firstPurchase, locale)}</span>
           </p>
@@ -159,7 +159,7 @@ export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: s
             <button type="button" onClick={openCart} className="group relative ml-0.5 grid h-9 w-9 place-items-center rounded-full bg-primary sm:ml-1.5 sm:h-11 sm:w-11 text-ivory shadow-card transition duration-200 hover:bg-primary-dark hover:shadow-nav dark:bg-ivory dark:text-primary-dark dark:hover:bg-white" aria-label={tr(ui.nav.cart, locale)} aria-haspopup="dialog">
               <ShoppingBag className="h-[19px] w-[19px]" strokeWidth={1.5} />
               {mounted && count > 0 && (
-                <span key={count} className="absolute -right-1.5 -top-1.5 grid h-[18px] min-w-[18px] animate-bump place-items-center rounded-full bg-champagne px-1 text-[10px] font-bold text-plum ring-2 ring-ivory dark:ring-night">{count}</span>
+                <span key={count} className="absolute -right-1.5 -top-1.5 grid h-[18px] min-w-[18px] animate-bump place-items-center rounded-full bg-champagne px-1 text-xs font-bold text-plum ring-2 ring-ivory dark:ring-night">{count}</span>
               )}
             </button>
             <div className="ml-1 flex items-center gap-0.5 border-l border-line pl-1 sm:ml-1.5 sm:gap-1 sm:pl-2 dark:border-ivory/15 max-sm:[&>*]:h-9 max-sm:[&>*]:w-9">
@@ -210,7 +210,7 @@ export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: s
                         <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 border-2 border-ivory bg-sage dark:border-night-soft" />
                       </span>
                       <span className="flex min-w-0 flex-col">
-                        <span className="text-[10px] uppercase tracking-[0.2em] text-muted dark:text-ivory/55">{locale === "es" ? "Hola" : "Hi"}</span>
+                        <span className="text-xs uppercase tracking-[0.2em] text-muted dark:text-ivory/55">{locale === "es" ? "Hola" : "Hi"}</span>
                         <span className="truncate font-semibold text-ink dark:text-ivory">{accountName}</span>
                       </span>
                     </>

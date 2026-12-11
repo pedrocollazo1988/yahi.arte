@@ -130,6 +130,15 @@ export function AccountView({
 
         {tab === "wishlist" && (
           wanted.length === 0 ? <p className="rounded-card border border-line p-8 text-center text-sm text-muted dark:border-ivory/10 dark:text-ivory/50">{tr(ui.account.emptyWishlist, locale)}</p> : (
+            <div className="space-y-4">
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(`${locale === "es" ? "Mi lista de deseos en Yahi@rte" : "My Yahi@rte wishlist"}:\n${wanted.map((p) => `• ${p.name} (${formatPrice(p.price)}): ${site.url}/${locale}/producto/${p.slug}`).join("\n")}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink transition hover:border-primary/40 dark:border-ivory/20 dark:text-ivory"
+            >
+              {locale === "es" ? "Compartir mi lista por WhatsApp" : "Share my list on WhatsApp"}
+            </a>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {wanted.map((p) => (
                 <div key={p.slug} className="overflow-hidden rounded-card border border-line bg-paper dark:border-ivory/10 dark:bg-night-raised">
@@ -141,6 +150,7 @@ export function AccountView({
                   </div>
                 </div>
               ))}
+            </div>
             </div>
           )
         )}

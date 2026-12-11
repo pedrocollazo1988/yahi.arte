@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useCustomer } from "@/components/customer-provider";
 import { useLocale } from "@/components/locale";
 
@@ -101,6 +101,42 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => { if (mounted) localStorage.setItem("yahi-wishlist-v1", JSON.stringify(wishlist)); }, [wishlist, mounted]);
   useEffect(() => { if (mounted) localStorage.setItem("yahi-orders-v1", JSON.stringify(orders)); }, [orders, mounted]);
   useEffect(() => { if (mounted) localStorage.setItem("yahi-dates-v1", JSON.stringify(specialDates)); }, [specialDates, mounted]);
+
+  // Con sesión iniciada, favoritos y fechas especiales se guardan también en la cuenta: al entrar se
+  // juntan los del dispositivo con los de la base, y cada cambio se sube unos instantes después.
+  const synced = useRef(false);
+  useEffect(() => {
+    if (!mounted || !sessionLoaded) return;
+    if (!authenticated) { synced.current = false; return; }
+    if (synced.current) return;
+    let cancelled = false;
+    void fetch("/api/customer/saved", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((server: { wishlist: string[]; dates: { id: string; label: string; date: string }[] } | null) => {
+        if (cancelled || !server) return;
+        const keyOf = (d: { label: string; date: string }) => `${d.label.toLowerCase()}|${d.date}`;
+        setWishlist((local) => [...new Set([...server.wishlist, ...local])]);
+        setSpecialDates((local) => {
+          const seen = new Set(server.dates.map(keyOf));
+          return [...server.dates, ...local.filter((d) => !seen.has(keyOf(d)))];
+        });
+        synced.current = true;
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [authenticated, sessionLoaded, mounted]);
+
+  useEffect(() => {
+    if (!mounted || !authenticated || !synced.current) return;
+    const timer = window.setTimeout(() => {
+      void fetch("/api/customer/saved", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ wishlist, dates: specialDates.map(({ label, date }) => ({ label, date })) })
+      }).catch(() => undefined);
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [wishlist, specialDates, authenticated, mounted]);
 
   const notify = useCallback((message: string) => {
     setToast(message);
