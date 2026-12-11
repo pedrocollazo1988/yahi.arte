@@ -50,7 +50,7 @@ export default async function GiftCardPage({ params }: { params: Params }) {
         breadcrumb={[{ label: es ? "Tarjeta regalo" : "Gift card" }]}
         compact
       />
-      <Container className="pb-16">
+      <Container className="pb-16 pt-8">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {AMOUNTS.map((amount) => (
             <a key={amount} href={wa(amount)} target="_blank" rel="noopener noreferrer" className="tarjeta-rosa flex min-h-32 flex-col justify-between rounded-card border border-line bg-paper p-5 shadow-card transition dark:border-ivory/10 dark:bg-night-raised">

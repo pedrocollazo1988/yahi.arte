@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!found) return {};
   const name = pick(found.occasion.name, loc);
   return buildMetadata({
-    title: loc === "es" ? `Regalos de ${name.toLowerCase()} en Artemisa` : `${name} gifts in Artemisa`,
+    title: loc === "es" ? `${name}: regalos en Artemisa` : `${name} gifts in Artemisa`,
     description: trim(pick(found.page.intro, loc), 158),
     locale: loc,
     path: `/${loc}/regalos/${ocasion}`
@@ -60,12 +60,12 @@ export default async function OccasionPage({ params }: { params: Params }) {
       <PageIntro
         locale={locale}
         eyebrow={es ? "Regalos por ocasión" : "Gifts by occasion"}
-        title={es ? `Regalos de ${name.toLowerCase()}` : `${name} gifts`}
+        title={es ? `${name}: regalos` : `${name} gifts`}
         text={pick(page.intro, locale)}
         breadcrumb={[{ label: es ? "Catálogo" : "Catalogue", href: "/catalogo" }, { label: name }]}
         compact
       />
-      <Container className="pb-16">
+      <Container className="pb-16 pt-8">
         <div className="mb-8 flex flex-wrap items-center gap-3 text-sm text-muted">
           <span>{list.length} {es ? "productos" : "products"}{from !== null ? ` · ${es ? "desde" : "from"} ${formatPrice(from)}` : ""}</span>
           <ButtonLink href={`/${locale}/catalogo?ocasion=${ocasion}`} variant="outline" className="min-h-11 px-4 py-2 text-sm">{es ? "Filtrar en el catálogo" : "Filter in the catalogue"}</ButtonLink>
