@@ -4,6 +4,7 @@ import { AnimatePresence, m } from "framer-motion";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useEffect } from "react";
 import { useStore } from "@/components/store-provider";
+import { CartThumb, useCartThumbs } from "@/components/cart-thumb";
 import { Orchid } from "@/components/artwork";
 import { LocalLink } from "@/components/locale";
 import { ui, tr, type Locale } from "@/lib/i18n";
@@ -11,6 +12,7 @@ import { formatPrice } from "@/lib/utils";
 
 export function MiniCart({ locale }: { locale: Locale }) {
   const { cart, cartOpen, closeCart, setQty, remove, subtotal, count } = useStore();
+  const thumbOf = useCartThumbs(cartOpen ? cart : []);
 
   useEffect(() => {
     if (!cartOpen) return;
@@ -67,7 +69,7 @@ export function MiniCart({ locale }: { locale: Locale }) {
                 <ul className="space-y-3">
                   {cart.map((item) => (
                     <m.li key={item.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3 border-b border-line py-3 dark:border-ivory/10">
-                      <span className="grid h-16 w-16 shrink-0 place-items-center rounded-field border border-line bg-sand font-serif text-xl text-primary dark:border-ivory/10 dark:bg-night-raised dark:text-champagne">{item.name.charAt(0)}</span>
+                      <CartThumb src={thumbOf(item)} name={item.name} className="h-16 w-16" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-serif text-lg leading-tight text-ink dark:text-ivory">{item.name}</p>
                         {item.tier && <p className="text-xs uppercase tracking-wide text-mauve-deep dark:text-champagne">{item.tier}</p>}

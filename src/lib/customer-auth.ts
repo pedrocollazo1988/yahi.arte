@@ -22,8 +22,10 @@ const CODE_TTL_MS = 10 * 60 * 1000;
 const CODE_MAX_ATTEMPTS = 5;
 const CODE_RATE_WINDOW_MS = 15 * 60 * 1000;
 const CODE_RATE_LIMIT = 5;
-const IDLE_MS = 45 * 60 * 1000;
-const ABSOLUTE_MS = 30 * 24 * 60 * 60 * 1000;
+// Sesión de clientes (OWASP / NIST SP 800-63B): se cierra tras 30 min sin actividad
+// y, como máximo, 12 h después de entrar.
+const IDLE_MS = 30 * 60 * 1000;
+const ABSOLUTE_MS = 12 * 60 * 60 * 1000;
 const TOUCH_EVERY_MS = 60 * 1000;
 
 const PASSWORD_WINDOW_MS = 15 * 60 * 1000;
@@ -698,7 +700,8 @@ export const getCustomer = cache(async (): Promise<CustomerAuth | null> => {
 
   const now = Date.now();
   const idleExpired = now - session.lastSeenAt.getTime() > IDLE_MS;
-  if (idleExpired || session.expiresAt.getTime() < now) {
+  // createdAt también cuenta: las sesiones abiertas antes de acortar el plazo caducan igual.
+  if (idleExpired || session.expiresAt.getTime() < now || session.createdAt.getTime() < now - ABSOLUTE_MS) {
     await prisma.customerSession.update({ where: { id: session.id }, data: { revokedAt: new Date() } });
     return null;
   }

@@ -16,9 +16,12 @@ import { brandEmail } from "@/lib/email-template";
 
 export const SESSION_COOKIE = "yahi_admin_session";
 export const PENDING_2FA_COOKIE = "yahi_admin_2fa";
+// Plazos de sesión del panel (OWASP Session Management / NIST SP 800-63B, AAL2):
+// cierre por inactividad a los 15 min y cierre obligatorio a las 8 h aunque haya actividad.
+// «Recordarme» solo mantiene la cookie si se cierra el navegador; nunca alarga las 8 h.
 const IDLE_MS = 15 * 60 * 1000;
-const REMEMBER_MS = 30 * 24 * 60 * 60 * 1000;
-const DEFAULT_MS = 12 * 60 * 60 * 1000;
+const REMEMBER_MS = 8 * 60 * 60 * 1000;
+const DEFAULT_MS = 8 * 60 * 60 * 1000;
 const PENDING_MS = 5 * 60 * 1000;
 const AUTH_SECRET = process.env.AUTH_SECRET ?? "dev-only-change-me";
 
@@ -102,7 +105,7 @@ export const getAuth = cache(async (): Promise<AuthContext | null> => {
     return null;
   }
 
-  if (record.lastSeenAt.getTime() < now - IDLE_MS) {
+  if (record.lastSeenAt.getTime() < now - IDLE_MS || record.createdAt.getTime() < now - DEFAULT_MS) {
     await prisma.session.update({ where: { id: record.id }, data: { revokedAt: new Date() } }).catch(() => undefined);
     return null;
   }

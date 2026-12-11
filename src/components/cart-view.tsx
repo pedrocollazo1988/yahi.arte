@@ -3,6 +3,7 @@
 import { Minus, Plus, Tag, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useStore } from "@/components/store-provider";
+import { CartThumb, useCartThumbs } from "@/components/cart-thumb";
 import { LocalLink } from "@/components/locale";
 import { ButtonLink } from "@/components/ui";
 import { Orchid } from "@/components/artwork";
@@ -13,6 +14,7 @@ import { COUPON_KEY, useCartQuote } from "@/components/use-cart-quote";
 
 export function CartView({ locale }: { locale: Locale }) {
   const { cart, setQty, remove, clear, subtotal, mounted, cartExpiresAt } = useStore();
+  const thumbOf = useCartThumbs(cart);
   const [coupon, setCoupon] = useState("");
   const [appliedCode, setAppliedCode] = useState("");
 
@@ -76,7 +78,7 @@ export function CartView({ locale }: { locale: Locale }) {
           <div className="divide-y divide-line border-y border-line dark:divide-ivory/10 dark:border-ivory/10">
             {cart.map((item) => (
               <div key={item.key} className="flex gap-4 py-5">
-                <div className="grid h-20 w-20 shrink-0 place-items-center rounded-field border border-line bg-sand font-serif text-2xl text-primary dark:border-ivory/10 dark:bg-night-raised dark:text-champagne">{item.name.charAt(0)}</div>
+                <CartThumb src={thumbOf(item)} name={item.name} className="h-20 w-20 text-2xl" />
                 <div className="min-w-0 flex-1">
                   <p className="font-serif text-lg leading-snug text-ink dark:text-ivory">{item.name}</p>
                   {item.tier && <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.16em] text-mauve-deep dark:text-champagne">{item.tier}</p>}
