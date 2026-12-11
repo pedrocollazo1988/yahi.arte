@@ -42,7 +42,7 @@ export function PortfolioGrid({ items, locale }: { items: Item[]; locale: Locale
             </div>
             <figcaption className="p-4">
               <p className="font-serif text-xl text-ink dark:text-ivory">{item.title}</p>
-              <p className="mt-0.5 text-[11px] uppercase tracking-wide text-muted dark:text-ivory/55">{item.style} · {item.color}</p>
+              <p className="mt-0.5 text-xs uppercase tracking-wide text-muted dark:text-ivory/55">{item.style} · {item.color}</p>
             </figcaption>
           </figure>
         ))}

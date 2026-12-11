@@ -1,3 +1,4 @@
+import { memo } from "@/lib/memo";
 import { cache } from "react";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -55,7 +56,7 @@ function mapProduct(row: ProductRow): Product {
   };
 }
 
-export const getStoreProducts = cache(async (): Promise<Product[]> => {
+export const getStoreProducts = cache(() => memo("products", async (): Promise<Product[]> => {
   try {
     const rows = await prisma.product.findMany({
       where: { status: "ACTIVE", deletedAt: null },
@@ -67,9 +68,9 @@ export const getStoreProducts = cache(async (): Promise<Product[]> => {
     console.error("No se pudo cargar el catálogo desde la base de datos.", error);
     return fallbackProducts;
   }
-});
+}));
 
-export const getStoreCategories = cache(async () => {
+export const getStoreCategories = cache(() => memo("categories", async () => {
   try {
     const rows = await prisma.category.findMany({
       where: {
@@ -92,7 +93,7 @@ export const getStoreCategories = cache(async () => {
     console.error("No se pudieron cargar las categorías desde la base de datos.", error);
     return fallbackCategories;
   }
-});
+}));
 
 export async function getStoreProduct(slug: string) {
   const products = await getStoreProducts();

@@ -123,8 +123,24 @@ async function api(path: string, init: RequestInit = {}) {
   return data as Record<string, unknown>;
 }
 
+// La consulta a Google se guarda 3 minutos: el calendario de la web se abre rápido aunque Google tarde,
+// y se borra en cuanto la web crea, cambia o cancela una cita.
+const BUSY_TTL = 3 * 60_000;
+const busyCache = new Map<string, { at: number; value: { start: Date; end: Date }[] }>();
+const clearBusyCache = () => busyCache.clear();
+
 /** Intervalos ocupados en el calendario del negocio (para no ofrecer esos huecos). */
 export async function busyIntervals(from: Date, to: Date): Promise<{ start: Date; end: Date }[]> {
+  const key = `${from.getTime()}-${to.getTime()}`;
+  const hit = busyCache.get(key);
+  if (hit && Date.now() - hit.at < BUSY_TTL) return hit.value;
+  const value = await fetchBusy(from, to);
+  if (busyCache.size > 200) busyCache.clear();
+  busyCache.set(key, { at: Date.now(), value });
+  return value;
+}
+
+async function fetchBusy(from: Date, to: Date): Promise<{ start: Date; end: Date }[]> {
   try {
     const settings = await getCalendarSettings();
     const data = await api("/freeBusy", { method: "POST", body: JSON.stringify({ timeMin: from.toISOString(), timeMax: to.toISOString(), timeZone: "America/Havana", items: [{ id: settings.calendarId || "primary" }] }) });
@@ -165,17 +181,20 @@ function body(input: CalendarEventInput) {
 }
 
 export async function createCalendarEvent(input: CalendarEventInput) {
+  clearBusyCache();
   const settings = await getCalendarSettings();
   const data = await api(`/calendars/${encodeURIComponent(settings.calendarId || "primary")}/events?sendUpdates=all`, { method: "POST", body: JSON.stringify(body(input)) });
   return data ? String(data.id ?? "") || null : null;
 }
 
 export async function updateCalendarEvent(eventId: string, input: CalendarEventInput) {
+  clearBusyCache();
   const settings = await getCalendarSettings();
   await api(`/calendars/${encodeURIComponent(settings.calendarId || "primary")}/events/${encodeURIComponent(eventId)}?sendUpdates=all`, { method: "PATCH", body: JSON.stringify(body(input)) });
 }
 
 export async function cancelCalendarEvent(eventId: string) {
+  clearBusyCache();
   const settings = await getCalendarSettings();
   await api(`/calendars/${encodeURIComponent(settings.calendarId || "primary")}/events/${encodeURIComponent(eventId)}?sendUpdates=all`, { method: "DELETE" });
 }

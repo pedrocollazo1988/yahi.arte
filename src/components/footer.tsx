@@ -51,7 +51,7 @@ export function Footer({ locale, hidden = [], rental = false }: { locale: Locale
             <h2 className="mt-4 max-w-md font-serif text-3xl leading-[1.05] text-forest dark:!text-ivory sm:text-4xl">{tr(ui.footer.newsletterTitle, locale)}</h2>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-ink/70 dark:text-ivory/65">{tr(ui.common.newsletterText, locale)}</p>
             <div className="mt-6"><NewsletterForm locale={locale} tone="light" /></div>
-            <p className="mt-3 text-[11px] text-ink/50 dark:text-ivory/45">{locale === "es" ? "Sin ruido. Solo ideas y fechas que importan." : "No noise. Only ideas and dates that matter."}</p>
+            <p className="mt-3 text-xs text-ink/70 dark:text-ivory/60">{locale === "es" ? "Sin ruido. Solo ideas y fechas que importan." : "No noise. Only ideas and dates that matter."}</p>
           </div>
           <div className="relative hidden min-h-[18rem] lg:block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -70,7 +70,7 @@ export function Footer({ locale, hidden = [], rental = false }: { locale: Locale
             { icon: Wallet, es: "Transferencia, efectivo o Zelle", en: "Transfer, cash or Zelle" },
             { icon: MessageCircle, es: "Atención directa por WhatsApp", en: "Direct support on WhatsApp" }
           ].map(({ icon: Icon, es, en }) => (
-            <div key={es} className="flex items-center gap-2.5 px-2 py-2 text-[11px] leading-snug text-ivory/70">
+            <div key={es} className="flex items-center gap-2.5 px-2 py-2 text-xs leading-snug text-ivory/70">
               <Icon className="h-4 w-4 shrink-0 text-champagne" strokeWidth={1.5} aria-hidden />
               <span>{locale === "es" ? es : en}</span>
             </div>
@@ -81,8 +81,8 @@ export function Footer({ locale, hidden = [], rental = false }: { locale: Locale
       <div className="relative mx-auto max-w-[84rem] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr_1fr_1fr]">
           <div>
-            <p className="mt-5 max-w-xs text-sm leading-relaxed text-ivory/60">{tr(ui.footer.about, locale)}</p>
-            <ul className="mt-6 space-y-3 text-sm text-ivory/60">
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-ivory/80">{tr(ui.footer.about, locale)}</p>
+            <ul className="mt-6 space-y-3 text-sm text-ivory/80">
               <li className="flex items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-champagne" strokeWidth={1.5} /><span>{site.address}</span></li>
               <li className="flex items-center gap-2.5"><Clock className="h-4 w-4 shrink-0 text-champagne" strokeWidth={1.5} /><span>{pick(site.hours, locale)}</span></li>
               <li className="flex items-center gap-2.5"><Mail className="h-4 w-4 shrink-0 text-champagne" strokeWidth={1.5} /><a href={`mailto:${site.email}`} className="transition hover:text-ivory">{site.email}</a></li>
@@ -102,13 +102,13 @@ export function Footer({ locale, hidden = [], rental = false }: { locale: Locale
           ].map((col) => <FooterColumn key={col.title} title={col.title} items={col.items} />)}
         </div>
 
-        <div className="mt-12 flex flex-col gap-5 border-t border-ivory/10 pt-7 text-xs text-ivory/60 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-5 border-t border-ivory/10 pt-7 text-xs text-ivory/80 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {site.name}. {tr(ui.common.rights, locale)}</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             {policies.map((p) => <LocalLink key={p.href} href={p.href} className="transition hover:text-champagne">{p.label}</LocalLink>)}
           </div>
         </div>
-        <div className="mt-5 flex flex-wrap items-center gap-2 text-[11px] text-ivory/70">
+        <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-ivory/70">
           <span className="tag border border-ivory/15 text-ivory/70">{locale === "es" ? "Pagos" : "Payments"}</span>
           <p>{tr(ui.footer.payments, locale)}</p>
         </div>

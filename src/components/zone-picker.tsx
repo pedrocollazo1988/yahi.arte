@@ -22,7 +22,7 @@ export function ZonePicker({ areas = [], pickup = false, compact = false, onCopp
   const pickupText = locale === "es" ? "recogida gratis" : "free pickup";
 
   return (
-    <label className={cn("inline-flex items-center gap-1.5 text-xs", compact && "text-[11px]", onCopper ? "text-ivory/90" : "text-ink/70 dark:text-ivory/70")}>
+    <label className={cn("inline-flex items-center gap-1.5 text-xs", compact && "text-xs", onCopper ? "text-ivory/90" : "text-ink/70 dark:text-ivory/70")}>
       <MapPin className={cn("h-3.5 w-3.5", onCopper ? "text-champagne" : "text-orchid")} aria-hidden />
       <span className="hidden sm:inline">{locale === "es" ? "Entregas en" : "Delivery in"}:</span>
       {areas.length > 1 ? (
@@ -43,7 +43,7 @@ export function ZonePicker({ areas = [], pickup = false, compact = false, onCopp
       ) : (
         <span className={cn("font-medium", onCopper ? "text-ivory" : "text-ink dark:text-ivory")}>{area?.name ?? "Artemisa"}</span>
       )}
-      <span className={cn("text-[10px]", onCopper ? "text-ivory/70" : "text-muted dark:text-ivory/55")}>
+      <span className={cn("text-xs", onCopper ? "text-ivory/70" : "text-muted dark:text-ivory/55")}>
         {area ? `${area.fee === 0 ? tr(ui.common.free, locale) : `$${area.fee}`} · ${daysLabel(area.days, locale)}` : ""}
         {pickup ? `${area ? " · " : ""}${pickupText}` : ""}
       </span>

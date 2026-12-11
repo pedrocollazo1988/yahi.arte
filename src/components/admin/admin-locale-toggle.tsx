@@ -19,7 +19,7 @@ export function AdminLocaleToggle({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div className="flex items-center gap-0.5 rounded-full border border-ink/10 bg-white/70 p-1 text-[11px] font-semibold uppercase tracking-wide dark:border-white/10 dark:bg-white/5" aria-label="Idioma">
+    <div className="flex items-center gap-0.5 rounded-full border border-ink/10 bg-white/70 p-1 text-xs font-semibold uppercase tracking-wide dark:border-white/10 dark:bg-white/5" aria-label="Idioma">
       {(["es", "en"] as const).map((value) => (
         <button
           key={value}

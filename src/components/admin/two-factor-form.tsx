@@ -30,7 +30,7 @@ export function TwoFactorForm({ locale }: { locale: Locale }) {
           />
         </span>
       </label>
-      <p className="text-[11px] leading-5 text-muted dark:text-white/55">{adminT(locale, "auth.twoFactorText")}</p>
+      <p className="text-xs leading-5 text-muted dark:text-white/55">{adminT(locale, "auth.twoFactorText")}</p>
       <button type="submit" disabled={pending} className="h-11 w-full rounded-full bg-copper-solid text-sm font-semibold text-white disabled:opacity-60">
         {pending ? adminT(locale, "common.loading") : adminT(locale, "auth.verify")}
       </button>

@@ -20,7 +20,7 @@ export function ComboCard({ combo, locale }: { combo: Combo; locale: Locale }) {
         <span className="tag absolute left-3 top-3 bg-mauve-deep text-ivory">{locale === "es" ? "Combo" : "Set"}</span>
       </LocalLink>
       <div className="flex flex-1 flex-col gap-2 p-5">
-        <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted dark:text-ivory/50">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-muted dark:text-ivory/50">
           <Package className="h-3 w-3 text-champagne-deep" strokeWidth={1.5} aria-hidden /> {tr(ui.common.includes, locale)} {combo.items.length} {tr(ui.common.items, locale)}
         </span>
         <h3 className="font-serif text-[1.35rem] leading-tight text-ink dark:text-ivory">{name}</h3>
@@ -30,7 +30,7 @@ export function ComboCard({ combo, locale }: { combo: Combo; locale: Locale }) {
         </ul>
         <div className="mt-auto flex items-end justify-between gap-2 border-t border-line pt-3 dark:border-ivory/10">
           <div>
-            <span className="text-[10px] uppercase tracking-[0.14em] text-muted dark:text-ivory/45">{tr(ui.common.from, locale)}</span>
+            <span className="text-xs uppercase tracking-[0.14em] text-muted dark:text-ivory/60">{tr(ui.common.from, locale)}</span>
             <p className="font-serif text-[1.4rem] tabular-nums text-ink dark:text-ivory">{formatPrice(combo.prices.essential)}</p>
           </div>
           <AddToCart locale={locale} className="min-h-11 px-3 py-2 text-xs" item={{ key: `combo-${combo.id}`, id: combo.id, kind: "combo", slug: combo.slug, name, price: combo.prices.special, tier: tr(ui.combos.special, locale), tierKey: "special" }} />

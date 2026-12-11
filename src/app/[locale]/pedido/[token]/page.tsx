@@ -55,7 +55,7 @@ export default async function GuestOrderPage({ params }: { params: Promise<{ loc
             ) : (
               <ol className="mt-5 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 {steps.map((step, index) => (
-                  <li key={step} className={`rounded-field border px-3 py-2 text-[11px] ${index <= current ? "border-primary/40 bg-mauve-soft/40 font-semibold text-ink dark:bg-mauve/15 dark:text-ivory" : "border-line text-muted dark:border-ivory/10 dark:text-ivory/50"}`}>
+                  <li key={step} className={`rounded-field border px-3 py-2 text-xs ${index <= current ? "border-primary/40 bg-mauve-soft/40 font-semibold text-ink dark:bg-mauve/15 dark:text-ivory" : "border-line text-muted dark:border-ivory/10 dark:text-ivory/50"}`}>
                     {statusLabel(step, locale)}
                   </li>
                 ))}

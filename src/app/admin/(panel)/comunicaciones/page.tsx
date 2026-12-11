@@ -66,13 +66,13 @@ export default async function CommunicationsPage({ searchParams }: { searchParam
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <div className="flex flex-wrap items-center gap-2"><h2 className="font-serif text-xl">{thread.subject}</h2><StatusBadge status={thread.status} locale={locale} /><StatusBadge status={thread.channel} locale={locale} /></div>
-                    <p className="mt-1 text-[11px] text-muted dark:text-white/50">{thread.customer?.name ?? "—"} · {thread.customer?.phone ?? "—"} · {thread.assignee?.name ?? (es ? "Sin asignar" : "Unassigned")} · {dateLabel(thread.lastMessageAt)}</p>
+                    <p className="mt-1 text-xs text-muted dark:text-white/50">{thread.customer?.name ?? "—"} · {thread.customer?.phone ?? "—"} · {thread.assignee?.name ?? (es ? "Sin asignar" : "Unassigned")} · {dateLabel(thread.lastMessageAt)}</p>
                   </div>
                   <form action={updateInboxThreadAction} className="flex items-end gap-2">
                     <input type="hidden" name="id" value={thread.id} />
-                    <Select name="status" defaultValue={thread.status} className="h-8 w-28 text-[10px]"><option value="open">{statusLabel("open", locale)}</option><option value="pending">{statusLabel("pending", locale)}</option><option value="closed">{statusLabel("closed", locale)}</option></Select>
-                    <Select name="assigneeId" defaultValue={thread.assigneeId ?? ""} className="h-8 w-32 text-[10px]"><option value="">{es ? "Sin asignar" : "Unassigned"}</option>{users.map((user) => <option key={user.id} value={user.id}>{user.name}</option>)}</Select>
-                    <button type="submit" className="text-[10px] font-semibold text-copper">{es ? "Guardar" : "Save"}</button>
+                    <Select name="status" defaultValue={thread.status} className="h-8 w-28 text-xs"><option value="open">{statusLabel("open", locale)}</option><option value="pending">{statusLabel("pending", locale)}</option><option value="closed">{statusLabel("closed", locale)}</option></Select>
+                    <Select name="assigneeId" defaultValue={thread.assigneeId ?? ""} className="h-8 w-32 text-xs"><option value="">{es ? "Sin asignar" : "Unassigned"}</option>{users.map((user) => <option key={user.id} value={user.id}>{user.name}</option>)}</Select>
+                    <button type="submit" className="text-xs font-semibold text-copper">{es ? "Guardar" : "Save"}</button>
                   </form>
                 </div>
 
@@ -80,7 +80,7 @@ export default async function CommunicationsPage({ searchParams }: { searchParam
                   {[...thread.messages].reverse().map((message) => (
                     <div key={message.id} className={`rounded-xl px-3 py-2 text-xs ${message.direction === "outbound" ? "ml-6 bg-copper/10 text-ink dark:bg-copper/15 dark:text-white" : "mr-6 bg-white dark:bg-white/10"}`}>
                       <p className="leading-5">{message.body}</p>
-                      <p className="mt-1 text-[10px] text-muted dark:text-white/45">{message.direction === "outbound" ? (es ? "Salida" : "Outbound") : (es ? "Entrada" : "Inbound")} · {message.author?.name ?? "—"} · {dateLabel(message.sentAt)}</p>
+                      <p className="mt-1 text-xs text-muted dark:text-white/45">{message.direction === "outbound" ? (es ? "Salida" : "Outbound") : (es ? "Entrada" : "Inbound")} · {message.author?.name ?? "—"} · {dateLabel(message.sentAt)}</p>
                     </div>
                   ))}
                 </div>
@@ -136,10 +136,10 @@ export default async function CommunicationsPage({ searchParams }: { searchParam
               <div className="mt-3 space-y-2">
                 {whatsAppTemplates.length === 0 ? <p className="text-xs text-muted">{es ? "Sin plantillas." : "No templates."}</p> : whatsAppTemplates.map((template) => (
                   <div key={template.id} className="rounded-xl border border-ink/8 p-3 dark:border-white/10">
-                    <div className="flex items-start justify-between gap-2"><div><p className="text-sm font-semibold">{template.name}</p><p className="text-[10px] font-mono text-muted">{template.key} · {statusLabel(template.status, locale)}</p></div><form action={deleteTemplateAction}><input type="hidden" name="type" value="whatsapp" /><input type="hidden" name="id" value={template.id} /><button type="submit" className="text-red-600"><Trash2 className="h-3.5 w-3.5" /></button></form></div>
+                    <div className="flex items-start justify-between gap-2"><div><p className="text-sm font-semibold">{template.name}</p><p className="text-xs font-mono text-muted">{template.key} · {statusLabel(template.status, locale)}</p></div><form action={deleteTemplateAction}><input type="hidden" name="type" value="whatsapp" /><input type="hidden" name="id" value={template.id} /><button type="submit" className="text-red-600"><Trash2 className="h-3.5 w-3.5" /></button></form></div>
                     <p className="mt-2 whitespace-pre-wrap text-xs text-ink/70 dark:text-white/60">{template.body}</p>
                     <details className="mt-2">
-                      <summary className="cursor-pointer text-[10px] font-semibold text-copper">{es ? "Editar plantilla" : "Edit template"}</summary>
+                      <summary className="cursor-pointer text-xs font-semibold text-copper">{es ? "Editar plantilla" : "Edit template"}</summary>
                       <form action={saveTemplateAction} className="mt-2 space-y-2">
                         <input type="hidden" name="type" value="whatsapp" />
                         <Field label="Clave"><Input name="key" defaultValue={template.key} required /></Field>
@@ -158,10 +158,10 @@ export default async function CommunicationsPage({ searchParams }: { searchParam
               <div className="mt-3 space-y-2">
                 {emailTemplates.length === 0 ? <p className="text-xs text-muted">{es ? "Sin plantillas." : "No templates."}</p> : emailTemplates.map((template) => (
                   <div key={template.id} className="rounded-xl border border-ink/8 p-3 dark:border-white/10">
-                    <div className="flex items-start justify-between gap-2"><div><p className="text-sm font-semibold">{template.name}</p><p className="text-[10px] text-muted">{template.key} · {template.locale} · {template.subject}</p></div><form action={deleteTemplateAction}><input type="hidden" name="type" value="email" /><input type="hidden" name="id" value={template.id} /><button type="submit" className="text-red-600"><Trash2 className="h-3.5 w-3.5" /></button></form></div>
+                    <div className="flex items-start justify-between gap-2"><div><p className="text-sm font-semibold">{template.name}</p><p className="text-xs text-muted">{template.key} · {template.locale} · {template.subject}</p></div><form action={deleteTemplateAction}><input type="hidden" name="type" value="email" /><input type="hidden" name="id" value={template.id} /><button type="submit" className="text-red-600"><Trash2 className="h-3.5 w-3.5" /></button></form></div>
                     <p className="mt-2 line-clamp-4 whitespace-pre-wrap text-xs text-ink/70 dark:text-white/60">{template.html.replaceAll("<", " <")}</p>
                     <details className="mt-2">
-                      <summary className="cursor-pointer text-[10px] font-semibold text-copper">{es ? "Editar plantilla" : "Edit template"}</summary>
+                      <summary className="cursor-pointer text-xs font-semibold text-copper">{es ? "Editar plantilla" : "Edit template"}</summary>
                       <form action={saveTemplateAction} className="mt-2 space-y-2">
                         <input type="hidden" name="type" value="email" />
                         <Field label="Clave"><Input name="key" defaultValue={template.key} required /></Field>

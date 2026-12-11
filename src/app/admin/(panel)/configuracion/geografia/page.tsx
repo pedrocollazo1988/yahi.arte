@@ -30,9 +30,9 @@ export default async function GeographyPage({ searchParams }: { searchParams: Pr
       />
 
       <div className="mb-5 grid gap-3 sm:grid-cols-3">
-        <AdminCard><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">{adminT(locale, "settings.provinces")}</p><p className="mt-1 font-serif text-3xl">{provinces.length}</p></AdminCard>
-        <AdminCard><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">{adminT(locale, "settings.municipalities")}</p><p className="mt-1 font-serif text-3xl">{totalMunicipalities}</p></AdminCard>
-        <AdminCard><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">{adminT(locale, "settings.zones")}</p><p className="mt-1 font-serif text-3xl">{totalZones}</p></AdminCard>
+        <AdminCard><p className="text-xs uppercase tracking-wide text-muted dark:text-white/50">{adminT(locale, "settings.provinces")}</p><p className="mt-1 font-serif text-3xl">{provinces.length}</p></AdminCard>
+        <AdminCard><p className="text-xs uppercase tracking-wide text-muted dark:text-white/50">{adminT(locale, "settings.municipalities")}</p><p className="mt-1 font-serif text-3xl">{totalMunicipalities}</p></AdminCard>
+        <AdminCard><p className="text-xs uppercase tracking-wide text-muted dark:text-white/50">{adminT(locale, "settings.zones")}</p><p className="mt-1 font-serif text-3xl">{totalZones}</p></AdminCard>
       </div>
 
       <div className="mb-5 grid gap-4 lg:grid-cols-2">
@@ -71,7 +71,7 @@ export default async function GeographyPage({ searchParams }: { searchParams: Pr
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
                 <div>
                   <p className="font-serif text-xl">{province.name}</p>
-                  <p className="text-[11px] text-muted dark:text-white/55">{province.code} · {province.slug}</p>
+                  <p className="text-xs text-muted dark:text-white/55">{province.code} · {province.slug}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge>{province._count.municipalities} municipios</Badge>
@@ -81,16 +81,16 @@ export default async function GeographyPage({ searchParams }: { searchParams: Pr
               <div className="grid gap-2 border-t border-ink/8 p-4 dark:border-white/10 sm:grid-cols-2 lg:grid-cols-3">
                 {province.municipalities.map((municipality) => (
                   <div key={municipality.id} className="rounded-xl bg-ivory px-3 py-2 text-sm dark:bg-white/5">
-                    <div className="flex items-center justify-between gap-2"><span>{municipality.name}</span><span className="text-[10px] text-muted dark:text-white/50">{municipality._count.zones} zonas</span></div>
+                    <div className="flex items-center justify-between gap-2"><span>{municipality.name}</span><span className="text-xs text-muted dark:text-white/50">{municipality._count.zones} zonas</span></div>
                     <details className="mt-1">
-                      <summary className="cursor-pointer text-[10px] font-semibold text-copper">{locale === "es" ? "Editar" : "Edit"}</summary>
+                      <summary className="cursor-pointer text-xs font-semibold text-copper">{locale === "es" ? "Editar" : "Edit"}</summary>
                       <form action={saveMunicipalityAction} className="mt-2 space-y-2">
                         <input type="hidden" name="id" value={municipality.id} />
                         <input type="hidden" name="provinceId" value={province.id} />
                         <Field label={locale === "es" ? "Nombre" : "Name"}><Input name="name" defaultValue={municipality.name} required /></Field>
                         <button type="submit" className={buttonGhostClass}>{locale === "es" ? "Guardar" : "Save"}</button>
                       </form>
-                      <form action={deleteMunicipalityAction} className="mt-1"><input type="hidden" name="id" value={municipality.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{locale === "es" ? "Eliminar" : "Delete"}</button></form>
+                      <form action={deleteMunicipalityAction} className="mt-1"><input type="hidden" name="id" value={municipality.id} /><button type="submit" className="text-xs font-semibold text-red-600">{locale === "es" ? "Eliminar" : "Delete"}</button></form>
                     </details>
                   </div>
                 ))}
@@ -102,9 +102,9 @@ export default async function GeographyPage({ searchParams }: { searchParams: Pr
                     {province.zones.map((zone) => (
                       <div key={zone.id} className="rounded-xl border border-ink/8 p-3 text-xs dark:border-white/10">
                         <div className="flex items-center justify-between gap-2"><span className="font-semibold">{zone.name}</span><span className="text-muted">{formatPrice(Number(zone.shippingFeeUsd))} · {zone.estimatedDays}d</span></div>
-                        <p className="mt-1 text-[10px] text-muted">{zone.municipality?.name ?? "—"} · {zone.active ? (locale === "es" ? "Activa" : "Active") : (locale === "es" ? "Inactiva" : "Inactive")}</p>
+                        <p className="mt-1 text-xs text-muted">{zone.municipality?.name ?? "—"} · {zone.active ? (locale === "es" ? "Activa" : "Active") : (locale === "es" ? "Inactiva" : "Inactive")}</p>
                         <details className="mt-1">
-                          <summary className="cursor-pointer text-[10px] font-semibold text-copper">{locale === "es" ? "Editar" : "Edit"}</summary>
+                          <summary className="cursor-pointer text-xs font-semibold text-copper">{locale === "es" ? "Editar" : "Edit"}</summary>
                           <form action={saveZoneAction} className="mt-2 space-y-2">
                             <input type="hidden" name="id" value={zone.id} />
                             <input type="hidden" name="provinceId" value={province.id} />
@@ -116,7 +116,7 @@ export default async function GeographyPage({ searchParams }: { searchParams: Pr
                             <Checkbox name="active" label={locale === "es" ? "Activa" : "Active"} defaultChecked={zone.active} />
                             <button type="submit" className={buttonGhostClass}>{locale === "es" ? "Guardar" : "Save"}</button>
                           </form>
-                          <form action={deleteZoneAction} className="mt-1"><input type="hidden" name="id" value={zone.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{locale === "es" ? "Eliminar" : "Delete"}</button></form>
+                          <form action={deleteZoneAction} className="mt-1"><input type="hidden" name="id" value={zone.id} /><button type="submit" className="text-xs font-semibold text-red-600">{locale === "es" ? "Eliminar" : "Delete"}</button></form>
                         </details>
                       </div>
                     ))}

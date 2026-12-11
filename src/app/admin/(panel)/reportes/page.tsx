@@ -147,7 +147,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             {topProducts.length === 0 ? <p className="mt-3 text-sm text-muted dark:text-white/55">{es ? "Sin datos." : "No data."}</p> : (
               <div className="mt-3 overflow-x-auto">
                 <AdminTable>
-                  <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55"><tr><th className="px-3 py-2">{es ? "Producto" : "Product"}</th><th className="px-3 py-2">{es ? "Categoría" : "Category"}</th><th className="px-3 py-2">{es ? "Unidades" : "Units"}</th><th className="px-3 py-2 text-right">{es ? "Ingresos" : "Revenue"}</th><th className="px-3 py-2 text-right">{es ? "Margen" : "Margin"}</th></tr></thead>
+                  <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55"><tr><th className="px-3 py-2">{es ? "Producto" : "Product"}</th><th className="px-3 py-2">{es ? "Categoría" : "Category"}</th><th className="px-3 py-2">{es ? "Unidades" : "Units"}</th><th className="px-3 py-2 text-right">{es ? "Ingresos" : "Revenue"}</th><th className="px-3 py-2 text-right">{es ? "Margen" : "Margin"}</th></tr></thead>
                   <tbody className="divide-y divide-ink/5 dark:divide-white/5">{topProducts.map((product) => <tr key={product.name}><td className="px-3 py-2 text-xs font-medium">{product.name}</td><td className="px-3 py-2 text-xs text-muted dark:text-white/50">{product.category}</td><td className="px-3 py-2 text-xs">{product.quantity}</td><td className="px-3 py-2 text-right text-xs font-semibold">{formatPrice(product.revenue)}</td><td className="px-3 py-2 text-right text-xs">{formatPrice(product.revenue - product.cost)}</td></tr>)}</tbody>
                 </AdminTable>
               </div>
@@ -159,12 +159,12 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             {eventRows.length === 0 ? <EmptyState title={es ? "Sin eventos en el período" : "No events in the period"} /> : (
               <div className="mt-3 overflow-x-auto">
                 <AdminTable>
-                  <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55"><tr><th className="px-3 py-2">{es ? "Evento" : "Event"}</th><th className="px-3 py-2">{es ? "Fecha" : "Date"}</th><th className="px-3 py-2 text-right">{es ? "Ingresos" : "Revenue"}</th><th className="px-3 py-2 text-right">{es ? "Costos" : "Costs"}</th><th className="px-3 py-2 text-right">{es ? "Margen" : "Margin"}</th></tr></thead>
-                  <tbody className="divide-y divide-ink/5 dark:divide-white/5">{eventRows.map((event) => <tr key={event.id}><td className="px-3 py-2 text-xs">{event.request.code}<p className="text-[10px] text-muted">{event.customer?.name ?? event.request.contactName}</p></td><td className="px-3 py-2 text-xs">{dateLabel(event.date)}</td><td className="px-3 py-2 text-right text-xs">{formatPrice(Number(event.totalUsd))}</td><td className="px-3 py-2 text-right text-xs">{formatPrice(event.costs)}</td><td className={`px-3 py-2 text-right text-xs font-semibold ${event.margin >= 0 ? "text-emerald-700 dark:text-emerald-300" : "text-red-600"}`}>{formatPrice(event.margin)}</td></tr>)}</tbody>
+                  <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55"><tr><th className="px-3 py-2">{es ? "Evento" : "Event"}</th><th className="px-3 py-2">{es ? "Fecha" : "Date"}</th><th className="px-3 py-2 text-right">{es ? "Ingresos" : "Revenue"}</th><th className="px-3 py-2 text-right">{es ? "Costos" : "Costs"}</th><th className="px-3 py-2 text-right">{es ? "Margen" : "Margin"}</th></tr></thead>
+                  <tbody className="divide-y divide-ink/5 dark:divide-white/5">{eventRows.map((event) => <tr key={event.id}><td className="px-3 py-2 text-xs">{event.request.code}<p className="text-xs text-muted">{event.customer?.name ?? event.request.contactName}</p></td><td className="px-3 py-2 text-xs">{dateLabel(event.date)}</td><td className="px-3 py-2 text-right text-xs">{formatPrice(Number(event.totalUsd))}</td><td className="px-3 py-2 text-right text-xs">{formatPrice(event.costs)}</td><td className={`px-3 py-2 text-right text-xs font-semibold ${event.margin >= 0 ? "text-emerald-700 dark:text-emerald-300" : "text-red-600"}`}>{formatPrice(event.margin)}</td></tr>)}</tbody>
                 </AdminTable>
               </div>
             )}
-            <Link href={`/admin/reportes/export?${exportQuery("events")}`} className="mt-3 inline-flex text-[11px] font-semibold text-copper"><Download className="h-3 w-3" /> {es ? "Exportar eventos" : "Export events"}</Link>
+            <Link href={`/admin/reportes/export?${exportQuery("events")}`} className="mt-3 inline-flex text-xs font-semibold text-copper"><Download className="h-3 w-3" /> {es ? "Exportar eventos" : "Export events"}</Link>
           </AdminCard>
         </div>
 
@@ -181,7 +181,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
           <AdminCard>
             <h2 className="font-serif text-xl">{es ? "Mejores clientes" : "Top customers"}</h2>
-            {topCustomers.length === 0 ? <p className="mt-3 text-xs text-muted">{es ? "Sin datos." : "No data."}</p> : <div className="mt-3 divide-y divide-ink/5 text-xs dark:divide-white/5">{topCustomers.map((customer) => <div key={customer.name} className="flex justify-between py-2"><span>{customer.name}<span className="block text-[10px] text-muted">{customer.orders} {es ? "pedidos" : "orders"}</span></span><span className="font-semibold">{formatPrice(customer.revenue)}</span></div>)}</div>}
+            {topCustomers.length === 0 ? <p className="mt-3 text-xs text-muted">{es ? "Sin datos." : "No data."}</p> : <div className="mt-3 divide-y divide-ink/5 text-xs dark:divide-white/5">{topCustomers.map((customer) => <div key={customer.name} className="flex justify-between py-2"><span>{customer.name}<span className="block text-xs text-muted">{customer.orders} {es ? "pedidos" : "orders"}</span></span><span className="font-semibold">{formatPrice(customer.revenue)}</span></div>)}</div>}
           </AdminCard>
         </aside>
       </div>

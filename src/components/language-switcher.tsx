@@ -19,7 +19,7 @@ export function LanguageSwitcher({ locale, compact = false }: { locale: "es" | "
         href={targetFor(other)}
         hrefLang={other}
         onClick={() => remember(other)}
-        className="grid h-11 w-11 place-items-center rounded-full border border-line bg-paper/70 text-[11px] font-semibold uppercase tracking-wider text-ink/70 transition hover:border-orchid/40 hover:text-mauve-deep dark:border-ivory/10 dark:bg-ivory/5 dark:text-ivory/70 dark:hover:text-ivory"
+        className="grid h-11 w-11 place-items-center rounded-full border border-line bg-paper/70 text-xs font-semibold uppercase tracking-wider text-ink/70 transition hover:border-orchid/40 hover:text-mauve-deep dark:border-ivory/10 dark:bg-ivory/5 dark:text-ivory/70 dark:hover:text-ivory"
       >
         {other.toUpperCase()}
         <span className="sr-only">{locale === "es" ? " English" : " Español"}</span>
@@ -28,7 +28,7 @@ export function LanguageSwitcher({ locale, compact = false }: { locale: "es" | "
   }
 
   return (
-    <div role="group" className="flex items-center rounded-full border border-line bg-paper/70 p-1 text-[11px] font-semibold uppercase tracking-wider dark:border-ivory/10 dark:bg-ivory/5" aria-label={locale === "es" ? "Idioma" : "Language"}>
+    <div role="group" className="flex items-center rounded-full border border-line bg-paper/70 p-1 text-xs font-semibold uppercase tracking-wider dark:border-ivory/10 dark:bg-ivory/5" aria-label={locale === "es" ? "Idioma" : "Language"}>
       {(["es", "en"] as const).map((value) => (
         <Link
           key={value}

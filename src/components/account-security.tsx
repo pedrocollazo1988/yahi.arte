@@ -164,7 +164,7 @@ export function AccountSecurity({ locale, hasPassword, email }: { locale: Locale
           >
             {pending ? t.saving : t.save}
           </button>
-          <p className="text-[11px] text-muted dark:text-ivory/45">{t.hint}</p>
+          <p className="text-xs text-muted dark:text-ivory/60">{t.hint}</p>
         </div>
         {state.status === "error" && state.message && (
           <p role="alert" className="sm:col-span-2 rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-sm text-error dark:text-error-soft">

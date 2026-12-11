@@ -285,7 +285,7 @@ export function SectionForm({
             const item = team[index - 1] ?? {};
             return (
               <div key={`team-${index}`} className="grid gap-2 rounded-xl bg-ivory/60 p-3 dark:bg-white/5">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-muted dark:text-white/50">{spanish ? "Tarjeta" : "Card"} {index}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted dark:text-white/50">{spanish ? "Tarjeta" : "Card"} {index}</p>
                 <Field label={`Título ES ${index}`}><Input name={`teamTitleEs${index}`} defaultValue={item.titleEs ?? ""} /></Field>
                 <Field label={`Título EN ${index}`}><Input name={`teamTitleEn${index}`} defaultValue={item.titleEn ?? ""} /></Field>
                 <Field label={`Texto ES ${index}`}><Textarea name={`teamTextEs${index}`} defaultValue={item.textEs ?? ""} className="min-h-16" /></Field>

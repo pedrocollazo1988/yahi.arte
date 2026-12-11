@@ -391,9 +391,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <div className="relative overflow-hidden rounded-card bg-primary text-ivory">
                 <div className="grid h-full sm:grid-cols-2">
                   <div className="flex flex-col justify-center p-7 sm:p-9">
-                    <span className="eyebrow text-champagne">{copy.abroadEyebrow}</span>
+                    <span className="eyebrow text-ivory">{copy.abroadEyebrow}</span>
                     <h2 className="mt-3 font-serif text-[clamp(1.7rem,2.6vw,2.3rem)] leading-[1.08]">{copy.abroadTitle}</h2>
-                    <p className="mt-3 text-sm leading-relaxed text-ivory/70">{copy.abroadText}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-ivory">{copy.abroadText}</p>
                     <div className="mt-6"><ButtonLink href="/catalogo" variant="light">{copy.abroadCta} <ArrowRight className="h-4 w-4" /></ButtonLink></div>
                   </div>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -431,8 +431,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     <div className="absolute inset-x-0 bottom-0 p-4">
                       <span className="tag bg-champagne text-forest-deep">{tr(ui.common.from, locale)} ${s.priceFrom}</span>
                       <h3 className="mt-2 font-serif text-xl leading-tight">{pick(s.name, locale)}</h3>
-                      <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-ivory/70">{pick(s.short, locale)}</p>
-                      <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-champagne">{tr(ui.common.view, locale)} <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" /></span>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ivory/70">{pick(s.short, locale)}</p>
+                      <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-champagne">{tr(ui.common.view, locale)} <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" /></span>
                     </div>
                   </LocalLink>
                 ))}
@@ -535,10 +535,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     <img src={post.coverImage || postFallbackImage(index)} alt="" loading="lazy" className="aspect-[4/3] w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
                   </div>
                   <div className="flex flex-1 flex-col p-5">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-mauve-deep dark:text-champagne">{post.category ?? "Blog"}</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mauve-deep dark:text-champagne">{post.category ?? "Blog"}</p>
                     <h3 className="mt-2 font-serif text-xl leading-snug text-ink dark:text-ivory">{post.title}</h3>
                     <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted dark:text-ivory/55">{post.excerpt}</p>
-                    <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[11px] font-semibold text-mauve-deep dark:text-champagne">{tr(ui.common.view, locale)} <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" /></span>
+                    <span className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-semibold text-mauve-deep dark:text-champagne">{tr(ui.common.view, locale)} <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" /></span>
                   </div>
                 </LocalLink>
               ))}
@@ -560,7 +560,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <Orchid className="pointer-events-none absolute -left-16 -top-16 h-80 w-auto text-ivory/[0.07]" />
           <Orchid className="pointer-events-none absolute -bottom-20 right-[6%] h-72 w-auto rotate-12 text-ivory/[0.05]" />
           <Container className="relative text-center">
-            <span className="inline-flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.24em] text-champagne">
+            <span className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-champagne">
               <span className="h-px w-8 bg-champagne/60" aria-hidden /> {es ? "Hablemos" : "Let's talk"} <span className="h-px w-8 bg-champagne/60" aria-hidden />
             </span>
             <h2 className="mx-auto mt-5 max-w-2xl font-serif text-[clamp(1.9rem,3.6vw,2.9rem)] leading-[1.05]">{pick(cta.title, locale) || tr(ui.common.requestEvent, locale)}</h2>

@@ -55,7 +55,7 @@ export default async function EventDetailPage({ params, searchParams }: { params
         eyebrow={request.code}
         title={request.contactName}
         text={`${request.eventType} · ${date(request.eventDate)}`}
-        actions={<><StatusBadge status={request.status} locale={locale} />{request.isDemo && <span className="rounded-full bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">DEMO</span>}</>}
+        actions={<><StatusBadge status={request.status} locale={locale} />{request.isDemo && <span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">DEMO</span>}</>}
       />
 
       <div className="grid gap-5 xl:grid-cols-[1.4fr_0.6fr]">
@@ -71,16 +71,16 @@ export default async function EventDetailPage({ params, searchParams }: { params
             </div>
             {request.style && <p className="mt-4 text-sm text-muted dark:text-white/50">Estilo: {request.style} {request.colors ? `· Colores: ${request.colors}` : ""}</p>}
             {request.notes && <p className="mt-3 whitespace-pre-wrap rounded-xl bg-ivory p-3 text-sm text-ink/70 dark:bg-white/5 dark:text-white/55">{request.notes}</p>}
-            {request.services && <pre className="mt-3 overflow-x-auto rounded-xl bg-ivory p-3 text-[11px] text-ink/65 dark:bg-white/5 dark:text-white/55">{JSON.stringify(request.services, null, 2)}</pre>}
+            {request.services && <pre className="mt-3 overflow-x-auto rounded-xl bg-ivory p-3 text-xs text-ink/65 dark:bg-white/5 dark:text-white/55">{JSON.stringify(request.services, null, 2)}</pre>}
           </AdminCard>
 
           {event && (
             <AdminCard>
               <h2 className="font-serif text-xl">Evento confirmado</h2>
               <div className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
-                <div><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Total</p><p className="mt-1 font-semibold">{formatPrice(Number(event.totalUsd))}</p></div>
-                <div><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Anticipo</p><p className="mt-1 font-semibold">{formatPrice(Number(event.depositUsd))}</p></div>
-                <div><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Saldo</p><p className="mt-1 font-semibold">{formatPrice(Number(event.balanceUsd))}</p></div>
+                <div><p className="text-xs uppercase tracking-wide text-muted dark:text-white/50">Total</p><p className="mt-1 font-semibold">{formatPrice(Number(event.totalUsd))}</p></div>
+                <div><p className="text-xs uppercase tracking-wide text-muted dark:text-white/50">Anticipo</p><p className="mt-1 font-semibold">{formatPrice(Number(event.depositUsd))}</p></div>
+                <div><p className="text-xs uppercase tracking-wide text-muted dark:text-white/50">Saldo</p><p className="mt-1 font-semibold">{formatPrice(Number(event.balanceUsd))}</p></div>
               </div>
               <div className="mt-4 space-y-2">
                 {event.quotes.map((quote) => (

@@ -67,9 +67,9 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                       <div>
                         <p className="font-semibold">{proof.order?.code ?? proof.payment?.id ?? proof.id}</p>
                         <p className="text-xs text-muted dark:text-white/55">{proof.order?.customer?.name ?? proof.order?.buyerName ?? "—"} · {dateLabel(proof.createdAt)}</p>
-                        {proof.payment && <p className="mt-1 text-[11px] text-muted dark:text-white/50">{proof.payment.method.nameEs} · {formatPrice(Number(proof.payment.amountUsd))}</p>}
+                        {proof.payment && <p className="mt-1 text-xs text-muted dark:text-white/50">{proof.payment.method.nameEs} · {formatPrice(Number(proof.payment.amountUsd))}</p>}
                       </div>
-                      <a href={proof.fileUrl} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-copper hover:underline">{es ? "Ver comprobante" : "View proof"}</a>
+                      <a href={proof.fileUrl} target="_blank" rel="noreferrer" className="text-xs font-semibold text-copper hover:underline">{es ? "Ver comprobante" : "View proof"}</a>
                     </div>
                     <div className="mt-3 flex flex-wrap items-end gap-2">
                       <form action={reviewPaymentProofAction} className="flex flex-wrap items-end gap-2">
@@ -118,7 +118,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             {payments.length === 0 ? <p className="mt-3 text-sm text-muted dark:text-white/55">{es ? "Todavía no hay pagos." : "No payments yet."}</p> : (
               <div className="mt-3 overflow-x-auto">
                 <AdminTable>
-                  <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55"><tr><th className="px-3 py-2">{es ? "Pedido" : "Order"}</th><th className="px-3 py-2">{es ? "Método" : "Method"}</th><th className="px-3 py-2">{es ? "Fecha" : "Date"}</th><th className="px-3 py-2">{es ? "Estado" : "Status"}</th><th className="px-3 py-2 text-right">{es ? "Importe" : "Amount"}</th></tr></thead>
+                  <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55"><tr><th className="px-3 py-2">{es ? "Pedido" : "Order"}</th><th className="px-3 py-2">{es ? "Método" : "Method"}</th><th className="px-3 py-2">{es ? "Fecha" : "Date"}</th><th className="px-3 py-2">{es ? "Estado" : "Status"}</th><th className="px-3 py-2 text-right">{es ? "Importe" : "Amount"}</th></tr></thead>
                   <tbody className="divide-y divide-ink/5 dark:divide-white/5">
                     {payments.map((payment) => (
                       <tr key={payment.id}>
@@ -139,7 +139,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
         <aside className="space-y-5">
           <AdminCard>
             <h2 className="font-serif text-xl">{es ? "Cierre de caja" : "Cash close"}</h2>
-            {lastClose && <p className="mt-1 text-[11px] text-muted dark:text-white/50">{es ? "Último" : "Last"}: {dateLabel(lastClose.date)} · {formatPrice(Number(lastClose.differenceUsd))}</p>}
+            {lastClose && <p className="mt-1 text-xs text-muted dark:text-white/50">{es ? "Último" : "Last"}: {dateLabel(lastClose.date)} · {formatPrice(Number(lastClose.differenceUsd))}</p>}
             <form action={saveCashCloseAction} className="mt-3 space-y-3">
               <Field label={es ? "Fecha" : "Date"}><Input type="date" name="date" defaultValue={today()} required /></Field>
               <Field label={es ? "Fondo inicial" : "Opening cash"}><Input name="opening" type="number" min="0" step="0.01" defaultValue={lastClose ? Number(lastClose.openingCashUsd) : 0} /></Field>
@@ -148,7 +148,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
               <Field label={es ? "Notas" : "Notes"}><Textarea name="notes" className="min-h-16" /></Field>
               <button type="submit" className={buttonClass}><Banknote className="h-4 w-4" /> {es ? "Cerrar caja" : "Close cash"}</button>
             </form>
-            {cashCloses.length > 0 && <div className="mt-4 divide-y divide-ink/5 text-xs dark:divide-white/5">{cashCloses.slice(0, 4).map((close) => <div key={close.id} className="flex items-center justify-between gap-2 py-2"><span>{dateLabel(close.date)}</span><span className={Number(close.differenceUsd) === 0 ? "text-emerald-600" : "text-red-600"}>{formatPrice(Number(close.differenceUsd))}</span><form action={deleteCashCloseAction}><input type="hidden" name="id" value={close.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form></div>)}</div>}
+            {cashCloses.length > 0 && <div className="mt-4 divide-y divide-ink/5 text-xs dark:divide-white/5">{cashCloses.slice(0, 4).map((close) => <div key={close.id} className="flex items-center justify-between gap-2 py-2"><span>{dateLabel(close.date)}</span><span className={Number(close.differenceUsd) === 0 ? "text-emerald-600" : "text-red-600"}>{formatPrice(Number(close.differenceUsd))}</span><form action={deleteCashCloseAction}><input type="hidden" name="id" value={close.id} /><button type="submit" className="text-xs font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form></div>)}</div>}
           </AdminCard>
 
           <AdminCard>
@@ -165,12 +165,12 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
               {refunds.length === 0 ? <p className="text-xs text-muted dark:text-white/50">{es ? "Sin reembolsos." : "No refunds."}</p> : refunds.map((refund) => (
                 <div key={refund.id} className="rounded-xl bg-ivory p-2 text-xs dark:bg-white/5">
                   <div className="flex items-center justify-between gap-2"><Link href={`/admin/pedidos/${refund.orderId}`} className="font-semibold text-copper">{refund.order.code}</Link><StatusBadge status={refund.status === "approved" ? "REFUNDED" : refund.status === "rejected" ? "FAILED" : "PENDING"} locale={locale} /></div>
-                  <p className="mt-1 text-[11px] text-muted dark:text-white/50">{formatPrice(Number(refund.amountUsd))} · {refund.reason}</p>
+                  <p className="mt-1 text-xs text-muted dark:text-white/50">{formatPrice(Number(refund.amountUsd))} · {refund.reason}</p>
                   {refund.status === "pending" && (
                     <div className="mt-2 flex gap-2">
-                      <form action={decideRefundAction}><input type="hidden" name="id" value={refund.id} /><input type="hidden" name="decision" value="approved" /><button type="submit" className="text-[10px] font-semibold text-emerald-700">{es ? "Aprobar" : "Approve"}</button></form>
-                      <form action={decideRefundAction}><input type="hidden" name="id" value={refund.id} /><input type="hidden" name="decision" value="rejected" /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Rechazar" : "Reject"}</button></form>
-                      <form action={deleteRefundAction}><input type="hidden" name="id" value={refund.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form>
+                      <form action={decideRefundAction}><input type="hidden" name="id" value={refund.id} /><input type="hidden" name="decision" value="approved" /><button type="submit" className="text-xs font-semibold text-emerald-700">{es ? "Aprobar" : "Approve"}</button></form>
+                      <form action={decideRefundAction}><input type="hidden" name="id" value={refund.id} /><input type="hidden" name="decision" value="rejected" /><button type="submit" className="text-xs font-semibold text-red-600">{es ? "Rechazar" : "Reject"}</button></form>
+                      <form action={deleteRefundAction}><input type="hidden" name="id" value={refund.id} /><button type="submit" className="text-xs font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form>
                     </div>
                   )}
                 </div>
@@ -183,8 +183,8 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             <div className="mt-3 divide-y divide-ink/5 dark:divide-white/5">
               {methods.map((method) => (
                 <div key={method.id} className="flex items-center justify-between py-2 text-sm">
-                  <div><p className="font-medium">{es ? method.nameEs : method.nameEn}</p><p className="text-[10px] text-muted dark:text-white/50">{method.commissionPct.toString()}% · {method.active ? (es ? "Activo" : "Active") : (es ? "Inactivo" : "Inactive")}</p></div>
-                  <form action={togglePaymentMethodAction}><input type="hidden" name="id" value={method.id} /><button type="submit" className="text-[10px] font-semibold text-copper">{method.active ? (es ? "Desactivar" : "Disable") : (es ? "Activar" : "Enable")}</button></form>
+                  <div><p className="font-medium">{es ? method.nameEs : method.nameEn}</p><p className="text-xs text-muted dark:text-white/50">{method.commissionPct.toString()}% · {method.active ? (es ? "Activo" : "Active") : (es ? "Inactivo" : "Inactive")}</p></div>
+                  <form action={togglePaymentMethodAction}><input type="hidden" name="id" value={method.id} /><button type="submit" className="text-xs font-semibold text-copper">{method.active ? (es ? "Desactivar" : "Disable") : (es ? "Activar" : "Enable")}</button></form>
                 </div>
               ))}
             </div>

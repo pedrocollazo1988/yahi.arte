@@ -62,11 +62,11 @@ export default async function SettingsPage() {
           <AdminCard>
             <h2 className="flex items-center gap-2 font-serif text-xl"><Wallet className="h-4 w-4 text-copper" /> {adminT(locale, "settings.currency")}</h2>
             <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-              <div><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Moneda base</p><p className="mt-1 font-semibold">USD</p></div>
-              <div><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Equivale a</p><p className="mt-1 font-semibold">CUP</p></div>
-              <div className="col-span-2"><p className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">{adminT(locale, "settings.exchangeRate")}</p><p className="mt-1 font-serif text-2xl text-copper">1 USD = {rate.toFixed(2)} CUP</p></div>
+              <div><p className="text-xs uppercase tracking-wide text-muted dark:text-white/50">Moneda base</p><p className="mt-1 font-semibold">USD</p></div>
+              <div><p className="text-xs uppercase tracking-wide text-muted dark:text-white/50">Equivale a</p><p className="mt-1 font-semibold">CUP</p></div>
+              <div className="col-span-2"><p className="text-xs uppercase tracking-wide text-muted dark:text-white/50">{adminT(locale, "settings.exchangeRate")}</p><p className="mt-1 font-serif text-2xl text-copper">1 USD = {rate.toFixed(2)} CUP</p></div>
             </div>
-            <p className="mt-3 text-[11px] text-muted dark:text-white/50">{rateRow ? new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en", { dateStyle: "medium", timeStyle: "short" }).format(rateRow.effectiveAt) : "—"}</p>
+            <p className="mt-3 text-xs text-muted dark:text-white/50">{rateRow ? new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en", { dateStyle: "medium", timeStyle: "short" }).format(rateRow.effectiveAt) : "—"}</p>
           </AdminCard>
 
           <AdminCard>
@@ -84,9 +84,9 @@ export default async function SettingsPage() {
           <AdminCard>
             <h2 className="flex items-center gap-2 font-serif text-xl"><MapPinned className="h-4 w-4 text-copper" /> {adminT(locale, "settings.geography")}</h2>
             <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-xl bg-ivory p-3 dark:bg-white/5"><p className="font-serif text-2xl">{provinceCount}</p><p className="text-[10px] text-muted dark:text-white/50">{adminT(locale, "settings.provinces")}</p></div>
-              <div className="rounded-xl bg-ivory p-3 dark:bg-white/5"><p className="font-serif text-2xl">{municipalityCount}</p><p className="text-[10px] text-muted dark:text-white/50">{adminT(locale, "settings.municipalities")}</p></div>
-              <div className="rounded-xl bg-ivory p-3 dark:bg-white/5"><p className="font-serif text-2xl">{zoneCount}</p><p className="text-[10px] text-muted dark:text-white/50">{adminT(locale, "settings.zones")}</p></div>
+              <div className="rounded-xl bg-ivory p-3 dark:bg-white/5"><p className="font-serif text-2xl">{provinceCount}</p><p className="text-xs text-muted dark:text-white/50">{adminT(locale, "settings.provinces")}</p></div>
+              <div className="rounded-xl bg-ivory p-3 dark:bg-white/5"><p className="font-serif text-2xl">{municipalityCount}</p><p className="text-xs text-muted dark:text-white/50">{adminT(locale, "settings.municipalities")}</p></div>
+              <div className="rounded-xl bg-ivory p-3 dark:bg-white/5"><p className="font-serif text-2xl">{zoneCount}</p><p className="text-xs text-muted dark:text-white/50">{adminT(locale, "settings.zones")}</p></div>
             </div>
             <Link href="/admin/configuracion/geografia" className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-copper"><Truck className="h-3.5 w-3.5" /> {adminT(locale, "settings.geography")}</Link>
           </AdminCard>

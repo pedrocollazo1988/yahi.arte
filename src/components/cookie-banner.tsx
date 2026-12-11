@@ -14,6 +14,7 @@ export function CookieBanner({ locale }: { locale: Locale }) {
 
   function decide(value: "accepted" | "declined") {
     localStorage.setItem("yahi-cookie-consent", value);
+    window.dispatchEvent(new Event("yahi-consent"));
     setVisible(false);
   }
 

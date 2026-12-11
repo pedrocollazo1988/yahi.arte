@@ -1,8 +1,24 @@
-import Script from "next/script";
+"use client";
 
+import Script from "next/script";
+import { useEffect, useState } from "react";
+
+// GA4 solo se carga si el cliente aceptó las cookies en el aviso (o al aceptarlas, sin recargar).
+// Sin consentimiento no se descarga nada de Google.
 export function AnalyticsScript() {
   const id = process.env.NEXT_PUBLIC_GA_ID;
-  if (!id) return null;
+  const [allowed, setAllowed] = useState(false);
+
+  useEffect(() => {
+    const read = () => {
+      try { setAllowed(localStorage.getItem("yahi-cookie-consent") === "accepted"); } catch { setAllowed(false); }
+    };
+    read();
+    window.addEventListener("yahi-consent", read);
+    return () => window.removeEventListener("yahi-consent", read);
+  }, []);
+
+  if (!id || !allowed) return null;
   return (
     <>
       <Script src={`https://www.googletagmanager.com/gtag/js?id=${id}`} strategy="afterInteractive" />

@@ -96,7 +96,7 @@ export function EventInquiry({ locale, title, text }: { locale: Locale; title: s
         <button type="submit" disabled={status === "sending"} className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-btn bg-forest px-6 py-3 text-sm font-semibold text-ivory transition hover:bg-forest-deep disabled:opacity-60">
           {status === "sending" ? (es ? "Enviando…" : "Sending…") : (es ? "Solicitar propuesta" : "Request a proposal")} <Send className="h-4 w-4" />
         </button>
-        <p className="mt-3 text-center text-[10px] leading-relaxed text-muted dark:text-ivory/45">{es ? "Sin compromiso. Usaremos tus datos solo para responderte." : "No commitment. We only use your details to reply."}</p>
+        <p className="mt-3 text-center text-xs leading-relaxed text-muted dark:text-ivory/60">{es ? "Sin compromiso. Usaremos tus datos solo para responderte." : "No commitment. We only use your details to reply."}</p>
       </form>
     </div>
   );

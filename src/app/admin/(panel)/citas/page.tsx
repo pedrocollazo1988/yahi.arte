@@ -157,7 +157,7 @@ async function AppointmentsTab({ filter, canEdit, now }: { filter: string; canEd
           <AdminCard key={appointment.id}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-copper">{appointment.code} · {appointment.kit?.nameEs ?? appointment.type.nameEs}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-copper">{appointment.code} · {appointment.kit?.nameEs ?? appointment.type.nameEs}</p>
                 <p className="mt-1 font-serif text-xl text-ink dark:text-white">{appointment.name}</p>
                 <p className="mt-1 text-sm text-ink/70 dark:text-white/65">{whenText(appointment, "es")}</p>
                 <p className="mt-1 text-xs text-muted dark:text-white/55">

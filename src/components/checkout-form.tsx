@@ -148,7 +148,7 @@ export function CheckoutForm({ locale, account, methods }: { locale: Locale; acc
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full border border-forest/25 bg-sage-soft text-forest dark:border-champagne/30 dark:bg-champagne/10 dark:text-champagne"><Check className="h-7 w-7" strokeWidth={1.5} /></span>
         <h2 className="mt-5 font-serif text-2xl text-ink dark:text-ivory">{tr(ui.checkout.successTitle, locale)}</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted dark:text-ivory/60">{es ? "Te enviamos un correo con el resumen y el enlace para seguir tu pedido. Lo confirmaremos en menos de 24 horas laborables." : "We emailed you the summary and a link to follow your order. We will confirm it within 24 business hours."}</p>
-        <p className="mt-5 text-[10px] uppercase tracking-[0.18em] text-muted dark:text-ivory/55">{tr(ui.checkout.orderNumber, locale)}</p>
+        <p className="mt-5 text-xs uppercase tracking-[0.18em] text-muted dark:text-ivory/55">{tr(ui.checkout.orderNumber, locale)}</p>
         <p className="mt-1 font-serif text-2xl text-forest dark:text-champagne">{result.code}</p>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <ButtonLink href={`/pedido/${result.token}`}>{es ? "Seguir mi pedido" : "Track my order"}</ButtonLink>
@@ -169,7 +169,7 @@ export function CheckoutForm({ locale, account, methods }: { locale: Locale; acc
   const bad = "border-error focus:border-error focus:ring-error/25";
   const label = "text-xs text-muted dark:text-ivory/60";
   const card = "rounded-card border border-line bg-paper p-5 shadow-card dark:border-ivory/10 dark:bg-night-raised";
-  const Err = ({ name }: { name: string }) => errors[name] ? <span id={`err-${name}`} role="alert" className="mt-1 block text-[11px] font-medium text-error">{errors[name]}</span> : null;
+  const Err = ({ name }: { name: string }) => errors[name] ? <span id={`err-${name}`} role="alert" className="mt-1 block text-xs font-medium text-error">{errors[name]}</span> : null;
   const field = (name: string) => ({ "data-field": name, "aria-invalid": Boolean(errors[name]) || undefined, "aria-describedby": errors[name] ? `err-${name}` : undefined, onBlur: () => validateField(name) });
   const choice = (active: boolean) => cn("flex items-start gap-3 rounded-btn border px-3 py-3 text-left text-sm transition", active ? "border-mauve bg-mauve-soft/40 text-ink dark:bg-mauve/15 dark:text-ivory" : "border-line text-muted hover:border-forest/30 dark:border-ivory/10 dark:text-ivory/60");
   const selectedMethod = methods.find((method) => method.key === payment);
@@ -194,7 +194,7 @@ export function CheckoutForm({ locale, account, methods }: { locale: Locale; acc
             <label className={label}>{tr(ui.checkout.phone, locale)} *<input type="tel" autoComplete="tel" inputMode="tel" placeholder="+53 5 3221563" value={form.phone} onChange={(e) => set("phone", e.target.value)} className={cn(input, errors.phone && bad)} {...field("phone")} /><Err name="phone" /></label>
           </div>
           {!authenticated && (
-            <label className="mt-3 flex items-start gap-2 text-[11px] text-muted dark:text-ivory/60"><input type="checkbox" checked={reminder} onChange={(e) => setReminder(e.target.checked)} className="mt-0.5 h-4 w-4" />{es ? "Si no termino la compra, quiero un recordatorio por correo (mi carrito se borra a las 24 horas)." : "If I don't finish, send me one reminder email (my cart is deleted after 24 hours)."}</label>
+            <label className="mt-3 flex items-start gap-2 text-xs text-muted dark:text-ivory/60"><input type="checkbox" checked={reminder} onChange={(e) => setReminder(e.target.checked)} className="mt-0.5 h-4 w-4" />{es ? "Si no termino la compra, quiero un recordatorio por correo (mi carrito se borra a las 24 horas)." : "If I don't finish, send me one reminder email (my cart is deleted after 24 hours)."}</label>
           )}
         </section>
 
@@ -209,7 +209,7 @@ export function CheckoutForm({ locale, account, methods }: { locale: Locale; acc
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <label className={label}>{tr(ui.checkout.recipientName, locale)} *<input value={form.recipientName} onChange={(e) => set("recipientName", e.target.value)} className={cn(input, errors.recipientName && bad)} {...field("recipientName")} /><Err name="recipientName" /></label>
               <label className={label}>{tr(ui.checkout.recipientPhone, locale)}<input type="tel" value={form.recipientPhone} onChange={(e) => set("recipientPhone", e.target.value)} className={cn(input, errors.recipientPhone && bad)} {...field("recipientPhone")} /><Err name="recipientPhone" /></label>
-              <label className={cn(label, "sm:col-span-2")}>{tr(ui.checkout.cardMessage, locale)}<textarea rows={2} maxLength={300} value={form.cardMessage} onChange={(e) => set("cardMessage", e.target.value)} className={cn(input, errors.cardMessage && bad)} {...field("cardMessage")} /><span className="mt-1 block text-right text-[10px]">{form.cardMessage.length}/300</span><Err name="cardMessage" /></label>
+              <label className={cn(label, "sm:col-span-2")}>{tr(ui.checkout.cardMessage, locale)}<textarea rows={2} maxLength={300} value={form.cardMessage} onChange={(e) => set("cardMessage", e.target.value)} className={cn(input, errors.cardMessage && bad)} {...field("cardMessage")} /><span className="mt-1 block text-right text-xs">{form.cardMessage.length}/300</span><Err name="cardMessage" /></label>
             </div>
           )}
           {orderType === "fromAbroad" && (
@@ -237,7 +237,7 @@ export function CheckoutForm({ locale, account, methods }: { locale: Locale; acc
             )}
           </div>
           {delivery && (delivery.zones.length > 0) && (
-            <p className="mt-2 text-[11px] text-muted dark:text-ivory/55">{es ? `Por ahora solo entregamos en ${Array.from(new Set(delivery.zones.map((z) => z.municipality))).join(", ")}. Si estás en otro lugar, puedes recoger tu pedido en nuestro local.` : `For now we only deliver in ${Array.from(new Set(delivery.zones.map((z) => z.municipality))).join(", ")}. Elsewhere, you can pick up at our store.`}</p>
+            <p className="mt-2 text-xs text-muted dark:text-ivory/55">{es ? `Por ahora solo entregamos en ${Array.from(new Set(delivery.zones.map((z) => z.municipality))).join(", ")}. Si estás en otro lugar, puedes recoger tu pedido en nuestro local.` : `For now we only deliver in ${Array.from(new Set(delivery.zones.map((z) => z.municipality))).join(", ")}. Elsewhere, you can pick up at our store.`}</p>
           )}
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -254,7 +254,7 @@ export function CheckoutForm({ locale, account, methods }: { locale: Locale; acc
             )}
             <label className={label}>{fulfillment === "pickup" ? (es ? "Día de recogida" : "Pickup day") : tr(ui.checkout.date, locale)} *
               <input type="date" min={quote?.earliest} value={form.date} onChange={(e) => set("date", e.target.value)} className={cn(input, errors.date && bad)} {...field("date")} />
-              {quote?.earliest && <span className="mt-1 block text-[10px]">{es ? `Primer día posible: ${quote.earliest}` : `Earliest day: ${quote.earliest}`}</span>}
+              {quote?.earliest && <span className="mt-1 block text-xs">{es ? `Primer día posible: ${quote.earliest}` : `Earliest day: ${quote.earliest}`}</span>}
               <Err name="date" />
             </label>
             {(delivery?.slots.length ?? 0) > 0 && (
@@ -279,7 +279,7 @@ export function CheckoutForm({ locale, account, methods }: { locale: Locale; acc
           <Err name="payment" />
           {selectedMethod?.instructions && <p className="mt-3 whitespace-pre-line rounded-btn bg-sand/60 px-3 py-2 text-xs text-ink/75 dark:bg-ivory/5 dark:text-ivory/65">{selectedMethod.instructions}</p>}
           {!payment.startsWith("cash") && (
-            <label className="mt-4 block text-xs text-muted dark:text-ivory/60">{tr(ui.checkout.receipt, locale)} <span className="text-[10px]">({es ? "opcional, puedes subirlo después desde el enlace del pedido" : "optional, you can upload it later from your order link"})</span>
+            <label className="mt-4 block text-xs text-muted dark:text-ivory/60">{tr(ui.checkout.receipt, locale)} <span className="text-xs">({es ? "opcional, puedes subirlo después desde el enlace del pedido" : "optional, you can upload it later from your order link"})</span>
               <input type="file" data-field="receipt" accept="image/jpeg,image/png,image/webp,image/avif,application/pdf" onChange={(e) => { setReceipt(e.target.files?.[0] ?? null); setErrors((c) => ({ ...c, receipt: undefined })); }} className="mt-1 block w-full text-xs text-muted file:mr-3 file:rounded-full file:border-0 file:bg-clay file:px-3 file:py-1.5 file:text-xs file:text-primary-dark" />
               <Err name="receipt" />
             </label>
@@ -301,15 +301,15 @@ export function CheckoutForm({ locale, account, methods }: { locale: Locale; acc
           <div className="flex justify-between text-ink/70 dark:text-ivory/60"><dt>{fulfillment === "pickup" ? (es ? "Recogida" : "Pickup") : `${tr(ui.common.shipping, locale)}${zone ? ` · ${zone.municipality}` : ""}`}</dt><dd className="tabular-nums">{fulfillment === "pickup" ? (es ? "Gratis" : "Free") : formatPrice(quote?.shipping ?? 0)}</dd></div>
           <div className="flex justify-between font-semibold text-ink dark:text-ivory"><dt>{tr(ui.common.total, locale)}</dt><dd className="font-serif text-xl tabular-nums">{loading && !quote ? "…" : formatPrice(quote?.total ?? 0)}</dd></div>
         </dl>
-        {quote?.coupon && !quote.coupon.ok && <p className="mt-2 text-[11px] text-error">{quote.coupon.message}</p>}
-        <label className="mt-4 flex items-start gap-2 text-[11px] text-ink/75 dark:text-ivory/65">
+        {quote?.coupon && !quote.coupon.ok && <p className="mt-2 text-xs text-error">{quote.coupon.message}</p>}
+        <label className="mt-4 flex items-start gap-2 text-xs text-ink/75 dark:text-ivory/65">
           <input type="checkbox" data-field="terms" checked={terms} onChange={(e) => { setTerms(e.target.checked); setErrors((c) => ({ ...c, terms: undefined })); }} className="mt-0.5 h-4 w-4" aria-invalid={Boolean(errors.terms) || undefined} />
           <span>{es ? "Acepto las " : "I accept the "}<a href={`/${locale}/politicas`} target="_blank" className="font-semibold underline">{es ? "políticas de envío, devoluciones y privacidad" : "shipping, returns and privacy policies"}</a>.</span>
         </label>
         <Err name="terms" />
         {formError && <p role="alert" className="mt-3 border border-error/30 bg-error/10 px-3 py-2 text-xs text-error dark:text-error-soft">{formError}</p>}
         <button type="submit" disabled={status === "sending" || !quote} className="mt-4 flex w-full items-center justify-center gap-2 rounded-btn bg-forest px-6 py-3 text-sm font-semibold text-ivory transition hover:bg-forest-deep disabled:opacity-60"><Lock className="h-4 w-4" />{status === "sending" ? tr(ui.common.sending, locale) : tr(ui.checkout.placeOrder, locale)}</button>
-        <p className="mt-2 text-center text-[10px] text-muted dark:text-ivory/55">{es ? "No guardamos datos de tarjetas. El pago se verifica manualmente." : "We do not store card data. Payment is verified manually."}</p>
+        <p className="mt-2 text-center text-xs text-muted dark:text-ivory/55">{es ? "No guardamos datos de tarjetas. El pago se verifica manualmente." : "We do not store card data. Payment is verified manually."}</p>
       </aside>
     </form>
     </>

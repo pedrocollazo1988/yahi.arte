@@ -54,7 +54,7 @@ export default async function SeoPage({ searchParams }: { searchParams: Promise<
             {redirects.length === 0 ? <p className="mt-4 text-sm text-muted dark:text-white/55">{es ? "No hay redirecciones." : "No redirects."}</p> : (
               <div className="mt-4 overflow-x-auto">
                 <AdminTable>
-                  <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55"><tr><th className="px-3 py-2">{es ? "Desde" : "From"}</th><th className="px-3 py-2">{es ? "Hacia" : "To"}</th><th className="px-3 py-2">Code</th><th className="px-3 py-2">{es ? "Visitas" : "Hits"}</th><th className="px-3 py-2" /></tr></thead>
+                  <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55"><tr><th className="px-3 py-2">{es ? "Desde" : "From"}</th><th className="px-3 py-2">{es ? "Hacia" : "To"}</th><th className="px-3 py-2">Code</th><th className="px-3 py-2">{es ? "Visitas" : "Hits"}</th><th className="px-3 py-2" /></tr></thead>
                   <tbody className="divide-y divide-ink/5 dark:divide-white/5">
                     {redirects.map((redirect) => (
                       <tr key={redirect.id}>
@@ -64,7 +64,7 @@ export default async function SeoPage({ searchParams }: { searchParams: Promise<
                         <td className="px-3 py-2 text-xs">{redirect.hits}</td>
                         <td className="px-3 py-2">
                           <details>
-                            <summary className="cursor-pointer text-[10px] font-semibold text-copper">{es ? "Editar" : "Edit"}</summary>
+                            <summary className="cursor-pointer text-xs font-semibold text-copper">{es ? "Editar" : "Edit"}</summary>
                             <form action={saveRedirectAction} className="mt-2 flex flex-wrap items-end gap-2">
                               <input type="hidden" name="id" value={redirect.id} />
                               <Field label={es ? "Desde" : "From"}><Input name="fromPath" defaultValue={redirect.fromPath} className="w-40" required /></Field>
@@ -72,7 +72,7 @@ export default async function SeoPage({ searchParams }: { searchParams: Promise<
                               <Field label="Code"><Select name="statusCode" defaultValue={String(redirect.statusCode)} className="w-20"><option value="301">301</option><option value="302">302</option></Select></Field>
                               <button type="submit" className={buttonGhostClass}>{es ? "Guardar" : "Save"}</button>
                             </form>
-                            <form action={deleteRedirectAction} className="mt-1"><input type="hidden" name="id" value={redirect.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Eliminar redirección" : "Delete redirect"}</button></form>
+                            <form action={deleteRedirectAction} className="mt-1"><input type="hidden" name="id" value={redirect.id} /><button type="submit" className="text-xs font-semibold text-red-600">{es ? "Eliminar redirección" : "Delete redirect"}</button></form>
                           </details>
                         </td>
                       </tr>
@@ -87,7 +87,7 @@ export default async function SeoPage({ searchParams }: { searchParams: Promise<
             <div className="mb-4 flex items-center justify-between"><h2 className="font-serif text-xl">{es ? "Auditoría de metadatos" : "Metadata audit"}</h2><form action={runSeoAuditAction}><button type="submit" className={buttonGhostClass}><Search className="h-3.5 w-3.5" /> {es ? "Ejecutar auditoría" : "Run audit"}</button></form></div>
             {latest ? (
               <div>
-                <div className="flex items-center gap-3"><span className="font-serif text-4xl text-copper">{latest.score}</span><div><p className="text-sm font-semibold">{latest.score >= 80 ? (es ? "Buen estado" : "Good") : (es ? "Necesita mejoras" : "Needs work")}</p><p className="text-[11px] text-muted dark:text-white/50">{dateLabel(latest.checkedAt)} · {issues.length} {es ? "avisos" : "issues"}</p></div></div>
+                <div className="flex items-center gap-3"><span className="font-serif text-4xl text-copper">{latest.score}</span><div><p className="text-sm font-semibold">{latest.score >= 80 ? (es ? "Buen estado" : "Good") : (es ? "Necesita mejoras" : "Needs work")}</p><p className="text-xs text-muted dark:text-white/50">{dateLabel(latest.checkedAt)} · {issues.length} {es ? "avisos" : "issues"}</p></div></div>
                 <div className="mt-4 max-h-64 space-y-1 overflow-y-auto text-xs">
                   {issues.length === 0 ? <p className="text-muted">{es ? "Sin avisos." : "No issues."}</p> : issues.map((issue, index) => <div key={`${issue.url}-${index}`} className="flex justify-between gap-2 rounded-lg bg-ivory px-2 py-1.5 dark:bg-white/5"><span className="font-mono">{issue.url}</span><span className="text-muted">{issue.missing?.join(", ")}</span></div>)}
                 </div>

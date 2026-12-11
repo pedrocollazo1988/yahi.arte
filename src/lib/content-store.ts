@@ -1,3 +1,4 @@
+import { memo } from "@/lib/memo";
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import {
@@ -90,7 +91,7 @@ function mergeSection(row: SiteSectionSeed | null, stored: {
   };
 }
 
-export const getSiteSections = cache(async (pageKey: ContentPageKey): Promise<SiteSection[]> => {
+export const getSiteSections = cache((pageKey: ContentPageKey): Promise<SiteSection[]> => memo(`sections:${pageKey}`, async (): Promise<SiteSection[]> => {
   const defaults = defaultSections.filter((section) => section.pageKey === pageKey);
   let stored: Awaited<ReturnType<typeof prisma.siteSection.findMany>> = [];
   try {
@@ -106,7 +107,7 @@ export const getSiteSections = cache(async (pageKey: ContentPageKey): Promise<Si
     if (!known.has(row.sectionKey)) merged.push(mergeSection(null, row));
   }
   return merged.sort((a, b) => a.position - b.position);
-});
+}));
 
 export const getSiteSection = cache(async (pageKey: ContentPageKey, sectionKey: string) => {
   const sections = await getSiteSections(pageKey);
@@ -119,7 +120,11 @@ export async function isPageEnabled(pageKey: ContentPageKey) {
   return section ? section.visible : true;
 }
 
-export async function getHiddenPublicPaths() {
+export function getHiddenPublicPaths() {
+  return memo("hidden-paths", hiddenPublicPaths);
+}
+
+async function hiddenPublicPaths() {
   const routes = {
     catalog: "/catalogo",
     combos: "/combos",

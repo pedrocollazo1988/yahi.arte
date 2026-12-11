@@ -107,7 +107,7 @@ export function AccountView({
                 <div key={o.id} className="rounded-card border border-line bg-paper p-4 dark:border-ivory/10 dark:bg-night-raised">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-serif text-lg text-ink dark:text-ivory">{o.code}</p>
-                    <span className="rounded-full bg-copper/10 px-3 py-1 text-[11px] font-semibold text-mauve-deep dark:text-champagne">{statusLabel(o.status, locale)}</span>
+                    <span className="rounded-full bg-copper/10 px-3 py-1 text-xs font-semibold text-mauve-deep dark:text-champagne">{statusLabel(o.status, locale)}</span>
                   </div>
                   <p className="mt-1 text-xs text-muted dark:text-ivory/50">{new Date(o.date).toLocaleDateString(locale === "es" ? "es-ES" : "en-GB")} · {o.items.length} {tr(ui.common.items, locale)} · {formatPrice(o.total)}</p>
                   <ul className="mt-2 text-xs text-ink/70 dark:text-ivory/60">{o.items.map((i) => <li key={i.name}>{i.qty}× {i.name}</li>)}</ul>

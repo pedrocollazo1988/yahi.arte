@@ -63,7 +63,7 @@ export function LoginForm({
         </>
       )}
 
-      <p className="text-center text-[11px] text-muted dark:text-ivory/40">{t.terms}</p>
+      <p className="text-center text-xs text-muted dark:text-ivory/40">{t.terms}</p>
     </div>
   );
 }

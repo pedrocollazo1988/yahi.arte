@@ -65,7 +65,7 @@ export default async function NewOrderPage({ searchParams }: { searchParams: Pro
               ))}
             </div>
             <div className="mt-4 rounded-2xl border border-dashed border-ink/15 p-3 dark:border-white/15">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted dark:text-white/50">{es ? "Concepto personalizado" : "Custom item"}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted dark:text-white/50">{es ? "Concepto personalizado" : "Custom item"}</p>
               <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_120px_100px]">
                 <Field label={es ? "Descripción" : "Description"}><Input name="customItemName" placeholder={es ? "Tarjeta, globo, montaje…" : "Card, balloon, setup…"} /></Field>
                 <Field label={es ? "Precio" : "Price"}><Input name="customItemPrice" type="number" min="0" step="0.01" defaultValue="0" /></Field>

@@ -43,7 +43,7 @@ export default async function ProductDetailPage({ params, searchParams }: { para
         eyebrow={product.sku}
         title={name}
         text={product.category ? (locale === "es" ? product.category.nameEs : product.category.nameEn) : undefined}
-        actions={<><StatusBadge status={product.status} locale={locale} />{product.isDemo && <span className="rounded-full bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">DEMO</span>}</>}
+        actions={<><StatusBadge status={product.status} locale={locale} />{product.isDemo && <span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">DEMO</span>}</>}
       />
 
       {query.saved && <div className="mb-4"><Notice tone="success">{locale === "es" ? "Producto actualizado." : "Product updated."}</Notice></div>}
@@ -102,7 +102,7 @@ export default async function ProductDetailPage({ params, searchParams }: { para
                 </div>
 
                 <div className="border-t border-ink/5 pt-4 dark:border-white/10">
-                  <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted dark:text-white/50">{locale === "es" ? "Precio y stock" : "Price & stock"}</p>
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted dark:text-white/50">{locale === "es" ? "Precio y stock" : "Price & stock"}</p>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Field label={`${adminT(locale, "products.price")} (USD)`}><Input name="price" type="number" min="0.01" step="0.01" defaultValue={Number(product.priceUsd)} required /></Field>
                     <Field label={locale === "es" ? "Precio anterior (USD)" : "Compare at (USD)"}><Input name="compareAt" type="number" min="0" step="0.01" defaultValue={product.compareAtUsd ? Number(product.compareAtUsd) : ""} /></Field>
@@ -117,7 +117,7 @@ export default async function ProductDetailPage({ params, searchParams }: { para
                 </div>
 
                 <div className="border-t border-ink/5 pt-4 dark:border-white/10">
-                  <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted dark:text-white/50">SEO</p>
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted dark:text-white/50">SEO</p>
                   <div className="grid gap-3">
                     <Field label="SEO title"><Input name="seoTitle" defaultValue={product.seoTitle ?? ""} /></Field>
                     <Field label="SEO description"><Textarea name="seoDescription" defaultValue={product.seoDescription ?? ""} className="min-h-20" /></Field>
@@ -151,10 +151,10 @@ export default async function ProductDetailPage({ params, searchParams }: { para
                         {index === 0 && <span className="absolute left-2 top-2 rounded-full bg-copper-solid px-2 py-0.5 text-[9px] font-bold text-white">PORTADA</span>}
                       </div>
                       <div className="mt-2 flex flex-wrap items-center gap-1">
-                        {index !== 0 && <form action={setPrimaryProductImageAction}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={image.id} /><button type="submit" className="text-[10px] font-semibold text-copper">Portada</button></form>}
-                        {index > 0 && <form action={moveProductImageAction}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={image.id} /><input type="hidden" name="direction" value="up" /><button type="submit" className="text-[10px] font-semibold text-muted">↑</button></form>}
-                        {index < product.images.length - 1 && <form action={moveProductImageAction}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={image.id} /><input type="hidden" name="direction" value="down" /><button type="submit" className="text-[10px] font-semibold text-muted">↓</button></form>}
-                        <form action={deleteProductImageAction} className="ml-auto"><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={image.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{locale === "es" ? "Borrar" : "Delete"}</button></form>
+                        {index !== 0 && <form action={setPrimaryProductImageAction}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={image.id} /><button type="submit" className="text-xs font-semibold text-copper">Portada</button></form>}
+                        {index > 0 && <form action={moveProductImageAction}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={image.id} /><input type="hidden" name="direction" value="up" /><button type="submit" className="text-xs font-semibold text-muted">↑</button></form>}
+                        {index < product.images.length - 1 && <form action={moveProductImageAction}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={image.id} /><input type="hidden" name="direction" value="down" /><button type="submit" className="text-xs font-semibold text-muted">↓</button></form>}
+                        <form action={deleteProductImageAction} className="ml-auto"><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="imageId" value={image.id} /><button type="submit" className="text-xs font-semibold text-red-600">{locale === "es" ? "Borrar" : "Delete"}</button></form>
                       </div>
                     </div>
                   ))}
@@ -170,8 +170,8 @@ export default async function ProductDetailPage({ params, searchParams }: { para
 
               {(product.videoUrl || product.modelUrl) && (
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {product.videoUrl && <div><p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted">Vídeo</p><video src={product.videoUrl} controls className="aspect-video w-full rounded-xl bg-black" /></div>}
-                  {product.modelUrl && <div><p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted">3D</p><a href={product.modelUrl} target="_blank" rel="noreferrer" className="grid aspect-video place-items-center rounded-xl border border-dashed border-copper/30 bg-ivory text-xs font-semibold text-copper dark:bg-white/5">{locale === "es" ? "Abrir modelo 3D" : "Open 3D model"}</a></div>}
+                  {product.videoUrl && <div><p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Vídeo</p><video src={product.videoUrl} controls className="aspect-video w-full rounded-xl bg-black" /></div>}
+                  {product.modelUrl && <div><p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">3D</p><a href={product.modelUrl} target="_blank" rel="noreferrer" className="grid aspect-video place-items-center rounded-xl border border-dashed border-copper/30 bg-ivory text-xs font-semibold text-copper dark:bg-white/5">{locale === "es" ? "Abrir modelo 3D" : "Open 3D model"}</a></div>}
                 </div>
               )}
             </AdminCard>
@@ -190,12 +190,12 @@ export default async function ProductDetailPage({ params, searchParams }: { para
           <AdminCard>
             <h2 className="font-serif text-xl">{locale === "es" ? "Detalles" : "Details"}</h2>
             <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-              <div><dt className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">SKU</dt><dd className="mt-1 font-mono">{product.sku}</dd></div>
-              <div><dt className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Slug</dt><dd className="mt-1">{product.slug}</dd></div>
-              <div><dt className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Costo</dt><dd className="mt-1">{product.costUsd ? formatPrice(Number(product.costUsd)) : "—"}</dd></div>
-              <div><dt className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Precio anterior</dt><dd className="mt-1">{product.compareAtUsd ? formatPrice(Number(product.compareAtUsd)) : "—"}</dd></div>
-              <div><dt className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Umbral de stock</dt><dd className="mt-1">{product.lowStockThreshold}</dd></div>
-              <div><dt className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Etiquetas</dt><dd className="mt-1 flex flex-wrap gap-1">{product.tags.map((entry) => <span key={entry.tagId} className="rounded-full bg-ink/5 px-2 py-0.5 text-[10px] dark:bg-white/10">{locale === "es" ? entry.tag.nameEs : entry.tag.nameEn}</span>)}</dd></div>
+              <div><dt className="text-xs uppercase tracking-wide text-muted dark:text-white/50">SKU</dt><dd className="mt-1 font-mono">{product.sku}</dd></div>
+              <div><dt className="text-xs uppercase tracking-wide text-muted dark:text-white/50">Slug</dt><dd className="mt-1">{product.slug}</dd></div>
+              <div><dt className="text-xs uppercase tracking-wide text-muted dark:text-white/50">Costo</dt><dd className="mt-1">{product.costUsd ? formatPrice(Number(product.costUsd)) : "—"}</dd></div>
+              <div><dt className="text-xs uppercase tracking-wide text-muted dark:text-white/50">Precio anterior</dt><dd className="mt-1">{product.compareAtUsd ? formatPrice(Number(product.compareAtUsd)) : "—"}</dd></div>
+              <div><dt className="text-xs uppercase tracking-wide text-muted dark:text-white/50">Umbral de stock</dt><dd className="mt-1">{product.lowStockThreshold}</dd></div>
+              <div><dt className="text-xs uppercase tracking-wide text-muted dark:text-white/50">Etiquetas</dt><dd className="mt-1 flex flex-wrap gap-1">{product.tags.map((entry) => <span key={entry.tagId} className="rounded-full bg-ink/5 px-2 py-0.5 text-xs dark:bg-white/10">{locale === "es" ? entry.tag.nameEs : entry.tag.nameEn}</span>)}</dd></div>
             </dl>
           </AdminCard>
 

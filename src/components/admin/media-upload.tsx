@@ -194,8 +194,8 @@ export function MediaUpload({
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-ivory text-copper dark:bg-white/10"><Icon className="h-5 w-5" /></span>
               )}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[11px] text-ink/70 dark:text-white/60">{url.split("/").pop()}</p>
-                <a href={url} target="_blank" rel="noreferrer" className="text-[10px] font-semibold text-copper">Abrir</a>
+                <p className="truncate text-xs text-ink/70 dark:text-white/60">{url.split("/").pop()}</p>
+                <a href={url} target="_blank" rel="noreferrer" className="text-xs font-semibold text-copper">Abrir</a>
               </div>
               <button type="button" onClick={() => setUrls((current) => current.filter((item) => item !== url))} className="rounded-lg p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20" aria-label="Quitar archivo"><Trash2 className="h-3.5 w-3.5" /></button>
             </div>
@@ -211,7 +211,7 @@ export function MediaUpload({
       )}
 
       {urls.length === 0 && <p className={helpClass}>Todavía no hay archivos seleccionados.</p>}
-      {error && <p className="text-[11px] font-semibold text-red-600">{error}</p>}
+      {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
 
       {urls.map((url, index) => (
         <input key={`${url}-${index}`} type="hidden" name={name} value={url} />

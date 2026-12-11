@@ -78,7 +78,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                   )}
                 </div>
                 <div className="flex flex-col justify-center p-6 sm:p-8">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-mauve-deep dark:text-champagne">{featured.category ?? "Blog"}</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-mauve-deep dark:text-champagne">{featured.category ?? "Blog"}</p>
                   <h2 className="mt-2 font-serif text-3xl text-ink dark:text-ivory">{featured.title}</h2>
                   <p className="mt-3 text-sm leading-relaxed text-muted dark:text-ivory/60">{featured.excerpt}</p>
                   <span className="mt-4 inline-flex items-center gap-2 text-xs text-muted dark:text-ivory/50"><CalendarDays className="h-3.5 w-3.5" /> {formatDate(featured.publishedAt, locale)}</span>
@@ -100,10 +100,10 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                       )}
                     </div>
                     <div className="p-5">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-mauve-deep dark:text-champagne">{post.category ?? "Blog"}</p>
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mauve-deep dark:text-champagne">{post.category ?? "Blog"}</p>
                       <h3 className="mt-1 font-serif text-xl text-ink dark:text-ivory">{post.title}</h3>
                       <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted dark:text-ivory/55">{post.excerpt}</p>
-                      <span className="mt-3 inline-flex items-center gap-2 text-[11px] text-muted dark:text-ivory/50"><CalendarDays className="h-3 w-3" /> {formatDate(post.publishedAt, locale)}</span>
+                      <span className="mt-3 inline-flex items-center gap-2 text-xs text-muted dark:text-ivory/50"><CalendarDays className="h-3 w-3" /> {formatDate(post.publishedAt, locale)}</span>
                     </div>
                   </LocalLink>
                 ))}

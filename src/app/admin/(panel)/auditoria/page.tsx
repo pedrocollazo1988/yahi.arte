@@ -52,7 +52,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       {logs.length === 0 ? <EmptyState title={adminT(locale, "common.noResults")} /> : (
         <>
           <AdminTable>
-            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
+            <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
               <tr>
                 <th className="px-4 py-3">{adminT(locale, "common.date")}</th>
                 <th className="px-4 py-3">{adminT(locale, "audit.actor")}</th>
@@ -70,7 +70,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                   <td className="px-4 py-3 text-xs font-medium">{log.module}</td>
                   <td className="px-4 py-3 text-xs">{log.action}</td>
                   <td className="px-4 py-3 text-xs text-muted dark:text-white/55">{log.entity ?? "—"}{log.entityId ? ` · ${log.entityId.slice(0, 8)}` : ""}</td>
-                  <td className="px-4 py-3 font-mono text-[10px] text-muted dark:text-white/50">{log.ip ?? "—"}</td>
+                  <td className="px-4 py-3 font-mono text-xs text-muted dark:text-white/50">{log.ip ?? "—"}</td>
                 </tr>
               ))}
             </tbody>

@@ -215,7 +215,7 @@ export default function DataTable<T>({
         </div>
         {filters.map((f) => (
           <label key={f.key} className="flex flex-col gap-0.5">
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-muted dark:text-white/50">{f.label}</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted dark:text-white/50">{f.label}</span>
             <select className={cn(input, "min-w-[8rem] max-w-[13rem]")} value={valores[f.key] ?? ""} onChange={(e) => setValores((v) => ({ ...v, [f.key]: e.target.value }))}>
               <option value="">{t.all}</option>
               {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -225,11 +225,11 @@ export default function DataTable<T>({
         {dateOf && (
           <>
             <label className="flex flex-col gap-0.5">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-muted dark:text-white/50">{t.from}</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted dark:text-white/50">{t.from}</span>
               <input type="date" className={input} value={desde} onChange={(e) => setDesde(e.target.value)} />
             </label>
             <label className="flex flex-col gap-0.5">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-muted dark:text-white/50">{t.to}</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted dark:text-white/50">{t.to}</span>
               <input type="date" className={input} value={hasta} onChange={(e) => setHasta(e.target.value)} />
             </label>
           </>
@@ -269,7 +269,7 @@ export default function DataTable<T>({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
             {caption && <caption className="sr-only">{caption}</caption>}
-            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
+            <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
               <tr>
                 {enVista.map((c) => {
                   const activa = orden?.key === c.key;

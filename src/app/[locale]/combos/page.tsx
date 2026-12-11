@@ -63,7 +63,7 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
             {tiers.map((t, index) => (
               <div key={t.key} data-reveal style={{ animationDelay: `${index * 80}ms` }} className="border border-line bg-paper p-4 text-center dark:border-ivory/10 dark:bg-night-raised">
                 <p className="font-serif text-lg text-ink dark:text-ivory">{t.label}</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-muted dark:text-ivory/55">{t.text}</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted dark:text-ivory/55">{t.text}</p>
               </div>
             ))}
           </div>
@@ -98,7 +98,7 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
                     <h2 className="font-serif text-2xl text-ink dark:text-ivory">{pick(combo.name, locale)}</h2>
                     <p className="mt-1 text-sm text-muted dark:text-ivory/60">{pick(combo.description, locale)}</p>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-mauve-soft/50 px-3 py-1 text-[11px] font-semibold text-mauve-deep dark:bg-mauve/15 dark:text-champagne"><Package className="h-3 w-3" /> {combo.items.length} {tr(ui.common.items, locale)}</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-mauve-soft/50 px-3 py-1 text-xs font-semibold text-mauve-deep dark:bg-mauve/15 dark:text-champagne"><Package className="h-3 w-3" /> {combo.items.length} {tr(ui.common.items, locale)}</span>
                 </div>
                 <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
                   {combo.items.map((it) => <li key={pick(it, "es")} className="flex items-center gap-2 text-xs text-ink/70 dark:text-ivory/60"><Check className="h-3.5 w-3.5 text-champagne-deep dark:text-champagne" />{pick(it, locale)}</li>)}
@@ -106,14 +106,14 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
                 <div className="mt-5 grid gap-3 sm:grid-cols-3">
                   {tiers.map((t) => (
                     <div key={t.key} className="border border-line p-3 text-center dark:border-ivory/10">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-mauve-deep dark:text-champagne">{t.label}</p>
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mauve-deep dark:text-champagne">{t.label}</p>
                       <p className="mt-1 font-serif text-xl text-ink dark:text-ivory">{formatPrice(combo.prices[t.key])}</p>
                       <AddToCart locale={locale} className="mt-2 w-full px-3 py-2 text-xs" label={tr(ui.common.addToCart, locale)}
                         item={{ key: `combo-${combo.id}-${t.key}`, id: combo.id, kind: "combo", slug: combo.slug, name: `${pick(combo.name, locale)} · ${t.label}`, price: combo.prices[t.key], tier: t.label, tierKey: t.key }} />
                     </div>
                   ))}
                 </div>
-                <p className="mt-3 text-[11px] text-muted dark:text-ivory/55">{tr(ui.combos.stockNote, locale)} · {combo.stock} {tr(ui.common.units, locale)}</p>
+                <p className="mt-3 text-xs text-muted dark:text-ivory/55">{tr(ui.combos.stockNote, locale)} · {combo.stock} {tr(ui.common.units, locale)}</p>
               </div>
             </article>
           ))}

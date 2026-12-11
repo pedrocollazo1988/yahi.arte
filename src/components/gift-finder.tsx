@@ -76,7 +76,7 @@ export function GiftFinder({
 
       {!done ? (
         <div className="rounded-card border border-line bg-paper p-6 shadow-card sm:p-10 dark:border-ivory/10 dark:bg-night-raised">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-mauve-deep dark:text-champagne">{tr(ui.common.step, locale)} {step + 1} {tr(ui.common.of, locale)} {steps.length}</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-mauve-deep dark:text-champagne">{tr(ui.common.step, locale)} {step + 1} {tr(ui.common.of, locale)} {steps.length}</p>
           <h2 className="mt-2 font-serif text-2xl text-ink dark:text-ivory">{steps[step].q}</h2>
           <div className="mt-5 grid gap-2 sm:grid-cols-2">
             {steps[step].options.map((opt) => (
@@ -98,7 +98,7 @@ export function GiftFinder({
                   <div className="p-3">
                     <p className="font-serif text-base text-ink dark:text-ivory">{item.name}</p>
                     <p className="text-sm font-semibold text-forest dark:text-champagne">{formatPrice(item.price)}</p>
-                    <LocalLink href={`/producto/${item.slug}`} className="mt-1 inline-block text-[11px] text-muted underline dark:text-ivory/50">{tr(ui.common.view, locale)}</LocalLink>
+                    <LocalLink href={`/producto/${item.slug}`} className="mt-1 inline-block text-xs text-muted underline dark:text-ivory/50">{tr(ui.common.view, locale)}</LocalLink>
                     <AddToCart locale={locale} className="mt-2 w-full px-3 py-2 text-xs" item={{ key: `product-${item.id}`, id: item.id, kind: "product", slug: item.slug, name: item.name, price: item.price }} />
                   </div>
                 </div>

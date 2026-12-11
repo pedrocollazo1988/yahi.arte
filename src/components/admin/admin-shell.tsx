@@ -224,7 +224,7 @@ export function AdminShell({
             if (items.length === 0) return null;
             return (
               <div key={group.label}>
-                {!collapsed && <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted dark:text-white/50">{group.label}</p>}
+                {!collapsed && <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-muted dark:text-white/50">{group.label}</p>}
                 <div className="space-y-1">
                   {items.map((item) => {
                     const Icon = item.icon;
@@ -282,7 +282,7 @@ export function AdminShell({
                 aria-label={adminT(locale, "common.searchGlobal")}
                 className="h-10 w-full rounded-full border border-ink/10 bg-white/80 pl-9 pr-14 text-sm outline-none ring-copper/30 placeholder:text-muted focus:ring-4 dark:border-white/10 dark:bg-white/5 dark:placeholder:text-white/35"
               />
-              <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-ink/10 px-1.5 py-0.5 text-[10px] text-muted dark:border-white/15 dark:text-white/55 md:block">⌘K</kbd>
+              <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-ink/10 px-1.5 py-0.5 text-xs text-muted dark:border-white/15 dark:text-white/55 md:block">⌘K</kbd>
             </form>
 
             <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
@@ -348,7 +348,7 @@ export function AdminShell({
                   <div className="border-b border-ink/8 px-3 py-2 dark:border-white/10">
                     <p className="truncate text-sm font-semibold">{user.name}</p>
                     <p className="truncate text-xs text-muted dark:text-white/55">{user.email}</p>
-                    <p className="mt-1 text-[10px] uppercase tracking-wide text-copper">{user.role}</p>
+                    <p className="mt-1 text-xs uppercase tracking-wide text-copper">{user.role}</p>
                   </div>
                   <Link href="/admin/perfil" className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-ink/5 dark:hover:bg-white/5"><User className="h-4 w-4" /> {adminT(locale, "common.profile")}</Link>
                   <Link href="/admin/perfil#sesiones" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-ink/5 dark:hover:bg-white/5"><ShieldCheck className="h-4 w-4" /> {adminT(locale, "common.sessions")}</Link>
@@ -375,7 +375,7 @@ export function AdminShell({
           ].map(([href, label, Icon]) => {
             const IconComponent = Icon as typeof LayoutDashboard;
             return (
-              <Link key={String(href)} href={String(href)} className={cn("flex flex-col items-center gap-1 rounded-xl py-2 text-[10px]", active(String(href)) ? "text-copper" : "text-ink/55 dark:text-white/50")}>
+              <Link key={String(href)} href={String(href)} className={cn("flex flex-col items-center gap-1 rounded-xl py-2 text-xs", active(String(href)) ? "text-copper" : "text-ink/55 dark:text-white/50")}>
                 <IconComponent className="h-5 w-5" strokeWidth={1.8} />
                 <span className="truncate">{String(label)}</span>
               </Link>

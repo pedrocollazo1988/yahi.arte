@@ -172,7 +172,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <>
             <div className="flex rounded-full border border-ink/10 bg-white p-1 dark:border-white/10 dark:bg-white/5">
               {rangeLinks.map((item) => (
-                <Link key={item.value} href={`/admin?range=${item.value}`} className={`rounded-full px-3 py-1.5 text-[11px] font-semibold ${range === item.value ? "bg-copper-solid text-white" : "text-ink/55 dark:text-white/50"}`}>
+                <Link key={item.value} href={`/admin?range=${item.value}`} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${range === item.value ? "bg-copper-solid text-white" : "text-ink/55 dark:text-white/50"}`}>
                   {item.label}
                 </Link>
               ))}
@@ -199,14 +199,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <AdminCard>
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-xl">{adminT(locale, "dashboard.deliveries")}</h2>
-                <Link href="/admin/entregas" className="text-[11px] font-semibold text-copper">{adminT(locale, "common.viewAll")}</Link>
+                <Link href="/admin/entregas" className="text-xs font-semibold text-copper">{adminT(locale, "common.viewAll")}</Link>
               </div>
               <div className="mt-4 space-y-3">
                 {deliveriesToday.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{adminT(locale, "common.noResults")}</p> : deliveriesToday.map((order) => (
                   <Link key={order.id} href={`/admin/pedidos/${order.id}`} className="flex items-start justify-between gap-3 rounded-xl border border-ink/8 p-3 text-sm hover:border-copper/30 dark:border-white/10">
                     <div>
                       <p className="font-medium">{order.code} · {order.customer?.name ?? order.buyerName}</p>
-                      <p className="text-[11px] text-muted dark:text-white/55">{order.municipality?.name ?? "—"} · {order.slot?.name ?? "—"}</p>
+                      <p className="text-xs text-muted dark:text-white/55">{order.municipality?.name ?? "—"} · {order.slot?.name ?? "—"}</p>
                     </div>
                     <StatusBadge status={order.status} locale={locale} />
                   </Link>
@@ -217,14 +217,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <AdminCard>
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-xl">{adminT(locale, "dashboard.eventsToday")}</h2>
-                <Link href="/admin/eventos" className="text-[11px] font-semibold text-copper">{adminT(locale, "common.viewAll")}</Link>
+                <Link href="/admin/eventos" className="text-xs font-semibold text-copper">{adminT(locale, "common.viewAll")}</Link>
               </div>
               <div className="mt-4 space-y-3">
                 {eventsToday.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{adminT(locale, "common.noResults")}</p> : eventsToday.map((event) => (
                   <Link key={event.id} href="/admin/eventos" className="flex items-start justify-between gap-3 rounded-xl border border-ink/8 p-3 text-sm hover:border-copper/30 dark:border-white/10">
                     <div>
                       <p className="font-medium">{event.request.contactName}</p>
-                      <p className="text-[11px] text-muted dark:text-white/55">{event.venue} · {event.startTime ?? "—"}</p>
+                      <p className="text-xs text-muted dark:text-white/55">{event.venue} · {event.startTime ?? "—"}</p>
                     </div>
                     <StatusBadge status={event.status.toUpperCase()} locale={locale} />
                   </Link>
@@ -241,7 +241,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               <div className="mt-4 space-y-3">
                 {topProducts.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{adminT(locale, "common.noResults")}</p> : topProducts.map((product, index) => (
                   <div key={product.name} className="flex items-center gap-3">
-                    <span className="grid h-6 w-6 place-items-center rounded-full bg-copper/10 text-[10px] font-bold text-copper">{index + 1}</span>
+                    <span className="grid h-6 w-6 place-items-center rounded-full bg-copper/10 text-xs font-bold text-copper">{index + 1}</span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm">{product.name}</p>
                       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink/5 dark:bg-white/10">
@@ -261,7 +261,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               <div className="mt-4 space-y-2.5">
                 {funnelOrder.map((status) => (
                   <div key={status} className="flex items-center gap-3">
-                    <span className="w-28 text-[10px] uppercase tracking-wide text-muted dark:text-white/55">{statusLabel(status, locale)}</span>
+                    <span className="w-28 text-xs uppercase tracking-wide text-muted dark:text-white/55">{statusLabel(status, locale)}</span>
                     <div className="h-2 flex-1 overflow-hidden rounded-full bg-ink/5 dark:bg-white/10">
                       <div className="h-full rounded-full bg-copper" style={{ width: `${((funnel.get(status) ?? 0) / maxFunnel) * 100}%` }} />
                     </div>
@@ -278,11 +278,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {calendar.map((day) => (
                   <div key={dayKey(day.date)} className="rounded-xl border border-ink/8 p-3 dark:border-white/10">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-copper">{dateLabel(day.date)}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-copper">{dateLabel(day.date)}</p>
                     {day.orders.length === 0 && day.events.length === 0 ? (
-                      <p className="mt-2 text-[11px] text-muted dark:text-white/50">—</p>
+                      <p className="mt-2 text-xs text-muted dark:text-white/50">—</p>
                     ) : (
-                      <div className="mt-2 space-y-1 text-[11px]">
+                      <div className="mt-2 space-y-1 text-xs">
                         {day.orders.map((order) => <p key={order.id} className="truncate text-ink/65 dark:text-white/55">📦 {order.code} · {order.customer?.name ?? order.buyerName}</p>)}
                         {day.events.map((event) => <p key={event.id} className="truncate text-ink/65 dark:text-white/55">✨ {event.request.contactName}</p>)}
                       </div>
@@ -317,13 +317,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <AdminCard>
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-xl">{adminT(locale, "dashboard.tasks")}</h2>
-                <Link href="/admin/tareas" className="text-[11px] font-semibold text-copper">{adminT(locale, "common.viewAll")}</Link>
+                <Link href="/admin/tareas" className="text-xs font-semibold text-copper">{adminT(locale, "common.viewAll")}</Link>
               </div>
               <div className="mt-4 space-y-2">
                 {tasks.length === 0 ? <p className="text-sm text-muted dark:text-white/55">{adminT(locale, "common.noResults")}</p> : tasks.map((task) => (
                   <div key={task.id} className="rounded-xl border border-ink/8 p-3 dark:border-white/10">
                     <p className="text-sm font-medium">{task.title}</p>
-                    <p className="mt-1 text-[11px] text-muted dark:text-white/55">{task.dueAt ? dateLabel(task.dueAt) : "—"} · {task.priority}</p>
+                    <p className="mt-1 text-xs text-muted dark:text-white/55">{task.dueAt ? dateLabel(task.dueAt) : "—"} · {task.priority}</p>
                   </div>
                 ))}
               </div>
@@ -352,14 +352,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <AdminCard>
             <div className="flex items-center justify-between">
               <h2 className="font-serif text-xl">{locale === "es" ? "Últimos pedidos" : "Latest orders"}</h2>
-              <Link href="/admin/pedidos" className="text-[11px] font-semibold text-copper">{adminT(locale, "common.viewAll")}</Link>
+              <Link href="/admin/pedidos" className="text-xs font-semibold text-copper">{adminT(locale, "common.viewAll")}</Link>
             </div>
             <div className="mt-4 space-y-2">
               {recentOrders.length === 0 ? <EmptyState title={adminT(locale, "common.noResults")} /> : recentOrders.map((order) => (
                 <Link key={order.id} href={`/admin/pedidos/${order.id}`} className="flex items-center justify-between gap-2 rounded-xl border border-ink/8 px-3 py-2.5 text-sm hover:border-copper/30 dark:border-white/10">
                   <div className="min-w-0">
                     <p className="truncate font-medium">{order.code}</p>
-                    <p className="truncate text-[11px] text-muted dark:text-white/55">{order.customer?.name ?? order.buyerName}</p>
+                    <p className="truncate text-xs text-muted dark:text-white/55">{order.customer?.name ?? order.buyerName}</p>
                   </div>
                   <span className="text-xs font-semibold text-copper">{formatPrice(Number(order.totalUsd))}</span>
                 </Link>

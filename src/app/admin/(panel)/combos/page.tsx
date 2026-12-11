@@ -89,22 +89,22 @@ export default async function CombosPage({ searchParams }: { searchParams: Promi
       {combos.length === 0 ? <EmptyState title={es ? "Sin combos" : "No combos"} /> : (
         <>
           <AdminTable>
-            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
+            <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
               <tr><th className="px-4 py-3">{es ? "Combo" : "Combo"}</th><th className="px-4 py-3">{es ? "Productos" : "Products"}</th><th className="px-4 py-3">{es ? "Precio" : "Price"}</th><th className="px-4 py-3">{es ? "Estado" : "Status"}</th><th className="px-4 py-3 text-right">{es ? "Acciones" : "Actions"}</th></tr>
             </thead>
             <tbody className="divide-y divide-ink/5 dark:divide-white/5">
               {combos.map((combo) => (
                 <tr key={combo.id} className="hover:bg-ivory/60 dark:hover:bg-white/5">
-                  <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{es ? combo.nameEs : combo.nameEn}</p><p className="text-[11px] text-muted dark:text-white/50">{combo.slug} · {combo.level}{combo.occasion ? ` · ${es ? combo.occasion.nameEs : combo.occasion.nameEn}` : ""}</p></td>
+                  <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{es ? combo.nameEs : combo.nameEn}</p><p className="text-xs text-muted dark:text-white/50">{combo.slug} · {combo.level}{combo.occasion ? ` · ${es ? combo.occasion.nameEs : combo.occasion.nameEn}` : ""}</p></td>
                   <td className="px-4 py-3 text-xs">{combo._count.items}</td>
                   <td className="px-4 py-3 text-xs font-semibold">{combo.priceUsd ? formatPrice(Number(combo.priceUsd)) : "—"}</td>
                   <td className="px-4 py-3"><Badge tone={combo.visible ? "success" : "neutral"}>{combo.visible ? (es ? "Visible" : "Visible") : (es ? "Oculto" : "Hidden")}</Badge></td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap items-center justify-end gap-2">
-                      <Link href={`/admin/combos/${combo.id}`} className="inline-flex items-center gap-1 text-[10px] font-semibold text-copper"><Package className="h-3 w-3" /> {es ? "Productos" : "Products"}</Link>
-                      <Link href={`/admin/combos?edit=${combo.id}`} className="inline-flex items-center gap-1 text-[10px] font-semibold text-copper"><Pencil className="h-3 w-3" /> {es ? "Editar" : "Edit"}</Link>
-                      <form action={toggleComboAction}><input type="hidden" name="id" value={combo.id} /><button type="submit" className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink/60 dark:text-white/60">{combo.visible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{combo.visible ? (es ? "Ocultar" : "Hide") : (es ? "Mostrar" : "Show")}</button></form>
-                      <form action={deleteComboAction}><input type="hidden" name="id" value={combo.id} /><button type="submit" className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-600"><Trash2 className="h-3 w-3" /> {es ? "Borrar" : "Delete"}</button></form>
+                      <Link href={`/admin/combos/${combo.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-copper"><Package className="h-3 w-3" /> {es ? "Productos" : "Products"}</Link>
+                      <Link href={`/admin/combos?edit=${combo.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-copper"><Pencil className="h-3 w-3" /> {es ? "Editar" : "Edit"}</Link>
+                      <form action={toggleComboAction}><input type="hidden" name="id" value={combo.id} /><button type="submit" className="inline-flex items-center gap-1 text-xs font-semibold text-ink/60 dark:text-white/60">{combo.visible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{combo.visible ? (es ? "Ocultar" : "Hide") : (es ? "Mostrar" : "Show")}</button></form>
+                      <form action={deleteComboAction}><input type="hidden" name="id" value={combo.id} /><button type="submit" className="inline-flex items-center gap-1 text-xs font-semibold text-red-600"><Trash2 className="h-3 w-3" /> {es ? "Borrar" : "Delete"}</button></form>
                     </div>
                   </td>
                 </tr>

@@ -66,11 +66,11 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
             {products.length === 0 ? <p className="mt-4 text-sm text-muted dark:text-white/55">{es ? "Sin resultados." : "No results."}</p> : (
               <div className="mt-3 overflow-x-auto">
                 <AdminTable>
-                  <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55"><tr><th className="px-3 py-2">{es ? "Producto" : "Product"}</th><th className="px-3 py-2">{es ? "Categoría" : "Category"}</th><th className="px-3 py-2">{es ? "Stock" : "Stock"}</th><th className="px-3 py-2">{es ? "Mínimo" : "Low at"}</th><th className="px-3 py-2">{es ? "Estado" : "Status"}</th></tr></thead>
+                  <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55"><tr><th className="px-3 py-2">{es ? "Producto" : "Product"}</th><th className="px-3 py-2">{es ? "Categoría" : "Category"}</th><th className="px-3 py-2">{es ? "Stock" : "Stock"}</th><th className="px-3 py-2">{es ? "Mínimo" : "Low at"}</th><th className="px-3 py-2">{es ? "Estado" : "Status"}</th></tr></thead>
                   <tbody className="divide-y divide-ink/5 dark:divide-white/5">
                     {products.map((product) => (
                       <tr key={product.id}>
-                        <td className="px-3 py-2"><Link href={`/admin/productos/${product.id}`} className="text-xs font-semibold text-copper hover:underline">{es ? product.nameEs : product.nameEn}</Link><p className="text-[10px] font-mono text-muted">{product.sku}</p></td>
+                        <td className="px-3 py-2"><Link href={`/admin/productos/${product.id}`} className="text-xs font-semibold text-copper hover:underline">{es ? product.nameEs : product.nameEn}</Link><p className="text-xs font-mono text-muted">{product.sku}</p></td>
                         <td className="px-3 py-2 text-xs text-muted dark:text-white/50">{product.category ? (es ? product.category.nameEs : product.category.nameEn) : "—"}</td>
                         <td className={`px-3 py-2 text-sm font-bold ${product.stock === 0 ? "text-red-600" : product.stock <= product.lowStockThreshold ? "text-amber-700 dark:text-amber-300" : ""}`}>{product.stock}</td>
                         <td className="px-3 py-2 text-xs text-muted">{product.lowStockThreshold}</td>
@@ -89,7 +89,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
               <div className="mt-3 divide-y divide-ink/5 text-sm dark:divide-white/5">
                 {movements.map((movement) => (
                   <div key={movement.id} className="flex items-center justify-between gap-3 py-2">
-                    <div><p className="font-medium">{movement.product ? (es ? movement.product.nameEs : movement.product.nameEn) : "—"}</p><p className="text-[10px] text-muted dark:text-white/50">{movement.reason ?? movement.type} · {movement.user?.name ?? "—"} · {dateLabel(movement.createdAt)}</p></div>
+                    <div><p className="font-medium">{movement.product ? (es ? movement.product.nameEs : movement.product.nameEn) : "—"}</p><p className="text-xs text-muted dark:text-white/50">{movement.reason ?? movement.type} · {movement.user?.name ?? "—"} · {dateLabel(movement.createdAt)}</p></div>
                     <span className={`font-semibold ${movement.quantity >= 0 ? "text-emerald-700 dark:text-emerald-300" : "text-red-600"}`}>{movement.quantity > 0 ? "+" : ""}{movement.quantity}</span>
                   </div>
                 ))}
@@ -122,7 +122,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
             <h2 className="font-serif text-xl">{es ? "Conteos recientes" : "Recent counts"}</h2>
             {counts.length === 0 ? <p className="mt-3 text-xs text-muted">{es ? "Sin conteos." : "No counts."}</p> : (
               <div className="mt-3 space-y-2 text-xs">
-                {counts.map((count) => <div key={count.id} className="rounded-xl bg-ivory px-3 py-2 dark:bg-white/5"><div className="flex items-start justify-between gap-2"><p className="font-semibold">{dateLabel(count.date)} · {count.user?.name ?? "—"}</p><form action={deleteStockCountAction}><input type="hidden" name="id" value={count.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form></div><p className="text-[10px] text-muted dark:text-white/50">{count.items.map((item) => `${productNames.get(item.productId) ?? item.productId}: ${item.counted} (${item.difference >= 0 ? "+" : ""}${item.difference})`).join(" · ")}</p></div>)}
+                {counts.map((count) => <div key={count.id} className="rounded-xl bg-ivory px-3 py-2 dark:bg-white/5"><div className="flex items-start justify-between gap-2"><p className="font-semibold">{dateLabel(count.date)} · {count.user?.name ?? "—"}</p><form action={deleteStockCountAction}><input type="hidden" name="id" value={count.id} /><button type="submit" className="text-xs font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form></div><p className="text-xs text-muted dark:text-white/50">{count.items.map((item) => `${productNames.get(item.productId) ?? item.productId}: ${item.counted} (${item.difference >= 0 ? "+" : ""}${item.difference})`).join(" · ")}</p></div>)}
               </div>
             )}
           </AdminCard>

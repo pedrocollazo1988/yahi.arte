@@ -45,7 +45,7 @@ export default async function TeamPage() {
 
       <div className="mt-5">
         <AdminTable>
-          <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
+          <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
             <tr>
               <th className="px-4 py-3">{adminT(locale, "team.users")}</th>
               <th className="px-4 py-3">{adminT(locale, "team.role")}</th>
@@ -61,7 +61,7 @@ export default async function TeamPage() {
               <tr key={user.id} className="hover:bg-ivory/60 dark:hover:bg-white/5">
                 <td className="px-4 py-3">
                   <p className="font-medium">{user.name}</p>
-                  <p className="text-[11px] text-muted dark:text-white/55">{user.email}</p>
+                  <p className="text-xs text-muted dark:text-white/55">{user.email}</p>
                 </td>
                 <td className="px-4 py-3"><Badge tone={user.role.key === "OWNER" ? "info" : "neutral"}>{locale === "es" ? user.role.nameEs : user.role.nameEn}</Badge></td>
                 <td className="px-4 py-3"><StatusBadge status={user.status} locale={locale} /></td>
@@ -70,7 +70,7 @@ export default async function TeamPage() {
                 <td className="px-4 py-3 text-xs">{user._count.sessions}</td>
                 <td className="px-4 py-3">
                   <details className="relative">
-                    <summary className="cursor-pointer list-none text-[10px] font-semibold text-copper">{locale === "es" ? "Gestionar" : "Manage"}</summary>
+                    <summary className="cursor-pointer list-none text-xs font-semibold text-copper">{locale === "es" ? "Gestionar" : "Manage"}</summary>
                     <div className="mt-2 min-w-64 rounded-xl border border-ink/10 bg-white p-3 shadow-lg dark:border-white/10 dark:bg-night-raised">
                       <form action={saveUserAction} className="space-y-2">
                         <input type="hidden" name="id" value={user.id} />
@@ -84,7 +84,7 @@ export default async function TeamPage() {
                       {user.id !== auth.user.id && (
                         <form action={deleteUserAction} className="mt-2">
                           <input type="hidden" name="id" value={user.id} />
-                          <button type="submit" className="text-[10px] font-semibold text-red-600">{locale === "es" ? "Desactivar usuario" : "Deactivate user"}</button>
+                          <button type="submit" className="text-xs font-semibold text-red-600">{locale === "es" ? "Desactivar usuario" : "Deactivate user"}</button>
                         </form>
                       )}
                     </div>

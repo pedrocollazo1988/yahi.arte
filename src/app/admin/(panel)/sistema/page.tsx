@@ -63,19 +63,19 @@ export default async function SystemPage({ searchParams }: { searchParams: Promi
               <div className="flex items-center justify-between py-2"><span>{es ? "Pedidos" : "Orders"}</span><span className="font-semibold">{orders}</span></div>
               <div className="flex items-center justify-between py-2"><span>{es ? "Productos" : "Products"}</span><span className="font-semibold">{products}</span></div>
             </div>
-            <p className="mt-3 text-[11px] text-muted dark:text-white/50">{es ? "Variables de entorno detectadas. Los valores secretos no se muestran." : "Environment variables detected. Secret values are not displayed."}</p>
+            <p className="mt-3 text-xs text-muted dark:text-white/50">{es ? "Variables de entorno detectadas. Los valores secretos no se muestran." : "Environment variables detected. Secret values are not displayed."}</p>
           </AdminCard>
 
           <AdminCard>
-            <div className="flex items-center justify-between"><h2 className="flex items-center gap-2 font-serif text-xl"><AlertTriangle className="h-4 w-4 text-amber-600" /> {es ? "Errores recientes" : "Recent errors"}</h2><span className="text-[11px] text-muted">{unresolved} {es ? "abiertos" : "open"}</span></div>
+            <div className="flex items-center justify-between"><h2 className="flex items-center gap-2 font-serif text-xl"><AlertTriangle className="h-4 w-4 text-amber-600" /> {es ? "Errores recientes" : "Recent errors"}</h2><span className="text-xs text-muted">{unresolved} {es ? "abiertos" : "open"}</span></div>
             {errors.length === 0 ? <p className="mt-3 text-sm text-muted dark:text-white/55">{es ? "No hay errores registrados." : "No errors logged."}</p> : (
               <div className="mt-3 divide-y divide-ink/5 text-sm dark:divide-white/5">
                 {errors.map((error) => (
                   <div key={error.id} className="flex flex-wrap items-start justify-between gap-2 py-3">
-                    <div><p className="text-xs font-semibold">{error.level} · {error.path ?? "—"}</p><p className="mt-1 max-w-lg text-xs text-ink/70 dark:text-white/60">{error.message}</p><p className="text-[10px] text-muted">{dateLabel(error.createdAt)}</p></div>
+                    <div><p className="text-xs font-semibold">{error.level} · {error.path ?? "—"}</p><p className="mt-1 max-w-lg text-xs text-ink/70 dark:text-white/60">{error.message}</p><p className="text-xs text-muted">{dateLabel(error.createdAt)}</p></div>
                     <div className="flex items-center gap-2">
-                      {error.resolvedAt ? <StatusBadge status="DELIVERED" locale={locale} /> : canEdit ? <form action={resolveErrorAction}><input type="hidden" name="id" value={error.id} /><button type="submit" className="text-[10px] font-semibold text-copper">{es ? "Marcar resuelto" : "Mark resolved"}</button></form> : <StatusBadge status="PENDING" locale={locale} />}
-                      {canEdit && <form action={deleteErrorAction}><input type="hidden" name="id" value={error.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form>}
+                      {error.resolvedAt ? <StatusBadge status="DELIVERED" locale={locale} /> : canEdit ? <form action={resolveErrorAction}><input type="hidden" name="id" value={error.id} /><button type="submit" className="text-xs font-semibold text-copper">{es ? "Marcar resuelto" : "Mark resolved"}</button></form> : <StatusBadge status="PENDING" locale={locale} />}
+                      {canEdit && <form action={deleteErrorAction}><input type="hidden" name="id" value={error.id} /><button type="submit" className="text-xs font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form>}
                     </div>
                   </div>
                 ))}
@@ -93,15 +93,15 @@ export default async function SystemPage({ searchParams }: { searchParams: Promi
 
         <aside className="space-y-5">
           <AdminCard>
-            <div className="flex items-center justify-between"><h2 className="flex items-center gap-2 font-serif text-xl"><HardDrive className="h-4 w-4 text-copper" /> {es ? "Copias de seguridad" : "Backups"}</h2><Link href="/admin/sistema/backup" className="text-[10px] font-semibold text-copper">{es ? "Crear" : "Create"}</Link></div>
+            <div className="flex items-center justify-between"><h2 className="flex items-center gap-2 font-serif text-xl"><HardDrive className="h-4 w-4 text-copper" /> {es ? "Copias de seguridad" : "Backups"}</h2><Link href="/admin/sistema/backup" className="text-xs font-semibold text-copper">{es ? "Crear" : "Create"}</Link></div>
             {backups.length === 0 ? <p className="mt-3 text-xs text-muted">{es ? "Sin copias. Descarga la primera." : "No backups. Download the first."}</p> : (
-              <div className="mt-3 divide-y divide-ink/5 text-xs dark:divide-white/5">{backups.map((backup) => <div key={backup.id} className="flex items-center justify-between gap-2 py-2"><span className="truncate font-mono">{backup.filename}</span><span className="text-muted">{backup.size ? `${Math.round(backup.size / 1024)} KB` : "—"}</span>{canEdit && <form action={deleteBackupAction}><input type="hidden" name="id" value={backup.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form>}</div>)}</div>
+              <div className="mt-3 divide-y divide-ink/5 text-xs dark:divide-white/5">{backups.map((backup) => <div key={backup.id} className="flex items-center justify-between gap-2 py-2"><span className="truncate font-mono">{backup.filename}</span><span className="text-muted">{backup.size ? `${Math.round(backup.size / 1024)} KB` : "—"}</span>{canEdit && <form action={deleteBackupAction}><input type="hidden" name="id" value={backup.id} /><button type="submit" className="text-xs font-semibold text-red-600">{es ? "Borrar" : "Delete"}</button></form>}</div>)}</div>
             )}
           </AdminCard>
 
           <AdminCard>
             <h2 className="font-serif text-xl">{es ? "Tareas programadas" : "Scheduled tasks"}</h2>
-            {schedules.length === 0 ? <p className="mt-3 text-xs text-muted">{es ? "Sin reportes programados." : "No scheduled reports."}</p> : <div className="mt-3 divide-y divide-ink/5 text-xs dark:divide-white/5">{schedules.map((schedule) => <div key={schedule.id} className="py-2"><p className="font-semibold">{schedule.reportKey} · {schedule.frequency}</p><p className="text-[10px] text-muted">{schedule.user.name} · {schedule.nextRunAt ? dateLabel(schedule.nextRunAt) : "—"}</p></div>)}</div>}
+            {schedules.length === 0 ? <p className="mt-3 text-xs text-muted">{es ? "Sin reportes programados." : "No scheduled reports."}</p> : <div className="mt-3 divide-y divide-ink/5 text-xs dark:divide-white/5">{schedules.map((schedule) => <div key={schedule.id} className="py-2"><p className="font-semibold">{schedule.reportKey} · {schedule.frequency}</p><p className="text-xs text-muted">{schedule.user.name} · {schedule.nextRunAt ? dateLabel(schedule.nextRunAt) : "—"}</p></div>)}</div>}
           </AdminCard>
 
           <AdminCard>
@@ -111,7 +111,7 @@ export default async function SystemPage({ searchParams }: { searchParams: Promi
 
           <AdminCard>
             <div className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 text-emerald-600" /><p className="text-xs leading-5 text-muted dark:text-white/55">{es ? "El panel incluye auditoría, sesiones revocables, 2FA y control de permisos por rol. Revisa el registro de auditoría para el detalle completo." : "The panel includes audit logs, revocable sessions, 2FA and role permissions. Check the audit log for full detail."}</p></div>
-            <Link href="/admin/auditoria" className="mt-3 inline-flex text-[11px] font-semibold text-copper">{es ? "Ver auditoría" : "View audit"} →</Link>
+            <Link href="/admin/auditoria" className="mt-3 inline-flex text-xs font-semibold text-copper">{es ? "Ver auditoría" : "View audit"} →</Link>
           </AdminCard>
         </aside>
       </div>

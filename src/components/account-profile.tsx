@@ -100,9 +100,9 @@ export function AddressesPanel({ locale, addresses }: { locale: Locale; addresse
             <li key={address.id} className="rounded-card border border-line bg-paper p-4 dark:border-ivory/10 dark:bg-night-raised">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-sm font-semibold text-ink dark:text-ivory">{address.label}{address.isDefault && <span className="ml-2 rounded-full bg-copper/10 px-2 py-0.5 text-[10px] font-semibold text-mauve-deep dark:text-champagne">{t.default}</span>}</p>
+                  <p className="text-sm font-semibold text-ink dark:text-ivory">{address.label}{address.isDefault && <span className="ml-2 rounded-full bg-copper/10 px-2 py-0.5 text-xs font-semibold text-mauve-deep dark:text-champagne">{t.default}</span>}</p>
                   <p className="mt-1 text-sm text-ink/75 dark:text-ivory/65">{address.address}</p>
-                  {address.reference && <p className="text-xs text-muted dark:text-ivory/45">{address.reference}</p>}
+                  {address.reference && <p className="text-xs text-muted dark:text-ivory/60">{address.reference}</p>}
                 </div>
                 <form action={deleteAddressAction}>
                   <input type="hidden" name="locale" value={locale} />

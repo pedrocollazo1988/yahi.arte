@@ -75,14 +75,14 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
               <div key={item.label} data-reveal style={{ animationDelay: `${index * 60}ms` }} className="flex items-start gap-3 border-b border-line py-4 last:border-0 dark:border-ivory/10">
                 <item.icon className="mt-0.5 h-5 w-5 shrink-0 text-champagne-deep dark:text-champagne" strokeWidth={1.5} />
                 <div>
-                  <p className="text-[11px] uppercase tracking-wide text-muted dark:text-ivory/55">{item.label}</p>
+                  <p className="text-xs uppercase tracking-wide text-muted dark:text-ivory/55">{item.label}</p>
                   {item.href ? <a href={item.href} className="text-sm text-ink transition hover:text-mauve-deep dark:text-ivory">{item.value}</a> : <p className="text-sm text-ink dark:text-ivory">{item.value}</p>}
                 </div>
               </div>
             ))}
             <div className="relative overflow-hidden rounded-card border border-line shadow-card dark:border-ivory/10">
               <iframe title="Mapa" src={mapUrl} className="h-56 w-full" loading="lazy" />
-              <span className="pointer-events-none absolute bottom-3 left-3 bg-ivory/95 px-3 py-1.5 text-[10px] font-semibold text-forest dark:bg-night/85 dark:text-ivory">{address}</span>
+              <span className="pointer-events-none absolute bottom-3 left-3 bg-ivory/95 px-3 py-1.5 text-xs font-semibold text-forest dark:bg-night/85 dark:text-ivory">{address}</span>
             </div>
           </div>
           <div data-reveal style={{ animationDelay: "100ms" }} className="rounded-card border border-line bg-paper p-5 shadow-card sm:p-6 dark:border-ivory/10 dark:bg-night-raised">

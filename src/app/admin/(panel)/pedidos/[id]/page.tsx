@@ -61,7 +61,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
             <PrintButton />
             <StatusBadge status={order.status} locale={locale} />
             <StatusBadge status={order.paymentStatus} locale={locale} />
-            {order.isDemo && <span className="rounded-full bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">DEMO</span>}
+            {order.isDemo && <span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">DEMO</span>}
           </>
         }
       />
@@ -74,7 +74,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
               <span className="text-sm font-semibold text-copper">{formatPrice(Number(order.totalUsd))}</span>
             </div>
             <AdminTable>
-              <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
+              <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
                 <tr>
                   <th className="px-4 py-3">Producto</th>
                   <th className="px-4 py-3">Cant.</th>
@@ -91,7 +91,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
                     <td className="px-4 py-3">{formatPrice(Number(item.unitPriceUsd))}</td>
                     <td className="px-4 py-3 text-xs text-muted dark:text-white/55">
                       {item.cardMessage && <p>“{item.cardMessage}”</p>}
-                      {item.personalization ? <pre className="mt-1 max-w-xs whitespace-pre-wrap text-[10px]">{JSON.stringify(item.personalization, null, 2)}</pre> : null}
+                      {item.personalization ? <pre className="mt-1 max-w-xs whitespace-pre-wrap text-xs">{JSON.stringify(item.personalization, null, 2)}</pre> : null}
                     </td>
                     <td className="px-4 py-3 text-right font-semibold">{formatPrice(Number(item.unitPriceUsd) * item.quantity)}</td>
                   </tr>
@@ -114,7 +114,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-copper" />
                   <div>
                     <p className="font-medium">{statusLabel(entry.toStatus, locale)}</p>
-                    <p className="text-[11px] text-muted dark:text-white/55">{date(entry.createdAt)}{entry.note ? ` · ${entry.note}` : ""}</p>
+                    <p className="text-xs text-muted dark:text-white/55">{date(entry.createdAt)}{entry.note ? ` · ${entry.note}` : ""}</p>
                   </div>
                 </div>
               ))}
@@ -152,7 +152,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
               <p className="flex items-center gap-2"><Phone className="h-4 w-4 text-copper" /> {order.buyerPhone}</p>
               {order.buyerEmail && <p className="text-xs text-muted dark:text-white/55">{order.buyerEmail}</p>}
               <div className="border-t border-ink/8 pt-3 dark:border-white/10">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-muted dark:text-white/50">Destinatario</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted dark:text-white/50">Destinatario</p>
                 <p className="mt-1">{order.recipientName ?? "—"}</p>
                 <p className="text-xs text-muted dark:text-white/55">{order.recipientPhone ?? "—"}</p>
               </div>

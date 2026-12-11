@@ -88,7 +88,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       {requests.length === 0 ? <EmptyState title={adminT(locale, "common.noResults")} /> : (
         <>
           <AdminTable>
-            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
+            <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
               <tr>
                 <th className="px-4 py-3">{adminT(locale, "events.request")}</th>
                 <th className="px-4 py-3">{adminT(locale, "events.contact")}</th>
@@ -110,7 +110,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                   </td>
                   <td className="px-4 py-3">
                     <p className="font-medium">{request.contactName}</p>
-                    <p className="text-[11px] text-muted dark:text-white/55">{request.phone}</p>
+                    <p className="text-xs text-muted dark:text-white/55">{request.phone}</p>
                   </td>
                   <td className="px-4 py-3 text-xs text-ink/65 dark:text-white/55">{request.eventType}</td>
                   <td className="px-4 py-3 text-xs text-ink/65 dark:text-white/55">{date(request.eventDate)}</td>
@@ -118,7 +118,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                   <td className="px-4 py-3 font-semibold">{request.budgetUsd ? formatPrice(Number(request.budgetUsd)) : "—"}</td>
                   <td className="px-4 py-3 text-xs text-ink/65 dark:text-white/55">{request.place}<br /><span className="text-muted dark:text-white/50">{request.municipality?.name ?? "—"}</span></td>
                   <td className="px-4 py-3"><StatusBadge status={request.status} locale={locale} /></td>
-                  <td className="px-4 py-3"><form action={deleteEventRequestAction}><input type="hidden" name="id" value={request.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{locale === "es" ? "Eliminar" : "Delete"}</button></form></td>
+                  <td className="px-4 py-3"><form action={deleteEventRequestAction}><input type="hidden" name="id" value={request.id} /><button type="submit" className="text-xs font-semibold text-red-600">{locale === "es" ? "Eliminar" : "Delete"}</button></form></td>
                 </tr>
               ))}
             </tbody>

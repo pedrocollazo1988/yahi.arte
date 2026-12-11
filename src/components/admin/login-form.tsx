@@ -93,7 +93,7 @@ export function LoginForm({
       </button>
 
       {demo && (
-        <div className="rounded-2xl border border-dashed border-ink/15 bg-ivory/70 px-4 py-3 text-[11px] text-muted dark:border-white/10 dark:bg-white/5 dark:text-white/55">
+        <div className="rounded-2xl border border-dashed border-ink/15 bg-ivory/70 px-4 py-3 text-xs text-muted dark:border-white/10 dark:bg-white/5 dark:text-white/55">
           <p className="font-semibold text-ink/60 dark:text-white/60">{locale === "es" ? "Acceso de demostración" : "Demo access"}</p>
           <p className="mt-1 font-mono">{demo.email}</p>
           <p className="font-mono">{demo.password}</p>

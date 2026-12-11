@@ -44,7 +44,7 @@ export default function TablaProductos({ rows, locale, initialQuery }: { rows: F
           </span>
           <span className="min-w-0">
             <span className="block truncate font-medium text-ink group-hover:text-gold dark:text-white dark:group-hover:text-champagne">{r.name}</span>
-            <span className="block truncate text-[11px] text-muted dark:text-white/50">{r.isDemo ? "demo · " : ""}{r.slug}</span>
+            <span className="block truncate text-xs text-muted dark:text-white/50">{r.isDemo ? "demo · " : ""}{r.slug}</span>
           </span>
         </Link>
       )
@@ -53,7 +53,7 @@ export default function TablaProductos({ rows, locale, initialQuery }: { rows: F
     { key: "category", label: es ? "Categoría" : "Category", value: (r) => r.category, className: "text-xs text-ink/70 dark:text-white/60" },
     {
       key: "price", label: es ? "Precio (USD)" : "Price (USD)", value: (r) => r.price, numeric: true,
-      render: (r) => (<><span className="font-semibold">{formatPrice(r.price)}</span>{r.compareAt ? <span className="ml-1.5 text-[11px] text-muted line-through">{formatPrice(r.compareAt)}</span> : null}</>)
+      render: (r) => (<><span className="font-semibold">{formatPrice(r.price)}</span>{r.compareAt ? <span className="ml-1.5 text-xs text-muted line-through">{formatPrice(r.compareAt)}</span> : null}</>)
     },
     {
       key: "stock", label: es ? "Existencias" : "Stock", value: (r) => r.stock, numeric: true, format: "0",

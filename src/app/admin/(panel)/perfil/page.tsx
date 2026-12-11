@@ -37,8 +37,8 @@ export default async function ProfilePage() {
               <div className="mt-4">
                 <div className="flex flex-col items-center gap-3 rounded-2xl border border-ink/8 p-4 dark:border-white/10">
                   <img src={qr} alt="Código QR para 2FA" className="h-40 w-40 rounded-xl bg-white p-2" />
-                  <p className="text-[11px] text-muted dark:text-white/55">Escanea con Google Authenticator, Authy o 1Password.</p>
-                  <code className="break-all rounded-lg bg-ivory px-2 py-1 text-[10px] dark:bg-white/5">{setup.secret}</code>
+                  <p className="text-xs text-muted dark:text-white/55">Escanea con Google Authenticator, Authy o 1Password.</p>
+                  <code className="break-all rounded-lg bg-ivory px-2 py-1 text-xs dark:bg-white/5">{setup.secret}</code>
                 </div>
                 <EnableTwoFactorForm locale={locale} />
               </div>
@@ -55,7 +55,7 @@ export default async function ProfilePage() {
           <AdminCard>
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 font-serif text-xl"><Laptop className="h-4 w-4 text-copper" /> {adminT(locale, "profile.sessions")}</h2>
-              <form action={revokeOtherSessionsAction}><button type="submit" className="text-[11px] font-semibold text-red-600 hover:underline dark:text-red-300">{adminT(locale, "profile.revokeAll")}</button></form>
+              <form action={revokeOtherSessionsAction}><button type="submit" className="text-xs font-semibold text-red-600 hover:underline dark:text-red-300">{adminT(locale, "profile.revokeAll")}</button></form>
             </div>
             <div className="mt-4 space-y-2">
               {sessions.map((session) => (
@@ -63,13 +63,13 @@ export default async function ProfilePage() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{session.userAgent?.slice(0, 70) ?? "Dispositivo desconocido"}</p>
-                      <p className="mt-1 text-[11px] text-muted dark:text-white/55">{session.location ?? "—"} · {session.ip ?? "—"}</p>
-                      <p className="text-[11px] text-muted dark:text-white/55">{adminT(locale, "profile.lastSeen")}: {date(session.lastSeenAt)}</p>
+                      <p className="mt-1 text-xs text-muted dark:text-white/55">{session.location ?? "—"} · {session.ip ?? "—"}</p>
+                      <p className="text-xs text-muted dark:text-white/55">{adminT(locale, "profile.lastSeen")}: {date(session.lastSeenAt)}</p>
                     </div>
                     {session.current ? <Badge tone="success">{adminT(locale, "profile.current")}</Badge> : (
                       <form action={revokeSessionAction}>
                         <input type="hidden" name="sessionId" value={session.id} />
-                        <button type="submit" className="text-[11px] font-semibold text-red-600 hover:underline dark:text-red-300">{adminT(locale, "profile.revoke")}</button>
+                        <button type="submit" className="text-xs font-semibold text-red-600 hover:underline dark:text-red-300">{adminT(locale, "profile.revoke")}</button>
                       </form>
                     )}
                   </div>
@@ -81,10 +81,10 @@ export default async function ProfilePage() {
           <AdminCard>
             <h2 className="font-serif text-xl">{locale === "es" ? "Datos de la cuenta" : "Account details"}</h2>
             <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-              <div><dt className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Nombre</dt><dd className="mt-1">{auth.user.name}</dd></div>
-              <div><dt className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Email</dt><dd className="mt-1 break-all">{auth.user.email}</dd></div>
-              <div><dt className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Rol</dt><dd className="mt-1">{locale === "es" ? auth.user.role.nameEs : auth.user.role.nameEn}</dd></div>
-              <div><dt className="text-[10px] uppercase tracking-wide text-muted dark:text-white/50">Último acceso</dt><dd className="mt-1">{auth.user.lastLoginAt ? date(auth.user.lastLoginAt) : "—"}</dd></div>
+              <div><dt className="text-xs uppercase tracking-wide text-muted dark:text-white/50">Nombre</dt><dd className="mt-1">{auth.user.name}</dd></div>
+              <div><dt className="text-xs uppercase tracking-wide text-muted dark:text-white/50">Email</dt><dd className="mt-1 break-all">{auth.user.email}</dd></div>
+              <div><dt className="text-xs uppercase tracking-wide text-muted dark:text-white/50">Rol</dt><dd className="mt-1">{locale === "es" ? auth.user.role.nameEs : auth.user.role.nameEn}</dd></div>
+              <div><dt className="text-xs uppercase tracking-wide text-muted dark:text-white/50">Último acceso</dt><dd className="mt-1">{auth.user.lastLoginAt ? date(auth.user.lastLoginAt) : "—"}</dd></div>
             </dl>
           </AdminCard>
         </div>

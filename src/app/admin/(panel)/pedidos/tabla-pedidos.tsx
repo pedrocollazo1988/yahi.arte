@@ -46,13 +46,13 @@ export default function TablaPedidos({ rows, locale, statuses, payments, canDele
         <>
           <Link href={`/admin/pedidos/${r.id}`} className="font-semibold text-gold hover:underline dark:text-champagne">{r.code}</Link>
           {r.isDemo && <span className="ml-2 rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">demo</span>}
-          <p className="mt-0.5 text-[11px] text-muted dark:text-white/50">{fecha(r.createdAt, true)}</p>
+          <p className="mt-0.5 text-xs text-muted dark:text-white/50">{fecha(r.createdAt, true)}</p>
         </>
       )
     },
     {
       key: "customer", label: es ? "Cliente" : "Customer", value: (r) => r.customer,
-      render: (r) => (<><p className="font-medium">{r.customer}</p><p className="text-[11px] text-muted dark:text-white/50">{r.phone}</p></>)
+      render: (r) => (<><p className="font-medium">{r.customer}</p><p className="text-xs text-muted dark:text-white/50">{r.phone}</p></>)
     },
     { key: "phone", label: es ? "Teléfono" : "Phone", value: (r) => r.phone, hidden: true },
     { key: "email", label: es ? "Correo" : "Email", value: (r) => r.email, hidden: true },

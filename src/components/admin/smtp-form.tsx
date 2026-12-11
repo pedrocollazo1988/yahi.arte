@@ -34,7 +34,7 @@ export function SmtpForm({ host, port, user, fromName, hasPassword }: { host: st
         </label>
         <label className={`${label} sm:col-span-2`}>Contraseña de aplicación
           <input name="password" type="password" autoComplete="new-password" placeholder={hasPassword ? "Guardada. Escribe otra solo para cambiarla." : "16 letras que da Google"} className={field} />
-          <span className="mt-1 block font-normal text-ink/50 dark:text-white/45">En Gmail: Cuenta de Google → Seguridad → Verificación en dos pasos → Contraseñas de aplicación. No es la contraseña normal del correo.</span>
+          <span className="mt-1 block font-normal text-ink/70 dark:text-white/45">En Gmail: Cuenta de Google → Seguridad → Verificación en dos pasos → Contraseñas de aplicación. No es la contraseña normal del correo.</span>
         </label>
         {hasPassword && (
           <label className="flex items-center gap-2 text-xs text-ink/65 sm:col-span-2 dark:text-white/55">

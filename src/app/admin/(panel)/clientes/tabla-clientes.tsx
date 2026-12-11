@@ -42,7 +42,7 @@ export default function TablaClientes({ rows, locale, canEdit }: { rows: FilaCli
       render: (r) => (
         <>
           <p className="font-medium">{r.name}{r.isDemo && <span className="ml-1.5 rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">demo</span>}</p>
-          <p className="text-[11px] text-muted dark:text-white/50">{r.email || "—"}</p>
+          <p className="text-xs text-muted dark:text-white/50">{r.email || "—"}</p>
         </>
       )
     },
@@ -78,7 +78,7 @@ export default function TablaClientes({ rows, locale, canEdit }: { rows: FilaCli
       caption={es ? "Clientes" : "Customers"}
       actions={canEdit ? (r) => (
         <details className="relative text-left">
-          <summary className="cursor-pointer list-none rounded-full px-3 py-1.5 text-[11px] font-semibold text-gold hover:bg-ink/5 dark:text-champagne dark:hover:bg-white/10">{es ? "Gestionar" : "Manage"}</summary>
+          <summary className="cursor-pointer list-none rounded-full px-3 py-1.5 text-xs font-semibold text-gold hover:bg-ink/5 dark:text-champagne dark:hover:bg-white/10">{es ? "Gestionar" : "Manage"}</summary>
           <div className="absolute right-0 z-20 mt-2 w-72 rounded-xl border border-ink/10 bg-white p-3 shadow-lg dark:border-white/10 dark:bg-night-raised">
             <form action={saveCustomerAction} className="space-y-2">
               <input type="hidden" name="id" value={r.id} />
@@ -93,7 +93,7 @@ export default function TablaClientes({ rows, locale, canEdit }: { rows: FilaCli
             </form>
             <form action={deleteCustomerAction} className="mt-2 border-t border-ink/5 pt-2 dark:border-white/10" onSubmit={(e) => { if (!confirm(es ? `¿Eliminar a ${r.name}?` : `Delete ${r.name}?`)) e.preventDefault(); }}>
               <input type="hidden" name="id" value={r.id} />
-              <button type="submit" className="text-[11px] font-semibold text-red-600">{es ? "Eliminar cliente" : "Delete customer"}</button>
+              <button type="submit" className="text-xs font-semibold text-red-600">{es ? "Eliminar cliente" : "Delete customer"}</button>
             </form>
           </div>
         </details>

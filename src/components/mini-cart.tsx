@@ -70,7 +70,7 @@ export function MiniCart({ locale }: { locale: Locale }) {
                       <span className="grid h-16 w-16 shrink-0 place-items-center rounded-field border border-line bg-sand font-serif text-xl text-primary dark:border-ivory/10 dark:bg-night-raised dark:text-champagne">{item.name.charAt(0)}</span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-serif text-lg leading-tight text-ink dark:text-ivory">{item.name}</p>
-                        {item.tier && <p className="text-[10px] uppercase tracking-wide text-mauve-deep dark:text-champagne">{item.tier}</p>}
+                        {item.tier && <p className="text-xs uppercase tracking-wide text-mauve-deep dark:text-champagne">{item.tier}</p>}
                         <div className="mt-2 flex items-center justify-between gap-2">
                           <div className="inline-flex items-center rounded-pill border border-line dark:border-ivory/15">
                             <button type="button" onClick={() => setQty(item.key, item.qty - 1)} className="grid h-8 w-8 place-items-center" aria-label={tr(ui.common.remove, locale)}><Minus className="h-3 w-3" /></button>
@@ -93,7 +93,7 @@ export function MiniCart({ locale }: { locale: Locale }) {
                   <span className="text-sm text-muted dark:text-ivory/60">{tr(ui.common.subtotal, locale)}</span>
                   <span className="font-serif text-2xl text-ink dark:text-ivory">{formatPrice(subtotal)}</span>
                 </div>
-                <p className="mt-1 text-[11px] text-muted dark:text-ivory/45">{locale === "es" ? "Envío calculado en el checkout." : "Shipping calculated at checkout."}</p>
+                <p className="mt-1 text-xs text-muted dark:text-ivory/60">{locale === "es" ? "Envío calculado en el checkout." : "Shipping calculated at checkout."}</p>
                 <div className="mt-4 grid gap-2">
                   <LocalLink href="/checkout" onClick={closeCart} className="flex min-h-11 items-center justify-center gap-2 rounded-btn bg-forest px-5 py-3 text-sm font-semibold text-ivory transition hover:bg-forest-deep">
                     {tr(ui.cart.checkout, locale)} <ArrowRight className="h-4 w-4" />

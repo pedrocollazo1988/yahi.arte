@@ -55,13 +55,13 @@ export function AuthShell({
                 <ArrowLeft className="h-3.5 w-3.5" /> {adminT(locale, "auth.backToLogin")}
               </Link>
             )}
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-copper">Yahi@rte · {locale === "es" ? "Panel interno" : "Admin panel"}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-copper">Yahi@rte · {locale === "es" ? "Panel interno" : "Admin panel"}</p>
             <h1 className="mt-2 font-serif text-3xl text-ink dark:text-white sm:text-4xl">{title}</h1>
             {text && <p className="mt-2 text-sm text-muted dark:text-white/50">{text}</p>}
             <div className="mt-7">{children}</div>
           </div>
         </div>
-        <p className="text-center text-[10px] text-muted dark:text-white/50">© {new Date().getFullYear()} Yahi@rte Decoración & Eventos · Cuba</p>
+        <p className="text-center text-xs text-muted dark:text-white/50">© {new Date().getFullYear()} Yahi@rte Decoración & Eventos · Cuba</p>
       </div>
     </div>
   );

@@ -145,7 +145,7 @@ p { text-wrap: pretty; }
   display: inline-flex;
   align-items: center;
   gap: .6rem;
-  font-size: .66rem;
+  font-size: .75rem;
   font-weight: 600;
   letter-spacing: .26em;
   text-transform: uppercase;
@@ -157,7 +157,7 @@ p { text-wrap: pretty; }
   background: currentColor;
   opacity: .55;
 }
-.eyebrow-plain { font-size: .66rem; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; }
+.eyebrow-plain { font-size: .75rem; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; }
 .section-title {
   font-family: var(--font-display);
   font-weight: 500;
@@ -230,6 +230,8 @@ p { text-wrap: pretty; }
 .btn-outline:hover { border-color: var(--color-primary); background: var(--color-soft); color: var(--color-primary-dark); }
 .btn-ghost { padding-inline: 0; min-height: 0; color: var(--color-primary-dark); }
 .btn-ghost:hover { color: var(--color-primary); }
+.dark .btn-ghost { color: #f2b8cf; }
+.dark .btn-ghost:hover { color: #fff7fa; }
 .dark .btn-primary { background: var(--ivory); color: var(--color-text); }
 .dark .btn-primary:hover { background: #ffffff; }
 .dark a.bg-forest, .dark button.bg-forest,

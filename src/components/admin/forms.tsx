@@ -8,7 +8,7 @@ export const textareaClass =
   "min-h-24 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 py-2 text-sm text-ink outline-none ring-copper/25 transition placeholder:text-muted focus:ring-4 dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-white/35";
 
 export const labelClass = "block text-xs font-semibold text-ink/65 dark:text-white/55";
-export const helpClass = "mt-1 text-[11px] leading-4 text-muted dark:text-white/50";
+export const helpClass = "mt-1 text-xs leading-4 text-muted dark:text-white/50";
 export const buttonClass =
   "inline-flex h-10 items-center justify-center gap-2 rounded-full bg-copper-solid px-5 text-xs font-semibold text-white transition hover:bg-copper-deep disabled:opacity-50";
 export const buttonGhostClass =

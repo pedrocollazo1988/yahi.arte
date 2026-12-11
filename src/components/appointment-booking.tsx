@@ -124,7 +124,7 @@ export function AppointmentBooking({ locale, types, kit, today, initialTypeId }:
 
   const input = "mt-1 w-full rounded-btn border border-line bg-paper px-4 py-2.5 text-sm text-ink outline-none transition focus:border-mauve focus:ring-1 focus:ring-mauve/25 dark:border-ivory/15 dark:bg-night dark:text-ivory";
   const bad = "border-error";
-  const Err = ({ name }: { name: string }) => errors[name] ? <span role="alert" className="mt-1 block text-[11px] font-medium text-error">{errors[name]}</span> : null;
+  const Err = ({ name }: { name: string }) => errors[name] ? <span role="alert" className="mt-1 block text-xs font-medium text-error">{errors[name]}</span> : null;
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
@@ -137,7 +137,7 @@ export function AppointmentBooking({ locale, types, kit, today, initialTypeId }:
                 <button key={item.id} type="button" role="radio" aria-checked={typeId === item.id} onClick={() => { setTypeId(item.id); setDate(""); setTime(""); }} className={cn("rounded-card border p-4 text-left transition", typeId === item.id ? "border-primary bg-mauve-soft/40 dark:bg-mauve/15" : "border-line hover:border-primary/40 dark:border-ivory/10")}>
                   <p className="font-semibold text-ink dark:text-ivory">{item.name}</p>
                   <p className="mt-1 text-xs text-muted dark:text-ivory/60">{item.description}</p>
-                  <p className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-primary dark:text-champagne">{item.mode === "day" ? <><CalendarDays className="h-3.5 w-3.5" />{es ? "Día completo" : "Full day"}</> : <><Clock className="h-3.5 w-3.5" />{item.durationMin} min</>}</p>
+                  <p className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary dark:text-champagne">{item.mode === "day" ? <><CalendarDays className="h-3.5 w-3.5" />{es ? "Día completo" : "Full day"}</> : <><Clock className="h-3.5 w-3.5" />{item.durationMin} min</>}</p>
                 </button>
               ))}
             </div>
@@ -153,7 +153,7 @@ export function AppointmentBooking({ locale, types, kit, today, initialTypeId }:
               <p className="font-serif text-lg text-ink dark:text-ivory">{monthLabel}{loading && <Loader2 className="ml-2 inline h-4 w-4 animate-spin text-muted" />}</p>
               <button type="button" onClick={() => setMonth(addMonths(month, 1))} aria-label={es ? "Mes siguiente" : "Next month"} className="grid h-9 w-9 place-items-center rounded-full hover:bg-clay/60 dark:hover:bg-ivory/10"><ChevronRight className="h-5 w-5" /></button>
             </div>
-            <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[10px] font-semibold uppercase text-muted dark:text-ivory/50">{weekdays.map((day, index) => <span key={`${day}-${index}`}>{day}</span>)}</div>
+            <div className="mt-3 grid grid-cols-7 gap-1 text-center text-xs font-semibold uppercase text-muted dark:text-ivory/50">{weekdays.map((day, index) => <span key={`${day}-${index}`}>{day}</span>)}</div>
             <div className="mt-1 grid grid-cols-7 gap-1" data-field="date" tabIndex={-1}>
               {Array.from({ length: firstWeekday }).map((_, index) => <span key={`pad-${index}`} />)}
               {Array.from({ length: daysInMonth(month) }).map((_, index) => {
@@ -172,7 +172,7 @@ export function AppointmentBooking({ locale, types, kit, today, initialTypeId }:
                 );
               })}
             </div>
-            <div className="mt-3 flex flex-wrap gap-3 text-[10px] text-muted dark:text-ivory/55">
+            <div className="mt-3 flex flex-wrap gap-3 text-xs text-muted dark:text-ivory/55">
               <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded bg-mauve-soft dark:bg-mauve/30" />{es ? "Libre" : "Free"}</span>
               <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded bg-amber-100 dark:bg-amber-500/20" />{es ? "Pocas plazas" : "Few left"}</span>
               <span className="inline-flex items-center gap-1"><span className="text-ink/35 line-through">12</span>{es ? "Ocupado" : "Booked"}</span>
@@ -212,7 +212,7 @@ export function AppointmentBooking({ locale, types, kit, today, initialTypeId }:
           <label className="text-xs text-muted dark:text-ivory/60">{es ? "Correo" : "Email"} *<input data-field="email" type="email" autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} className={cn(input, errors.email && bad)} aria-invalid={Boolean(errors.email) || undefined} /><Err name="email" /></label>
           <label className="text-xs text-muted dark:text-ivory/60">{es ? "Teléfono o WhatsApp" : "Phone or WhatsApp"} *<input data-field="phone" type="tel" autoComplete="tel" placeholder="+53 5 3221563" value={form.phone} onChange={(e) => set("phone", e.target.value)} className={cn(input, errors.phone && bad)} aria-invalid={Boolean(errors.phone) || undefined} /><Err name="phone" /></label>
           <label className="text-xs text-muted dark:text-ivory/60">{es ? "¿Algo que debamos saber?" : "Anything we should know?"}<textarea data-field="notes" rows={3} maxLength={500} value={form.notes} onChange={(e) => set("notes", e.target.value)} className={cn(input, errors.notes && bad)} /><Err name="notes" /></label>
-          <label className="flex items-start gap-2 text-[11px] text-ink/75 dark:text-ivory/65"><input data-field="terms" type="checkbox" checked={terms} onChange={(e) => { setTerms(e.target.checked); setErrors((c) => ({ ...c, terms: undefined })); }} className="mt-0.5 h-4 w-4" />{es ? "Acepto que Yahi@rte use mis datos para gestionar la cita y me escriba por correo o WhatsApp." : "I agree that Yahi@rte uses my details to manage the booking and contact me."}</label>
+          <label className="flex items-start gap-2 text-xs text-ink/75 dark:text-ivory/65"><input data-field="terms" type="checkbox" checked={terms} onChange={(e) => { setTerms(e.target.checked); setErrors((c) => ({ ...c, terms: undefined })); }} className="mt-0.5 h-4 w-4" />{es ? "Acepto que Yahi@rte use mis datos para gestionar la cita y me escriba por correo o WhatsApp." : "I agree that Yahi@rte uses my details to manage the booking and contact me."}</label>
           <Err name="terms" />
         </div>
         {date && (
@@ -220,7 +220,7 @@ export function AppointmentBooking({ locale, types, kit, today, initialTypeId }:
         )}
         {formError && <p role="alert" className="mt-3 border border-error/30 bg-error/10 px-3 py-2 text-xs text-error">{formError}</p>}
         <button type="submit" disabled={sending} className="mt-4 flex w-full items-center justify-center gap-2 rounded-btn bg-forest px-6 py-3 text-sm font-semibold text-ivory transition hover:bg-forest-deep disabled:opacity-60">{sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CalendarCheck className="h-4 w-4" />}{sending ? (es ? "Reservando…" : "Booking…") : (es ? "Reservar" : "Book")}</button>
-        <p className="mt-2 text-center text-[10px] text-muted dark:text-ivory/55">{es ? "Recibirás la confirmación por correo y en tu Google Calendar." : "You'll get the confirmation by email and in your calendar."}</p>
+        <p className="mt-2 text-center text-xs text-muted dark:text-ivory/55">{es ? "Recibirás la confirmación por correo y en tu Google Calendar." : "You'll get the confirmation by email and in your calendar."}</p>
       </section>
     </form>
   );

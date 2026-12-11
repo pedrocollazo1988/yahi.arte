@@ -15,6 +15,25 @@ import { notifyStaff } from "@/lib/staff-notify";
 // Reserva de citas (Pedro, dic 2026): por horas o por día completo, con disponibilidad según
 // el horario del negocio, los días bloqueados, las citas ya tomadas y lo ocupado en su Google Calendar.
 
+// Las reservas y los cambios de fecha pasan de uno en uno: así dos clientes que pulsan a la vez
+// no pueden quedarse con el mismo hueco (el segundo vuelve a comprobar y ve el hueco ya tomado).
+let agendaQueue: Promise<unknown> = Promise.resolve();
+function withAgendaLock<T>(task: () => Promise<T>): Promise<T> {
+  const run = agendaQueue.then(task, task);
+  agendaQueue = run.catch(() => undefined);
+  return run;
+}
+
+/** Días con un evento confirmado en el panel: el equipo está montando y no se ofrecen citas. */
+async function eventDays(from: Date, to: Date) {
+  try {
+    const rows = await prisma.event.findMany({ where: { date: { gte: new Date(from.getTime() - 86_400_000), lt: new Date(to.getTime() + 86_400_000) }, status: { notIn: ["cancelled", "canceled", "lost", "CANCELLED"] } }, select: { date: true } });
+    return new Set(rows.map((row) => cubaYmd(row.date)));
+  } catch {
+    return new Set<string>();
+  }
+}
+
 export type DayHours = { open: boolean; start: string; end: string };
 export type AgendaSettings = { week: DayHours[]; minNoticeHours: number; maxDaysAhead: number; cancelHours: number; reminderHours: number; address: string };
 
@@ -90,10 +109,11 @@ export async function availability(typeId: string, from: string, days: number, k
   const rangeEnd = cubaToDate(to);
   const earliest = new Date(Date.now() + settings.minNoticeHours * 3_600_000);
 
-  const [blocked, appointments, busy] = await Promise.all([
+  const [blocked, appointments, busy, events] = await Promise.all([
     prisma.blockedDate.findMany({ where: { date: { gte: new Date(rangeStart.getTime() - 86_400_000), lt: new Date(rangeEnd.getTime() + 86_400_000) } } }),
     prisma.appointment.findMany({ where: { status: { in: [...ACTIVE] }, startAt: { lt: rangeEnd }, endAt: { gt: rangeStart } }, select: { typeId: true, kitId: true, startAt: true, endAt: true, allDay: true } }),
-    (await calendarConnected()) ? busyIntervals(rangeStart, rangeEnd) : Promise.resolve([])
+    (await calendarConnected()) ? busyIntervals(rangeStart, rangeEnd) : Promise.resolve([]),
+    kit ? Promise.resolve(new Set<string>()) : eventDays(rangeStart, rangeEnd)
   ]);
   const blockedSet = new Set(blocked.filter((row) => ["general", "agenda", "events"].includes(row.type)).map((row) => cubaYmd(row.date)));
 
@@ -103,7 +123,7 @@ export async function availability(typeId: string, from: string, days: number, k
     const dayStart = cubaToDate(ymd);
     const dayEnd = cubaToDate(addDaysYmd(ymd, 1));
     if (ymd < today || ymd > last || dayEnd <= earliest) { result.push({ date: ymd, status: "past", left: 0 }); continue; }
-    if (blockedSet.has(ymd)) { result.push({ date: ymd, status: "blocked", left: 0 }); continue; }
+    if (blockedSet.has(ymd) || events.has(ymd)) { result.push({ date: ymd, status: "blocked", left: 0 }); continue; }
     if (!hours.open) { result.push({ date: ymd, status: "closed", left: 0 }); continue; }
 
     const sameDay = appointments.filter((item) => item.startAt < dayEnd && item.endAt > dayStart);
@@ -264,7 +284,13 @@ async function notify(appointment: Full, notice: Notice, locale: "es" | "en" = "
   }
 }
 
-export async function bookAppointment(input: { typeId: string; kitId?: string; date: string; time?: string; days?: number; name: string; email: string; phone: string; notes?: string; customerId?: string | null; locale: "es" | "en" }) {
+export function bookAppointment(input: BookInput) {
+  return withAgendaLock(() => bookAppointmentNow(input));
+}
+
+type BookInput = { typeId: string; kitId?: string; date: string; time?: string; days?: number; name: string; email: string; phone: string; notes?: string; customerId?: string | null; locale: "es" | "en" };
+
+async function bookAppointmentNow(input: BookInput) {
   const days = Math.min(7, Math.max(1, input.days ?? 1));
   const check = await availability(input.typeId, input.date, days, input.kitId);
   if (!check) return { ok: false as const, error: "type" };
@@ -327,7 +353,11 @@ export async function changeAppointmentStatus(id: string, status: "CONFIRMED" | 
   return appointment;
 }
 
-export async function rescheduleAppointment(id: string, date: string, time?: string) {
+export function rescheduleAppointment(id: string, date: string, time?: string) {
+  return withAgendaLock(() => rescheduleAppointmentNow(id, date, time));
+}
+
+async function rescheduleAppointmentNow(id: string, date: string, time?: string) {
   const current = await prisma.appointment.findUnique({ where: { id }, include: { type: true, kit: true } });
   if (!current) return { ok: false as const, error: "not_found" };
   // Se libera temporalmente su propio hueco para comprobar la nueva fecha.

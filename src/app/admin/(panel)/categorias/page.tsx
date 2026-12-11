@@ -134,7 +134,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
       {rows.length === 0 ? <EmptyState title={es ? "Sin categorías" : "No categories"} text={q ? (es ? "Prueba con otra búsqueda." : "Try another search.") : undefined} /> : (
         <>
           <AdminTable>
-            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
+            <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
               <tr>
                 <th className="px-4 py-3">{es ? "Categoría" : "Category"}</th>
                 <th className="px-4 py-3">{es ? "Padre" : "Parent"}</th>
@@ -160,7 +160,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
                         </span>
                         <div className="min-w-0">
                           <p className="font-medium text-ink dark:text-white">{es ? category.nameEs : category.nameEn}</p>
-                          <p className="text-[11px] text-muted dark:text-white/50">/{category.slug}</p>
+                          <p className="text-xs text-muted dark:text-white/50">/{category.slug}</p>
                         </div>
                       </div>
                     </td>
@@ -171,9 +171,9 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
                     <td className="px-4 py-3"><StatusBadge status={category.visible ? "ACTIVE" : "DRAFT"} locale={locale} /></td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap items-center justify-end gap-2">
-                        {canEdit && <Link href={`/admin/categorias?edit=${category.id}`} className="inline-flex items-center gap-1 text-[10px] font-semibold text-copper"><Pencil className="h-3 w-3" /> {es ? "Editar" : "Edit"}</Link>}
-                        {canEdit && <form action={toggleCategoryVisibilityAction}><input type="hidden" name="id" value={category.id} /><button type="submit" className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink/60 dark:text-white/60">{category.visible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{category.visible ? (es ? "Ocultar" : "Hide") : (es ? "Mostrar" : "Show")}</button></form>}
-                        {canDelete && <form action={deleteCategoryAction}><input type="hidden" name="id" value={category.id} /><button type="submit" disabled={category._count.products > 0 || category._count.children > 0} className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-600 disabled:cursor-not-allowed disabled:opacity-40"><Trash2 className="h-3 w-3" /> {es ? "Borrar" : "Delete"}</button></form>}
+                        {canEdit && <Link href={`/admin/categorias?edit=${category.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-copper"><Pencil className="h-3 w-3" /> {es ? "Editar" : "Edit"}</Link>}
+                        {canEdit && <form action={toggleCategoryVisibilityAction}><input type="hidden" name="id" value={category.id} /><button type="submit" className="inline-flex items-center gap-1 text-xs font-semibold text-ink/60 dark:text-white/60">{category.visible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{category.visible ? (es ? "Ocultar" : "Hide") : (es ? "Mostrar" : "Show")}</button></form>}
+                        {canDelete && <form action={deleteCategoryAction}><input type="hidden" name="id" value={category.id} /><button type="submit" disabled={category._count.products > 0 || category._count.children > 0} className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 disabled:cursor-not-allowed disabled:opacity-40"><Trash2 className="h-3 w-3" /> {es ? "Borrar" : "Delete"}</button></form>}
                       </div>
                     </td>
                   </tr>

@@ -18,7 +18,7 @@ export function AdminPageHeader({
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        {eyebrow && <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-copper">{eyebrow}</p>}
+        {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.2em] text-copper">{eyebrow}</p>}
         <h1 className="mt-1 font-serif text-3xl text-ink dark:text-white sm:text-4xl">{title}</h1>
         {text && <p className="mt-2 max-w-2xl text-sm text-muted dark:text-white/55">{text}</p>}
       </div>
@@ -54,11 +54,11 @@ export function StatCard({
   return (
     <div className="rounded-2xl border border-ink/8 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-night-raised">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted dark:text-white/55">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted dark:text-white/55">{label}</p>
         {icon && <span className={cn("grid h-9 w-9 place-items-center rounded-xl", tones[tone])}>{icon}</span>}
       </div>
       <p className="mt-3 font-serif text-2xl text-ink dark:text-white">{value}</p>
-      {hint && <p className="mt-1 text-[11px] text-muted dark:text-white/55">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-muted dark:text-white/55">{hint}</p>}
     </div>
   );
 }
@@ -71,7 +71,7 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
     danger: "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-300",
     info: "bg-copper/10 text-copper dark:bg-copper/15 dark:text-copper"
   };
-  return <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide", tones[tone])}>{children}</span>;
+  return <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-wide", tones[tone])}>{children}</span>;
 }
 
 export function StatusBadge({ status, locale }: { status: string; locale: Locale }) {

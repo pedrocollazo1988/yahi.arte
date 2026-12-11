@@ -120,14 +120,14 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="font-serif text-xl">{dateLabel(route.date)}</h2>
                         <StatusBadge status={route.status === "planned" ? "PENDING" : route.status === "completed" ? "DELIVERED" : route.status === "cancelled" ? "CANCELLED" : "OUT_FOR_DELIVERY"} locale={locale} />
-                        <span className="rounded-full bg-ink/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide dark:bg-white/10">{route.orders.length} {es ? "pedidos" : "orders"}</span>
+                        <span className="rounded-full bg-ink/5 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide dark:bg-white/10">{route.orders.length} {es ? "pedidos" : "orders"}</span>
                       </div>
                       <p className="mt-1 text-xs text-muted dark:text-white/55">{route.courier.name} · {zoneLabel(route.zone)} · {timeLabel(route.date)}</p>
                       {route.notes && <p className="mt-2 text-xs text-ink/60 dark:text-white/50">{route.notes}</p>}
                     </div>
                     <form action={deleteDeliveryRouteAction}>
                       <input type="hidden" name="id" value={route.id} />
-                      <button type="submit" className="text-[11px] font-semibold text-red-600 hover:underline dark:text-red-300">{es ? "Eliminar ruta" : "Delete route"}</button>
+                      <button type="submit" className="text-xs font-semibold text-red-600 hover:underline dark:text-red-300">{es ? "Eliminar ruta" : "Delete route"}</button>
                     </form>
                   </div>
 
@@ -160,23 +160,23 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
                   {route.orders.length === 0 ? <p className="mt-4 rounded-xl border border-dashed border-ink/15 px-3 py-4 text-xs text-muted dark:border-white/15 dark:text-white/55">{es ? "Todavía no hay pedidos en esta ruta." : "No orders on this route yet."}</p> : (
                     <div className="mt-4 overflow-x-auto">
                       <AdminTable>
-                        <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
+                        <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
                           <tr><th className="px-3 py-2">#</th><th className="px-3 py-2">{es ? "Pedido" : "Order"}</th><th className="px-3 py-2">{es ? "Cliente" : "Customer"}</th><th className="px-3 py-2">{es ? "Estado" : "Status"}</th><th className="px-3 py-2 text-right">{es ? "Total" : "Total"}</th><th className="px-3 py-2">{es ? "Acciones" : "Actions"}</th></tr>
                         </thead>
                         <tbody className="divide-y divide-ink/5 dark:divide-white/5">
                           {route.orders.map((entry) => (
                             <tr key={entry.id}>
                               <td className="px-3 py-2 text-xs text-muted">{entry.position + 1}</td>
-                              <td className="px-3 py-2"><Link href={`/admin/pedidos/${entry.order.id}`} className="font-semibold text-copper hover:underline">{entry.order.code}</Link><p className="text-[11px] text-muted dark:text-white/50">{entry.order.address ?? "—"}</p></td>
-                              <td className="px-3 py-2 text-xs">{entry.order.customer?.name ?? entry.order.buyerName}<p className="text-[11px] text-muted dark:text-white/50">{entry.order.buyerPhone}</p></td>
+                              <td className="px-3 py-2"><Link href={`/admin/pedidos/${entry.order.id}`} className="font-semibold text-copper hover:underline">{entry.order.code}</Link><p className="text-xs text-muted dark:text-white/50">{entry.order.address ?? "—"}</p></td>
+                              <td className="px-3 py-2 text-xs">{entry.order.customer?.name ?? entry.order.buyerName}<p className="text-xs text-muted dark:text-white/50">{entry.order.buyerPhone}</p></td>
                               <td className="px-3 py-2 text-xs">
                                 <StatusBadge status={entry.status === "delivered" ? "DELIVERED" : entry.status === "failed" ? "RETURNED" : entry.status === "rescheduled" ? "PENDING" : "OUT_FOR_DELIVERY"} locale={locale} />
-                                {entry.incidentType && <p className="mt-1 text-[10px] text-red-600">{entry.incidentType}</p>}
+                                {entry.incidentType && <p className="mt-1 text-xs text-red-600">{entry.incidentType}</p>}
                               </td>
                               <td className="px-3 py-2 text-right text-xs font-semibold">{formatPrice(Number(entry.order.totalUsd))}</td>
                               <td className="px-3 py-2">
                                 <details className="relative">
-                                  <summary className="cursor-pointer list-none rounded-full border border-ink/10 px-2 py-1 text-[10px] font-semibold dark:border-white/10">{es ? "Gestionar" : "Manage"}</summary>
+                                  <summary className="cursor-pointer list-none rounded-full border border-ink/10 px-2 py-1 text-xs font-semibold dark:border-white/10">{es ? "Gestionar" : "Manage"}</summary>
                                   <div className="mt-2 min-w-64 rounded-xl border border-ink/10 bg-white p-3 shadow-lg dark:border-white/10 dark:bg-night-raised">
                                     <form action={updateRouteOrderAction} className="space-y-2">
                                       <input type="hidden" name="id" value={entry.id} />
@@ -197,7 +197,7 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
                                     </form>
                                     <form action={removeOrderFromRouteAction} className="mt-2">
                                       <input type="hidden" name="id" value={entry.id} />
-                                      <button type="submit" className="text-[11px] font-semibold text-red-600">{es ? "Quitar de la ruta" : "Remove from route"}</button>
+                                      <button type="submit" className="text-xs font-semibold text-red-600">{es ? "Quitar de la ruta" : "Remove from route"}</button>
                                     </form>
                                   </div>
                                 </details>
@@ -227,10 +227,10 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
               {couriers.map((courier) => (
                 <div key={courier.id} className="py-2 text-sm">
                   <div className="flex items-center justify-between gap-2">
-                    <div><p className="font-medium">{courier.name}</p><p className="text-[11px] text-muted dark:text-white/50">{courier.phone ?? "—"} · {formatPrice(Number(courier.costPerDeliveryUsd))}</p></div>
+                    <div><p className="font-medium">{courier.name}</p><p className="text-xs text-muted dark:text-white/50">{courier.phone ?? "—"} · {formatPrice(Number(courier.costPerDeliveryUsd))}</p></div>
                     <div className="flex items-center gap-2">
                       <details className="relative">
-                        <summary className="cursor-pointer list-none text-[10px] font-semibold text-copper">{es ? "Editar" : "Edit"}</summary>
+                        <summary className="cursor-pointer list-none text-xs font-semibold text-copper">{es ? "Editar" : "Edit"}</summary>
                         <div className="absolute right-0 z-20 mt-2 w-64 rounded-xl border border-ink/10 bg-white p-3 shadow-lg dark:border-white/10 dark:bg-night-raised">
                           <form action={saveCourierAction} className="space-y-2">
                             <input type="hidden" name="id" value={courier.id} />
@@ -241,7 +241,7 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
                           </form>
                         </div>
                       </details>
-                      <form action={deleteCourierAction}><input type="hidden" name="id" value={courier.id} /><button className="text-[10px] text-red-600" type="submit">{es ? "Borrar" : "Delete"}</button></form>
+                      <form action={deleteCourierAction}><input type="hidden" name="id" value={courier.id} /><button className="text-xs text-red-600" type="submit">{es ? "Borrar" : "Delete"}</button></form>
                     </div>
                   </div>
                 </div>
@@ -255,8 +255,8 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
             <div className="mt-3 max-h-80 space-y-2 overflow-y-auto">
               {unassigned.length === 0 ? <p className="text-xs text-muted dark:text-white/50">{es ? "Todo asignado." : "Everything assigned."}</p> : unassigned.map((order) => (
                 <Link key={order.id} href={`/admin/pedidos/${order.id}`} className="flex items-center justify-between gap-2 rounded-xl bg-ivory px-3 py-2 text-xs hover:bg-copper/5 dark:bg-white/5">
-                  <span><span className="font-semibold">{order.code}</span><span className="block text-[10px] text-muted dark:text-white/50">{order.customer?.name ?? order.buyerName} · {order.municipality?.name ?? "—"}</span></span>
-                  <span className="text-[10px] text-muted">{order.deliveryDate ? order.deliveryDate.toISOString().slice(0, 10) : "—"}</span>
+                  <span><span className="font-semibold">{order.code}</span><span className="block text-xs text-muted dark:text-white/50">{order.customer?.name ?? order.buyerName} · {order.municipality?.name ?? "—"}</span></span>
+                  <span className="text-xs text-muted">{order.deliveryDate ? order.deliveryDate.toISOString().slice(0, 10) : "—"}</span>
                 </Link>
               ))}
             </div>

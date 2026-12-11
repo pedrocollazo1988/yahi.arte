@@ -48,7 +48,7 @@ export function PageIntro({
       <Orchid className="pointer-events-none absolute -right-10 -top-10 hidden h-72 w-auto text-forest/[0.05] lg:block dark:text-ivory/[0.05]" strokeWidth={0.9} />
       <Container className={cn("relative", compact ? "py-8 sm:py-10" : "py-10 sm:py-14 lg:py-16")}>
         {breadcrumb && breadcrumb.length > 0 && (
-          <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 text-[11px] text-muted dark:text-ivory/50">
+          <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 text-xs text-muted dark:text-ivory/50">
             <LocalLink href="/" className="transition hover:text-mauve-deep dark:hover:text-champagne">{tr(ui.nav.home, locale)}</LocalLink>
             {breadcrumb.map((crumb) => (
               <span key={`${crumb.label}-${crumb.href ?? "current"}`} className="inline-flex items-center gap-2">
@@ -101,9 +101,9 @@ function PageIntroMedia({
           <div className="mt-10 space-y-4">
             <Artwork icon={visual.icons[1]} tone={visual.tones[1]} label={visual.badge} className="aspect-square overflow-hidden rounded-card border border-line shadow-card" />
             <div className="rounded-card border border-line bg-plum p-4 text-ivory shadow-card">
-              <p className="eyebrow-plain text-ivory/60">{visual.badge}</p>
+              <p className="eyebrow-plain text-ivory/80">{visual.badge}</p>
               {visual.stat && <p className="mt-2 font-serif text-3xl leading-none">{visual.stat}</p>}
-              {visual.statLabel && <p className="mt-1 text-[10px] uppercase leading-tight tracking-[0.14em] text-ivory/60">{visual.statLabel}</p>}
+              {visual.statLabel && <p className="mt-1 text-xs uppercase leading-tight tracking-[0.14em] text-ivory/80">{visual.statLabel}</p>}
             </div>
           </div>
         </div>
@@ -126,13 +126,13 @@ function PageIntroMedia({
         <span className="absolute inset-0 bg-gradient-to-t from-plum/90 via-plum/40 to-transparent" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-ivory">
           <div>
-            {visual?.badge && <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ivory/85">{visual.badge}</p>}
+            {visual?.badge && <p className="text-xs font-semibold uppercase tracking-[0.22em] text-ivory/85">{visual.badge}</p>}
             {visual?.stat && <p className="mt-1 font-serif text-4xl leading-none [text-shadow:0_1px_12px_rgba(17,24,20,.35)]">{visual.stat}</p>}
-            {visual?.statLabel && <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-ivory/80">{visual.statLabel}</p>}
+            {visual?.statLabel && <p className="mt-1 text-xs uppercase tracking-[0.16em] text-ivory/80">{visual.statLabel}</p>}
           </div>
         </div>
       </div>
-      <p className="mt-3 text-[11px] italic text-muted dark:text-ivory/45">{locale === "es" ? "Hecho a mano en Artemisa." : "Handmade in Artemisa."}</p>
+      <p className="mt-3 text-xs italic text-muted dark:text-ivory/60">{locale === "es" ? "Hecho a mano en Artemisa." : "Handmade in Artemisa."}</p>
     </div>
   );
 }

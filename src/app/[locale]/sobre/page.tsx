@@ -122,7 +122,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           return (
             <div key={`${stat.label}-${index}`} className="flex items-center gap-3">
               <Icon className="h-5 w-5 text-champagne-deep dark:text-champagne" strokeWidth={1.5} aria-hidden />
-              <div><p className="font-serif text-2xl text-ink dark:text-ivory">{stat.value}</p><p className="text-[10px] uppercase tracking-[0.16em] text-muted dark:text-ivory/50">{stat.label}</p></div>
+              <div><p className="font-serif text-2xl text-ink dark:text-ivory">{stat.value}</p><p className="text-xs uppercase tracking-[0.16em] text-muted dark:text-ivory/50">{stat.label}</p></div>
             </div>
           );
         })}

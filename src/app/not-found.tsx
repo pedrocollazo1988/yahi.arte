@@ -14,7 +14,7 @@ export default function NotFound() {
         <Logo variant="wordmark" size="md" imageClassName="dark:invert" />
       </a>
       <Orchid className="h-28 w-auto text-mauve/25" strokeWidth={1} />
-      <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.28em] text-mauve-deep dark:text-champagne">404</p>
+      <p className="mt-6 text-xs font-semibold uppercase tracking-[0.28em] text-mauve-deep dark:text-champagne">404</p>
       <h1 className="mt-2 font-serif text-4xl leading-tight text-ink dark:text-ivory">
         {en ? "We couldn't find this page" : "No encontramos esta página"}
       </h1>

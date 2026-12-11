@@ -110,7 +110,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
           {ocasion && <input type="hidden" name="ocasion" value={ocasion} />}
           {destinatario && <input type="hidden" name="destinatario" value={destinatario} />}
           {max ? <input type="hidden" name="max" value={max} /> : null}
-          <button type="submit" className="min-h-10 rounded-pill bg-primary px-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-primary-dark">{tr(ui.common.search, locale)}</button>
+          <button type="submit" className="min-h-10 rounded-pill bg-primary px-4 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-primary-dark">{tr(ui.common.search, locale)}</button>
         </form>
       </PageIntro>}
 
@@ -135,12 +135,12 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
 
         {hasFilters && (
           <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4 dark:border-ivory/10">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-mauve-deep dark:text-champagne"><SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} /> {tr(ui.common.filters, locale)}</span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-mauve-deep dark:text-champagne"><SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} /> {tr(ui.common.filters, locale)}</span>
             {activeCategory && <FilterChip label={pick(activeCategory.name, locale)} href={build({ categoria: undefined })} />}
             {ocasion && <FilterChip label={pick(occasions.find((o) => o.slug === ocasion)?.name ?? { es: ocasion, en: ocasion }, locale)} href={build({ ocasion: undefined })} />}
             {destinatario && <FilterChip label={pick(recipients.find((r) => r.slug === destinatario)?.name ?? { es: destinatario, en: destinatario }, locale)} href={build({ destinatario: undefined })} />}
             {max > 0 && <FilterChip label={`${tr(ui.common.upTo, locale)} ${formatPrice(max)}`} href={build({ max: undefined })} />}
-            <LocalLink href="/catalogo" className="text-[11px] font-semibold text-muted underline-offset-2 hover:text-mauve-deep hover:underline dark:text-ivory/50">{tr(ui.common.clearFilters, locale)}</LocalLink>
+            <LocalLink href="/catalogo" className="text-xs font-semibold text-muted underline-offset-2 hover:text-mauve-deep hover:underline dark:text-ivory/50">{tr(ui.common.clearFilters, locale)}</LocalLink>
           </div>
         )}
 
@@ -210,7 +210,7 @@ export default async function CatalogPage({ params, searchParams }: { params: Pa
 function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <details open className="group border-b border-line pb-1 dark:border-ivory/10">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink transition hover:text-mauve-deep dark:text-ivory/80 dark:hover:text-champagne [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-ink transition hover:text-mauve-deep dark:text-ivory/80 dark:hover:text-champagne [&::-webkit-details-marker]:hidden">
         {title}
         <ChevronDown className="h-3.5 w-3.5 shrink-0 transition group-open:rotate-180" strokeWidth={1.5} aria-hidden />
       </summary>
@@ -221,7 +221,7 @@ function FilterGroup({ title, children }: { title: string; children: React.React
 
 function FilterChip({ label, href }: { label: string; href: string }) {
   return (
-    <LocalLink href={href} className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-mauve/30 bg-mauve-soft/40 px-3 text-[11px] font-medium text-mauve-deep transition hover:border-mauve dark:border-champagne/25 dark:bg-champagne/10 dark:text-champagne">
+    <LocalLink href={href} className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-mauve/30 bg-mauve-soft/40 px-3 text-xs font-medium text-mauve-deep transition hover:border-mauve dark:border-champagne/25 dark:bg-champagne/10 dark:text-champagne">
       {label}<span aria-hidden>×</span>
     </LocalLink>
   );

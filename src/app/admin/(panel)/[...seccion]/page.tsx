@@ -46,8 +46,8 @@ export default async function ModulePage({ params }: { params: Promise<{ seccion
                   <div><p className="text-sm font-medium">{notification.title}</p><p className="mt-1 text-xs text-muted dark:text-white/55">{notification.body}</p></div>
                   <div className="flex shrink-0 items-center gap-2">
                     <Badge tone={notification.readAt ? "neutral" : "warning"}>{notification.readAt ? "Leída" : "Nueva"}</Badge>
-                    {!notification.readAt && <form action={markNotificationReadAction}><input type="hidden" name="id" value={notification.id} /><button type="submit" className="text-[10px] font-semibold text-copper">{locale === "es" ? "Marcar leída" : "Mark read"}</button></form>}
-                    <form action={deleteNotificationAction}><input type="hidden" name="id" value={notification.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{locale === "es" ? "Borrar" : "Delete"}</button></form>
+                    {!notification.readAt && <form action={markNotificationReadAction}><input type="hidden" name="id" value={notification.id} /><button type="submit" className="text-xs font-semibold text-copper">{locale === "es" ? "Marcar leída" : "Mark read"}</button></form>}
+                    <form action={deleteNotificationAction}><input type="hidden" name="id" value={notification.id} /><button type="submit" className="text-xs font-semibold text-red-600">{locale === "es" ? "Borrar" : "Delete"}</button></form>
                   </div>
                 </div>
               ))}
@@ -83,10 +83,10 @@ export default async function ModulePage({ params }: { params: Promise<{ seccion
                   <div key={task.id} className="py-3">
                     <div className="flex items-center justify-between gap-3">
                       <div><p className="text-sm font-medium">{task.title}</p><p className="mt-1 text-xs text-muted dark:text-white/55">{task.dueAt ? new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en", { dateStyle: "medium" }).format(task.dueAt) : "—"} · {task.priority}</p></div>
-                      <div className="flex items-center gap-2"><StatusBadge status={task.status} locale={locale} />{task.status !== "DONE" && <form action={completeTaskAction}><input type="hidden" name="id" value={task.id} /><button type="submit" className="text-[10px] font-semibold text-emerald-700">{locale === "es" ? "Completar" : "Complete"}</button></form>}</div>
+                      <div className="flex items-center gap-2"><StatusBadge status={task.status} locale={locale} />{task.status !== "DONE" && <form action={completeTaskAction}><input type="hidden" name="id" value={task.id} /><button type="submit" className="text-xs font-semibold text-emerald-700">{locale === "es" ? "Completar" : "Complete"}</button></form>}</div>
                     </div>
                     <details className="mt-1">
-                      <summary className="cursor-pointer text-[10px] font-semibold text-copper">{locale === "es" ? "Editar" : "Edit"}</summary>
+                      <summary className="cursor-pointer text-xs font-semibold text-copper">{locale === "es" ? "Editar" : "Edit"}</summary>
                       <form action={saveTaskAction} className="mt-2 space-y-2">
                         <input type="hidden" name="id" value={task.id} />
                         <Field label={locale === "es" ? "Título" : "Title"}><Input name="title" defaultValue={task.title} required /></Field>
@@ -97,7 +97,7 @@ export default async function ModulePage({ params }: { params: Promise<{ seccion
                         </div>
                         <button type="submit" className={buttonGhostClass}>{locale === "es" ? "Guardar" : "Save"}</button>
                       </form>
-                      <form action={deleteTaskAction} className="mt-1"><input type="hidden" name="id" value={task.id} /><button type="submit" className="text-[10px] font-semibold text-red-600">{locale === "es" ? "Eliminar" : "Delete"}</button></form>
+                      <form action={deleteTaskAction} className="mt-1"><input type="hidden" name="id" value={task.id} /><button type="submit" className="text-xs font-semibold text-red-600">{locale === "es" ? "Eliminar" : "Delete"}</button></form>
                     </details>
                   </div>
                 ))}

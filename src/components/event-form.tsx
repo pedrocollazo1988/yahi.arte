@@ -100,8 +100,8 @@ export function EventForm({ locale, blocked = [] }: { locale: Locale; blocked?: 
       <div className="mb-6 flex items-center gap-2">
         {steps.map((s, i) => (
           <div key={s} className="flex flex-1 items-center gap-2">
-            <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold", i < step ? "bg-forest text-ivory" : i === step ? "bg-mauve-deep text-ivory" : "border border-line text-muted dark:border-ivory/20 dark:text-ivory/45")}>{i + 1}</span>
-            <span className={cn("hidden text-[11px] font-medium sm:block", i <= step ? "text-ink dark:text-ivory" : "text-muted dark:text-ivory/55")}>{s}</span>
+            <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold", i < step ? "bg-forest text-ivory" : i === step ? "bg-mauve-deep text-ivory" : "border border-line text-muted dark:border-ivory/20 dark:text-ivory/60")}>{i + 1}</span>
+            <span className={cn("hidden text-xs font-medium sm:block", i <= step ? "text-ink dark:text-ivory" : "text-muted dark:text-ivory/55")}>{s}</span>
             {i < steps.length - 1 && <span className={cn("h-px flex-1", i < step ? "bg-forest/40" : "bg-line dark:bg-ivory/15")} />}
           </div>
         ))}

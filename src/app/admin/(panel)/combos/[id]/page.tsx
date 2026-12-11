@@ -56,7 +56,7 @@ export default async function ComboDetailPage({ params, searchParams }: { params
             <div className="mt-3 divide-y divide-ink/5 dark:divide-white/5">
               {combo.items.length === 0 ? <p className="py-3 text-sm text-muted dark:text-white/55">{es ? "Añade el primer producto." : "Add the first product."}</p> : combo.items.map((item) => (
                 <div key={item.id} className="flex items-center justify-between gap-2 py-2 text-sm">
-                  <div><p className="font-medium">{item.quantity}× {es ? item.product.nameEs : item.product.nameEn}</p><p className="text-[10px] text-muted dark:text-white/50">{formatPrice(Number(item.product.priceUsd))} · {item.product.sku}</p></div>
+                  <div><p className="font-medium">{item.quantity}× {es ? item.product.nameEs : item.product.nameEn}</p><p className="text-xs text-muted dark:text-white/50">{formatPrice(Number(item.product.priceUsd))} · {item.product.sku}</p></div>
                   <form action={removeComboItemAction}><input type="hidden" name="id" value={item.id} /><input type="hidden" name="comboId" value={combo.id} /><button type="submit" className="text-red-600"><Trash2 className="h-3.5 w-3.5" /></button></form>
                 </div>
               ))}

@@ -118,15 +118,15 @@ export function OrderTicketActions({
 
       {proofs.length > 0 && (
         <div className="mt-3 border-t border-line/70 pt-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">{copy.proof}</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">{copy.proof}</p>
           <ul className="mt-2 space-y-1.5">
             {proofs.map((proof) => (
-              <li key={proof.id} className="flex items-center justify-between gap-2 text-[11px]">
+              <li key={proof.id} className="flex items-center justify-between gap-2 text-xs">
                 <a href={proof.fileUrl} target="_blank" rel="noreferrer" className="inline-flex min-w-0 items-center gap-1.5 text-mauve-deep hover:underline">
                   <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden />
                   <span className="truncate">{copy.view} · {new Date(proof.createdAt).toLocaleDateString(locale === "es" ? "es-CU" : "en")}</span>
                 </a>
-                <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold", proof.status === "approved" ? "bg-emerald-50 text-emerald-700" : proof.status === "rejected" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700")}>
+                <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold", proof.status === "approved" ? "bg-emerald-50 text-emerald-700" : proof.status === "rejected" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700")}>
                   {proof.status === "approved" ? copy.approved : proof.status === "rejected" ? copy.rejected : copy.pending}
                 </span>
               </li>
@@ -135,8 +135,8 @@ export function OrderTicketActions({
         </div>
       )}
 
-      {message && <p className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-emerald-700"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden />{message}</p>}
-      {error && <p className="mt-3 text-[11px] font-medium text-red-600">{error}</p>}
+      {message && <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-emerald-700"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden />{message}</p>}
+      {error && <p className="mt-3 text-xs font-medium text-red-600">{error}</p>}
       <p className="sr-only">{copy.proof} {code} · ${total.toFixed(2)}</p>
     </div>
   );

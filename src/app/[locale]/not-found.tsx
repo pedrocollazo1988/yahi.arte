@@ -9,7 +9,7 @@ export default async function NotFound() {
   return (
     <div className="relative mx-auto flex max-w-xl flex-col items-center overflow-hidden px-4 py-24 text-center">
       <Orchid className="h-28 w-auto text-mauve/25" strokeWidth={1} />
-      <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.28em] text-mauve-deep dark:text-champagne">404</p>
+      <p className="mt-6 text-xs font-semibold uppercase tracking-[0.28em] text-mauve-deep dark:text-champagne">404</p>
       <h1 className="mt-2 font-serif text-4xl text-ink dark:text-ivory">{tr(ui.errors.notFoundTitle, locale)}</h1>
       <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted dark:text-ivory/60">{tr(ui.errors.notFoundText, locale)}</p>
       <div className="mt-7 flex flex-wrap justify-center gap-3">

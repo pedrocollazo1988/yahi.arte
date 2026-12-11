@@ -1,3 +1,4 @@
+import { memo } from "@/lib/memo";
 import "server-only";
 import { prisma } from "@/lib/prisma";
 
@@ -31,7 +32,11 @@ export async function getBlockedDates(types?: string[]) {
   }
 }
 
-export async function getDeliveryOptions(): Promise<DeliveryOptions> {
+export function getDeliveryOptions(): Promise<DeliveryOptions> {
+  return memo("delivery", deliveryOptions);
+}
+
+async function deliveryOptions(): Promise<DeliveryOptions> {
   try {
     const now = new Date();
     const [zones, pickup, slots, blocked] = await Promise.all([

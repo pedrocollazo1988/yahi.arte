@@ -95,7 +95,7 @@ export default async function ContentPage({
           {managedPages.map((item) => (
             <div key={item.key} className="rounded-xl border border-ink/10 bg-white p-3 dark:border-white/10 dark:bg-white/5">
               <p className="text-sm font-semibold text-ink dark:text-white">{contentPageLabel(item.key, locale)}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                 <Link href={`/admin/contenido?tab=secciones&pageKey=${item.key}${item.sectionKey ? `&editKey=${item.sectionKey}` : ""}`} className="font-semibold text-copper">
                   {item.sectionKey ? (es ? "Editar bloque" : "Edit block") : (es ? "Secciones" : "Sections")}
                 </Link>
@@ -158,7 +158,7 @@ async function SectionsTab({ locale, pageKey, q, page, editingId, editingKey, is
       {rows.length === 0 ? <EmptyState title={es ? "Sin secciones" : "No sections"} /> : (
         <>
           <AdminTable>
-            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
+            <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
               <tr>
                 <th className="px-4 py-3">{es ? "Sección" : "Section"}</th>
                 <th className="px-4 py-3">{es ? "Título" : "Title"}</th>
@@ -172,16 +172,16 @@ async function SectionsTab({ locale, pageKey, q, page, editingId, editingKey, is
                 <tr key={section.id ?? `${pageKey}-${section.sectionKey}`} className="hover:bg-ivory/60 dark:hover:bg-white/5">
                   <td className="px-4 py-3">
                     <p className="font-medium text-ink dark:text-white">{sectionLabel(pageKey, section.sectionKey, locale)}</p>
-                    <p className="text-[11px] text-muted dark:text-white/50">{section.sectionKey}{section.isDefault ? ` · ${es ? "por defecto" : "default"}` : ""}</p>
+                    <p className="text-xs text-muted dark:text-white/50">{section.sectionKey}{section.isDefault ? ` · ${es ? "por defecto" : "default"}` : ""}</p>
                   </td>
                   <td className="max-w-[22rem] px-4 py-3 text-xs text-ink/70 dark:text-white/60">{section.title.es || section.title.en || "—"}</td>
                   <td className="px-4 py-3 text-xs">{section.position}</td>
                   <td className="px-4 py-3"><Badge tone={section.visible ? "success" : "neutral"}>{section.visible ? (es ? "Visible" : "Visible") : (es ? "Oculto" : "Hidden")}</Badge></td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap items-center justify-end gap-2">
-                      <Link href={`/admin/contenido?tab=secciones&pageKey=${pageKey}&edit=${section.id ?? ""}&editKey=${section.sectionKey}`} className="inline-flex items-center gap-1 text-[10px] font-semibold text-copper"><Pencil className="h-3 w-3" /> {es ? "Editar" : "Edit"}</Link>
-                      <form action={toggleSectionAction}><input type="hidden" name="id" value={section.id ?? ""} /><input type="hidden" name="pageKey" value={pageKey} /><input type="hidden" name="sectionKey" value={section.sectionKey} /><button type="submit" className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink/60 dark:text-white/60">{section.visible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{section.visible ? (es ? "Ocultar" : "Hide") : (es ? "Mostrar" : "Show")}</button></form>
-                      {section.id && <form action={deleteSectionAction}><input type="hidden" name="id" value={section.id} /><input type="hidden" name="pageKey" value={pageKey} /><button type="submit" className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-600"><Trash2 className="h-3 w-3" /> {es ? "Borrar" : "Delete"}</button></form>}
+                      <Link href={`/admin/contenido?tab=secciones&pageKey=${pageKey}&edit=${section.id ?? ""}&editKey=${section.sectionKey}`} className="inline-flex items-center gap-1 text-xs font-semibold text-copper"><Pencil className="h-3 w-3" /> {es ? "Editar" : "Edit"}</Link>
+                      <form action={toggleSectionAction}><input type="hidden" name="id" value={section.id ?? ""} /><input type="hidden" name="pageKey" value={pageKey} /><input type="hidden" name="sectionKey" value={section.sectionKey} /><button type="submit" className="inline-flex items-center gap-1 text-xs font-semibold text-ink/60 dark:text-white/60">{section.visible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{section.visible ? (es ? "Ocultar" : "Hide") : (es ? "Mostrar" : "Show")}</button></form>
+                      {section.id && <form action={deleteSectionAction}><input type="hidden" name="id" value={section.id} /><input type="hidden" name="pageKey" value={pageKey} /><button type="submit" className="inline-flex items-center gap-1 text-xs font-semibold text-red-600"><Trash2 className="h-3 w-3" /> {es ? "Borrar" : "Delete"}</button></form>}
                       <Link href={pagePath} target="_blank" className="text-muted hover:text-copper dark:text-white/40" aria-label={es ? "Ver página" : "View page"}><ExternalLink className="h-3 w-3" /></Link>
                     </div>
                   </td>
@@ -221,21 +221,21 @@ async function ServicesTab({ locale, q, page, editingId, isNew }: { locale: "es"
       {rows.length === 0 ? <EmptyState title={es ? "Sin servicios" : "No services"} /> : (
         <>
           <AdminTable>
-            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
+            <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
               <tr><th className="px-4 py-3">{es ? "Servicio" : "Service"}</th><th className="px-4 py-3">{es ? "Desde" : "From"}</th><th className="px-4 py-3">{es ? "Orden" : "Order"}</th><th className="px-4 py-3">{es ? "Estado" : "Status"}</th><th className="px-4 py-3 text-right">{es ? "Acciones" : "Actions"}</th></tr>
             </thead>
             <tbody className="divide-y divide-ink/5 dark:divide-white/5">
               {rows.map((service) => (
                 <tr key={service.id} className="hover:bg-ivory/60 dark:hover:bg-white/5">
-                  <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{es ? service.nameEs : service.nameEn}</p><p className="text-[11px] text-muted dark:text-white/50">{service.slug}</p></td>
+                  <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{es ? service.nameEs : service.nameEn}</p><p className="text-xs text-muted dark:text-white/50">{service.slug}</p></td>
                   <td className="px-4 py-3 text-xs font-semibold">${Number(service.priceFromUsd)}</td>
                   <td className="px-4 py-3 text-xs">{service.position}</td>
                   <td className="px-4 py-3"><Badge tone={service.visible ? "success" : "neutral"}>{service.visible ? (es ? "Visible" : "Visible") : (es ? "Oculto" : "Hidden")}</Badge></td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap items-center justify-end gap-2">
-                      <Link href={`/admin/contenido?tab=servicios&edit=${service.id}`} className="inline-flex items-center gap-1 text-[10px] font-semibold text-copper"><Pencil className="h-3 w-3" /> {es ? "Editar" : "Edit"}</Link>
-                      <form action={toggleContentItemAction}><input type="hidden" name="type" value="service" /><input type="hidden" name="tab" value="servicios" /><input type="hidden" name="id" value={service.id} /><button type="submit" className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink/60 dark:text-white/60">{service.visible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{service.visible ? (es ? "Ocultar" : "Hide") : (es ? "Mostrar" : "Show")}</button></form>
-                      <form action={deleteServiceAction}><input type="hidden" name="id" value={service.id} /><button type="submit" className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-600"><Trash2 className="h-3 w-3" /> {es ? "Borrar" : "Delete"}</button></form>
+                      <Link href={`/admin/contenido?tab=servicios&edit=${service.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-copper"><Pencil className="h-3 w-3" /> {es ? "Editar" : "Edit"}</Link>
+                      <form action={toggleContentItemAction}><input type="hidden" name="type" value="service" /><input type="hidden" name="tab" value="servicios" /><input type="hidden" name="id" value={service.id} /><button type="submit" className="inline-flex items-center gap-1 text-xs font-semibold text-ink/60 dark:text-white/60">{service.visible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{service.visible ? (es ? "Ocultar" : "Hide") : (es ? "Mostrar" : "Show")}</button></form>
+                      <form action={deleteServiceAction}><input type="hidden" name="id" value={service.id} /><button type="submit" className="inline-flex items-center gap-1 text-xs font-semibold text-red-600"><Trash2 className="h-3 w-3" /> {es ? "Borrar" : "Delete"}</button></form>
                     </div>
                   </td>
                 </tr>
@@ -274,21 +274,21 @@ async function PortfolioTab({ locale, q, page, editingId, isNew }: { locale: "es
       {rows.length === 0 ? <EmptyState title={es ? "Sin trabajos" : "No portfolio"} /> : (
         <>
           <AdminTable>
-            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
+            <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
               <tr><th className="px-4 py-3">{es ? "Trabajo" : "Item"}</th><th className="px-4 py-3">{es ? "Tipo" : "Type"}</th><th className="px-4 py-3">{es ? "Fecha" : "Date"}</th><th className="px-4 py-3">{es ? "Estado" : "Status"}</th><th className="px-4 py-3 text-right">{es ? "Acciones" : "Actions"}</th></tr>
             </thead>
             <tbody className="divide-y divide-ink/5 dark:divide-white/5">
               {rows.map((item) => (
                 <tr key={item.id} className="hover:bg-ivory/60 dark:hover:bg-white/5">
-                  <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{es ? item.titleEs : item.titleEn}</p><p className="text-[11px] text-muted dark:text-white/50">{item.style || "—"}{item.featured ? ` · ${es ? "destacado" : "featured"}` : ""}</p></td>
+                  <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{es ? item.titleEs : item.titleEn}</p><p className="text-xs text-muted dark:text-white/50">{item.style || "—"}{item.featured ? ` · ${es ? "destacado" : "featured"}` : ""}</p></td>
                   <td className="px-4 py-3 text-xs capitalize">{item.eventType}</td>
                   <td className="px-4 py-3 text-xs">{formatDate(item.eventDate)}</td>
                   <td className="px-4 py-3"><Badge tone={item.visible ? "success" : "neutral"}>{item.visible ? (es ? "Visible" : "Visible") : (es ? "Oculto" : "Hidden")}</Badge></td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap items-center justify-end gap-2">
-                      <Link href={`/admin/contenido?tab=portafolio&edit=${item.id}`} className="inline-flex items-center gap-1 text-[10px] font-semibold text-copper"><Pencil className="h-3 w-3" /> {es ? "Editar" : "Edit"}</Link>
-                      <form action={toggleContentItemAction}><input type="hidden" name="type" value="portfolio" /><input type="hidden" name="tab" value="portafolio" /><input type="hidden" name="id" value={item.id} /><button type="submit" className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink/60 dark:text-white/60">{item.visible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{item.visible ? (es ? "Ocultar" : "Hide") : (es ? "Mostrar" : "Show")}</button></form>
-                      <form action={deletePortfolioItemAction}><input type="hidden" name="id" value={item.id} /><button type="submit" className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-600"><Trash2 className="h-3 w-3" /> {es ? "Borrar" : "Delete"}</button></form>
+                      <Link href={`/admin/contenido?tab=portafolio&edit=${item.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-copper"><Pencil className="h-3 w-3" /> {es ? "Editar" : "Edit"}</Link>
+                      <form action={toggleContentItemAction}><input type="hidden" name="type" value="portfolio" /><input type="hidden" name="tab" value="portafolio" /><input type="hidden" name="id" value={item.id} /><button type="submit" className="inline-flex items-center gap-1 text-xs font-semibold text-ink/60 dark:text-white/60">{item.visible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{item.visible ? (es ? "Ocultar" : "Hide") : (es ? "Mostrar" : "Show")}</button></form>
+                      <form action={deletePortfolioItemAction}><input type="hidden" name="id" value={item.id} /><button type="submit" className="inline-flex items-center gap-1 text-xs font-semibold text-red-600"><Trash2 className="h-3 w-3" /> {es ? "Borrar" : "Delete"}</button></form>
                     </div>
                   </td>
                 </tr>
@@ -327,21 +327,21 @@ async function TestimonialsTab({ locale, q, page, editingId, isNew }: { locale: 
       {rows.length === 0 ? <EmptyState title={es ? "Sin testimonios" : "No testimonials"} /> : (
         <>
           <AdminTable>
-            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
+            <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
               <tr><th className="px-4 py-3">{es ? "Cliente" : "Customer"}</th><th className="px-4 py-3">{es ? "Testimonio" : "Quote"}</th><th className="px-4 py-3">{es ? "Nota" : "Rating"}</th><th className="px-4 py-3">{es ? "Estado" : "Status"}</th><th className="px-4 py-3 text-right">{es ? "Acciones" : "Actions"}</th></tr>
             </thead>
             <tbody className="divide-y divide-ink/5 dark:divide-white/5">
               {rows.map((item) => (
                 <tr key={item.id} className="hover:bg-ivory/60 dark:hover:bg-white/5">
-                  <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{item.name}</p><p className="text-[11px] text-muted dark:text-white/50">{item.event ?? "—"}</p></td>
+                  <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{item.name}</p><p className="text-xs text-muted dark:text-white/50">{item.event ?? "—"}</p></td>
                   <td className="max-w-[22rem] px-4 py-3 text-xs text-ink/70 dark:text-white/60"><span className="line-clamp-2">{item.quote}</span></td>
                   <td className="px-4 py-3 text-xs font-semibold">{item.rating}/5</td>
                   <td className="px-4 py-3"><Badge tone={item.status === "approved" ? "success" : item.status === "hidden" ? "neutral" : "warning"}>{statusLabel(item.status, locale)}{item.featured ? ` · ${es ? "destacado" : "featured"}` : ""}</Badge></td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap items-center justify-end gap-2">
-                      <Link href={`/admin/contenido?tab=testimonios&edit=${item.id}`} className="inline-flex items-center gap-1 text-[10px] font-semibold text-copper"><Pencil className="h-3 w-3" /> {es ? "Editar" : "Edit"}</Link>
-                      <form action={toggleContentItemAction}><input type="hidden" name="type" value="testimonial" /><input type="hidden" name="tab" value="testimonios" /><input type="hidden" name="id" value={item.id} /><button type="submit" className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink/60 dark:text-white/60">{item.status === "approved" ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{item.status === "approved" ? (es ? "Ocultar" : "Hide") : (es ? "Aprobar" : "Approve")}</button></form>
-                      <form action={deleteTestimonialAction}><input type="hidden" name="id" value={item.id} /><button type="submit" className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-600"><Trash2 className="h-3 w-3" /> {es ? "Borrar" : "Delete"}</button></form>
+                      <Link href={`/admin/contenido?tab=testimonios&edit=${item.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-copper"><Pencil className="h-3 w-3" /> {es ? "Editar" : "Edit"}</Link>
+                      <form action={toggleContentItemAction}><input type="hidden" name="type" value="testimonial" /><input type="hidden" name="tab" value="testimonios" /><input type="hidden" name="id" value={item.id} /><button type="submit" className="inline-flex items-center gap-1 text-xs font-semibold text-ink/60 dark:text-white/60">{item.status === "approved" ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{item.status === "approved" ? (es ? "Ocultar" : "Hide") : (es ? "Aprobar" : "Approve")}</button></form>
+                      <form action={deleteTestimonialAction}><input type="hidden" name="id" value={item.id} /><button type="submit" className="inline-flex items-center gap-1 text-xs font-semibold text-red-600"><Trash2 className="h-3 w-3" /> {es ? "Borrar" : "Delete"}</button></form>
                     </div>
                   </td>
                 </tr>
@@ -381,7 +381,7 @@ async function BlogTab({ locale, q, page, editingId, isNew }: { locale: "es" | "
       {rows.length === 0 ? <EmptyState title={es ? "Sin artículos" : "No posts"} /> : (
         <>
           <AdminTable>
-            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
+            <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
               <tr><th className="px-4 py-3">{es ? "Artículo" : "Post"}</th><th className="px-4 py-3">{es ? "Categoría" : "Category"}</th><th className="px-4 py-3">{es ? "Publicación" : "Publish"}</th><th className="px-4 py-3">{es ? "Estado" : "Status"}</th><th className="px-4 py-3 text-right">{es ? "Acciones" : "Actions"}</th></tr>
             </thead>
             <tbody className="divide-y divide-ink/5 dark:divide-white/5">
@@ -389,15 +389,15 @@ async function BlogTab({ locale, q, page, editingId, isNew }: { locale: "es" | "
                 const scheduled = post.status === "published" && post.publishedAt && post.publishedAt > now;
                 return (
                   <tr key={post.id} className="hover:bg-ivory/60 dark:hover:bg-white/5">
-                    <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{post.title}</p><p className="text-[11px] text-muted dark:text-white/50">/{post.slug}</p></td>
+                    <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{post.title}</p><p className="text-xs text-muted dark:text-white/50">/{post.slug}</p></td>
                     <td className="px-4 py-3 text-xs">{post.category ?? "—"}</td>
                     <td className="px-4 py-3 text-xs">{formatDate(post.publishedAt)}</td>
                     <td className="px-4 py-3"><Badge tone={post.status === "published" ? (scheduled ? "info" : "success") : "neutral"}>{scheduled ? (es ? "Programado" : "Scheduled") : statusLabel(post.status, locale)}</Badge></td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap items-center justify-end gap-2">
-                        <Link href={`/admin/contenido?tab=blog&edit=${post.id}`} className="inline-flex items-center gap-1 text-[10px] font-semibold text-copper"><Pencil className="h-3 w-3" /> {es ? "Editar" : "Edit"}</Link>
-                        <form action={toggleContentItemAction}><input type="hidden" name="type" value="post" /><input type="hidden" name="tab" value="blog" /><input type="hidden" name="id" value={post.id} /><button type="submit" className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink/60 dark:text-white/60">{post.status === "published" ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{post.status === "published" ? (es ? "Despublicar" : "Unpublish") : (es ? "Publicar" : "Publish")}</button></form>
-                        <form action={deleteBlogPostAction}><input type="hidden" name="id" value={post.id} /><button type="submit" className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-600"><Trash2 className="h-3 w-3" /> {es ? "Borrar" : "Delete"}</button></form>
+                        <Link href={`/admin/contenido?tab=blog&edit=${post.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-copper"><Pencil className="h-3 w-3" /> {es ? "Editar" : "Edit"}</Link>
+                        <form action={toggleContentItemAction}><input type="hidden" name="type" value="post" /><input type="hidden" name="tab" value="blog" /><input type="hidden" name="id" value={post.id} /><button type="submit" className="inline-flex items-center gap-1 text-xs font-semibold text-ink/60 dark:text-white/60">{post.status === "published" ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{post.status === "published" ? (es ? "Despublicar" : "Unpublish") : (es ? "Publicar" : "Publish")}</button></form>
+                        <form action={deleteBlogPostAction}><input type="hidden" name="id" value={post.id} /><button type="submit" className="inline-flex items-center gap-1 text-xs font-semibold text-red-600"><Trash2 className="h-3 w-3" /> {es ? "Borrar" : "Delete"}</button></form>
                       </div>
                     </td>
                   </tr>
@@ -449,7 +449,7 @@ async function GoogleTab({ locale, q, page }: { locale: "es" | "en"; q: string; 
           <form action={syncGoogleReviewsAction} className="mt-4">
             <button type="submit" className={buttonClass}><RefreshCw className="h-4 w-4" /> {es ? "Sincronizar ahora" : "Sync now"}</button>
           </form>
-          <p className="mt-3 text-[11px] leading-4 text-muted dark:text-white/50">{es ? "Las reseñas se actualizan en vivo cada hora y también se guardan en la base de datos como respaldo." : "Reviews refresh live every hour and are also cached in the database as a fallback."}</p>
+          <p className="mt-3 text-xs leading-4 text-muted dark:text-white/50">{es ? "Las reseñas se actualizan en vivo cada hora y también se guardan en la base de datos como respaldo." : "Reviews refresh live every hour and are also cached in the database as a fallback."}</p>
         </AdminCard>
       </div>
 
@@ -459,20 +459,20 @@ async function GoogleTab({ locale, q, page }: { locale: "es" | "en"; q: string; 
       {rows.length === 0 ? <EmptyState title={es ? "Sin reseñas guardadas" : "No cached reviews"} text={es ? "Configura la conexión y pulsa Sincronizar ahora." : "Configure the connection and press Sync now."} /> : (
         <>
           <AdminTable>
-            <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
+            <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
               <tr><th className="px-4 py-3">{es ? "Autor" : "Author"}</th><th className="px-4 py-3">{es ? "Reseña" : "Review"}</th><th className="px-4 py-3">{es ? "Nota" : "Rating"}</th><th className="px-4 py-3">{es ? "Visible" : "Visible"}</th><th className="px-4 py-3 text-right">{es ? "Acciones" : "Actions"}</th></tr>
             </thead>
             <tbody className="divide-y divide-ink/5 dark:divide-white/5">
               {rows.map((review) => (
                 <tr key={review.id} className="hover:bg-ivory/60 dark:hover:bg-white/5">
-                  <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{review.authorName}</p><p className="text-[11px] text-muted dark:text-white/50">{review.relativeTime ?? formatDate(review.publishedAt)}</p></td>
+                  <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{review.authorName}</p><p className="text-xs text-muted dark:text-white/50">{review.relativeTime ?? formatDate(review.publishedAt)}</p></td>
                   <td className="max-w-[26rem] px-4 py-3 text-xs text-ink/70 dark:text-white/60"><span className="line-clamp-2">{review.text}</span></td>
                   <td className="px-4 py-3 text-xs font-semibold">{review.rating}/5</td>
                   <td className="px-4 py-3"><Badge tone={review.visible ? "success" : "neutral"}>{review.visible ? (es ? "Visible" : "Visible") : (es ? "Oculta" : "Hidden")}</Badge></td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap items-center justify-end gap-2">
-                      <form action={toggleContentItemAction}><input type="hidden" name="type" value="google" /><input type="hidden" name="tab" value="resenas" /><input type="hidden" name="id" value={review.id} /><button type="submit" className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink/60 dark:text-white/60">{review.visible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{review.visible ? (es ? "Ocultar" : "Hide") : (es ? "Mostrar" : "Show")}</button></form>
-                      <form action={deleteGoogleReviewAction}><input type="hidden" name="id" value={review.id} /><button type="submit" className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-600"><Trash2 className="h-3 w-3" /> {es ? "Borrar" : "Delete"}</button></form>
+                      <form action={toggleContentItemAction}><input type="hidden" name="type" value="google" /><input type="hidden" name="tab" value="resenas" /><input type="hidden" name="id" value={review.id} /><button type="submit" className="inline-flex items-center gap-1 text-xs font-semibold text-ink/60 dark:text-white/60">{review.visible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}{review.visible ? (es ? "Ocultar" : "Hide") : (es ? "Mostrar" : "Show")}</button></form>
+                      <form action={deleteGoogleReviewAction}><input type="hidden" name="id" value={review.id} /><button type="submit" className="inline-flex items-center gap-1 text-xs font-semibold text-red-600"><Trash2 className="h-3 w-3" /> {es ? "Borrar" : "Delete"}</button></form>
                     </div>
                   </td>
                 </tr>

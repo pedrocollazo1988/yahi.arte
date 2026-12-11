@@ -15,7 +15,6 @@ import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { CookieBanner } from "@/components/cookie-banner";
 import { ScrollReveal } from "@/components/scroll-reveal";
-import { SmoothScroll } from "@/components/smooth-scroll";
 import { PageTransition } from "@/components/page-transition";
 import { MiniCart } from "@/components/mini-cart";
 import { AuthModal } from "@/components/auth-modal";
@@ -72,7 +71,6 @@ export default async function LocaleLayout({
         <StoreProvider>
           <MotionProvider>
           <noscript><style>{`[data-reveal]{opacity:1!important;translate:none!important}`}</style></noscript>
-          <SmoothScroll />
           <ScrollReveal />
           <a href="#main" className="skip-link">{tr(ui.common.skipToContent, locale)}</a>
           <Header hidden={hidden} areas={areas} pickup={Boolean(delivery.pickup)} />

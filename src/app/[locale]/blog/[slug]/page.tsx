@@ -59,7 +59,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
         <Container className="relative max-w-3xl py-12">
           <div data-reveal>
             <LocalLink href="/blog" className="inline-flex items-center gap-2 text-xs font-semibold text-mauve-deep dark:text-champagne hover:underline"><ArrowLeft className="h-3.5 w-3.5" /> {locale === "es" ? "Volver al blog" : "Back to blog"}</LocalLink>
-            <p className="mt-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-mauve-deep dark:text-champagne">{post.category ?? "Blog"}</p>
+            <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-mauve-deep dark:text-champagne">{post.category ?? "Blog"}</p>
             <h1 className="mt-2 font-serif text-4xl leading-tight text-ink sm:text-5xl dark:text-ivory">{post.title}</h1>
             <p className="mt-4 text-base leading-relaxed text-muted dark:text-ivory/60">{post.excerpt}</p>
             <p className="mt-4 inline-flex flex-wrap items-center gap-3 text-xs text-muted dark:text-ivory/50">

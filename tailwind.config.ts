@@ -16,7 +16,7 @@ const config: Config = {
         cream: "#FFF7FA",
         sand: "#F6D7E3",
         line: "#F1D9E3",
-        muted: "#6E5A63",
+        muted: "var(--color-muted)",
         /* Acentos */
         sage: { DEFAULT: "#F6D7E3", soft: "#F6D7E3", deep: "#9e1062" },
         clay: "#F6D7E3",

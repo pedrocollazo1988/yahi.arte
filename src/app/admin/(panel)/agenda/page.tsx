@@ -72,7 +72,7 @@ export default async function AgendaPage() {
 
       {items.length === 0 ? <EmptyState title={es ? "Nada programado" : "Nothing scheduled"} text={es ? "Cuando programes un artículo, evento o entrega aparecerá aquí." : "When you schedule a post, event or delivery it will appear here."} /> : (
         <AdminTable>
-          <thead className="bg-ivory text-[10px] uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
+          <thead className="bg-ivory text-xs uppercase tracking-wide text-muted dark:bg-white/5 dark:text-white/55">
             <tr><th className="px-4 py-3">{es ? "Fecha" : "Date"}</th><th className="px-4 py-3">{es ? "Tipo" : "Type"}</th><th className="px-4 py-3">{es ? "Detalle" : "Detail"}</th><th className="px-4 py-3">{es ? "Estado" : "Status"}</th><th className="px-4 py-3 text-right">{es ? "Abrir" : "Open"}</th></tr>
           </thead>
           <tbody className="divide-y divide-ink/5 dark:divide-white/5">
@@ -82,9 +82,9 @@ export default async function AgendaPage() {
                 <tr key={item.id} className="hover:bg-ivory/60 dark:hover:bg-white/5">
                   <td className="px-4 py-3 text-xs font-semibold">{formatDate(item.date, locale)}</td>
                   <td className="px-4 py-3 text-xs"><span className="inline-flex items-center gap-1.5"><Icon className="h-3.5 w-3.5 text-copper" />{item.type}</span></td>
-                  <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{item.title}</p><p className="text-[11px] text-muted dark:text-white/50">{item.detail}</p></td>
+                  <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{item.title}</p><p className="text-xs text-muted dark:text-white/50">{item.detail}</p></td>
                   <td className="px-4 py-3"><StatusBadge status={item.status} locale={locale} /></td>
-                  <td className="px-4 py-3 text-right"><Link href={item.href} className="text-[11px] font-semibold text-copper">{es ? "Abrir" : "Open"}</Link></td>
+                  <td className="px-4 py-3 text-right"><Link href={item.href} className="text-xs font-semibold text-copper">{es ? "Abrir" : "Open"}</Link></td>
                 </tr>
               );
             })}
