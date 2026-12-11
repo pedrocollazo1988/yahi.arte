@@ -80,7 +80,7 @@ export function PasswordStrength({
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-xs">
         <span className="text-muted dark:text-ivory/50">{t.label}</span>
-        <span className={cn("font-semibold", password ? labelTone : "text-muted dark:text-ivory/40")} aria-live="polite">
+        <span className={cn("font-semibold", password ? labelTone : "text-muted dark:text-ivory/70")} aria-live="polite">
           {password ? t.levels[evaluation.level] : "—"}
         </span>
       </div>

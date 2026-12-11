@@ -424,12 +424,12 @@ input:focus, select:focus, textarea:focus { border-color: var(--color-primary); 
 
 /* Portada: una sola escena de entrada (caja que entra flotando, velo, titular y destellos). */
 .hero-veil {
-  background: linear-gradient(180deg, rgb(252 234 241 / 0) 0%, rgb(252 234 241 / 0) 30%, rgb(252 234 241 / .85) 46%, rgb(252 234 241) 57%);
+  background: linear-gradient(180deg, rgb(246 215 227 / 0) 0%, rgb(246 215 227 / 0) 30%, rgb(246 215 227 / .85) 46%, rgb(246 215 227) 57%);
 }
-.dark .hero-veil { background: linear-gradient(180deg, rgb(31 21 25 / 0) 0%, rgb(31 21 25 / 0) 30%, rgb(31 21 25 / .85) 46%, rgb(31 21 25) 57%); }
+.dark .hero-veil { background: linear-gradient(180deg, rgb(40 21 32 / 0) 0%, rgb(40 21 32 / 0) 30%, rgb(40 21 32 / .85) 46%, rgb(40 21 32) 57%); }
 @media (min-width: 1024px) {
-  .hero-veil { background: linear-gradient(90deg, rgb(252 234 241) 0%, rgb(252 234 241) 36%, rgb(252 234 241 / .6) 44%, rgb(252 234 241 / 0) 56%); }
-  .dark .hero-veil { background: linear-gradient(90deg, rgb(31 21 25) 0%, rgb(31 21 25) 36%, rgb(31 21 25 / .6) 44%, rgb(31 21 25 / 0) 56%); }
+  .hero-veil { background: linear-gradient(90deg, rgb(246 215 227) 0%, rgb(246 215 227) 36%, rgb(246 215 227 / .6) 44%, rgb(246 215 227 / 0) 56%); }
+  .dark .hero-veil { background: linear-gradient(90deg, rgb(40 21 32) 0%, rgb(40 21 32) 36%, rgb(40 21 32 / .6) 44%, rgb(40 21 32 / 0) 56%); }
 }
 
 .hero-mask:not(:last-child) { margin-right: .24em; }

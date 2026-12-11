@@ -120,7 +120,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               {faqs.map((f) => (
                 <details key={f.q} className="group py-3">
                   <summary className="flex items-center justify-between gap-4 text-sm font-medium text-ink dark:text-ivory">
-                    {f.q}<span className="faq-plus text-champagne-deep transition">+</span>
+                    {f.q}<span className="faq-plus text-champagne-deep transition dark:text-champagne">+</span>
                   </summary>
                   <p className="mt-2 text-sm leading-relaxed text-muted dark:text-ivory/60">{f.a}</p>
                 </details>

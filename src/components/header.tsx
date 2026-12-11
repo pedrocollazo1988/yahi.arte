@@ -43,7 +43,9 @@ export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: s
   useEffect(() => { setOpen(false); setSearchOpen(false); }, [pathname]);
   useEffect(() => {
     setNotice(window.sessionStorage.getItem(NOTICE_KEY) !== "1");
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    // Umbral con margen (entra a 96 px, sale a 8 px): al encoger la barra el navegador
+    // reajusta el scroll unos píxeles y, con un solo umbral, la barra parpadeaba.
+    const onScroll = () => setScrolled((was) => (was ? window.scrollY > 8 : window.scrollY > 96));
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -76,7 +78,7 @@ export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: s
 
   return (
     <>
-      <div className={cn("overflow-hidden bg-plum text-ivory transition-[max-height,opacity] duration-300 ease-out", scrolled || !notice ? "max-h-0 opacity-0" : "max-h-16 opacity-100")}>
+      <div className={cn("overflow-hidden bg-plum text-ivory transition-[max-height,opacity] duration-300 ease-out", !notice ? "max-h-0 opacity-0" : "max-h-16 opacity-100")}>
         <div className="mx-auto flex min-h-11 max-w-[84rem] items-center gap-3 px-4 py-2 text-[12px] sm:px-6 lg:px-8">
           <p className="min-w-0 flex-1 truncate font-medium tracking-[0.01em]">
             <span className="flex items-center gap-2 sm:hidden">
@@ -92,9 +94,7 @@ export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: s
         </div>
       </div>
 
-      <header className={cn("sticky top-0 z-50 border-b bg-ivory transition-[border-color,box-shadow] duration-300 dark:bg-night", scrolled ? "border-line shadow-card dark:border-ivory/10" : "border-transparent")}>
-        {/* Línea rosa tenue bajo la barra, solo de adorno. */}
-        <span aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-[3px] h-px bg-primary/25 dark:bg-champagne/20" />
+      <header className={cn("sticky top-0 z-50 border-b border-primary/30 bg-ivory transition-shadow duration-300 dark:border-champagne/25 dark:bg-night", scrolled && "shadow-card")}>
         {/* Orquídeas de fondo, en rosa y casi transparentes, para vestir la barra sin quitar protagonismo al logo. */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
           <OrchidLegacy filled strokeWidth={1} className="absolute -top-8 left-[7.5rem] h-36 w-auto -rotate-[18deg] text-primary/[0.16] sm:left-[9.5rem] sm:h-44 dark:text-champagne/[0.12]" />

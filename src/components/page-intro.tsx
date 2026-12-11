@@ -52,7 +52,7 @@ export function PageIntro({
             <LocalLink href="/" className="transition hover:text-mauve-deep dark:hover:text-champagne">{tr(ui.nav.home, locale)}</LocalLink>
             {breadcrumb.map((crumb) => (
               <span key={`${crumb.label}-${crumb.href ?? "current"}`} className="inline-flex items-center gap-2">
-                <span aria-hidden className="text-mauve/40">/</span>
+                <span aria-hidden className="text-mauve/60 dark:text-ivory/50">/</span>
                 {crumb.href ? <LocalLink href={crumb.href} className="transition hover:text-mauve-deep dark:hover:text-champagne">{crumb.label}</LocalLink> : <span className="text-ink dark:text-ivory">{crumb.label}</span>}
               </span>
             ))}

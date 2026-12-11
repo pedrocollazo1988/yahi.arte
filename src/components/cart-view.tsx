@@ -130,7 +130,7 @@ export function CartView({ locale }: { locale: Locale }) {
           </form>
           {couponState && <p role="status" className={`mt-2 text-xs ${couponState.ok ? "text-success dark:text-success-soft" : "text-error"}`}>{couponState.message}</p>}
           <ButtonLink href="/checkout" className="mt-5 w-full">{tr(ui.cart.checkout, locale)}</ButtonLink>
-          <p className="mt-3 text-center text-xs uppercase tracking-[0.14em] text-muted dark:text-ivory/40">{locale === "es" ? "Pago seguro · Coordinamos por WhatsApp" : "Secure payment · We confirm on WhatsApp"}</p>
+          <p className="mt-3 text-center text-xs uppercase tracking-[0.14em] text-muted dark:text-ivory/70">{locale === "es" ? "Pago seguro · Coordinamos por WhatsApp" : "Secure payment · We confirm on WhatsApp"}</p>
           {cartExpiresAt && (
             <p className="mt-3 rounded-btn bg-mauve-soft/40 px-3 py-2 text-center text-xs text-ink/75 dark:bg-mauve/15 dark:text-ivory/70">
               {locale === "es" ? "Compras sin cuenta: tu carrito se guarda durante 24 horas." : "Shopping as a guest: your cart is kept for 24 hours."}
