@@ -30,7 +30,7 @@ export default async function PoliciesPage({ params }: { params: Promise<{ local
           {policies.map((p, index) => (
             <LocalLink key={p.slug} data-reveal style={{ animationDelay: `${index * 55}ms` }} href={`/politicas/${p.slug}`} className="group border border-line bg-paper p-5 transition hover:border-forest/35 dark:border-ivory/10 dark:bg-night-raised">
               <p className="font-serif text-lg text-ink transition group-hover:text-mauve-deep dark:text-ivory">{pick(p.title, locale)}</p>
-              <p className="text-xs text-muted dark:text-ivory/50">{pick(p.sections[0].p, locale).slice(0, 110)}…</p>
+              <p className="text-xs text-muted dark:text-ivory/50">{pick(p.intro, locale)}</p>
             </LocalLink>
           ))}
         </div>

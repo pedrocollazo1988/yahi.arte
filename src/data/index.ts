@@ -73,7 +73,7 @@ export type PortfolioItem = {
 
 export type Testimonial = { id: string; name: string; event: LText; quote: LText; rating: number };
 export type Faq = { q: LText; a: LText };
-export type Policy = { slug: string; title: LText; updated: string; sections: { h: LText; p: LText }[] };
+export { policies, type Policy } from "./policies";
 export type Guide = { slug: string; title: LText; excerpt: LText; date: string; sections: { h: LText; p: LText }[] };
 
 export const categories: { slug: string; name: LText; icon: IconName; tone: Tone }[] = [
@@ -397,47 +397,6 @@ export const faqs: Faq[] = [
   { q: { es: "¿Puedo cambiar o cancelar un pedido?", en: "Can I change or cancel an order?" }, a: { es: "Escríbenos lo antes posible. Si el pedido aún no está en preparación, lo ajustamos sin coste.", en: "Write to us as soon as possible. If the order is not yet in preparation, we adjust it at no cost." } },
   { q: { es: "¿Los precios son en dólares?", en: "Are prices in dollars?" }, a: { es: "Sí, los precios están en USD. Si lo necesitas, te mostramos el equivalente en CUP con la tasa del día.", en: "Yes, prices are in USD. If you need it, we show the CUP equivalent at the daily rate." } },
   { q: { es: "¿Cómo recibo mi pedido?", en: "How do I receive my order?" }, a: { es: "Puedes elegir entrega a domicilio o recogida en el local. Te avisamos cuando el pedido esté listo.", en: "You can choose home delivery or pickup at the studio. We notify you when the order is ready." } }
-];
-
-export const policies: Policy[] = [
-  {
-    slug: "envios", title: { es: "Política de envíos", en: "Shipping policy" }, updated: "2026-12-01",
-    sections: [
-      { h: { es: "Zonas y tarifas", en: "Areas and fees" }, p: { es: "Por ahora entregamos a domicilio en el municipio Artemisa y puedes recoger gratis en nuestro local de Artemisa. La tarifa y la fecha se muestran en el carrito y al pagar.", en: "For now we deliver to homes in the municipality of Artemisa, and you can pick up for free at our store in Artemisa. The fee and date are shown in the cart and at checkout." } },
-      { h: { es: "Plazos", en: "Lead times" }, p: { es: "Los regalos se preparan en 1 a 3 días laborables. La entrega se coordina contigo según la franja elegida.", en: "Gifts are prepared in 1 to 3 business days. Delivery is arranged with you according to the chosen time slot." } },
-      { h: { es: "Recogida", en: "Pickup" }, p: { es: "También puedes recoger tu pedido en nuestro local sin coste adicional. Te avisaremos cuando esté listo.", en: "You can also collect your order at our studio at no extra cost. We will let you know when it is ready." } }
-    ]
-  },
-  {
-    slug: "devoluciones", title: { es: "Política de devoluciones", en: "Returns policy" }, updated: "2026-12-01",
-    sections: [
-      { h: { es: "Productos perecederos", en: "Perishable products" }, p: { es: "Por la naturaleza de flores, alimentos y productos personalizados, no se aceptan devoluciones salvo defecto de calidad.", en: "Due to the nature of flowers, food and personalised products, returns are not accepted except for quality defects." } },
-      { h: { es: "Incidencias", en: "Issues" }, p: { es: "Si tu pedido llega dañado o incompleto, escríbenos en las primeras 24 horas con fotos y lo resolvemos.", en: "If your order arrives damaged or incomplete, write to us within the first 24 hours with photos and we will resolve it." } }
-    ]
-  },
-  {
-    slug: "privacidad", title: { es: "Política de privacidad", en: "Privacy policy" }, updated: "2026-12-01",
-    sections: [
-      { h: { es: "Datos que recogemos", en: "Data we collect" }, p: { es: "Recogemos los datos necesarios para gestionar pedidos y solicitudes: nombre, contacto, dirección de entrega y preferencias.", en: "We collect the data needed to manage orders and requests: name, contact, delivery address and preferences." } },
-      { h: { es: "Uso y conservación", en: "Use and retention" }, p: { es: "Usamos tus datos solo para atender tu pedido o solicitud. No vendemos datos personales. Puedes pedir su eliminación escribiéndonos.", en: "We use your data only to handle your order or request. We do not sell personal data. You can request deletion by writing to us." } },
-      { h: { es: "Marketing", en: "Marketing" }, p: { es: "Solo enviamos correos comerciales con tu consentimiento expreso y puedes darte de baja con un clic.", en: "We only send commercial emails with your express consent and you can unsubscribe with one click." } }
-    ]
-  },
-  {
-    slug: "terminos", title: { es: "Términos y condiciones", en: "Terms and conditions" }, updated: "2026-12-01",
-    sections: [
-      { h: { es: "Pedidos", en: "Orders" }, p: { es: "Un pedido queda confirmado cuando verificamos el pago o el comprobante. Los precios están en USD y pueden variar hasta la confirmación.", en: "An order is confirmed when we verify payment or receipt. Prices are in USD and may change until confirmation." } },
-      { h: { es: "Eventos", en: "Events" }, p: { es: "La fecha de un evento se bloquea con el anticipo acordado. El saldo se abona antes del montaje según el presupuesto.", en: "An event date is locked with the agreed deposit. The balance is paid before setup according to the quote." } },
-      { h: { es: "Responsabilidad", en: "Liability" }, p: { es: "Nos comprometemos a entregar lo acordado. Las variaciones naturales de flores y productos de temporada se sustituyen por equivalentes de igual valor.", en: "We commit to delivering what was agreed. Natural variations in flowers and seasonal products are replaced with equivalents of equal value." } }
-    ]
-  },
-  {
-    slug: "cookies", title: { es: "Política de cookies", en: "Cookie policy" }, updated: "2026-12-01",
-    sections: [
-      { h: { es: "Qué son", en: "What they are" }, p: { es: "Las cookies son pequeños archivos que ayudan a que la web funcione y a medir su uso.", en: "Cookies are small files that help the site work and measure its use." } },
-      { h: { es: "Cuáles usamos", en: "Which we use" }, p: { es: "Usamos cookies técnicas necesarias y, con tu permiso, cookies de analítica. Puedes cambiar tu elección cuando quieras.", en: "We use necessary technical cookies and, with your permission, analytics cookies. You can change your choice at any time." } }
-    ]
-  }
 ];
 
 export const guides: Guide[] = [
