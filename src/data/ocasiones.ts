@@ -9,8 +9,8 @@ const common = {
   delivery: {
     q: { es: "¿Entregan el mismo día?", en: "Do you deliver the same day?" },
     a: {
-      es: "Entregamos en el municipio Artemisa en la fecha y franja que elijas al pedir, y también puedes recoger en nuestro local. Cada producto indica cuántos días necesitamos para prepararlo; si pides con ese margen, llega el día que quieres.",
-      en: "We deliver within Artemisa municipality on the date and time slot you choose, or you can pick up at our shop. Each product shows how many days we need to prepare it; order with that margin and it arrives on your day."
+      es: "Entregamos en el municipio Artemisa en la fecha y franja que elijas al pedir.\n[pickup] También puedes recoger en nuestro local.\nCada producto indica cuántos días necesitamos para prepararlo; si pides con ese margen, llega el día que quieres.",
+      en: "We deliver within Artemisa municipality on the date and time slot you choose.\n[pickup] You can also pick up at our shop.\nEach product shows how many days we need to prepare it; order with that margin and it arrives on your day."
     }
   },
   abroad: {
@@ -59,16 +59,16 @@ export const occasionPages: Record<string, OccasionPage> = {
   },
   "dia-de-las-madres": {
     intro: {
-      es: "Para el Día de las Madres en Cuba (segundo domingo de mayo) lo que más se regala son flores, cestas con dulces y detalles personalizados con foto. Si estás fuera, puedes pagar desde donde estés y recibir la foto de la entrega a mamá.",
-      en: "For Mother's Day in Cuba (second Sunday of May), flowers, sweet hampers and personalised photo gifts are the favourites. If you live abroad, pay from wherever you are and get a photo of the delivery."
+      es: "Para el Día de las Madres en Cuba (segundo domingo de mayo) lo que más se regala son flores, cestas con dulces y detalles personalizados con foto.\n[online] Si estás fuera, puedes pagar desde donde estés y recibir la foto de la entrega a mamá.",
+      en: "For Mother's Day in Cuba (second Sunday of May), flowers, sweet hampers and personalised photo gifts are the favourites.\n[online] If you live abroad, pay from wherever you are and get a photo of the delivery."
     },
     tips: [{ es: "Pide con al menos tres días de antelación: el fin de semana se llena.", en: "Order at least three days ahead: the weekend fills up." }],
     faqs: [common.abroad, common.delivery, common.card]
   },
   "dia-de-los-padres": {
     intro: {
-      es: "Para el Día de los Padres (tercer domingo de junio) gustan las cajas con bebidas, dulces y un detalle útil, o una tarjeta personalizada con foto. Eliges la fecha de entrega en Artemisa o lo recoges en el local.",
-      en: "For Father's Day (third Sunday of June), boxes with drinks, sweets and a useful detail, or a personalised photo card, go down well. Pick a delivery date in Artemisa or collect at the shop."
+      es: "Para el Día de los Padres (tercer domingo de junio) gustan las cajas con bebidas, dulces y un detalle útil, o una tarjeta personalizada con foto. Eliges la fecha de entrega en Artemisa.\n[pickup] O, si prefieres, lo recoges en el local.",
+      en: "For Father's Day (third Sunday of June), boxes with drinks, sweets and a useful detail, or a personalised photo card, go down well. Pick a delivery date in Artemisa.\n[pickup] Or collect it at the shop if you prefer."
     },
     tips: [{ es: "Filtra por presupuesto para ver solo lo que encaja.", en: "Filter by budget to see only what fits." }],
     faqs: [common.delivery, common.abroad, common.card]

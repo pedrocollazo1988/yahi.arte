@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { CreditCard, Hash, Mail, MapPinned, Settings, Truck, Wallet } from "lucide-react";
+import { CreditCard, Hash, Mail, MapPinned, Settings, Store, Truck, Wallet } from "lucide-react";
+import { togglePaymentMethodAction, togglePickupAction } from "@/app/admin/fase2-actions";
+import { Notice } from "@/components/admin/forms";
 import { requirePermission } from "@/lib/auth";
 import { getAdminLocale } from "@/lib/admin-locale";
 import { prisma } from "@/lib/prisma";
@@ -11,17 +13,20 @@ import { getSmtpSettings } from "@/lib/smtp";
 import { NumberingForm } from "@/components/admin/numbering-form";
 import { getSeriesStatus } from "@/lib/order-number";
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+  const { saved } = await searchParams;
   const auth = await requirePermission("settings.view");
   const locale = await getAdminLocale();
-  const [settings, rateRow, paymentMethods, provinceCount, municipalityCount, zoneCount] = await Promise.all([
+  const [settings, rateRow, paymentMethods, provinceCount, municipalityCount, zoneCount, pickups] = await Promise.all([
     prisma.setting.findMany(),
     prisma.exchangeRate.findFirst({ orderBy: { effectiveAt: "desc" } }),
     prisma.paymentMethod.findMany({ orderBy: { position: "asc" } }),
     prisma.province.count(),
     prisma.municipality.count(),
-    prisma.zone.count()
+    prisma.zone.count(),
+    prisma.pickupLocation.findMany({ orderBy: { name: "asc" } })
   ]);
+  const canEditPayments = auth.permissionKeys.has("payments.edit");
   const smtp = await getSmtpSettings();
   const series = await getSeriesStatus();
   const canEditNumbering = ["OWNER", "ADMIN"].includes(auth.roleKey) && auth.permissionKeys.has("settings.edit");
@@ -32,6 +37,8 @@ export default async function SettingsPage() {
   return (
     <div>
       <AdminPageHeader eyebrow={adminT(locale, "group.settings")} title={adminT(locale, "settings.title")} text={adminT(locale, "settings.subtitle")} />
+
+      {saved === "pagos" && <div className="mb-4"><Notice tone="success">Guardado. La tienda ya muestra solo lo que está activo.</Notice></div>}
 
       <div className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
         <AdminCard>
@@ -70,15 +77,44 @@ export default async function SettingsPage() {
           </AdminCard>
 
           <AdminCard>
-            <h2 className="flex items-center gap-2 font-serif text-xl"><CreditCard className="h-4 w-4 text-copper" /> {adminT(locale, "settings.payments")}</h2>
+            <h2 className="flex items-center gap-2 font-serif text-xl"><CreditCard className="h-4 w-4 text-copper" /> {locale === "es" ? "Pagos y entrega en la tienda" : "Store payments and delivery"}</h2>
+            <p className="mt-1 text-xs text-muted dark:text-white/55">{locale === "es"
+              ? "Lo que desactives deja de verse en el carrito, al pagar, en las políticas (términos, envíos, devoluciones, privacidad), en las preguntas frecuentes y en el pie. No se borra nada: vuelve a activarlo cuando quieras."
+              : "Anything you disable disappears from the cart, checkout, policies, FAQ and footer. Nothing is deleted: enable it again whenever you want."}</p>
             <div className="mt-4 space-y-2">
               {paymentMethods.map((method) => (
-                <div key={method.id} className="flex items-center justify-between rounded-xl border border-ink/8 px-3 py-2 text-sm dark:border-white/10">
-                  <span>{locale === "es" ? method.nameEs : method.nameEn}</span>
-                  <Badge tone={method.active ? "success" : "neutral"}>{method.active ? "Activo" : "Inactivo"}</Badge>
+                <div key={method.id} className="flex items-center justify-between gap-3 rounded-xl border border-ink/8 px-3 py-2 text-sm dark:border-white/10">
+                  <span className="min-w-0">{locale === "es" ? method.nameEs : method.nameEn}</span>
+                  <span className="flex shrink-0 items-center gap-2">
+                    <Badge tone={method.active ? "success" : "neutral"}>{method.active ? (locale === "es" ? "Activo" : "Active") : (locale === "es" ? "Oculto" : "Hidden")}</Badge>
+                    {canEditPayments && (
+                      <form action={togglePaymentMethodAction}>
+                        <input type="hidden" name="id" value={method.id} />
+                        <input type="hidden" name="back" value="configuracion" />
+                        <button type="submit" className="text-xs font-semibold text-copper hover:underline">{method.active ? (locale === "es" ? "Desactivar" : "Disable") : (locale === "es" ? "Activar" : "Enable")}</button>
+                      </form>
+                    )}
+                  </span>
+                </div>
+              ))}
+              {pickups.map((point) => (
+                <div key={point.id} className="flex items-center justify-between gap-3 rounded-xl border border-ink/8 px-3 py-2 text-sm dark:border-white/10">
+                  <span className="flex min-w-0 items-center gap-2"><Store className="h-3.5 w-3.5 shrink-0 text-copper" />{locale === "es" ? "Recogida en el local" : "Store pickup"}</span>
+                  <span className="flex shrink-0 items-center gap-2">
+                    <Badge tone={point.active ? "success" : "neutral"}>{point.active ? (locale === "es" ? "Activa" : "Active") : (locale === "es" ? "Oculta" : "Hidden")}</Badge>
+                    {canEditPayments && (
+                      <form action={togglePickupAction}>
+                        <input type="hidden" name="id" value={point.id} />
+                        <button type="submit" className="text-xs font-semibold text-copper hover:underline">{point.active ? (locale === "es" ? "Desactivar" : "Disable") : (locale === "es" ? "Activar" : "Enable")}</button>
+                      </form>
+                    )}
+                  </span>
                 </div>
               ))}
             </div>
+            <p className="mt-3 text-xs text-muted dark:text-white/50">{locale === "es"
+              ? "«Efectivo contra entrega» se usa con envío a domicilio y «Efectivo en el local» con la recogida. En los textos de Contenido puedes escribir {{pagos}} para que salga la lista de métodos activos."
+              : "“Cash on delivery” works with home delivery and “Cash at store” with pickup. In Content texts you can write {{pagos}} to show the active methods."}</p>
           </AdminCard>
 
           <AdminCard>

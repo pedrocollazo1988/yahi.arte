@@ -7,7 +7,10 @@ import { Orchid } from "@/components/artwork";
 import { site } from "@/lib/site";
 import { pick, ui, tr, type Locale } from "@/lib/i18n";
 
-export function Footer({ locale, hidden = [], rental = false }: { locale: Locale; hidden?: string[]; rental?: boolean }) {
+/** payments: textos ya resueltos con lo que está activo en el panel (métodos de pago y recogida). */
+export type FooterPayments = { short: string; list: string; pickup: boolean };
+
+export function Footer({ locale, hidden = [], rental = false, payments }: { locale: Locale; hidden?: string[]; rental?: boolean; payments: FooterPayments }) {
   const shop = [
     { href: "/catalogo", label: tr(ui.nav.catalog, locale) },
     { href: "/combos", label: tr(ui.nav.combos, locale) },
@@ -66,9 +69,9 @@ export function Footer({ locale, hidden = [], rental = false }: { locale: Locale
       <div className="border-b border-ivory/10">
         <div className="mx-auto grid max-w-[84rem] grid-cols-2 gap-px px-4 py-4 sm:grid-cols-4 sm:px-6 lg:px-8">
           {[
-            { icon: Truck, es: "Envío en Artemisa y recogida gratis", en: "Delivery in Artemisa and free pickup" },
+            { icon: Truck, es: payments.pickup ? "Envío en Artemisa y recogida gratis" : "Envío a domicilio en Artemisa", en: payments.pickup ? "Delivery in Artemisa and free pickup" : "Home delivery in Artemisa" },
             { icon: HandHeart, es: "Hecho a mano, pieza por pieza", en: "Handmade, piece by piece" },
-            { icon: Wallet, es: "Transferencia, efectivo o Zelle", en: "Transfer, cash or Zelle" },
+            { icon: Wallet, es: payments.short, en: payments.short },
             { icon: MessageCircle, es: "Atención directa por WhatsApp", en: "Direct support on WhatsApp" }
           ].map(({ icon: Icon, es, en }) => (
             <div key={es} className="flex items-center gap-2.5 px-2 py-2 text-xs leading-snug text-ivory/70">
@@ -111,7 +114,7 @@ export function Footer({ locale, hidden = [], rental = false }: { locale: Locale
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-ivory/70">
           <span className="tag border border-ivory/15 text-ivory/70">{locale === "es" ? "Pagos" : "Payments"}</span>
-          <p>{tr(ui.footer.payments, locale)}</p>
+          <p>{payments.list}</p>
         </div>
       </div>
     </footer>

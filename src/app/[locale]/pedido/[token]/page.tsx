@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { Container, ButtonLink } from "@/components/ui";
 import { PageIntro } from "@/components/page-intro";
 import { OrderTicketActions } from "@/components/order-ticket-actions";
+import { isCashMethod } from "@/lib/store-options";
 import { ticketPath } from "@/lib/ticket-token";
 import { statusLabel } from "@/lib/status-labels";
 import { formatPrice } from "@/lib/utils";
@@ -30,7 +31,7 @@ export default async function GuestOrderPage({ params }: { params: Promise<{ loc
   if (!token || token.length < 20) notFound();
   const order = await prisma.order.findUnique({
     where: { accessToken: token },
-    include: { items: true, proofs: { orderBy: { createdAt: "desc" } }, history: { orderBy: { createdAt: "asc" } } }
+    include: { items: true, proofs: { orderBy: { createdAt: "desc" } }, history: { orderBy: { createdAt: "asc" } }, payments: { include: { method: true } } }
   });
   if (!order) notFound();
 
@@ -94,7 +95,7 @@ export default async function GuestOrderPage({ params }: { params: Promise<{ loc
           {ticket && (
             <OrderTicketActions orderId={order.id} code={order.code} total={Number(order.totalUsd)} ticketPath={ticket} locale={locale} whatsappPhone={site.whatsapp} accessToken={token}
               proofs={order.proofs.map((proof) => ({ id: proof.id, fileUrl: proof.fileUrl, status: proof.status, createdAt: proof.createdAt.toISOString() }))}
-              canUpload={!cancelled && order.paymentStatus !== "PAID"} />
+              canUpload={!cancelled && order.paymentStatus !== "PAID" && !order.payments.some((payment) => isCashMethod(payment.method.key))} />
           )}
           <div className="border-t border-line pt-4 dark:border-ivory/10">
             <p className="text-xs text-muted dark:text-ivory/60">{es ? "¿Quieres ver todos tus pedidos juntos? Crea una cuenta con el mismo correo." : "Want all your orders in one place? Create an account with the same email."}</p>

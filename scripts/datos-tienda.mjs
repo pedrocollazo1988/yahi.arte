@@ -79,6 +79,74 @@ try {
     for (const kit of kits) await prisma.rentalKit.upsert({ where: { slug: kit.slug }, update: {}, create: { ...kit, priceUsd: 0, depositUsd: 0, quantity: 1, active: false } });
     await marcar("citas-v1");
   }
+
+  // 6) Pedro (11 dic 2026): por ahora solo envío a domicilio y efectivo contra entrega. Las demás pasarelas
+  //    (Transfermóvil, EnZona, Zelle, Tropipay, cripto…) y la recogida en el local se ocultan UNA vez; su código
+  //    sigue ahí y se vuelven a activar en Panel → Configuración → Pagos y entrega.
+  if (!(await hecho("pagos-solo-efectivo-v1"))) {
+    const efectivo = await prisma.paymentMethod.upsert({
+      where: { key: "cash" },
+      update: { active: true },
+      create: { key: "cash", nameEs: "Efectivo contra entrega", nameEn: "Cash on delivery", instructions: "Paga en efectivo al recibir.", active: true, position: 0 }
+    });
+    const antes = await prisma.paymentMethod.findMany({ where: { active: true, id: { not: efectivo.id } }, select: { key: true } });
+    await prisma.paymentMethod.updateMany({ where: { id: { not: efectivo.id } }, data: { active: false } });
+    const recogidas = await prisma.pickupLocation.updateMany({ where: { active: true }, data: { active: false } });
+
+    // Textos de preguntas frecuentes y franja de garantías guardados en la base: solo se cambian si siguen
+    // siendo los de fábrica (si Pedro los editó en Contenido, se respetan).
+    const FAQ_PAGOS = [
+      ["Aceptamos Tropipay, Transfermóvil, EnZona, Zelle y efectivo contra entrega. Puedes subir tu comprobante y lo confirmamos manualmente.", "Ahora aceptamos: {{pagos}}.\n[online] Si pagas por transferencia, sube tu comprobante y lo confirmamos manualmente.\n[!online] Pagas en efectivo al recibir tu pedido, sin adelantar nada."],
+      ["We accept Tropipay, Transfermóvil, EnZona, Zelle and cash on delivery. You can upload your receipt and we confirm it manually.", "We currently accept: {{pagos}}.\n[online] If you pay by transfer, upload your receipt and we confirm it manually.\n[!online] You pay cash when you receive your order, nothing in advance."],
+      ["Por ahora entregamos a domicilio en el municipio Artemisa y puedes recoger gratis en nuestro local de Artemisa. La tarifa y la fecha se muestran en el carrito y al pagar.", "Por ahora entregamos a domicilio en el municipio Artemisa.\n[pickup] También puedes recoger gratis en nuestro local de Artemisa.\nLa tarifa y la fecha se muestran en el carrito y al pagar."],
+      ["For now we deliver to homes in the municipality of Artemisa, and you can pick up for free at our store in Artemisa. The fee and date are shown in the cart and at checkout.", "For now we deliver to homes in the municipality of Artemisa.\n[pickup] You can also pick up for free at our store in Artemisa.\nThe fee and date are shown in the cart and at checkout."],
+      ["Puedes elegir entrega a domicilio o recogida en el local. Te avisamos cuando el pedido esté listo.", "[pickup] Puedes elegir entrega a domicilio o recogida en el local. Te avisamos cuando el pedido esté listo.\n[!pickup] Te lo llevamos a domicilio el día y en la franja que elijas. Te avisamos cuando salga hacia ti."],
+      ["You can choose home delivery or pickup at the studio. We notify you when the order is ready.", "[pickup] You can choose home delivery or pickup at the studio. We notify you when the order is ready.\n[!pickup] We deliver it to your door on the day and time slot you choose. We let you know when it is on its way."],
+    ];
+    const cambio = new Map(FAQ_PAGOS);
+    let textos = 0;
+    const faq = await prisma.siteSection.findUnique({ where: { pageKey_sectionKey: { pageKey: "faq", sectionKey: "list" } } });
+    if (faq && Array.isArray(faq.settings?.items)) {
+      const items = faq.settings.items.map((item) => {
+        const aEs = cambio.get(item.aEs) ?? item.aEs;
+        const aEn = cambio.get(item.aEn) ?? item.aEn;
+        if (aEs !== item.aEs || aEn !== item.aEn) textos++;
+        return { ...item, aEs, aEn };
+      });
+      await prisma.siteSection.update({ where: { id: faq.id }, data: { settings: { ...faq.settings, items } } });
+    }
+    const franja = await prisma.siteSection.findUnique({ where: { pageKey_sectionKey: { pageKey: "home", sectionKey: "trust" } } });
+    if (franja && Array.isArray(franja.settings?.items)) {
+      const items = franja.settings.items.map((item) => {
+        if (item.textEs !== "Pagos locales y manuales") return item;
+        textos++;
+        return { ...item, textEs: "{{pago-corto}}", textEn: "{{pago-corto}}" };
+      });
+      await prisma.siteSection.update({ where: { id: franja.id }, data: { settings: { ...franja.settings, items } } });
+    }
+    // Textos de zona (portada y «Sobre nosotros») y etiquetas «envío y recogida» de las cifras.
+    const ZONA = new Map([
+      ["Envío a domicilio en Artemisa o recogida gratis en el local.", "[pickup] Envío a domicilio en Artemisa o recogida gratis en el local.\n[!pickup] Envío a domicilio en todo el municipio Artemisa."],
+      ["Home delivery in Artemisa or free pickup at the store.", "[pickup] Home delivery in Artemisa or free pickup at the store.\n[!pickup] Home delivery across the municipality of Artemisa."],
+      ["Por ahora entregamos a domicilio en el municipio Artemisa y puedes recoger gratis en nuestro local de Artemisa. La tarifa y la fecha se muestran en el carrito y al pagar.", "Por ahora entregamos a domicilio en el municipio Artemisa.\n[pickup] También puedes recoger gratis en nuestro local de Artemisa.\nLa tarifa y la fecha se muestran en el carrito y al pagar."],
+      ["For now we deliver to homes in the municipality of Artemisa, and you can pick up for free at our store in Artemisa. The fee and date are shown in the cart and at checkout.", "For now we deliver to homes in the municipality of Artemisa.\n[pickup] You can also pick up for free at our store in Artemisa.\nThe fee and date are shown in the cart and at checkout."],
+      ["envío y recogida", "zona de entrega"],
+      ["delivery and pickup", "delivery area"]
+    ]);
+    const cambiar = (valor) => {
+      if (typeof valor === "string") return ZONA.has(valor) ? (textos++, ZONA.get(valor)) : valor;
+      if (Array.isArray(valor)) return valor.map(cambiar);
+      if (valor && typeof valor === "object") return Object.fromEntries(Object.entries(valor).map(([k, v]) => [k, cambiar(v)]));
+      return valor;
+    };
+    for (const seccion of await prisma.siteSection.findMany({ where: { OR: [{ pageKey: "home" }, { pageKey: "about" }] } })) {
+      const data = { textEs: cambiar(seccion.textEs), textEn: cambiar(seccion.textEn), settings: seccion.settings == null ? undefined : cambiar(seccion.settings) };
+      if (JSON.stringify(data.settings) !== JSON.stringify(seccion.settings ?? undefined) || data.textEs !== seccion.textEs || data.textEn !== seccion.textEn) {
+        await prisma.siteSection.update({ where: { id: seccion.id }, data });
+      }
+    }
+    await marcar("pagos-solo-efectivo-v1", { ocultados: antes.map((m) => m.key), recogidasOcultas: recogidas.count, textos });
+  }
 } catch (e) {
   console.error("[datos-tienda] no se aplicó:", e.message);
 } finally {

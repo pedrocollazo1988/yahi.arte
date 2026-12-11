@@ -8,8 +8,10 @@ import { cn, formatPrice, whatsappLink } from "@/lib/utils";
 import { track } from "@/lib/analytics";
 
 export function ProductBuyBox({
-  product, locale
+  product, locale, zonesText
 }: {
+  /** Texto de entrega ya adaptado a lo activo en el panel (recogida sí o no). */
+  zonesText?: string;
   product: { id: string; slug: string; name: string; price: number; stock: number; colors: boolean; message: boolean; prepDays: number };
   locale: Locale;
 }) {
@@ -96,7 +98,7 @@ export function ProductBuyBox({
         {tr(ui.checkout.whatsappOrder, locale)}
       </a>
 
-      <p className="text-xs leading-relaxed text-muted dark:text-ivory/50">{tr(ui.product.stockNote, locale)} {daysLabel(product.prepDays, locale)} · {tr(ui.product.zones, locale)}</p>
+      <p className="text-xs leading-relaxed text-muted dark:text-ivory/50">{tr(ui.product.stockNote, locale)} {daysLabel(product.prepDays, locale)} · {zonesText ?? tr(ui.product.zones, locale)}</p>
     </div>
   );
 }

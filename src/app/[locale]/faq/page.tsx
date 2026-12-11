@@ -8,6 +8,7 @@ import { PageIntro } from "@/components/page-intro";
 import { JsonLd } from "@/components/json-ld";
 import { LocalLink } from "@/components/locale";
 import { getSiteSection, isPageEnabled } from "@/lib/content-store";
+import { adaptText, getStoreOptions } from "@/lib/store-options";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -24,11 +25,14 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
   const { locale: raw } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
   if (!(await isPageEnabled("faq"))) notFound();
-  const [hero, list] = await Promise.all([getSiteSection("faq", "hero"), getSiteSection("faq", "list")]);
+  const [hero, list, options] = await Promise.all([getSiteSection("faq", "hero"), getSiteSection("faq", "list"), getStoreOptions()]);
   const managed = (Array.isArray(list?.settings.items) ? list.settings.items : []) as Array<{ qEs?: string; qEn?: string; aEs?: string; aEn?: string }>;
-  const items = managed.length
+  // Las respuestas admiten {{pagos}} y líneas «[online] …» / «[pickup] …»: así no se nombran pasarelas apagadas en el panel.
+  const items = (managed.length
     ? managed.map((item) => ({ q: locale === "es" ? item.qEs ?? "" : item.qEn ?? item.qEs ?? "", a: locale === "es" ? item.aEs ?? "" : item.aEn ?? item.aEs ?? "" })).filter((item) => item.q)
-    : faqs.map((f) => ({ q: pick(f.q, locale), a: pick(f.a, locale) }));
+    : faqs.map((f) => ({ q: pick(f.q, locale), a: pick(f.a, locale) })))
+    .map((item) => ({ q: item.q, a: adaptText(item.a, options, locale) }))
+    .filter((item) => item.a.trim());
   return (
     <>
       <JsonLd data={jsonLdFaq(items)} />

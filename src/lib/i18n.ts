@@ -131,7 +131,7 @@ export const ui = {
     eventCardTitle: { es: "Solicita tu evento", en: "Plan your event" },
     eventCardText: { es: "Bodas, quinceañeros y celebraciones con estilo propio.", en: "Weddings, quinceañeras and celebrations with your own style." },
     zoneTitle: { es: "Entregas en Artemisa", en: "Delivery in Artemisa" },
-    zoneText: { es: "Envío a domicilio en Artemisa o recogida gratis en el local.", en: "Home delivery in Artemisa or free pickup at the store." },
+    zoneText: { es: "[pickup] Envío a domicilio en Artemisa o recogida gratis en el local.\n[!pickup] Envío a domicilio en todo el municipio Artemisa.", en: "[pickup] Home delivery in Artemisa or free pickup at the store.\n[!pickup] Home delivery across the municipality of Artemisa." },
     occasionsTitle: { es: "Regalos por ocasión", en: "Gifts by occasion" },
     occasionsText: { es: "Encuentra el detalle perfecto para cada momento.", en: "Find the perfect detail for every moment." },
     featuredTitle: { es: "Los más queridos", en: "Most loved" },
@@ -185,13 +185,13 @@ export const ui = {
     color: { es: "Color", en: "Colour" },
     processTitle: { es: "Proceso de compra", en: "How ordering works" },
     processText: {
-      es: "Eliges el detalle y la zona, confirmamos disponibilidad, preparamos tu pedido y coordinamos la entrega o recogida. Puedes pagar en línea o subir tu comprobante.",
-      en: "You choose the gift and your area, we confirm availability, prepare your order and arrange delivery or pickup. You can pay online or upload your receipt."
+      es: "Eliges el detalle y la zona, confirmamos disponibilidad, preparamos tu pedido y coordinamos la entrega.\n[online] Puedes pagar en línea o subir tu comprobante.\n[!online] Pagas en efectivo al recibirlo.",
+      en: "You choose the gift and your area, we confirm availability, prepare your order and arrange delivery.\n[online] You can pay online or upload your receipt.\n[!online] You pay cash when you receive it."
     },
     related: { es: "También te puede gustar", en: "You may also like" },
     faqTitle: { es: "Preguntas sobre este producto", en: "Questions about this product" },
     deliveryTitle: { es: "Entrega y disponibilidad", en: "Delivery and availability" },
-    zones: { es: "Por ahora entregamos a domicilio en el municipio Artemisa y puedes recoger gratis en nuestro local de Artemisa. La tarifa y la fecha se muestran en el carrito y al pagar.", en: "For now we deliver to homes in the municipality of Artemisa, and you can pick up for free at our store in Artemisa. The fee and date are shown in the cart and at checkout." },
+    zones: { es: "Por ahora entregamos a domicilio en el municipio Artemisa.\n[pickup] También puedes recoger gratis en nuestro local de Artemisa.\nLa tarifa y la fecha se muestran en el carrito y al pagar.", en: "For now we deliver to homes in the municipality of Artemisa.\n[pickup] You can also pick up for free at our store in Artemisa.\nThe fee and date are shown in the cart and at checkout." },
     outOfStock: { es: "Sin existencias por ahora", en: "Out of stock for now" },
     stockNote: { es: "Preparación en", en: "Ready in" }
   },
@@ -250,7 +250,7 @@ export const ui = {
     teamTitle: { es: "Nuestro equipo", en: "Our team" },
     teamText: { es: "Un equipo pequeño de diseñadores, floristas y montadores que ama lo que hace.", en: "A small team of designers, florists and installers who love what they do." },
     zoneTitle: { es: "Zona de cobertura", en: "Service area" },
-    zoneText: { es: "Por ahora entregamos a domicilio en el municipio Artemisa y puedes recoger gratis en nuestro local de Artemisa. La tarifa y la fecha se muestran en el carrito y al pagar.", en: "For now we deliver to homes in the municipality of Artemisa, and you can pick up for free at our store in Artemisa. The fee and date are shown in the cart and at checkout." }
+    zoneText: { es: "Por ahora entregamos a domicilio en el municipio Artemisa.\n[pickup] También puedes recoger gratis en nuestro local de Artemisa.\nLa tarifa y la fecha se muestran en el carrito y al pagar.", en: "For now we deliver to homes in the municipality of Artemisa.\n[pickup] You can also pick up for free at our store in Artemisa.\nThe fee and date are shown in the cart and at checkout." }
   },
   contact: {
     title: { es: "Contacto", en: "Contact" },
@@ -423,7 +423,8 @@ export const ui = {
     privacyPolicy: { es: "Privacidad", en: "Privacy" },
     termsPolicy: { es: "Términos", en: "Terms" },
     cookiesPolicy: { es: "Cookies", en: "Cookies" },
-    payments: { es: "Pagos locales: Tropipay, Transfermóvil, EnZona, Zelle y efectivo.", en: "Local payments: Tropipay, Transfermóvil, EnZona, Zelle and cash." },
+    // El pie ya no usa este texto: los métodos salen de los activos en el panel (src/lib/store-options.ts).
+    payments: { es: "Pagos locales: {{pagos}}.", en: "Local payments: {{pagos}}." },
     newsletterTitle: { es: "Ideas para regalar", en: "Gift ideas" }
   },
   cookieBanner: {

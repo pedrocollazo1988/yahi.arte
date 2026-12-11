@@ -6,6 +6,8 @@ import { buildMetadata } from "@/lib/seo";
 import { Container } from "@/components/ui";
 import { LocalLink } from "@/components/locale";
 import { getBusiness } from "@/lib/business";
+import { adaptText, getStoreOptions, type StoreOptions } from "@/lib/store-options";
+import type { Policy } from "@/data";
 
 /** Párrafos separados por línea en blanco; las líneas que empiezan por «• » forman una lista. */
 function PolicyText({ text }: { text: string }) {
@@ -36,6 +38,19 @@ const anchor = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f
 
 type Params = Promise<{ locale: string; slug: string }>;
 
+/** Quita lo que habla de pasarelas o de la recogida cuando están desactivadas en el panel. */
+function visibleSections(policy: Policy, options: StoreOptions, locale: Locale) {
+  return policy.sections
+    .filter((section) => {
+      if (!section.when) return true;
+      const not = section.when.startsWith("!");
+      const on = options[section.when.replace("!", "") as "pickup" | "online" | "cash"];
+      return not ? !on : on;
+    })
+    .map((section) => ({ h: pick(section.h, locale), p: adaptText(pick(section.p, locale), options, locale) }))
+    .filter((section) => section.p.trim());
+}
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, slug } = await params;
   const loc = isLocale(locale) ? locale : "es";
@@ -53,7 +68,8 @@ export default async function PolicyPage({ params }: { params: Params }) {
   const locale = (isLocale(raw) ? raw : "es") as Locale;
   const policy = policies.find((p) => p.slug === slug);
   if (!policy) notFound();
-  const business = await getBusiness();
+  const [business, options] = await Promise.all([getBusiness(), getStoreOptions()]);
+  const sections = visibleSections(policy, options, locale);
   const es = locale === "es";
   const others = policies.filter((item) => item.slug !== policy.slug);
   return (
@@ -71,16 +87,16 @@ export default async function PolicyPage({ params }: { params: Params }) {
         <nav aria-label={es ? "En esta página" : "On this page"} className="mt-6 rounded-card border border-line bg-paper p-5 dark:border-ivory/10 dark:bg-night-raised">
           <p className="text-xs font-semibold uppercase tracking-wide text-ink/70 dark:text-ivory/70">{es ? "En esta página" : "On this page"}</p>
           <ol className="mt-3 grid gap-1.5 text-sm sm:grid-cols-2">
-            {policy.sections.map((section, index) => (
-              <li key={pick(section.h, "es")}><a href={`#${anchor(pick(section.h, locale))}`} className="text-primary underline-offset-2 hover:underline dark:text-champagne">{index + 1}. {pick(section.h, locale)}</a></li>
+            {sections.map((section, index) => (
+              <li key={section.h}><a href={`#${anchor(section.h)}`} className="text-primary underline-offset-2 hover:underline dark:text-champagne">{index + 1}. {section.h}</a></li>
             ))}
           </ol>
         </nav>
         <div className="mt-8 space-y-8">
-          {policy.sections.map((s, index) => (
-            <section key={pick(s.h, "es")} id={anchor(pick(s.h, locale))} className="scroll-mt-28" data-reveal style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
-              <h2 className="font-serif text-xl text-ink dark:text-ivory">{index + 1}. {pick(s.h, locale)}</h2>
-              <PolicyText text={pick(s.p, locale)} />
+          {sections.map((s, index) => (
+            <section key={s.h} id={anchor(s.h)} className="scroll-mt-28" data-reveal style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
+              <h2 className="font-serif text-xl text-ink dark:text-ivory">{index + 1}. {s.h}</h2>
+              <PolicyText text={s.p} />
             </section>
           ))}
           <section id="contacto" className="scroll-mt-28 rounded-card border border-line bg-paper p-5 dark:border-ivory/10 dark:bg-night-raised">

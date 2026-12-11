@@ -98,7 +98,8 @@ export async function POST(request: Request) {
     const data = parsed.data;
 
     const methods = await prisma.paymentMethod.findMany({ where: { active: true } });
-    const allowed = methods.length ? methods.map((method) => method.key) : PAYMENT_FALLBACK;
+    // Solo los métodos activos en el panel. La lista fija solo vale si la tabla está vacía (base recién creada).
+    const allowed = methods.length ? methods.map((method) => method.key) : (await prisma.paymentMethod.count()) === 0 ? PAYMENT_FALLBACK : [];
     if (!allowed.includes(data.payment)) {
       return NextResponse.json({ error: "invalid", errors: { payment: locale === "es" ? "Ese método de pago no está disponible." : "That payment method is not available." } }, { status: 400 });
     }

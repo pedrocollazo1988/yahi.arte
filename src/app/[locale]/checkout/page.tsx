@@ -5,7 +5,7 @@ import { Container } from "@/components/ui";
 import { PageIntro } from "@/components/page-intro";
 import { CheckoutForm } from "@/components/checkout-form";
 import { getCustomer } from "@/lib/customer-auth";
-import { prisma } from "@/lib/prisma";
+import { getStoreOptions } from "@/lib/store-options";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,8 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
   const locale = (isLocale(raw) ? raw : "es") as Locale;
   // Compra con o sin cuenta (Pedro, dic 2026).
   const customer = await getCustomer();
-  const methods = await prisma.paymentMethod.findMany({ where: { active: true }, orderBy: { position: "asc" } }).catch(() => []);
+  // Solo los métodos activos en el panel (Pagos → Métodos de pago).
+  const { methods } = await getStoreOptions();
   return (
     <>
       <PageIntro
@@ -35,7 +36,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
         <CheckoutForm
           locale={locale}
           account={customer ? { email: customer.account.email, name: customer.account.name ?? "", phone: customer.account.phone ?? "" } : null}
-          methods={methods.map((method) => ({ key: method.key, name: locale === "es" ? method.nameEs : method.nameEn, instructions: method.instructions ?? "" }))}
+          methods={methods.map((method) => ({ key: method.key, name: locale === "es" ? method.nameEs : method.nameEn, instructions: method.instructions }))}
         />
       </Container>
     </>

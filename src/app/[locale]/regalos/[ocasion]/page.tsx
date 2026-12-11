@@ -6,6 +6,7 @@ import { isLocale, pick, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb, jsonLdFaq } from "@/lib/seo";
 import { ButtonLink, Container } from "@/components/ui";
 import { PageIntro } from "@/components/page-intro";
+import { adaptText, getStoreOptions } from "@/lib/store-options";
 import { ProductCard } from "@/components/product-card";
 import { ComboCard } from "@/components/combo-card";
 import { JsonLd } from "@/components/json-ld";
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const name = pick(found.occasion.name, loc);
   return buildMetadata({
     title: loc === "es" ? `${name}: regalos en Artemisa` : `${name} gifts in Artemisa`,
-    description: trim(pick(found.page.intro, loc), 158),
+    description: trim(adaptText(pick(found.page.intro, loc), await getStoreOptions(), loc).replace(/\s*\n\s*/g, " "), 158),
     locale: loc,
     path: `/${loc}/regalos/${ocasion}`
   });
@@ -51,7 +52,8 @@ export default async function OccasionPage({ params }: { params: Params }) {
   const list = products.filter((p) => p.occasions.includes(ocasion));
   const comboList = combos.filter((c) => c.occasions.includes(ocasion)).slice(0, 3);
   const from = list.length ? Math.min(...list.map((p) => p.price)) : null;
-  const faqs = page.faqs.map((f) => ({ q: pick(f.q, locale), a: pick(f.a, locale) }));
+  const options = await getStoreOptions();
+  const faqs = page.faqs.map((f) => ({ q: pick(f.q, locale), a: adaptText(pick(f.a, locale), options, locale) }));
 
   return (
     <>
@@ -61,7 +63,7 @@ export default async function OccasionPage({ params }: { params: Params }) {
         locale={locale}
         eyebrow={es ? "Regalos por ocasión" : "Gifts by occasion"}
         title={es ? `${name}: regalos` : `${name} gifts`}
-        text={pick(page.intro, locale)}
+        text={adaptText(pick(page.intro, locale), options, locale)}
         breadcrumb={[{ label: es ? "Catálogo" : "Catalogue", href: "/catalogo" }, { label: name }]}
         compact
       />

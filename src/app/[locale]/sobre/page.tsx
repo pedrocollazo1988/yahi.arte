@@ -7,6 +7,7 @@ import { ButtonLink, Container, OrchidDivider } from "@/components/ui";
 import { PageCta, PageIntro } from "@/components/page-intro";
 import { getSiteSection, isPageEnabled } from "@/lib/content-store";
 import { pageImage } from "@/lib/page-images";
+import { adaptText, getStoreOptions } from "@/lib/store-options";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -23,6 +24,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const { locale: raw } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
   if (!(await isPageEnabled("about"))) notFound();
+  const storeOptions = await getStoreOptions();
   const [hero, story, valuesSection, cta] = await Promise.all([
     getSiteSection("about", "hero"),
     getSiteSection("about", "story"),
@@ -46,7 +48,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
     ? stats.map((item) => ({ value: item.value ?? "", label: locale === "es" ? item.labelEs ?? "" : item.labelEn ?? item.labelEs ?? "" }))
     : [
         { value: "500+", label: locale === "es" ? "regalos entregados" : "gifts delivered" },
-        { value: "Artemisa", label: locale === "es" ? "envío y recogida" : "delivery and pickup" },
+        { value: "Artemisa", label: locale === "es" ? "zona de entrega" : "delivery area" },
         { value: "4.9", label: locale === "es" ? "valoración media" : "average rating" }
       ];
   const heroStat = String(hero?.settings.stat ?? "500+");
@@ -104,7 +106,8 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       </div>
 
       <div className="mt-14 grid gap-4 sm:grid-cols-3">
-        {teamItems.map((item, index) => {
+        {teamItems.map((raw, index) => {
+          const item = { ...raw, text: adaptText(raw.text, storeOptions, locale) };
           const Icon = [HeartHandshake, MapPin, Leaf][index % 3];
           return (
             <div key={`${item.title}-${index}`} data-reveal style={{ animationDelay: `${index * 80}ms` }} className="border-t border-line pt-5 dark:border-ivory/15">

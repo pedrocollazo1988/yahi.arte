@@ -9,6 +9,7 @@ import { StoreProvider } from "@/components/store-provider";
 import { CustomerProvider } from "@/components/customer-provider";
 import { Header } from "@/components/header";
 import { deliveryAreas, getDeliveryOptions } from "@/lib/delivery";
+import { getStoreOptions, methodsText, paymentsShort } from "@/lib/store-options";
 import { getRentalKits } from "@/lib/agenda-public";
 import { Footer } from "@/components/footer";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
@@ -62,7 +63,8 @@ export default async function LocaleLayout({
   const { locale: raw } = await params;
   if (!isLocale(raw)) notFound();
   const locale = raw as Locale;
-  const [hidden, delivery, rental] = await Promise.all([getHiddenPublicPaths(), getDeliveryOptions(), getRentalKits(locale)]);
+  const [hidden, delivery, rental, storeOptions] = await Promise.all([getHiddenPublicPaths(), getDeliveryOptions(), getRentalKits(locale), getStoreOptions()]);
+  const footerPayments = { short: paymentsShort(storeOptions, locale), list: methodsText(storeOptions, locale), pickup: storeOptions.pickup };
   const areas = deliveryAreas(delivery.zones);
 
   return (
@@ -76,7 +78,7 @@ export default async function LocaleLayout({
           <a href="#main" className="skip-link">{tr(ui.common.skipToContent, locale)}</a>
           <Header hidden={hidden} areas={areas} pickup={Boolean(delivery.pickup)} />
           <main id="main" tabIndex={-1} className="pb-16 outline-none md:pb-0"><PageTransition>{children}</PageTransition></main>
-          <Footer locale={locale} hidden={hidden} rental={rental.kits.length > 0} />
+          <Footer locale={locale} hidden={hidden} rental={rental.kits.length > 0} payments={footerPayments} />
           <MiniCart locale={locale} />
           <AuthModal locale={locale} />
           <BackToTop locale={locale} />

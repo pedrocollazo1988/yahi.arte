@@ -13,6 +13,7 @@ import { LocalLink } from "@/components/locale";
 import { JsonLd } from "@/components/json-ld";
 import { formatPrice } from "@/lib/utils";
 import { getStoreProduct, getStoreProducts } from "@/lib/store";
+import { adaptText, getStoreOptions } from "@/lib/store-options";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,8 @@ export default async function ProductPage({ params }: { params: Params }) {
   const name = pick(product.name, locale);
   const allProducts = await getStoreProducts();
   const related = allProducts.filter((p) => p.id !== product.id && (p.category === product.category || p.occasions.some((o) => product.occasions.includes(o)))).slice(0, 4);
+  const storeOptions = await getStoreOptions();
+  const { pickup } = storeOptions;
   const faqs = [
     {
       q: locale === "es" ? "¿Cuánto tarda la preparación?" : "How long does preparation take?",
@@ -53,7 +56,7 @@ export default async function ProductPage({ params }: { params: Params }) {
     },
     {
       q: locale === "es" ? "¿Dónde lo entregan?" : "Where do you deliver?",
-      a: locale === "es" ? "Por ahora entregamos a domicilio en el municipio Artemisa y puedes recoger gratis en nuestro local de Artemisa. La tarifa y la fecha se muestran en el carrito y al pagar." : "For now we deliver to homes in the municipality of Artemisa, and you can pick up for free at our store in Artemisa. The fee and date are shown in the cart and at checkout."
+      a: locale === "es" ? `Por ahora entregamos a domicilio en el municipio Artemisa${pickup ? " y puedes recoger gratis en nuestro local de Artemisa" : ""}. La tarifa y la fecha se muestran en el carrito y al pagar.` : `For now we deliver to homes in the municipality of Artemisa${pickup ? ", and you can pick up for free at our store in Artemisa" : ""}. The fee and date are shown in the cart and at checkout.`
     }
   ];
 
@@ -99,12 +102,12 @@ export default async function ProductPage({ params }: { params: Params }) {
             <p className="mt-3 text-sm leading-relaxed text-muted dark:text-ivory/60">{pick(product.short, locale)}</p>
 
             <div className="mt-6">
-              <ProductBuyBox locale={locale} product={{ id: product.id, slug: product.slug, name, price: product.price, stock: product.stock, colors: Boolean(product.personalization?.includes("color")), message: Boolean(product.personalization?.includes("message") || product.personalization?.includes("photo") || product.personalization?.includes("logo")), prepDays: product.prepDays }} />
+              <ProductBuyBox locale={locale} zonesText={adaptText(tr(ui.product.zones, locale), storeOptions, locale).replace(/\s*\n\s*/g, " ")} product={{ id: product.id, slug: product.slug, name, price: product.price, stock: product.stock, colors: Boolean(product.personalization?.includes("color")), message: Boolean(product.personalization?.includes("message") || product.personalization?.includes("photo") || product.personalization?.includes("logo")), prepDays: product.prepDays }} />
             </div>
 
             <div className="mt-6 grid gap-3 border-y border-line py-4 text-xs sm:grid-cols-2 dark:border-ivory/10">
               <p className="flex items-start gap-2"><Clock className="mt-0.5 h-4 w-4 shrink-0 text-champagne-deep dark:text-champagne" /><span>{tr(ui.common.prepTime, locale)}: <strong>{daysLabel(product.prepDays, locale)}</strong></span></p>
-              <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-champagne-deep dark:text-champagne" /><span>{tr(ui.product.zones, locale)}</span></p>
+              <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-champagne-deep dark:text-champagne" /><span>{adaptText(tr(ui.product.zones, locale), storeOptions, locale)}</span></p>
               <p className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-champagne-deep dark:text-champagne" /><span>{pick(product.measures, locale)}</span></p>
               <p className="flex items-start gap-2"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-champagne-deep dark:text-champagne" /><span>{pick(product.contents, locale)}</span></p>
             </div>
@@ -129,7 +132,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           </div>
           <aside data-reveal style={{ animationDelay: "120ms" }} className="border border-line bg-sage-soft/60 p-6 dark:border-ivory/10 dark:bg-night-raised">
             <h2 className="font-serif text-xl text-ink dark:text-ivory">{tr(ui.product.processTitle, locale)}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted dark:text-ivory/60">{tr(ui.product.processText, locale)}</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted dark:text-ivory/60">{adaptText(tr(ui.product.processText, locale), storeOptions, locale)}</p>
             <OrchidDivider className="my-5" />
             <p className="text-xs text-muted dark:text-ivory/50">{locale === "es" ? "Precio de referencia en USD. El equivalente en CUP se calcula con la tasa del día." : "Reference price in USD. The CUP equivalent is calculated at the daily rate."}</p>
             <p className="mt-2 font-serif text-2xl text-ink dark:text-ivory">{formatPrice(product.price)} <span className="text-xs font-sans text-muted">USD</span></p>

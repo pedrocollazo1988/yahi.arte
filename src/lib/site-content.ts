@@ -68,7 +68,7 @@ export const defaultSections: SiteSectionSeed[] = [
       ],
       stats: [
         { value: "1–3", labelEs: "días de preparación", labelEn: "preparation days" },
-        { value: "Artemisa", labelEs: "envío y recogida", labelEn: "delivery and pickup" }
+        { value: "Artemisa", labelEs: "zona de entrega", labelEn: "delivery area" }
       ]
     },
     position: 10
@@ -80,7 +80,7 @@ export const defaultSections: SiteSectionSeed[] = [
       items: [
         { textEs: "Regalos personalizados", textEn: "Personalised gifts" },
         { textEs: "Entrega por zona", textEn: "Delivery by area" },
-        { textEs: "Pagos locales y manuales", textEn: "Local and manual payments" },
+        { textEs: "{{pago-corto}}", textEn: "{{pago-corto}}" },
         { textEs: "Entrega programada", textEn: "Scheduled delivery" }
       ]
     },
@@ -265,7 +265,7 @@ export const defaultSections: SiteSectionSeed[] = [
     ctaLabelEs: "Conoce nuestra historia",
     ctaLabelEn: "Meet our story",
     ctaHref: "/sobre",
-    settings: { stat: "Artemisa", statLabelEs: "envío y recogida", statLabelEn: "delivery and pickup" },
+    settings: { stat: "Artemisa", statLabelEs: "zona de entrega", statLabelEn: "delivery area" },
     position: 135
   },
   {
@@ -576,7 +576,7 @@ export const defaultSections: SiteSectionSeed[] = [
       ],
       stats: [
         { value: "500+", labelEs: "regalos entregados", labelEn: "gifts delivered" },
-        { value: "Artemisa", labelEs: "envío y recogida", labelEn: "delivery and pickup" },
+        { value: "Artemisa", labelEs: "zona de entrega", labelEn: "delivery area" },
         { value: "4.9", labelEs: "valoración media", labelEn: "average rating" }
       ]
     },

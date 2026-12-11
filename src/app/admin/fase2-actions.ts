@@ -286,9 +286,24 @@ export async function togglePaymentMethodAction(formData: FormData) {
   const method = await prisma.paymentMethod.findUnique({ where: { id } });
   if (!method) redirect("/admin/pagos?error=invalid");
   await prisma.paymentMethod.update({ where: { id }, data: { active: !method.active } });
-  await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "payments", action: "method_toggled", entity: "payment_method", entityId: id, after: { active: !method.active } });
-  touch("/admin/pagos");
-  redirect("/admin/pagos?saved=method");
+  await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "payments", action: "method_toggled", entity: "payment_method", entityId: id, before: { active: method.active }, after: { active: !method.active } });
+  // Un método apagado desaparece al momento del carrito, las políticas, las preguntas frecuentes y el pie.
+  touch("/admin/pagos", "/admin/configuracion");
+  revalidatePath("/", "layout");
+  redirect(str(formData, "back") === "configuracion" ? "/admin/configuracion?saved=pagos" : "/admin/pagos?saved=method");
+}
+
+// Recogida en el local: se enciende y apaga como un método de pago (Pedro, 11 dic 2026).
+export async function togglePickupAction(formData: FormData) {
+  const auth = await requirePermission("payments.edit");
+  const id = str(formData, "id");
+  const point = await prisma.pickupLocation.findUnique({ where: { id } });
+  if (!point) redirect("/admin/configuracion?error=pickup");
+  await prisma.pickupLocation.update({ where: { id }, data: { active: !point.active } });
+  await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "payments", action: "pickup_toggled", entity: "pickup_location", entityId: id, before: { active: point.active }, after: { active: !point.active } });
+  touch("/admin/configuracion");
+  revalidatePath("/", "layout");
+  redirect("/admin/configuracion?saved=pagos");
 }
 
 // ---------------------------------------------------------------------------

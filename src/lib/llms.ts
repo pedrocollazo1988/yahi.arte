@@ -1,3 +1,4 @@
+import { getStoreOptions, methodsText } from "@/lib/store-options";
 import { site } from "@/lib/site";
 import { getDeliveryOptions } from "@/lib/delivery";
 import { getStoreProducts } from "@/lib/store";
@@ -43,7 +44,7 @@ ${contact()}
 }
 
 export async function llmsFull() {
-  const [products, services, combos, delivery] = await Promise.all([getStoreProducts(), getStoreServices(), getStoreCombos(), getDeliveryOptions()]);
+  const [products, services, combos, delivery, pay] = await Promise.all([getStoreProducts(), getStoreServices(), getStoreCombos(), getDeliveryOptions(), getStoreOptions()]);
   const zones = [
     ...(delivery.pickup ? [`- Recogida gratis en el local: ${delivery.pickup.address} (${delivery.pickup.hours})`] : []),
     ...delivery.zones.map((z) => `- Envío a ${z.municipality} (${z.province}): $${z.fee} USD, ${z.days} ${z.days === 1 ? "día" : "días"}`)
@@ -54,7 +55,7 @@ Formas de entrega activas (el precio exacto sale en el carrito):
 ${zones}
 
 ## Pagos
-Todos los precios están en USD; el equivalente en CUP se calcula con la tasa del día que fija la tienda. El cliente puede subir el comprobante de pago y la tienda lo confirma a mano. La web no guarda datos de tarjetas.
+Métodos de pago activos: ${methodsText(pay, "es")}. Todos los precios están en USD; el equivalente en CUP se calcula con la tasa del día que fija la tienda.${pay.online ? " En los pagos por transferencia el cliente sube el comprobante y la tienda lo confirma a mano. La web no guarda datos de tarjetas." : " Se paga en efectivo al recibir el pedido."}
 
 ## Productos (${products.length})
 ${products.map((p) => `- [${p.name.es}](${site.url}/es/producto/${p.slug}): $${p.price} USD. ${p.short.es}`).join("\n")}

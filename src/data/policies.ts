@@ -5,14 +5,21 @@ import type { LText } from "@/lib/i18n";
  * y las líneas que empiezan por «• » se muestran como lista.
  * Los datos de contacto (correo, WhatsApp, dirección) no van aquí: la página los toma del panel.
  */
-export type Policy = { slug: string; title: LText; intro: LText; updated: string; sections: { h: LText; p: LText }[] };
+export type Cond = "pickup" | "online" | "cash" | "!pickup" | "!online" | "!cash";
+/**
+ * Las pasarelas y la recogida se activan en el panel. Para que los textos no hablen de lo que está apagado:
+ * - `when` en una sección la oculta si no se cumple;
+ * - una línea que empieza por «[pickup] », «[online] », «[cash] » (o con «!» delante: «[!online] ») solo sale si se cumple;
+ * - {{pagos}} se cambia por los métodos activos. Lo resuelve adaptText (src/lib/store-options.ts).
+ */
+export type Policy = { slug: string; title: LText; intro: LText; updated: string; sections: { h: LText; p: LText; when?: Cond }[] };
 
 const UPDATED = "2026-12-11";
 
 export const policies: Policy[] = [
   {
     slug: "envios",
-    title: { es: "Política de envíos y recogida", en: "Shipping and pickup policy" },
+    title: { es: "Política de envíos y entregas", en: "Shipping and delivery policy" },
     intro: {
       es: "Cómo, cuándo y dónde entregamos tus regalos, cuánto cuesta y qué pasa si la entrega no se puede hacer.",
       en: "How, when and where we deliver your gifts, what it costs and what happens if delivery cannot be made."
@@ -22,15 +29,15 @@ export const policies: Policy[] = [
       {
         h: { es: "Zonas de entrega", en: "Delivery areas" },
         p: {
-          es: "Por ahora entregamos a domicilio solo dentro del municipio Artemisa. También puedes recoger tu pedido gratis en nuestro local de Artemisa.\n\nIremos abriendo otras zonas poco a poco. Las zonas activas, con su tarifa y su pedido mínimo, son siempre las que aparecen en el carrito y al pagar; si tu dirección no aparece, todavía no llegamos allí.",
-          en: "For now we only deliver to homes within the municipality of Artemisa. You can also pick up your order for free at our store in Artemisa.\n\nWe will open other areas step by step. The active areas, with their fee and minimum order, are always the ones shown in the cart and at checkout; if your address is not listed, we do not reach it yet."
+          es: "Por ahora entregamos a domicilio solo dentro del municipio Artemisa.\n[pickup] También puedes recoger tu pedido gratis en nuestro local de Artemisa.\n\nIremos abriendo otras zonas poco a poco. Las zonas activas, con su tarifa y su pedido mínimo, son siempre las que aparecen en el carrito y al pagar; si tu dirección no aparece, todavía no llegamos allí.",
+          en: "For now we only deliver to homes within the municipality of Artemisa.\n[pickup] You can also pick up your order for free at our store in Artemisa.\n\nWe will open other areas step by step. The active areas, with their fee and minimum order, are always the ones shown in the cart and at checkout; if your address is not listed, we do not reach it yet."
         }
       },
       {
         h: { es: "Tarifas", en: "Fees" },
         p: {
-          es: "• La recogida en el local no tiene coste.\n• La entrega a domicilio tiene una tarifa por zona que verás antes de pagar, nunca después.\n• Algunas zonas tienen envío gratis a partir de cierto importe, y algunos cupones incluyen envío gratis. Si aplica, el carrito lo muestra.\n• Los precios están en USD. Si lo necesitas, te mostramos el equivalente en CUP con la tasa del día.",
-          en: "• Pickup at the store is free.\n• Home delivery has a fee per area that you will see before paying, never afterwards.\n• Some areas have free delivery above a certain amount, and some coupons include free delivery. When it applies, the cart shows it.\n• Prices are in USD. If you need it, we show the CUP equivalent at the daily rate."
+          es: "• [pickup] La recogida en el local no tiene coste.\n• La entrega a domicilio tiene una tarifa por zona que verás antes de pagar, nunca después.\n• Algunas zonas tienen envío gratis a partir de cierto importe, y algunos cupones incluyen envío gratis. Si aplica, el carrito lo muestra.\n• Los precios están en USD. Si lo necesitas, te mostramos el equivalente en CUP con la tasa del día.",
+          en: "• [pickup] Pickup at the store is free.\n• Home delivery has a fee per area that you will see before paying, never afterwards.\n• Some areas have free delivery above a certain amount, and some coupons include free delivery. When it applies, the cart shows it.\n• Prices are in USD. If you need it, we show the CUP equivalent at the daily rate."
         }
       },
       {
@@ -42,6 +49,7 @@ export const policies: Policy[] = [
       },
       {
         h: { es: "Recogida en el local", en: "Store pickup" },
+        when: "pickup",
         p: {
           es: "Te avisamos cuando tu pedido esté listo. Al recogerlo, indica el número de pedido (por ejemplo YA-2026-0001) o muestra el ticket con código QR que te enviamos. Puede recogerlo otra persona si nos das su nombre al hacer el pedido.\n\nGuardamos los pedidos listos durante 3 días. Las flores y productos frescos conviene recogerlos el mismo día, porque pierden frescura.",
           en: "We let you know when your order is ready. When collecting it, give the order number (for example YA-2026-0001) or show the ticket with QR code we send you. Someone else can collect it if you give us their name when ordering.\n\nWe hold ready orders for 3 days. Flowers and fresh products should be collected the same day, as they lose freshness."
@@ -124,8 +132,8 @@ export const policies: Policy[] = [
       {
         h: { es: "Reembolsos", en: "Refunds" },
         p: {
-          es: "Devolvemos el dinero por el mismo método con el que pagaste, en un plazo de 3 a 10 días hábiles desde que aprobamos el reembolso. Si pagaste en efectivo, te lo devolvemos en el local. Si lo prefieres, podemos darte el importe en una tarjeta regalo de Yahi@rte para usarla cuando quieras.\n\nLos costes de envío solo se reembolsan si el error fue nuestro.",
-          en: "We refund using the same method you paid with, within 3 to 10 business days from when we approve the refund. If you paid in cash, we refund you at the store. If you prefer, we can give you the amount as a Yahi@rte gift card to use whenever you like.\n\nDelivery costs are only refunded if the mistake was ours."
+          es: "[online] Devolvemos el dinero por el mismo método con el que pagaste, en un plazo de 3 a 10 días hábiles desde que aprobamos el reembolso.\n[cash] Si pagaste en efectivo, te devolvemos el efectivo en un plazo de 3 a 10 días hábiles desde que aprobamos el reembolso, en nuestro local o en una entrega que acordemos contigo.\nSi lo prefieres, podemos darte el importe en una tarjeta regalo de Yahi@rte para usarla cuando quieras.\n\nLos costes de envío solo se reembolsan si el error fue nuestro.",
+          en: "[online] We refund using the same method you paid with, within 3 to 10 business days from when we approve the refund.\n[cash] If you paid in cash, we return the cash within 3 to 10 business days from when we approve the refund, at our store or on a delivery we arrange with you.\nIf you prefer, we can give you the amount as a Yahi@rte gift card to use whenever you like.\n\nDelivery costs are only refunded if the mistake was ours."
         }
       },
       {
@@ -156,8 +164,8 @@ export const policies: Policy[] = [
       {
         h: { es: "Qué datos recogemos", en: "What data we collect" },
         p: {
-          es: "• Pedidos: nombre, teléfono, correo, dirección de entrega, datos del destinatario, dedicatoria y notas.\n• Pagos: método elegido y el comprobante que subas. No guardamos números de tarjeta.\n• Cuenta de cliente (opcional): nombre, correo, contraseña cifrada, direcciones, favoritos y fechas especiales.\n• Citas y eventos: fecha, tipo de servicio, presupuesto y detalles del evento.\n• Seguridad: dirección IP, navegador y hora de acceso, para proteger tu cuenta y evitar fraudes.\n• Contacto y boletín: lo que nos escribes y, si te suscribes, tu correo.",
-          en: "• Orders: name, phone, email, delivery address, recipient's details, message and notes.\n• Payments: the chosen method and any receipt you upload. We do not store card numbers.\n• Customer account (optional): name, email, encrypted password, addresses, favourites and special dates.\n• Appointments and events: date, type of service, budget and event details.\n• Security: IP address, browser and access time, to protect your account and prevent fraud.\n• Contact and newsletter: what you write to us and, if you subscribe, your email."
+          es: "• Pedidos: nombre, teléfono, correo, dirección de entrega, datos del destinatario, dedicatoria y notas.\n• [online] Pagos: método elegido y el comprobante que subas. No guardamos números de tarjeta.\n• [!online] Pagos: el método de pago elegido.\n• Cuenta de cliente (opcional): nombre, correo, contraseña cifrada, direcciones, favoritos y fechas especiales.\n• Citas y eventos: fecha, tipo de servicio, presupuesto y detalles del evento.\n• Seguridad: dirección IP, navegador y hora de acceso, para proteger tu cuenta y evitar fraudes.\n• Contacto y boletín: lo que nos escribes y, si te suscribes, tu correo.",
+          en: "• Orders: name, phone, email, delivery address, recipient's details, message and notes.\n• [online] Payments: the chosen method and any receipt you upload. We do not store card numbers.\n• [!online] Payments: the chosen payment method.\n• Customer account (optional): name, email, encrypted password, addresses, favourites and special dates.\n• Appointments and events: date, type of service, budget and event details.\n• Security: IP address, browser and access time, to protect your account and prevent fraud.\n• Contact and newsletter: what you write to us and, if you subscribe, your email."
         }
       },
       {
@@ -170,8 +178,8 @@ export const policies: Policy[] = [
       {
         h: { es: "Con quién los compartimos", en: "Who we share them with" },
         p: {
-          es: "No vendemos ni alquilamos tus datos. Solo los compartimos con quien nos ayuda a prestar el servicio y en la medida necesaria:\n• El repartidor, que recibe el nombre, teléfono y dirección del destinatario.\n• La pasarela o el banco del método de pago que elijas.\n• Nuestro proveedor de alojamiento web (Hostinger) y el servicio de correo con el que enviamos las notificaciones.\n• Google Calendar, para organizar las citas en nuestra agenda.\n• Google Analytics, solo si aceptas las cookies de analítica.\n• Las autoridades, cuando la ley lo exija.",
-          en: "We do not sell or rent your data. We only share it with those who help us provide the service, and only as needed:\n• The courier, who receives the recipient's name, phone and address.\n• The gateway or bank of the payment method you choose.\n• Our web hosting provider (Hostinger) and the email service we use for notifications.\n• Google Calendar, to organise appointments in our schedule.\n• Google Analytics, only if you accept analytics cookies.\n• Authorities, when required by law."
+          es: "No vendemos ni alquilamos tus datos. Solo los compartimos con quien nos ayuda a prestar el servicio y en la medida necesaria:\n• El repartidor, que recibe el nombre, teléfono y dirección del destinatario.\n• [online] La pasarela o el banco del método de pago que elijas.\n• Nuestro proveedor de alojamiento web (Hostinger) y el servicio de correo con el que enviamos las notificaciones.\n• Google Calendar, para organizar las citas en nuestra agenda.\n• Google Analytics, solo si aceptas las cookies de analítica.\n• Las autoridades, cuando la ley lo exija.",
+          en: "We do not sell or rent your data. We only share it with those who help us provide the service, and only as needed:\n• The courier, who receives the recipient's name, phone and address.\n• [online] The gateway or bank of the payment method you choose.\n• Our web hosting provider (Hostinger) and the email service we use for notifications.\n• Google Calendar, to organise appointments in our schedule.\n• Google Analytics, only if you accept analytics cookies.\n• Authorities, when required by law."
         }
       },
       {
@@ -244,15 +252,15 @@ export const policies: Policy[] = [
       {
         h: { es: "Cómo se hace un pedido", en: "How an order is placed" },
         p: {
-          es: "Puedes comprar con cuenta o como invitado. Al terminar recibes un número de pedido (por ejemplo YA-2026-0001) y un enlace para seguirlo. El pedido queda confirmado cuando verificamos el pago o el comprobante. Si no recibimos el pago en el plazo indicado, podemos liberar el pedido y la fecha.",
-          en: "You can buy with an account or as a guest. When you finish you get an order number (for example YA-2026-0001) and a link to follow it. The order is confirmed when we verify the payment or receipt. If we do not receive payment within the stated time, we may release the order and the date."
+          es: "Puedes comprar con cuenta o como invitado. Al terminar recibes un número de pedido (por ejemplo YA-2026-0001) y un enlace para seguirlo.\n[online] Si pagas por adelantado, el pedido queda confirmado cuando verificamos el pago o el comprobante. Si no recibimos el pago en el plazo indicado, podemos liberar el pedido y la fecha.\n[cash] Si pagas en efectivo, te confirmamos el pedido por correo o WhatsApp y lo pagas al recibirlo.",
+          en: "You can buy with an account or as a guest. When you finish you get an order number (for example YA-2026-0001) and a link to follow it.\n[online] If you pay in advance, the order is confirmed when we verify the payment or receipt. If we do not receive payment within the stated time, we may release the order and the date.\n[cash] If you pay in cash, we confirm the order by email or WhatsApp and you pay when you receive it."
         }
       },
       {
         h: { es: "Pagos", en: "Payments" },
         p: {
-          es: "Aceptamos los métodos que aparecen en el checkout en cada momento (por ejemplo Transfermóvil, EnZona, Tropipay, Zelle o efectivo al recoger). En los pagos por transferencia debes subir el comprobante; lo revisamos y confirmamos el pedido. No guardamos datos de tarjetas.",
-          en: "We accept the methods shown at checkout at any given time (for example Transfermóvil, EnZona, Tropipay, Zelle or cash on pickup). For transfer payments you must upload the receipt; we check it and confirm the order. We do not store card details."
+          es: "Ahora aceptamos: {{pagos}}. Los métodos válidos son siempre los que aparecen al finalizar la compra.\n[cash] Si pagas en efectivo, pagas al recibir el pedido. Ten preparado el importe, mejor justo; te damos el comprobante de entrega.\n[online] En los pagos por transferencia debes subir el comprobante; lo revisamos y confirmamos el pedido. No guardamos datos de tarjetas.",
+          en: "We currently accept: {{pagos}}. The valid methods are always the ones shown at checkout.\n[cash] If you pay in cash, you pay when you receive the order. Please have the amount ready, ideally exact; we give you a delivery receipt.\n[online] For transfer payments you must upload the receipt; we check it and confirm the order. We do not store card details."
         }
       },
       {

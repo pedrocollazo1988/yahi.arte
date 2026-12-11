@@ -15,6 +15,7 @@ import { PortfolioCarousel } from "@/components/portfolio-carousel";
 import { EventInquiry } from "@/components/event-inquiry";
 import { getSiteSections, getStoreCombos, getStorePortfolio, getStorePosts, getStoreServices, getHomeTestimonials, isPageEnabled, type SiteSection } from "@/lib/content-store";
 import { getStoreProducts } from "@/lib/store";
+import { adaptText, getStoreOptions } from "@/lib/store-options";
 import { pageImage, postFallbackImage, serviceImage } from "@/lib/page-images";
 import { cn } from "@/lib/utils";
 
@@ -121,7 +122,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     alt: (es ? slide.altEs : slide.altEn) || (es ? "Detalle artesanal de Yahi@rte" : "Handmade detail by Yahi@rte"),
     position: slide.position
   }));
-  const trustItems = asArray<TrustItem>(trust?.settings.items);
+  // Franja de garantías: {{pago-corto}} y las líneas [online]/[pickup] siguen lo activado en el panel.
+  const storeOptions = await getStoreOptions();
+  const trustItems = asArray<TrustItem>(trust?.settings.items)
+    .map((item) => ({ ...item, textEs: adaptText(item.textEs ?? "", storeOptions, "es"), textEn: adaptText(item.textEn ?? "", storeOptions, "en") }))
+    .filter((item) => (es ? item.textEs : item.textEn).trim());
   const homeCards = asArray<HomeCard>(cards?.settings.cards);
   const categoryCards: HomeCard[] = [
     ...homeCards,
@@ -255,7 +260,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-champagne-deep dark:text-champagne" strokeWidth={1.5} aria-hidden />
               <div>
                 <p className="text-sm font-semibold text-ink dark:text-ivory">{pick(zone.title, locale)}</p>
-                <p className="mt-0.5 text-xs text-muted dark:text-ivory/60">{pick(zone.text, locale)}</p>
+                <p className="mt-0.5 text-xs text-muted dark:text-ivory/60">{adaptText(pick(zone.text, locale), storeOptions, locale)}</p>
               </div>
             </div>
             <ButtonLink href={zone.ctaHref || "/catalogo"} variant="ghost">{pick(zone.ctaLabel, locale) || tr(ui.common.viewAll, locale)} <ArrowRight className="h-3.5 w-3.5" /></ButtonLink>
