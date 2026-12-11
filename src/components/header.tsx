@@ -93,11 +93,12 @@ export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: s
       </div>
 
       <header className={cn("sticky top-0 z-50 border-b bg-ivory transition-[border-color,box-shadow] duration-300 dark:bg-night", scrolled ? "border-line shadow-card dark:border-ivory/10" : "border-transparent")}>
+        {/* Línea rosa tenue bajo la barra, solo de adorno. */}
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-[3px] h-px bg-primary/25 dark:bg-champagne/20" />
         {/* Orquídeas de fondo, en rosa y casi transparentes, para vestir la barra sin quitar protagonismo al logo. */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
           <OrchidLegacy filled strokeWidth={1} className="absolute -top-8 left-[7.5rem] h-36 w-auto -rotate-[18deg] text-primary/[0.16] sm:left-[9.5rem] sm:h-44 dark:text-champagne/[0.12]" />
           <OrchidLegacy filled strokeWidth={1} className="absolute -bottom-16 left-[15rem] hidden h-32 w-auto rotate-[24deg] text-primary/[0.1] md:block dark:text-champagne/[0.08]" />
-          <OrchidLegacy filled strokeWidth={1} className="absolute -top-10 right-[30%] hidden h-40 w-auto rotate-[160deg] text-primary/[0.08] xl:block dark:text-champagne/[0.07]" />
           <OrchidLegacy filled strokeWidth={1} className="absolute -bottom-12 -right-4 h-36 w-auto -rotate-[28deg] text-primary/[0.14] sm:h-40 dark:text-champagne/[0.1]" />
         </div>
         <div className={cn("relative mx-auto flex max-w-[84rem] items-center gap-1.5 px-3 transition-all min-[400px]:gap-3 min-[400px]:px-4 duration-300 sm:px-6 lg:px-6 2xl:px-8", scrolled ? "py-2" : "py-3.5")}>
@@ -128,6 +129,9 @@ export function Header({ hidden = [], areas = [], pickup = false }: { hidden?: s
               </LocalLink>
             ))}
           </nav>
+
+          {/* Rama de orquídeas sacada del logo, en rosa translúcido, entre el menú y los iconos. */}
+          <span aria-hidden className="rama-orquidea pointer-events-none mr-2 hidden h-16 w-28 shrink bg-primary/35 xl:block 2xl:mr-4 2xl:w-32 dark:bg-champagne/30" />
 
           <div className="ml-auto flex shrink-0 items-center gap-0.5 xl:ml-0">
             <button type="button" onClick={() => setSearchOpen((s) => !s)} className="grid h-9 w-9 place-items-center sm:h-11 sm:w-11 rounded-full text-ink/70 transition duration-200 hover:bg-clay/70 hover:text-primary hover:shadow-nav dark:text-ivory/70 dark:hover:bg-ivory/10 dark:hover:text-ivory" aria-label={tr(ui.common.search, locale)} aria-expanded={searchOpen}>

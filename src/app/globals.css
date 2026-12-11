@@ -494,3 +494,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--color-primary); 
 }
 .tarjeta-rosa:has(:focus-visible) { background-color: #fceaf1; }
 .dark .tarjeta-rosa:has(:focus-visible) { background-color: #43263a; }
+
+/* Rama de orquídeas del logo usada como máscara: el color lo pone la clase bg-* */
+.rama-orquidea {
+  -webkit-mask: url("/brand/rama-orquidea.webp") center / contain no-repeat;
+  mask: url("/brand/rama-orquidea.webp") center / contain no-repeat;
+}
