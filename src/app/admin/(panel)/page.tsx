@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
+  FileDown,
   MessageCircle,
   Package,
   Plus,
@@ -24,6 +25,7 @@ import { SalesByDayChart, CategoryChart } from "@/components/admin/dashboard-cha
 import { AdminCard, AdminPageHeader, EmptyState, StatCard, StatusBadge } from "@/components/admin/ui";
 import { DashboardCustomizer } from "@/components/admin/dashboard-customizer";
 import { statusLabel } from "@/lib/status-labels";
+import { cubaYmd } from "@/lib/cuba-time";
 
 type Range = "today" | "7d" | "30d" | "month";
 
@@ -177,6 +179,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 </Link>
               ))}
             </div>
+            <a
+              href={`/admin/reportes/pdf?${new URLSearchParams({ from: cubaYmd(rangeStart), to: cubaYmd(now), download: "1" })}`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-copper-solid px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+              title={locale === "es" ? "Informe de ventas del período en PDF" : "Sales report for the period as PDF"}
+            >
+              <FileDown className="h-3.5 w-3.5" /> {locale === "es" ? "Informe PDF" : "PDF report"}
+            </a>
             <DashboardCustomizer />
           </>
         }

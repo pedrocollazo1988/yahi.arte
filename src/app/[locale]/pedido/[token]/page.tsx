@@ -12,6 +12,8 @@ import { ticketPath } from "@/lib/ticket-token";
 import { statusLabel } from "@/lib/status-labels";
 import { formatPrice } from "@/lib/utils";
 import { site } from "@/lib/site";
+import { CartThumb } from "@/components/cart-thumb";
+import { itemImage, itemImageInclude } from "@/lib/item-image";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +33,7 @@ export default async function GuestOrderPage({ params }: { params: Promise<{ loc
   if (!token || token.length < 20) notFound();
   const order = await prisma.order.findUnique({
     where: { accessToken: token },
-    include: { items: true, proofs: { orderBy: { createdAt: "desc" } }, history: { orderBy: { createdAt: "asc" } }, payments: { include: { method: true } } }
+    include: { items: { include: itemImageInclude }, proofs: { orderBy: { createdAt: "desc" } }, history: { orderBy: { createdAt: "asc" } }, payments: { include: { method: true } } }
   });
   if (!order) notFound();
 
@@ -77,7 +79,11 @@ export default async function GuestOrderPage({ params }: { params: Promise<{ loc
             <h2 className="flex items-center gap-2 font-serif text-xl text-ink dark:text-ivory"><Package className="h-5 w-5 text-primary" /> {es ? "Productos" : "Items"}</h2>
             <ul className="mt-3 divide-y divide-line text-sm dark:divide-ivory/10">
               {order.items.map((item) => (
-                <li key={item.id} className="flex justify-between gap-3 py-2 text-ink/80 dark:text-ivory/70"><span>{item.quantity}× {item.name}</span><span className="tabular-nums">{formatPrice(Number(item.unitPriceUsd) * item.quantity)}</span></li>
+                <li key={item.id} className="flex items-center gap-3 py-2.5 text-ink/80 dark:text-ivory/70">
+                  <CartThumb src={itemImage(item)} name={item.name} className="h-14 w-14 text-lg" />
+                  <span className="min-w-0 flex-1 leading-snug">{item.name}<span className="mt-0.5 block text-xs text-muted dark:text-ivory/50">{item.quantity} × {formatPrice(Number(item.unitPriceUsd))}</span></span>
+                  <span className="tabular-nums">{formatPrice(Number(item.unitPriceUsd) * item.quantity)}</span>
+                </li>
               ))}
             </ul>
             <dl className="mt-3 space-y-1 border-t border-line pt-3 text-sm dark:border-ivory/10">

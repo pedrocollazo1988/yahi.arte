@@ -1,7 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import QRCode from "qrcode";
 import { statusLabel } from "@/lib/status-labels";
 
@@ -25,6 +25,9 @@ type TicketOrder = {
   address?: string | null;
   deliveryDate?: Date | null;
   notesCustomer?: string | null;
+  fulfillment?: string | null;
+  timeSlot?: string | null;
+  couponCode?: string | null;
   subtotalUsd: unknown;
   discountUsd: unknown;
   shippingUsd: unknown;
@@ -42,11 +45,12 @@ type TicketInput = {
   order: TicketOrder;
   locale: "es" | "en";
   verificationUrl: string;
+  business?: { name: string; email: string; phone: string; address: string; whatsapp: string };
 };
 
 const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
-const MARGIN = 42;
+const MARGIN = 40;
 const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
 
 const colors = {
@@ -56,7 +60,8 @@ const colors = {
   primaryDark: rgb(0.62, 0.063, 0.384),
   blush: rgb(0.965, 0.843, 0.89),
   cream: rgb(1, 0.969, 0.98),
-  line: rgb(0.945, 0.851, 0.89),
+  line: rgb(0.906, 0.851, 0.875),
+  zebra: rgb(0.992, 0.965, 0.976),
   white: rgb(1, 1, 1),
   success: rgb(0.184, 0.42, 0.29),
   warning: rgb(0.718, 0.475, 0.122)
@@ -71,7 +76,7 @@ const clean = (value: unknown) =>
     .replace(/[^\x09\x0A\x0D\x20-\xFF]/g, "?");
 
 const dateText = (value: Date | null | undefined, locale: "es" | "en") =>
-  value ? new Intl.DateTimeFormat(locale === "es" ? "es-CU" : "en", { dateStyle: "medium", timeStyle: "short" }).format(value) : "—";
+  value ? new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Havana" }).format(value) : "-";
 
 const fit = (font: PDFFont, value: string, size: number, width: number) => {
   let text = clean(value).replace(/\s+/g, " ").trim();
@@ -96,222 +101,277 @@ function wrap(font: PDFFont, value: string, size: number, width: number) {
   return lines.length ? lines : [""];
 }
 
-function drawWrapped(page: PDFPage, font: PDFFont, value: string, x: number, y: number, size: number, width: number, color = colors.ink, maxLines = 2) {
-  const lines = wrap(font, value, size, width).slice(0, maxLines);
-  lines.forEach((line, index) => page.drawText(line, { x, y: y - index * (size + 4), size, font, color }));
-  return y - lines.length * (size + 4);
-}
 
-export async function createOrderTicketPdf({ order, locale, verificationUrl }: TicketInput) {
+const dayText = (value: Date | null | undefined, locale: "es" | "en") =>
+  value ? new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en", { weekday: "short", day: "2-digit", month: "short", year: "numeric", timeZone: "America/Havana" }).format(value) : "";
+
+/**
+ * Ticket / proforma en A4 con maquetación de factura: cabecera con datos del negocio, recuadro con
+ * número y fecha, fichas de cliente y entrega, tabla con columnas fijas (números alineados a la
+ * derecha y filas de alto variable), totales en bloque y pie con QR de verificación.
+ */
+export async function createOrderTicketPdf({ order, locale, verificationUrl, business }: TicketInput) {
   const doc = await PDFDocument.create();
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
-  const logoBytes = await readFile(path.join(process.cwd(), "public", "logo.png")).catch(() => null);
+  const italic = await doc.embedFont(StandardFonts.HelveticaOblique);
+  const logoBytes =
+    (await readFile(path.join(process.cwd(), "public", "brand", "logo-rosa-ticket.png")).catch(() => null)) ??
+    (await readFile(path.join(process.cwd(), "public", "logo.png")).catch(() => null));
   const logo = logoBytes ? await doc.embedPng(logoBytes).catch(() => null) : null;
-  const qrBytes = await QRCode.toBuffer(verificationUrl, { margin: 1, width: 220, color: { dark: "#1B2420", light: "#FAF7F1" } }).catch(() => null);
+  const qrBytes = await QRCode.toBuffer(verificationUrl, { margin: 0, width: 240, color: { dark: "#231A1F", light: "#FFFFFF" } }).catch(() => null);
   const qr = qrBytes ? await doc.embedPng(qrBytes).catch(() => null) : null;
 
   const es = locale === "es";
+  const paid = order.paymentStatus === "PAID";
+  const pickup = order.fulfillment === "pickup";
+  const biz = {
+    name: business?.name || "Yahi@rte",
+    address: business?.address || "Artemisa, Cuba",
+    phone: business?.phone || "",
+    email: business?.email || "",
+    whatsapp: business?.whatsapp || process.env.NEXT_PUBLIC_WHATSAPP || "5353221563"
+  };
+  const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "");
   const copy = es
     ? {
-        title: order.paymentStatus === "PAID" ? "TICKET DE VENTA" : "PROFORMA DE PEDIDO",
-        subtitle: "Yahi@rte Decoración & Eventos",
-        code: "Pedido",
-        date: "Fecha",
-        status: "Estado",
-        payment: "Pago",
-        customer: "Cliente",
-        recipient: "Destinatario",
-        delivery: "Entrega",
-        items: "Detalle",
-        description: "Producto",
-        qty: "Cant.",
-        unit: "Precio",
-        total: "Total",
-        subtotal: "Subtotal",
-        discount: "Descuento",
-        shipping: "Envío",
-        tax: "Impuestos",
-        grandTotal: "Total",
-        method: "Método",
-        reference: "Referencia",
-        notes: "Nota del cliente",
-        card: "Dedicatoria",
-        verify: "Verifica este ticket",
-        fiscal: "Documento no fiscal. No sustituye una factura oficial.",
-        thanks: "Gracias por elegir Yahi@rte.",
-        address: "Artemisa, Cuba",
-        page: "Página"
+        title: paid ? "TICKET DE VENTA" : "PROFORMA DE PEDIDO",
+        subtitle: "Decoración & Eventos",
+        code: "Nº de pedido", date: "Fecha", status: "Estado", payment: "Pago",
+        customer: "Cliente", delivery: pickup ? "Recogida en el local" : "Entrega a domicilio",
+        recipient: "Recibe", when: "Fecha de entrega",
+        num: "#", description: "Descripción", qty: "Cant.", unit: "Precio unit.", total: "Importe",
+        subtotal: "Subtotal", discount: "Descuento", shipping: "Envío", tax: "Impuestos", grandTotal: "TOTAL",
+        paymentTitle: "Forma de pago", noPayment: "Pendiente de cobro",
+        notes: "Nota del cliente", card: "Dedicatoria",
+        verify: "Escanea para verificar", fiscal: "Documento no fiscal. No sustituye una factura oficial.",
+        thanks: "Gracias por confiar en Yahi@rte.", page: "Página", continued: "continuación",
+        currency: "Importes en USD"
       }
     : {
-        title: order.paymentStatus === "PAID" ? "SALES RECEIPT" : "ORDER PROFORMA",
-        subtitle: "Yahi@rte Decor & Events",
-        code: "Order",
-        date: "Date",
-        status: "Status",
-        payment: "Payment",
-        customer: "Customer",
-        recipient: "Recipient",
-        delivery: "Delivery",
-        items: "Items",
-        description: "Product",
-        qty: "Qty",
-        unit: "Price",
-        total: "Total",
-        subtotal: "Subtotal",
-        discount: "Discount",
-        shipping: "Shipping",
-        tax: "Tax",
-        grandTotal: "Total",
-        method: "Method",
-        reference: "Reference",
-        notes: "Customer note",
-        card: "Gift message",
-        verify: "Verify this receipt",
-        fiscal: "Non-fiscal document. It does not replace an official invoice.",
-        thanks: "Thank you for choosing Yahi@rte.",
-        address: "Artemisa, Cuba",
-        page: "Page"
+        title: paid ? "SALES RECEIPT" : "ORDER PROFORMA",
+        subtitle: "Decor & Events",
+        code: "Order no.", date: "Date", status: "Status", payment: "Payment",
+        customer: "Customer", delivery: pickup ? "Store pickup" : "Home delivery",
+        recipient: "Recipient", when: "Delivery date",
+        num: "#", description: "Description", qty: "Qty", unit: "Unit price", total: "Amount",
+        subtotal: "Subtotal", discount: "Discount", shipping: "Shipping", tax: "Tax", grandTotal: "TOTAL",
+        paymentTitle: "Payment method", noPayment: "Awaiting payment",
+        notes: "Customer note", card: "Gift message",
+        verify: "Scan to verify", fiscal: "Non-fiscal document. It does not replace an official invoice.",
+        thanks: "Thank you for trusting Yahi@rte.", page: "Page", continued: "continued",
+        currency: "Amounts in USD"
       };
 
+  const RIGHT = PAGE_WIDTH - MARGIN;
+  const FOOTER_TOP = 70;
   let page = doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
   let y = PAGE_HEIGHT - MARGIN;
 
-  const drawFooter = (current: PDFPage, pageNumber: number, totalPages: number) => {
-    current.drawLine({ start: { x: MARGIN, y: 54 }, end: { x: PAGE_WIDTH - MARGIN, y: 54 }, thickness: 0.6, color: colors.line });
-    current.drawText(clean(`${copy.fiscal} · ${copy.address} · WhatsApp +${process.env.NEXT_PUBLIC_WHATSAPP ?? "5353221563"}`), { x: MARGIN, y: 40, size: 6.8, font: regular, color: colors.muted });
-    current.drawText(`${copy.page} ${pageNumber} / ${totalPages}`, { x: PAGE_WIDTH - MARGIN - 48, y: 40, size: 6.8, font: regular, color: colors.muted });
-  };
+  const text = (value: string, x: number, yy: number, size: number, font: PDFFont = regular, color = colors.ink) =>
+    page.drawText(clean(value), { x, y: yy, size, font, color });
+  const textRight = (value: string, right: number, yy: number, size: number, font: PDFFont = regular, color = colors.ink) =>
+    text(value, right - font.widthOfTextAtSize(clean(value), size), yy, size, font, color);
+  const textCenter = (value: string, center: number, yy: number, size: number, font: PDFFont = regular, color = colors.ink) =>
+    text(value, center - font.widthOfTextAtSize(clean(value), size) / 2, yy, size, font, color);
+  const label = (value: string, x: number, yy: number, color = colors.primaryDark) => text(value.toUpperCase(), x, yy, 6.8, bold, color);
+  const hr = (yy: number, x1 = MARGIN, x2 = RIGHT, color = colors.line, thickness = 0.6) =>
+    page.drawLine({ start: { x: x1, y: yy }, end: { x: x2, y: yy }, thickness, color });
 
+  // ── Cabecera ────────────────────────────────────────────────────────────
+  page.drawRectangle({ x: 0, y: PAGE_HEIGHT - 6, width: PAGE_WIDTH, height: 6, color: colors.primary });
+  const logoSize = 64;
+  if (logo) page.drawImage(logo, { x: MARGIN, y: y - logoSize + 4, width: logoSize * (logo.width / logo.height), height: logoSize });
+  const bx = MARGIN + (logo ? logoSize + 12 : 0);
+  text("Yahi@rte", bx, y - 16, 19, bold);
+  text(copy.subtitle, bx, y - 29, 8.5, regular, colors.primaryDark);
+  const contact = [biz.address, biz.phone && `Tel. ${biz.phone}`, `WhatsApp +${biz.whatsapp}`].filter(Boolean).join("  ·  ");
+  // Recuadro del documento (derecha)
+  const boxW = 196;
+  const boxX = RIGHT - boxW;
+  const infoW = boxX - bx - 14;
+  [biz.address, [biz.phone && `Tel. ${biz.phone}`, `WhatsApp +${biz.whatsapp}`].filter(Boolean).join("  ·  "), biz.email]
+    .filter(Boolean)
+    .forEach((line, index) => text(fit(regular, line, 7.4, infoW), bx, y - 43 - index * 10, 7.4, regular, colors.muted));
+  textRight(copy.title, RIGHT, y - 14, 14, bold, colors.primary);
+  const meta: [string, string, ReturnType<typeof rgb>?][] = [
+    [copy.code, order.code],
+    [copy.date, dateText(order.createdAt, locale)],
+    [copy.status, statusLabel(order.status, locale)],
+    [copy.payment, statusLabel(order.paymentStatus, locale), paid ? colors.success : colors.warning]
+  ];
+  const metaTop = y - 24;
+  const metaRow = 13;
+  page.drawRectangle({ x: boxX, y: metaTop - meta.length * metaRow - 6, width: boxW, height: meta.length * metaRow + 6, color: colors.cream, borderColor: colors.line, borderWidth: 0.6 });
+  meta.forEach(([key, value, tone], index) => {
+    const ry = metaTop - 12 - index * metaRow;
+    text(key, boxX + 8, ry, 7.6, regular, colors.muted);
+    textRight(fit(bold, value, 8, boxW - 80), RIGHT - 8, ry, 8, bold, tone ?? colors.ink);
+  });
+  y = Math.min(y - logoSize - 2, metaTop - meta.length * metaRow - 6) - 12;
+  hr(y, MARGIN, RIGHT, colors.primary, 0.9);
+  y -= 16;
+
+  // ── Cliente y entrega ───────────────────────────────────────────────────
+  const gap = 14;
+  const colW = (CONTENT_WIDTH - gap) / 2;
+  const customerLines: [string, PDFFont, number, ReturnType<typeof rgb>][] = [
+    [order.customer?.name ?? order.buyerName, bold, 9.5, colors.ink],
+    [order.buyerPhone ? `Tel. ${order.buyerPhone}` : "", regular, 8, colors.muted],
+    [order.buyerEmail ?? "", regular, 8, colors.muted]
+  ];
+  const place = pickup
+    ? [biz.address]
+    : [order.address, [order.municipality?.name, order.province?.name].filter(Boolean).join(", ")].filter(Boolean) as string[];
+  const deliveryLines: [string, PDFFont, number, ReturnType<typeof rgb>][] = [];
+  place.forEach((value, index) => wrap(regular, value, 8, colW - 20).slice(0, 2).forEach((line) => deliveryLines.push([line, index === 0 ? bold : regular, index === 0 ? 8.6 : 8, index === 0 ? colors.ink : colors.muted])));
+  const when = [dayText(order.deliveryDate, locale), order.slot?.name ?? order.timeSlot].filter(Boolean).join(" · ");
+  if (when) deliveryLines.push([`${copy.when}: ${when}`, regular, 8, colors.muted]);
+  if (order.recipientName) deliveryLines.push([`${copy.recipient}: ${order.recipientName}${order.recipientPhone ? ` · ${order.recipientPhone}` : ""}`, regular, 8, colors.muted]);
+
+  const rowsIn = (lines: [string, PDFFont, number, ReturnType<typeof rgb>][]) => lines.filter(([value]) => value).length;
+  const cardH = 30 + Math.max(rowsIn(customerLines), rowsIn(deliveryLines), 2) * 12;
+  const drawCard = (x: number, title: string, lines: [string, PDFFont, number, ReturnType<typeof rgb>][]) => {
+    page.drawRectangle({ x, y: y - cardH, width: colW, height: cardH, borderColor: colors.line, borderWidth: 0.7, color: colors.white });
+    page.drawRectangle({ x, y: y - 3, width: colW, height: 3, color: colors.blush });
+    label(title, x + 10, y - 17);
+    let ly = y - 31;
+    for (const [value, font, size, color] of lines) {
+      if (!value) continue;
+      text(fit(font, value, size, colW - 20), x + 10, ly, size, font, color);
+      ly -= 12;
+    }
+  };
+  drawCard(MARGIN, copy.customer, customerLines);
+  drawCard(MARGIN + colW + gap, copy.delivery, deliveryLines);
+  y -= cardH + 20;
+
+  // ── Tabla de productos ─────────────────────────────────────────────────
+  const col = {
+    num: { x: MARGIN, w: 24 },
+    desc: { x: MARGIN + 24, w: CONTENT_WIDTH - 24 - 44 - 78 - 82 },
+    qty: { x: RIGHT - 82 - 78 - 44, w: 44 },
+    unit: { x: RIGHT - 82 - 78, w: 78 },
+    total: { x: RIGHT - 82, w: 82 }
+  };
+  const PAD = 8;
+  const headerH = 20;
+  const drawTableHeader = () => {
+    page.drawRectangle({ x: MARGIN, y: y - headerH, width: CONTENT_WIDTH, height: headerH, color: colors.ink });
+    const ty = y - 13.5;
+    textCenter(copy.num, col.num.x + col.num.w / 2, ty, 7.4, bold, colors.white);
+    text(copy.description, col.desc.x + PAD, ty, 7.4, bold, colors.white);
+    textCenter(copy.qty, col.qty.x + col.qty.w / 2, ty, 7.4, bold, colors.white);
+    textRight(copy.unit, col.unit.x + col.unit.w - PAD, ty, 7.4, bold, colors.white);
+    textRight(copy.total, col.total.x + col.total.w - PAD, ty, 7.4, bold, colors.white);
+    y -= headerH;
+  };
   const newPage = () => {
     page = doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
     y = PAGE_HEIGHT - MARGIN;
-    page.drawRectangle({ x: 0, y: PAGE_HEIGHT - 8, width: PAGE_WIDTH, height: 8, color: colors.primary });
-    page.drawText(clean(`${copy.title} · ${order.code}`), { x: MARGIN, y: y - 12, size: 9, font: bold, color: colors.primaryDark });
-    y -= 34;
+    page.drawRectangle({ x: 0, y: PAGE_HEIGHT - 6, width: PAGE_WIDTH, height: 6, color: colors.primary });
+    text(`${copy.title} · ${order.code} (${copy.continued})`, MARGIN, y - 8, 9, bold, colors.primaryDark);
+    y -= 26;
   };
 
-  // Header
-  page.drawRectangle({ x: 0, y: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT, color: colors.white });
-  page.drawRectangle({ x: 0, y: PAGE_HEIGHT - 10, width: PAGE_WIDTH, height: 10, color: colors.primary });
-  if (logo) page.drawImage(logo, { x: MARGIN, y: y - 66, width: 62, height: 64 });
-  page.drawText("Yahi@rte", { x: MARGIN + 76, y: y - 22, size: 21, font: bold, color: colors.ink });
-  page.drawText(clean(copy.subtitle), { x: MARGIN + 76, y: y - 38, size: 8, font: regular, color: colors.primaryDark });
-  page.drawText(clean(`${copy.title}`), { x: PAGE_WIDTH - MARGIN - 180, y: y - 20, size: 11, font: bold, color: colors.ink, maxWidth: 180 });
-  page.drawText(clean(`${copy.code} ${order.code}`), { x: PAGE_WIDTH - MARGIN - 180, y: y - 36, size: 9, font: regular, color: colors.muted });
-  page.drawText(clean(dateText(order.createdAt, locale)), { x: PAGE_WIDTH - MARGIN - 180, y: y - 50, size: 8, font: regular, color: colors.muted });
-  y -= 84;
-  page.drawLine({ start: { x: MARGIN, y }, end: { x: PAGE_WIDTH - MARGIN, y }, thickness: 0.8, color: colors.line });
-  y -= 26;
-
-  // Status strip
-  const paid = order.paymentStatus === "PAID";
-  page.drawRectangle({ x: MARGIN, y: y - 8, width: CONTENT_WIDTH, height: 30, color: paid ? rgb(0.93, 0.97, 0.94) : colors.blush });
-  page.drawText(clean(`${copy.status}: ${statusLabel(order.status, locale)}`), { x: MARGIN + 10, y: y + 2, size: 8, font: bold, color: paid ? colors.success : colors.primaryDark });
-  page.drawText(clean(`${copy.payment}: ${statusLabel(order.paymentStatus, locale)}`), { x: PAGE_WIDTH - MARGIN - 150, y: y + 2, size: 8, font: bold, color: paid ? colors.success : colors.warning });
-  y -= 46;
-
-  // Customer / recipient
-  const colWidth = (CONTENT_WIDTH - 18) / 2;
-  page.drawText(clean(copy.customer.toUpperCase()), { x: MARGIN, y, size: 7, font: bold, color: colors.primaryDark });
-  page.drawText(clean(copy.recipient.toUpperCase()), { x: MARGIN + colWidth + 18, y, size: 7, font: bold, color: colors.primaryDark });
-  y -= 15;
-  page.drawText(fit(bold, order.customer?.name ?? order.buyerName, 10, colWidth), { x: MARGIN, y, size: 10, font: bold, color: colors.ink });
-  page.drawText(fit(bold, order.recipientName ?? "—", 10, colWidth), { x: MARGIN + colWidth + 18, y, size: 10, font: bold, color: colors.ink });
-  y -= 15;
-  page.drawText(fit(regular, order.buyerPhone, 8.5, colWidth), { x: MARGIN, y, size: 8.5, font: regular, color: colors.muted });
-  page.drawText(fit(regular, order.recipientPhone ?? "—", 8.5, colWidth), { x: MARGIN + colWidth + 18, y, size: 8.5, font: regular, color: colors.muted });
-  y -= 13;
-  page.drawText(fit(regular, order.buyerEmail ?? "—", 8, colWidth), { x: MARGIN, y, size: 8, font: regular, color: colors.muted });
-  y -= 24;
-
-  // Delivery
-  page.drawText(clean(copy.delivery.toUpperCase()), { x: MARGIN, y, size: 7, font: bold, color: colors.primaryDark });
-  y -= 15;
-  const deliveryLine = [order.address, order.municipality?.name, order.province?.name].filter(Boolean).join(" · ") || "—";
-  y = drawWrapped(page, regular, deliveryLine, MARGIN, y, 8.5, CONTENT_WIDTH - 170, colors.ink, 2);
-  page.drawText(fit(regular, `${dateText(order.deliveryDate, locale)}${order.slot?.name ? ` · ${order.slot.name}` : ""}`, 8, 160), { x: PAGE_WIDTH - MARGIN - 160, y: y + 12, size: 8, font: regular, color: colors.muted });
-  y -= 18;
-
-  // Items table
-  page.drawText(clean(copy.items.toUpperCase()), { x: MARGIN, y, size: 7, font: bold, color: colors.primaryDark });
-  y -= 12;
-  const cols = [MARGIN, MARGIN + CONTENT_WIDTH - 190, MARGIN + CONTENT_WIDTH - 130, MARGIN + CONTENT_WIDTH - 65];
-  page.drawRectangle({ x: MARGIN, y: y - 6, width: CONTENT_WIDTH, height: 22, color: colors.ink });
-  page.drawText(clean(copy.description), { x: cols[0] + 7, y: y + 1, size: 7.5, font: bold, color: colors.white });
-  page.drawText(clean(copy.qty), { x: cols[1], y: y + 1, size: 7.5, font: bold, color: colors.white });
-  page.drawText(clean(copy.unit), { x: cols[2], y: y + 1, size: 7.5, font: bold, color: colors.white });
-  page.drawText(clean(copy.total), { x: cols[3], y: y + 1, size: 7.5, font: bold, color: colors.white });
-  y -= 24;
-
-  order.items.forEach((item, index) => {
-    if (y < 190) newPage();
-    if (index % 2 === 0) page.drawRectangle({ x: MARGIN, y: y - 7, width: CONTENT_WIDTH, height: 24, color: colors.cream });
-    page.drawText(fit(regular, item.name, 8.3, CONTENT_WIDTH - 205), { x: cols[0] + 7, y: y, size: 8.3, font: regular, color: colors.ink });
-    page.drawText(String(item.quantity), { x: cols[1], y, size: 8.3, font: regular, color: colors.ink });
-    page.drawText(money(item.unitPriceUsd), { x: cols[2], y, size: 8.3, font: regular, color: colors.ink });
-    page.drawText(money(Number(item.unitPriceUsd) * item.quantity), { x: cols[3], y, size: 8.3, font: bold, color: colors.ink });
-    y -= 24;
-    if (item.cardMessage) {
-      page.drawText(fit(regular, `${copy.card}: “${item.cardMessage}”`, 7.2, CONTENT_WIDTH - 20), { x: cols[0] + 7, y: y + 10, size: 7.2, font: regular, color: colors.primaryDark });
-      y -= 16;
+  drawTableHeader();
+  const items = order.items.length ? order.items : [{ name: "-", quantity: 0, unitPriceUsd: 0, cardMessage: null }];
+  items.forEach((item, index) => {
+    const nameLines = wrap(regular, item.name, 8.6, col.desc.w - PAD * 2).slice(0, 3);
+    const noteLines = item.cardMessage ? wrap(italic, `${copy.card}: "${item.cardMessage}"`, 7.4, col.desc.w - PAD * 2).slice(0, 2) : [];
+    const rowH = 10 + nameLines.length * 11 + noteLines.length * 9.5 + (noteLines.length ? 2 : 0);
+    if (y - rowH < FOOTER_TOP + 30) {
+      newPage();
+      drawTableHeader();
     }
+    if (index % 2 === 1) page.drawRectangle({ x: MARGIN, y: y - rowH, width: CONTENT_WIDTH, height: rowH, color: colors.zebra });
+    const first = y - 13;
+    textCenter(String(index + 1), col.num.x + col.num.w / 2, first, 8, regular, colors.muted);
+    nameLines.forEach((line, lineIndex) => text(line, col.desc.x + PAD, first - lineIndex * 11, 8.6, regular));
+    noteLines.forEach((line, lineIndex) => text(line, col.desc.x + PAD, first - nameLines.length * 11 - 1 - lineIndex * 9.5, 7.4, italic, colors.primaryDark));
+    if (item.quantity) {
+      textCenter(String(item.quantity), col.qty.x + col.qty.w / 2, first, 8.6);
+      textRight(money(item.unitPriceUsd), col.unit.x + col.unit.w - PAD, first, 8.6);
+      textRight(money(Number(item.unitPriceUsd) * item.quantity), col.total.x + col.total.w - PAD, first, 8.6, bold);
+    }
+    y -= rowH;
+    hr(y);
   });
 
-  if (order.items.length === 0) {
-    page.drawText("—", { x: MARGIN + 7, y, size: 9, font: regular, color: colors.muted });
-    y -= 20;
+  // ── Totales + forma de pago ─────────────────────────────────────────────
+  const totals: [string, string][] = [[copy.subtotal, money(order.subtotalUsd)]];
+  if (Number(order.discountUsd) > 0) totals.push([`${copy.discount}${order.couponCode ? ` (${order.couponCode})` : ""}`, `-${money(order.discountUsd)}`]);
+  totals.push([copy.shipping, pickup && !Number(order.shippingUsd) ? (es ? "Gratis" : "Free") : money(order.shippingUsd)]);
+  if (Number(order.taxUsd) > 0) totals.push([copy.tax, money(order.taxUsd)]);
+  const totalsH = totals.length * 15 + 34;
+  const paymentLines = order.payments.slice(0, 4).map((payment) =>
+    [es ? payment.method.nameEs : payment.method.nameEn, statusLabel(payment.status, locale), money(payment.amountUsd), payment.reference ?? ""].filter(Boolean).join(" · ")
+  );
+  const noteLines = order.notesCustomer ? wrap(regular, order.notesCustomer, 8, CONTENT_WIDTH - 230 - 20).slice(0, 4) : [];
+  const leftH = 26 + Math.max(paymentLines.length, 1) * 12 + (noteLines.length ? 22 + noteLines.length * 11 : 0);
+  const blockH = Math.max(totalsH, leftH);
+  if (y - 14 - blockH < FOOTER_TOP + 96) newPage();
+  y -= 14;
+
+  const tW = 222;
+  const tX = RIGHT - tW;
+  let ty = y - 4;
+  for (const [key, value] of totals) {
+    ty -= 11;
+    text(key, tX + 10, ty, 8.2, regular, colors.muted);
+    textRight(value, RIGHT - PAD, ty, 8.2, regular, key.startsWith(copy.discount) ? colors.success : colors.ink);
+    ty -= 4;
+  }
+  ty -= 6;
+  page.drawRectangle({ x: tX, y: ty - 24, width: tW, height: 26, color: colors.primary });
+  text(copy.grandTotal, tX + 10, ty - 15, 10, bold, colors.white);
+  textRight(`${money(order.totalUsd)} USD`, RIGHT - PAD, ty - 15.5, 12, bold, colors.white);
+
+  const lW = CONTENT_WIDTH - tW - 18;
+  label(copy.paymentTitle, MARGIN, y - 15);
+  let ly = y - 29;
+  if (paymentLines.length === 0) {
+    text(copy.noPayment, MARGIN, ly, 8.2, regular, colors.muted);
+    ly -= 12;
+  }
+  for (const line of paymentLines) {
+    text(fit(regular, line, 8.2, lW), MARGIN, ly, 8.2);
+    ly -= 12;
+  }
+  if (noteLines.length) {
+    ly -= 8;
+    label(copy.notes, MARGIN, ly);
+    ly -= 13;
+    for (const line of noteLines) {
+      text(line, MARGIN, ly, 8, italic, colors.muted);
+      ly -= 11;
+    }
   }
 
-  y -= 12;
-  // Totals
-  const totalsX = PAGE_WIDTH - MARGIN - 210;
-  const totalLine = (label: string, value: string, strong = false) => {
-    page.drawText(clean(label), { x: totalsX, y, size: strong ? 9 : 8, font: strong ? bold : regular, color: strong ? colors.ink : colors.muted });
-    page.drawText(clean(value), { x: PAGE_WIDTH - MARGIN - 70, y, size: strong ? 9 : 8, font: strong ? bold : regular, color: strong ? colors.ink : colors.muted });
-    y -= strong ? 18 : 14;
-  };
-  totalLine(copy.subtotal, money(order.subtotalUsd));
-  if (Number(order.discountUsd) > 0) totalLine(copy.discount, `-${money(order.discountUsd)}`);
-  if (Number(order.shippingUsd) > 0) totalLine(copy.shipping, money(order.shippingUsd));
-  if (Number(order.taxUsd) > 0) totalLine(copy.tax, money(order.taxUsd));
-  page.drawLine({ start: { x: totalsX, y: y + 7 }, end: { x: PAGE_WIDTH - MARGIN, y: y + 7 }, thickness: 0.6, color: colors.line });
-  totalLine(copy.grandTotal, money(order.totalUsd), true);
-
-  // Payment and notes
-  y -= 8;
-  if (order.payments.length > 0) {
-    page.drawText(clean(copy.payment.toUpperCase()), { x: MARGIN, y, size: 7, font: bold, color: colors.primaryDark });
-    y -= 14;
-    order.payments.slice(0, 4).forEach((payment) => {
-      page.drawText(fit(regular, `${es ? payment.method.nameEs : payment.method.nameEn} · ${statusLabel(payment.status, locale)} · ${money(payment.amountUsd)}${payment.reference ? ` · ${payment.reference}` : ""}`, 8, CONTENT_WIDTH - 20), { x: MARGIN, y, size: 8, font: regular, color: colors.ink });
-      y -= 13;
-    });
-    y -= 8;
-  }
-
-  if (order.notesCustomer) {
-    page.drawText(clean(copy.notes.toUpperCase()), { x: MARGIN, y, size: 7, font: bold, color: colors.primaryDark });
-    y -= 13;
-    y = drawWrapped(page, regular, order.notesCustomer, MARGIN, y, 8, CONTENT_WIDTH - 120, colors.muted, 3);
-    y -= 8;
-  }
-
-  // QR and footer
+  // ── Cierre con QR (al pie de la última página) ─────────────────────────
+  const closeTop = FOOTER_TOP + 84;
+  hr(closeTop + 6);
   if (qr) {
-    page.drawImage(qr, { x: PAGE_WIDTH - MARGIN - 76, y: 72, width: 72, height: 72 });
-    page.drawText(clean(copy.verify), { x: PAGE_WIDTH - MARGIN - 76, y: 62, size: 6.5, font: regular, color: colors.muted });
+    page.drawImage(qr, { x: RIGHT - 66, y: FOOTER_TOP + 12, width: 66, height: 66 });
+    textRight(copy.verify, RIGHT - 74, FOOTER_TOP + 30, 7, regular, colors.muted);
+    textRight(order.code, RIGHT - 74, FOOTER_TOP + 19, 7.4, bold, colors.ink);
   }
-  page.drawText(clean(copy.thanks), { x: MARGIN, y: 92, size: 8, font: bold, color: colors.ink });
-  page.drawText(clean(`${copy.address} · WhatsApp +${process.env.NEXT_PUBLIC_WHATSAPP ?? "5353221563"}`), { x: MARGIN, y: 78, size: 7.5, font: regular, color: colors.muted });
-  page.drawText(clean(`${process.env.NEXT_PUBLIC_SITE_URL ?? "https://yahi-arte.vercel.app"}`), { x: MARGIN, y: 66, size: 7.5, font: regular, color: colors.primaryDark });
+  text(copy.thanks, MARGIN, closeTop - 12, 10, bold, colors.primaryDark);
+  text(copy.currency, MARGIN, closeTop - 27, 7.6, regular, colors.muted);
+  text(fit(regular, contact, 7.6, CONTENT_WIDTH - 200), MARGIN, closeTop - 39, 7.6, regular, colors.muted);
+  if (site) text(site, MARGIN, closeTop - 51, 7.6, bold, colors.primaryDark);
 
   const pages = doc.getPages();
-  pages.forEach((current, index) => drawFooter(current, index + 1, pages.length));
+  pages.forEach((current, index) => {
+    current.drawLine({ start: { x: MARGIN, y: 50 }, end: { x: RIGHT, y: 50 }, thickness: 0.5, color: colors.line });
+    current.drawText(clean(copy.fiscal), { x: MARGIN, y: 38, size: 6.8, font: regular, color: colors.muted });
+    const pg = `${copy.page} ${index + 1} / ${pages.length}`;
+    current.drawText(pg, { x: RIGHT - regular.widthOfTextAtSize(pg, 6.8), y: 38, size: 6.8, font: regular, color: colors.muted });
+  });
 
   doc.setTitle(`${copy.title} ${order.code}`);
   doc.setAuthor("Yahi@rte");
-  doc.setSubject(copy.subtitle);
+  doc.setSubject(`${biz.name} · ${copy.subtitle}`);
 
   return Buffer.from(await doc.save());
 }

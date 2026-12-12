@@ -5,7 +5,7 @@ export const site = {
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP ?? "5353221563",
   // Hasta que exista el buzón de yahiarte.com en Hostinger, la tienda usa el Gmail de siempre (Pedro, dic 2026).
   email: process.env.NEXT_PUBLIC_EMAIL && process.env.NEXT_PUBLIC_EMAIL !== "ventas@yahiarte.com" ? process.env.NEXT_PUBLIC_EMAIL : "yahiarte02@gmail.com",
-  instagram: process.env.NEXT_PUBLIC_INSTAGRAM ?? "https://instagram.com/yahi.arte",
+  instagram: process.env.NEXT_PUBLIC_INSTAGRAM || "https://www.instagram.com/yahiarte/",
   facebook: process.env.NEXT_PUBLIC_FACEBOOK ?? "https://facebook.com/yahi.arte",
   address: process.env.NEXT_PUBLIC_ADDRESS ?? "Artemisa, Cuba",
   locality: process.env.NEXT_PUBLIC_LOCALITY ?? "Artemisa",

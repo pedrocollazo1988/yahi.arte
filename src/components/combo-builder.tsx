@@ -34,7 +34,8 @@ export function ComboBuilder({ bases, extras, locale }: { bases: Base[]; extras:
       price: total,
       note,
       baseId: base.id,
-      extras: chosenExtras.map((e) => e.id)
+      extras: chosenExtras.map((e) => e.id),
+      image: "/hero/caja-regalo-hd.webp"
     });
     setAdding(false);
     if (added) notify(tr(ui.common.added, locale));

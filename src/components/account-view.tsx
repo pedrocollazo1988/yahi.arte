@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useStore } from "@/components/store-provider";
 import { Artwork } from "@/components/artwork";
 import { AddToCart } from "@/components/add-to-cart";
+import { CartThumb } from "@/components/cart-thumb";
 import { OrderTicketActions } from "@/components/order-ticket-actions";
 import { site } from "@/lib/site";
 import { AccountSecurity } from "@/components/account-security";
@@ -16,7 +17,7 @@ import { ui, tr, type Locale } from "@/lib/i18n";
 import { cn, formatPrice } from "@/lib/utils";
 
 type WishProduct = { slug: string; name: string; price: number; icon: IconName; tone: Tone };
-type AccountOrder = { id: string; code: string; date: string; status: string; paymentStatus: string; total: number; items: { name: string; qty: number }[]; ticketPath?: string | null; proofs?: { id: string; fileUrl: string; status: string; createdAt: string }[] };
+type AccountOrder = { id: string; code: string; date: string; status: string; paymentStatus: string; total: number; items: { name: string; qty: number; image?: string | null }[]; ticketPath?: string | null; proofs?: { id: string; fileUrl: string; status: string; createdAt: string }[] };
 type AccountAddress = { id: string; label: string; address: string; reference: string | null; isDefault: boolean };
 type AccountTab = "orders" | "wishlist" | "dates" | "profile" | "addresses" | "security";
 
@@ -35,7 +36,7 @@ export function AccountView({
   addresses: AccountAddress[];
   security: { hasPassword: boolean; email: string };
 }) {
-  const { orders: localOrders, wishlist, specialDates, addSpecialDate, removeSpecialDate, mounted } = useStore();
+  const { wishlist, specialDates, addSpecialDate, removeSpecialDate, mounted } = useStore();
   const [tab, setTab] = useState<AccountTab>("orders");
   const [label, setLabel] = useState("");
   const [date, setDate] = useState("");
@@ -48,21 +49,9 @@ export function AccountView({
     { key: "addresses" as const, label: locale === "es" ? "Direcciones" : "Addresses", icon: MapPin },
     { key: "security" as const, label: tr(ui.account.security, locale), icon: ShieldCheck }
   ];
-  const knownCodes = new Set(serverOrders.map((order) => order.code));
-  const orders: AccountOrder[] = [
-    ...serverOrders,
-    ...localOrders
-      .filter((order) => !knownCodes.has(order.id))
-      .map((order) => ({
-        id: order.id,
-        code: order.id,
-        date: order.date,
-        status: "PENDING",
-        paymentStatus: "PENDING",
-        total: order.total,
-        items: order.items.map((item) => ({ name: item.name, qty: item.qty }))
-      }))
-  ];
+  // Solo los pedidos que existen en la base: la copia que guardaba el navegador dejaba pedidos
+  // "fantasma" (por ejemplo, tras limpiar los registros) que ya no estaban en la tienda.
+  const orders: AccountOrder[] = serverOrders;
 
   if (!mounted) return <p className="py-16 text-center text-sm text-muted dark:text-ivory/60">{tr(ui.common.loading, locale)}</p>;
 
@@ -110,7 +99,12 @@ export function AccountView({
                     <span className="rounded-full bg-copper/10 px-3 py-1 text-xs font-semibold text-mauve-deep dark:text-champagne">{statusLabel(o.status, locale)}</span>
                   </div>
                   <p className="mt-1 text-xs text-muted dark:text-ivory/50">{new Date(o.date).toLocaleDateString(locale === "es" ? "es-ES" : "en-GB")} · {o.items.length} {tr(ui.common.items, locale)} · {formatPrice(o.total)}</p>
-                  <ul className="mt-2 text-xs text-ink/70 dark:text-ivory/60">{o.items.map((i) => <li key={i.name}>{i.qty}× {i.name}</li>)}</ul>
+                  <ul className="mt-3 space-y-2 text-xs text-ink/75 dark:text-ivory/65">{o.items.map((i) => (
+                    <li key={i.name} className="flex items-center gap-3">
+                      <CartThumb src={i.image ?? null} name={i.name} className="h-11 w-11 text-base" />
+                      <span className="min-w-0 flex-1 leading-snug">{i.qty}× {i.name}</span>
+                    </li>
+                  ))}</ul>
                   {o.ticketPath && (
                     <OrderTicketActions
                       orderId={o.id}

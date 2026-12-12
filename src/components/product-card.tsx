@@ -66,7 +66,7 @@ export function ProductCard({ product, locale, variant = "default" }: { product:
             {product.compareAt && <span className="text-xs tabular-nums text-muted line-through dark:text-ivory/60">{formatPrice(product.compareAt)}</span>}
           </div>
           <div className={cn(!feature && "sm:translate-y-1 sm:opacity-0 sm:transition sm:duration-300 group-hover:sm:translate-y-0 group-hover:sm:opacity-100 group-focus-within:sm:translate-y-0 group-focus-within:sm:opacity-100")}>
-            <AddToCart locale={locale} className="min-h-11 w-full whitespace-nowrap px-3 py-2 text-xs sm:w-auto" mobileLabel={tr(ui.common.add, locale)} item={{ key: `product-${product.id}`, id: product.id, kind: "product", slug: product.slug, name, price: product.price }} />
+            <AddToCart locale={locale} className="min-h-11 w-full whitespace-nowrap px-3 py-2 text-xs sm:w-auto" mobileLabel={tr(ui.common.add, locale)} item={{ key: `product-${product.id}`, id: product.id, kind: "product", slug: product.slug, name, price: product.price, image: product.imageUrl }} />
           </div>
         </div>
         <LocalLink href={`/producto/${product.slug}`} className="mt-1 hidden items-center gap-1 text-xs font-medium text-mauve-deep transition hover:text-forest sm:inline-flex dark:text-champagne">

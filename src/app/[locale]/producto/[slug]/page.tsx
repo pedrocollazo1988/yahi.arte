@@ -102,7 +102,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             <p className="mt-3 text-sm leading-relaxed text-muted dark:text-ivory/60">{pick(product.short, locale)}</p>
 
             <div className="mt-6">
-              <ProductBuyBox locale={locale} zonesText={adaptText(tr(ui.product.zones, locale), storeOptions, locale).replace(/\s*\n\s*/g, " ")} product={{ id: product.id, slug: product.slug, name, price: product.price, stock: product.stock, colors: Boolean(product.personalization?.includes("color")), message: Boolean(product.personalization?.includes("message") || product.personalization?.includes("photo") || product.personalization?.includes("logo")), prepDays: product.prepDays }} />
+              <ProductBuyBox locale={locale} zonesText={adaptText(tr(ui.product.zones, locale), storeOptions, locale).replace(/\s*\n\s*/g, " ")} product={{ id: product.id, slug: product.slug, name, price: product.price, stock: product.stock, colors: Boolean(product.personalization?.includes("color")), message: Boolean(product.personalization?.includes("message") || product.personalization?.includes("photo") || product.personalization?.includes("logo")), prepDays: product.prepDays, imageUrl: product.imageUrl ?? product.images?.[0]?.url }} />
             </div>
 
             <div className="mt-6 grid gap-3 border-y border-line py-4 text-xs sm:grid-cols-2 dark:border-ivory/10">

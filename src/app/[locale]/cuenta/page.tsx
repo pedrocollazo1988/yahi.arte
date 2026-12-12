@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { itemImage, itemImageInclude } from "@/lib/item-image";
 import { redirect } from "next/navigation";
 import { products } from "@/data";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
@@ -36,7 +37,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
           { buyerEmail: { equals: email } }
         ]
       },
-      include: { items: true, proofs: { orderBy: { createdAt: "desc" } } },
+      include: { items: { include: itemImageInclude }, proofs: { orderBy: { createdAt: "desc" } } },
       orderBy: { createdAt: "desc" },
       take: 20
     }),
@@ -67,7 +68,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
             status: order.status,
             paymentStatus: order.paymentStatus,
             total: Number(order.totalUsd),
-            items: order.items.map((item) => ({ name: item.name, qty: item.quantity })),
+            items: order.items.map((item) => ({ name: item.name, qty: item.quantity, image: itemImage(item) })),
             ticketPath: ticketPath(order.id, locale),
             proofs: order.proofs.map((proof) => ({ id: proof.id, fileUrl: proof.fileUrl, status: proof.status, createdAt: proof.createdAt.toISOString() }))
           }))}

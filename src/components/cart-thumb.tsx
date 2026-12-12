@@ -13,7 +13,7 @@ const thumbKey = (item: CartItem) =>
 export function useCartThumbs(cart: CartItem[]) {
   const [, setVersion] = useState(0);
   const missing = useMemo(
-    () => [...new Set(cart.filter((item) => !(item.kind === "combo" && item.baseId)).map(thumbKey))].filter((key) => !cache.has(key)),
+    () => [...new Set(cart.filter((item) => !item.image && !(item.kind === "combo" && item.baseId)).map(thumbKey))].filter((key) => !cache.has(key)),
     [cart]
   );
 
@@ -35,7 +35,7 @@ export function useCartThumbs(cart: CartItem[]) {
     return () => { active = false; };
   }, [missing]);
 
-  return (item: CartItem) => (item.kind === "combo" && item.baseId ? "/hero/caja-regalo-hd.webp" : cache.get(thumbKey(item)) ?? null);
+  return (item: CartItem) => item.image || (item.kind === "combo" && item.baseId ? "/hero/caja-regalo-hd.webp" : cache.get(thumbKey(item)) ?? null);
 }
 
 export function CartThumb({ src, name, className }: { src: string | null; name: string; className?: string }) {

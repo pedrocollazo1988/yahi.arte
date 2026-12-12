@@ -19,6 +19,8 @@ export type CartItem = {
   /** Regalo armado: base y extras elegidos (el servidor recalcula el precio). */
   baseId?: string;
   extras?: string[];
+  /** Foto principal (miniatura en el carrito y en el pago). */
+  image?: string;
 };
 
 /** El carrito de quien no tiene sesión se vacía a las 24 horas sin cambios (carrito abandonado). */
@@ -91,7 +93,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setCartMeta({ updatedAt: Number(meta.updatedAt) || Date.now(), token: meta.token || crypto.randomUUID() });
     setCart(read("yahi-cart-v1", []));
     setWishlist(read("yahi-wishlist-v1", []));
-    setOrders(read("yahi-orders-v1", []));
+    // Los pedidos ya no se guardan en el navegador (la cuenta y el enlace del pedido leen la base);
+    // se borra la copia antigua para que no reaparezcan pedidos que ya no existen.
+    try { window.localStorage.removeItem("yahi-orders-v1"); } catch {}
     setSpecialDates(read("yahi-dates-v1", []));
     setMounted(true);
   }, []);
@@ -99,7 +103,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => { if (mounted) localStorage.setItem("yahi-cart-v1", JSON.stringify(cart)); }, [cart, mounted]);
   useEffect(() => { if (mounted && cartMeta.token) localStorage.setItem("yahi-cart-meta-v1", JSON.stringify(cartMeta)); }, [cartMeta, mounted]);
   useEffect(() => { if (mounted) localStorage.setItem("yahi-wishlist-v1", JSON.stringify(wishlist)); }, [wishlist, mounted]);
-  useEffect(() => { if (mounted) localStorage.setItem("yahi-orders-v1", JSON.stringify(orders)); }, [orders, mounted]);
   useEffect(() => { if (mounted) localStorage.setItem("yahi-dates-v1", JSON.stringify(specialDates)); }, [specialDates, mounted]);
 
   // Con sesión iniciada, favoritos y fechas especiales se guardan también en la cuenta: al entrar se

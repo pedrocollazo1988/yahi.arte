@@ -9,7 +9,7 @@ import type { IconName, Tone } from "@/data";
 import { ui, tr, type Locale } from "@/lib/i18n";
 import { cn, formatPrice } from "@/lib/utils";
 
-type Item = { id: string; slug: string; name: string; price: number; occasions: string[]; recipients: string[]; tags: string[]; icon: IconName; tone: Tone };
+type Item = { id: string; slug: string; name: string; price: number; occasions: string[]; recipients: string[]; tags: string[]; icon: IconName; tone: Tone; imageUrl?: string };
 
 export function GiftFinder({
   items, recipients, occasions, locale
@@ -99,7 +99,7 @@ export function GiftFinder({
                     <p className="font-serif text-base text-ink dark:text-ivory">{item.name}</p>
                     <p className="text-sm font-semibold text-forest dark:text-champagne">{formatPrice(item.price)}</p>
                     <LocalLink href={`/producto/${item.slug}`} className="mt-1 inline-block text-xs text-muted underline dark:text-ivory/50">{tr(ui.common.view, locale)}</LocalLink>
-                    <AddToCart locale={locale} className="mt-2 w-full px-3 py-2 text-xs" item={{ key: `product-${item.id}`, id: item.id, kind: "product", slug: item.slug, name: item.name, price: item.price }} />
+                    <AddToCart locale={locale} className="mt-2 w-full px-3 py-2 text-xs" item={{ key: `product-${item.id}`, id: item.id, kind: "product", slug: item.slug, name: item.name, price: item.price, image: item.imageUrl }} />
                   </div>
                 </div>
               ))}

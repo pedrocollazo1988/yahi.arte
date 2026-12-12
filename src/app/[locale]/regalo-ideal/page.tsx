@@ -24,7 +24,7 @@ export default async function GiftFinderPage({ params }: { params: Promise<{ loc
   const locale = (isLocale(raw) ? raw : "es") as Locale;
   if (!(await isPageEnabled("giftfinder"))) notFound();
   const hero = await getSiteSection("giftfinder", "hero");
-  const items = products.map((p) => ({ id: p.id, slug: p.slug, name: pick(p.name, locale), price: p.price, occasions: p.occasions, recipients: p.recipients, tags: p.tags, icon: p.icon, tone: p.tone }));
+  const items = products.map((p) => ({ id: p.id, slug: p.slug, name: pick(p.name, locale), price: p.price, occasions: p.occasions, recipients: p.recipients, tags: p.tags, icon: p.icon, tone: p.tone, imageUrl: p.imageUrl }));
   return (
     <>
       <PageIntro

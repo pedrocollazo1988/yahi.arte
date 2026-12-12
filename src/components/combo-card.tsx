@@ -34,7 +34,7 @@ export function ComboCard({ combo, locale }: { combo: Combo; locale: Locale }) {
             <span className="text-xs uppercase tracking-[0.14em] text-muted dark:text-ivory/60">{tr(ui.common.from, locale)}</span>
             <p className="font-serif text-[1.4rem] tabular-nums text-ink dark:text-ivory">{formatPrice(combo.prices.essential)}</p>
           </div>
-          <AddToCart locale={locale} className="min-h-11 px-3 py-2 text-xs" item={{ key: `combo-${combo.id}`, id: combo.id, kind: "combo", slug: combo.slug, name, price: combo.prices.special, tier: tr(ui.combos.special, locale), tierKey: "special" }} />
+          <AddToCart locale={locale} className="min-h-11 px-3 py-2 text-xs" item={{ key: `combo-${combo.id}`, id: combo.id, kind: "combo", slug: combo.slug, name, price: combo.prices.special, tier: tr(ui.combos.special, locale), tierKey: "special", image: combo.imageUrl || undefined }} />
         </div>
       </div>
     </article>

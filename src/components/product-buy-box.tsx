@@ -12,7 +12,7 @@ export function ProductBuyBox({
 }: {
   /** Texto de entrega ya adaptado a lo activo en el panel (recogida sí o no). */
   zonesText?: string;
-  product: { id: string; slug: string; name: string; price: number; stock: number; colors: boolean; message: boolean; prepDays: number };
+  product: { id: string; slug: string; name: string; price: number; stock: number; colors: boolean; message: boolean; prepDays: number; imageUrl?: string };
   locale: Locale;
 }) {
   const { add, notify, toggleWish, hasWish, mounted } = useStore();
@@ -29,7 +29,7 @@ export function ProductBuyBox({
     const note = [color && `Color: ${color}`, name && `Nombre: ${name}`, message && `Mensaje: ${message}`].filter(Boolean).join(" · ");
     const added = await add({
       key: `product-${product.id}-${color}-${name}-${message}`.slice(0, 120),
-      id: product.id, kind: "product", slug: product.slug, name: product.name, price: product.price, qty, note
+      id: product.id, kind: "product", slug: product.slug, name: product.name, price: product.price, qty, note, image: product.imageUrl
     });
     setAdding(false);
     if (added) {

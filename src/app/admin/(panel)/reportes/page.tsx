@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart3, CalendarDays, Download, TrendingUp, Wallet } from "lucide-react";
+import { BarChart3, CalendarDays, Download, FileText, TrendingUp, Wallet } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
 import { getAdminLocale } from "@/lib/admin-locale";
 import { prisma } from "@/lib/prisma";
@@ -99,9 +99,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       <AdminPageHeader
         eyebrow={es ? "Reportes" : "Reports"}
         title={es ? "Ventas, márgenes y eventos" : "Sales, margins & events"}
-        text={es ? "Analiza el período, revisa la rentabilidad y descarga los datos en CSV." : "Analyze the period, review profitability and download the data as CSV."}
+        text={es ? "Analiza el período, revisa la rentabilidad y descarga el informe en PDF o los datos en CSV." : "Analyze the period, review profitability and download the PDF report or the CSV data."}
         actions={
           <>
+            <a href={`/admin/reportes/pdf?${new URLSearchParams({ from: dayKey(from), to: dayKey(to), download: "1" })}`} className="inline-flex items-center gap-1.5 rounded-full bg-copper-solid px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90"><FileText className="h-3.5 w-3.5" /> {es ? "Informe PDF" : "PDF report"}</a>
             <Link href={`/admin/reportes/export?${exportQuery("orders")}`} className={buttonGhostClass}><Download className="h-3.5 w-3.5" /> {es ? "Pedidos CSV" : "Orders CSV"}</Link>
             <Link href={`/admin/reportes/export?${exportQuery("products")}`} className={buttonGhostClass}><Download className="h-3.5 w-3.5" /> {es ? "Productos CSV" : "Products CSV"}</Link>
           </>

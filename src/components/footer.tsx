@@ -1,6 +1,5 @@
 import { Instagram, Facebook, Mail, MapPin, MessageCircle, Clock, ArrowUpRight, Truck, HandHeart, Wallet } from "lucide-react";
 import { LocalLink } from "@/components/locale";
-import { Logo } from "@/components/logo";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { FooterColumn } from "@/components/footer-column";
 import { Orchid } from "@/components/artwork";
@@ -86,6 +85,10 @@ export function Footer({ locale, hidden = [], rental = false, payments }: { loca
       <div className="relative mx-auto max-w-[84rem] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr_1fr_1fr]">
           <div>
+            <LocalLink href="/" aria-label="Yahi@rte Decoración & Eventos" className="inline-block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/logo-blanco.webp" alt="Yahi@rte Decoración & Eventos" width={320} height={328} loading="lazy" decoding="async" className="h-28 w-auto sm:h-32" />
+            </LocalLink>
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-ivory/80">{tr(ui.footer.about, locale)}</p>
             <ul className="mt-6 space-y-3 text-sm text-ivory/80">
               <li className="flex items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-champagne" strokeWidth={1.5} /><span>{site.address}</span></li>

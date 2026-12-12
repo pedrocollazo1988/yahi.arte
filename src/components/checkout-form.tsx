@@ -6,6 +6,7 @@ import { useStore } from "@/components/store-provider";
 import { useCustomer } from "@/components/customer-provider";
 import { ButtonLink } from "@/components/ui";
 import { CheckoutSteps } from "@/components/checkout-steps";
+import { CartThumb, useCartThumbs } from "@/components/cart-thumb";
 import { COUPON_KEY, cartPayload, useCartQuote } from "@/components/use-cart-quote";
 import { ui, tr, type Locale } from "@/lib/i18n";
 import { cn, formatPrice } from "@/lib/utils";
@@ -21,6 +22,7 @@ const FILE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif", "appl
 export function CheckoutForm({ locale, account, methods }: { locale: Locale; account: Account; methods: Method[] }) {
   const es = locale === "es";
   const { cart, clear, addOrder, mounted, cartToken } = useStore();
+  const thumbOf = useCartThumbs(cart);
   const { authenticated, openAuth } = useCustomer();
   const [orderType, setOrderType] = useState<"forMe" | "forGift" | "fromAbroad">("forMe");
   const [fulfillment, setFulfillment] = useState<"pickup" | "delivery">("pickup");
@@ -289,8 +291,20 @@ export function CheckoutForm({ locale, account, methods }: { locale: Locale; acc
 
       <aside className="h-fit rounded-card border border-line bg-paper p-6 shadow-card lg:sticky lg:top-24 dark:border-ivory/10 dark:bg-night-raised">
         <h2 className="font-serif text-xl text-ink dark:text-ivory">{tr(ui.common.total, locale)}</h2>
-        <ul className="mt-3 space-y-1.5 text-xs">
-          {(quote?.lines ?? []).map((line) => <li key={line.key} className="flex justify-between gap-2 text-ink/70 dark:text-ivory/60"><span>{line.qty}× {line.name}</span><span className="tabular-nums">{formatPrice(line.total)}</span></li>)}
+        <ul className="mt-4 space-y-3 text-xs">
+          {(quote?.lines ?? []).map((line) => {
+            const item = cart.find((entry) => entry.key === line.key);
+            return (
+              <li key={line.key} className="flex items-center gap-3 text-ink/75 dark:text-ivory/65">
+                <span className="relative">
+                  <CartThumb src={item ? thumbOf(item) : null} name={line.name} className="h-12 w-12 text-base" />
+                  <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[10px] font-semibold text-ivory dark:bg-ivory dark:text-ink">{line.qty}</span>
+                </span>
+                <span className="min-w-0 flex-1 leading-snug">{line.name}</span>
+                <span className="tabular-nums">{formatPrice(line.total)}</span>
+              </li>
+            );
+          })}
         </ul>
         {(quote?.issues.length ?? 0) > 0 && (
           <p role="alert" className="mt-3 border border-error/30 bg-error/10 px-3 py-2 text-xs text-error">{es ? "Algunos productos ya no están disponibles o tienen menos unidades. " : "Some products are unavailable or have fewer units. "}<a href={`/${locale}/carrito`} className="font-semibold underline">{es ? "Revisar el carrito" : "Review cart"}</a></p>

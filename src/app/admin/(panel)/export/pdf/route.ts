@@ -188,6 +188,13 @@ const specs: Record<string, Spec> = {
 
 export async function GET(request: NextRequest) {
   const type = request.nextUrl.searchParams.get("type") ?? "orders";
+  if (type === "reports") {
+    await requirePermission("reports.view");
+    const { createSalesReportPdf } = await import("@/lib/admin/informe-ventas");
+    const params = request.nextUrl.searchParams;
+    const { bytes, filename } = await createSalesReportPdf(params.get("from"), params.get("to"));
+    return new Response(bytes, { headers: { "content-type": "application/pdf", "content-disposition": `attachment; filename="${filename}"`, "cache-control": "no-store" } });
+  }
   const spec = specs[type];
   if (!spec) return new Response("Tipo de exportación no válido", { status: 400 });
   await requirePermission(spec.permission);

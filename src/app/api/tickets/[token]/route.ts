@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { readTicketToken } from "@/lib/ticket-token";
 import { createOrderTicketPdf } from "@/lib/order-ticket";
 import { site } from "@/lib/site";
+import { getBusiness } from "@/lib/business";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
   if (!order) return new Response("Pedido no encontrado.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
 
   const verificationUrl = `${site.url}/api/tickets/${encodeURIComponent(token)}`;
-  const pdf = await createOrderTicketPdf({ order, locale: payload.locale, verificationUrl });
+  const pdf = await createOrderTicketPdf({ order, locale: payload.locale, verificationUrl, business: await getBusiness() });
   const download = new URL(request.url).searchParams.get("download") === "1";
   const filename = `ticket-${order.code.replace(/[^a-zA-Z0-9_-]+/g, "-")}.pdf`;
 
