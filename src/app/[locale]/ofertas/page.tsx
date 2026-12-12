@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { products } from "@/data";
+import { getStoreProducts } from "@/lib/store";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
@@ -24,7 +24,8 @@ export default async function OffersPage({ params }: { params: Promise<{ locale:
   const locale = (isLocale(raw) ? raw : "es") as Locale;
   if (!(await isPageEnabled("offers"))) notFound();
   const [hero, cta] = await Promise.all([getSiteSection("offers", "hero"), getSiteSection("offers", "cta")]);
-  const offers = products.filter((p) => p.compareAt && p.compareAt > p.price);
+  // Catálogo real de la base (antes usaba los productos de muestra, con valoraciones inventadas).
+  const offers = (await getStoreProducts()).filter((p) => p.compareAt && p.compareAt > p.price);
   return (
     <>
       <PageIntro

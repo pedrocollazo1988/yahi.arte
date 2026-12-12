@@ -6,6 +6,7 @@ import { useStore } from "@/components/store-provider";
 import { Artwork } from "@/components/artwork";
 import { AddToCart } from "@/components/add-to-cart";
 import { CartThumb } from "@/components/cart-thumb";
+import { OrderReviewForm } from "@/components/order-review-form";
 import { OrderTicketActions } from "@/components/order-ticket-actions";
 import { site } from "@/lib/site";
 import { AccountSecurity } from "@/components/account-security";
@@ -16,8 +17,8 @@ import type { IconName, Tone } from "@/data";
 import { ui, tr, type Locale } from "@/lib/i18n";
 import { cn, formatPrice } from "@/lib/utils";
 
-type WishProduct = { slug: string; name: string; price: number; icon: IconName; tone: Tone };
-type AccountOrder = { id: string; code: string; date: string; status: string; paymentStatus: string; total: number; items: { name: string; qty: number; image?: string | null }[]; ticketPath?: string | null; proofs?: { id: string; fileUrl: string; status: string; createdAt: string }[] };
+type WishProduct = { slug: string; name: string; price: number; icon: IconName; tone: Tone; imageUrl?: string };
+type AccountOrder = { id: string; code: string; date: string; status: string; paymentStatus: string; total: number; items: { name: string; qty: number; image?: string | null }[]; ticketPath?: string | null; review?: "open" | "done" | null; proofs?: { id: string; fileUrl: string; status: string; createdAt: string }[] };
 type AccountAddress = { id: string; label: string; address: string; reference: string | null; isDefault: boolean };
 type AccountTab = "orders" | "wishlist" | "dates" | "profile" | "addresses" | "security";
 
@@ -105,6 +106,8 @@ export function AccountView({
                       <span className="min-w-0 flex-1 leading-snug">{i.qty}× {i.name}</span>
                     </li>
                   ))}</ul>
+                  {o.review === "open" && <OrderReviewForm orderId={o.id} locale={locale} />}
+                  {o.review === "done" && <p className="mt-3 text-xs font-medium text-success">{locale === "es" ? "Gracias por tu valoración. La publicaremos tras revisarla." : "Thanks for your review. We will publish it after checking it."}</p>}
                   {o.ticketPath && (
                     <OrderTicketActions
                       orderId={o.id}
@@ -140,7 +143,7 @@ export function AccountView({
                   <div className="p-3">
                     <p className="font-serif text-base text-ink dark:text-ivory">{p.name}</p>
                     <p className="text-sm font-semibold text-mauve-deep dark:text-champagne">{formatPrice(p.price)}</p>
-                    <AddToCart locale={locale} className="mt-2 w-full px-3 py-2 text-xs" item={{ key: `product-w-${p.slug}`, id: p.slug, kind: "product", slug: p.slug, name: p.name, price: p.price }} />
+                    <AddToCart locale={locale} className="mt-2 w-full px-3 py-2 text-xs" item={{ key: `product-w-${p.slug}`, id: p.slug, kind: "product", slug: p.slug, name: p.name, price: p.price, image: p.imageUrl }} />
                   </div>
                 </div>
               ))}

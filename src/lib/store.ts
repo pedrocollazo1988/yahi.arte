@@ -12,7 +12,8 @@ const productInclude = {
   recipients: { select: { recipient: { select: { slug: true } } } },
   tags: { select: { tag: { select: { nameEs: true, nameEn: true } } } },
   personalizations: { select: { type: true } },
-  reviews: { select: { rating: true } }
+  // Estrellas solo con reseñas aprobadas que dejó un cliente real desde su cuenta.
+  reviews: { where: { status: "approved", customerId: { not: null } }, select: { rating: true } }
 } as const;
 
 type ProductRow = Prisma.ProductGetPayload<{ include: typeof productInclude }>;
@@ -66,7 +67,7 @@ export const getStoreProducts = cache(() => memo("products", async (): Promise<P
     return rows.map(mapProduct);
   } catch (error) {
     console.error("No se pudo cargar el catálogo desde la base de datos.", error);
-    return fallbackProducts;
+    return fallbackProducts.map((product) => ({ ...product, rating: 0, reviews: 0 }));
   }
 }));
 

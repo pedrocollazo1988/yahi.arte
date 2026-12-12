@@ -301,7 +301,15 @@ export async function toggleContentItemAction(formData: FormData) {
   }
   if (type === "testimonial") {
     const row = await prisma.testimonial.findUnique({ where: { id } });
-    if (row) await prisma.testimonial.update({ where: { id }, data: { status: row.status === "approved" ? "hidden" : "approved" } });
+    if (row) {
+      const status = row.status === "approved" ? "hidden" : "approved";
+      await prisma.testimonial.update({ where: { id }, data: { status } });
+      // Valoración de un pedido: las reseñas de sus productos se publican u ocultan a la vez.
+      if (row.customerId && row.event) {
+        const order = await prisma.order.findFirst({ where: { code: row.event }, select: { id: true } });
+        if (order) await prisma.review.updateMany({ where: { orderId: order.id, customerId: row.customerId }, data: { status } });
+      }
+    }
   }
   if (type === "post") {
     const row = await prisma.post.findUnique({ where: { id } });
@@ -384,9 +392,15 @@ export async function saveTestimonialAction(formData: FormData) {
     status: str(formData, "status") || "pending",
     featured: checked(formData, "featured")
   };
+  const existing = id ? await prisma.testimonial.findUnique({ where: { id }, select: { customerId: true, event: true } }) : null;
+  // Lo que escribió un cliente no se retoca: del suyo solo se cambia si se publica o se destaca.
   const testimonial = id
-    ? await prisma.testimonial.update({ where: { id }, data })
+    ? await prisma.testimonial.update({ where: { id }, data: existing?.customerId ? { status: data.status, featured: data.featured } : data })
     : await prisma.testimonial.create({ data });
+  if (existing?.customerId && existing.event) {
+    const order = await prisma.order.findFirst({ where: { code: existing.event }, select: { id: true } });
+    if (order) await prisma.review.updateMany({ where: { orderId: order.id, customerId: existing.customerId }, data: { status: data.status === "approved" ? "approved" : "hidden" } });
+  }
   await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "content", action: id ? "testimonial_updated" : "testimonial_created", entity: "testimonial", entityId: testimonial.id, after: { name, status: data.status } });
   touch("/admin/contenido", "/");
   redirect("/admin/contenido?tab=testimonios&saved=testimonial");

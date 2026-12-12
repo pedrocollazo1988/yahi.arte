@@ -44,15 +44,15 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         { title: locale === "es" ? "Materiales con cuidado" : "Careful materials", text: locale === "es" ? "Elegimos flores de temporada y proveedores locales siempre que es posible." : "We choose seasonal flowers and local suppliers whenever possible." }
       ];
   const stats = Array.isArray(story?.settings.stats) ? (story.settings.stats as Array<{ value?: string; labelEs?: string; labelEn?: string }>) : [];
-  const statItems = stats.length
+  // Cifras de fábrica sin respaldo (500+, 4.9, 15+) no se enseñan: solo datos reales.
+  const unverified = ["500+", "4.9", "4,9", "15+"];
+  const statItems = (stats.length
     ? stats.map((item) => ({ value: item.value ?? "", label: locale === "es" ? item.labelEs ?? "" : item.labelEn ?? item.labelEs ?? "" }))
-    : [
-        { value: "500+", label: locale === "es" ? "regalos entregados" : "gifts delivered" },
-        { value: "Artemisa", label: locale === "es" ? "zona de entrega" : "delivery area" },
-        { value: "4.9", label: locale === "es" ? "valoración media" : "average rating" }
-      ];
-  const heroStat = String(hero?.settings.stat ?? "500+");
-  const heroStatLabel = String(locale === "es" ? hero?.settings.statLabelEs ?? "regalos entregados" : hero?.settings.statLabelEn ?? "gifts delivered");
+    : [{ value: "Artemisa", label: locale === "es" ? "zona de entrega" : "delivery area" }]
+  ).filter((item) => item.value && !unverified.includes(item.value.trim()));
+  const rawHeroStat = String(hero?.settings.stat ?? "");
+  const heroStat = unverified.includes(rawHeroStat.trim()) ? "" : rawHeroStat;
+  const heroStatLabel = heroStat ? String(locale === "es" ? hero?.settings.statLabelEs ?? "" : hero?.settings.statLabelEn ?? hero?.settings.statLabelEs ?? "") : "";
   return (
     <>
       {hero?.visible !== false && <PageIntro

@@ -6,7 +6,6 @@ import {
   guides as fallbackGuides,
   portfolio as fallbackPortfolio,
   services as fallbackServices,
-  testimonials as fallbackTestimonials,
   type Combo,
   type IconName,
   type PortfolioItem,
@@ -258,21 +257,23 @@ export type StoreTestimonial = {
 export const getStoreTestimonials = cache(async (): Promise<StoreTestimonial[]> => {
   try {
     const rows = await prisma.testimonial.findMany({
-      where: { status: "approved" },
+      // Solo testimonios reales: los deja un cliente con sesión iniciada tras recibir su pedido.
+      where: { status: "approved", customerId: { not: null } },
       orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
       take: 12
     });
     return rows.map((row) => ({
       id: row.id,
       name: row.name,
-      event: text(row.event ?? "", row.event ?? ""),
+      // El código del pedido no se enseña: basta con indicar que es una compra verificada.
+      event: text("Compra verificada", "Verified purchase"),
       quote: text(row.quote, row.quote),
       rating: row.rating,
       source: "manual"
     }));
   } catch (error) {
     console.error("No se pudieron cargar los testimonios.", error);
-    return fallbackTestimonials.map((item) => ({ id: item.id, name: item.name, event: item.event, quote: item.quote, rating: item.rating, source: "manual" }));
+    return [];
   }
 });
 

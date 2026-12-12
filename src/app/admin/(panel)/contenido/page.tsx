@@ -318,6 +318,11 @@ async function TestimonialsTab({ locale, q, page, editingId, isNew }: { locale: 
         <input type="hidden" name="tab" value="testimonios" />
         <Link href="/admin/contenido?tab=testimonios&new=1" className={buttonClass}><Plus className="h-4 w-4" /> {es ? "Nuevo" : "New"}</Link>
       </ListSearch>
+      <div className="mb-4 rounded-2xl border border-copper/25 bg-copper/5 px-4 py-3 text-xs leading-5 text-ink/75 dark:text-white/70">
+        {es
+          ? "En la web solo se publican valoraciones reales: las que deja un cliente desde su cuenta cuando su pedido está entregado. Aquí llegan como pendientes; al aprobarlas salen en la portada y en las estrellas de los productos del pedido. Los testimonios creados a mano en el panel no se publican."
+          : "Only real reviews are published: those left by customers from their account once their order is delivered. They arrive here as pending; approving one shows it on the home page and in the star ratings of the order's products. Testimonials created by hand in the panel are not published."}
+      </div>
       {(isNew || editing) && (
         <AdminCard className="mb-5">
           <h2 className="mb-4 font-serif text-xl">{editing ? (es ? "Editar testimonio" : "Edit testimonial") : (es ? "Nuevo testimonio" : "New testimonial")}</h2>
@@ -333,7 +338,7 @@ async function TestimonialsTab({ locale, q, page, editingId, isNew }: { locale: 
             <tbody className="divide-y divide-ink/5 dark:divide-white/5">
               {rows.map((item) => (
                 <tr key={item.id} className="hover:bg-ivory/60 dark:hover:bg-white/5">
-                  <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{item.name}</p><p className="text-xs text-muted dark:text-white/50">{item.event ?? "—"}</p></td>
+                  <td className="px-4 py-3"><p className="font-medium text-ink dark:text-white">{item.name}</p><p className="text-xs text-muted dark:text-white/50">{item.event ?? "—"}</p><p className={`mt-0.5 text-[11px] font-semibold ${item.customerId ? "text-emerald-700 dark:text-emerald-300" : "text-muted dark:text-white/45"}`}>{item.customerId ? (es ? "Cliente real · desde su cuenta" : "Real customer · from account") : (es ? "Creado en el panel · no se publica" : "Created in panel · not published")}</p></td>
                   <td className="max-w-[22rem] px-4 py-3 text-xs text-ink/70 dark:text-white/60"><span className="line-clamp-2">{item.quote}</span></td>
                   <td className="px-4 py-3 text-xs font-semibold">{item.rating}/5</td>
                   <td className="px-4 py-3"><Badge tone={item.status === "approved" ? "success" : item.status === "hidden" ? "neutral" : "warning"}>{statusLabel(item.status, locale)}{item.featured ? ` · ${es ? "destacado" : "featured"}` : ""}</Badge></td>

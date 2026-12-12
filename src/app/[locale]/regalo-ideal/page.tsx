@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { occasions, products, recipients } from "@/data";
+import { occasions, recipients } from "@/data";
+import { getStoreProducts } from "@/lib/store";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
@@ -24,7 +25,7 @@ export default async function GiftFinderPage({ params }: { params: Promise<{ loc
   const locale = (isLocale(raw) ? raw : "es") as Locale;
   if (!(await isPageEnabled("giftfinder"))) notFound();
   const hero = await getSiteSection("giftfinder", "hero");
-  const items = products.map((p) => ({ id: p.id, slug: p.slug, name: pick(p.name, locale), price: p.price, occasions: p.occasions, recipients: p.recipients, tags: p.tags, icon: p.icon, tone: p.tone, imageUrl: p.imageUrl }));
+  const items = (await getStoreProducts()).map((p) => ({ id: p.id, slug: p.slug, name: pick(p.name, locale), price: p.price, occasions: p.occasions, recipients: p.recipients, tags: p.tags, icon: p.icon, tone: p.tone, imageUrl: p.imageUrl }));
   return (
     <>
       <PageIntro

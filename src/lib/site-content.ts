@@ -575,9 +575,7 @@ export const defaultSections: SiteSectionSeed[] = [
         { titleEs: "Materiales con cuidado", titleEn: "Careful materials", textEs: "Elegimos flores de temporada y proveedores locales siempre que es posible.", textEn: "We choose seasonal flowers and local suppliers whenever possible." }
       ],
       stats: [
-        { value: "500+", labelEs: "regalos entregados", labelEn: "gifts delivered" },
-        { value: "Artemisa", labelEs: "zona de entrega", labelEn: "delivery area" },
-        { value: "4.9", labelEs: "valoración media", labelEn: "average rating" }
+        { value: "Artemisa", labelEs: "zona de entrega", labelEn: "delivery area" }
       ]
     },
     position: 20

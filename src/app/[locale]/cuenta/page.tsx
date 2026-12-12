@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { itemImage, itemImageInclude } from "@/lib/item-image";
 import { redirect } from "next/navigation";
-import { products } from "@/data";
+import { getStoreProducts } from "@/lib/store";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { getCustomer } from "@/lib/customer-auth";
@@ -26,7 +26,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
   const customer = await getCustomer();
   if (!customer) redirect(`/${locale}/entrar?next=${encodeURIComponent(`/${locale}/cuenta`)}`);
 
-  const items = products.map((p) => ({ slug: p.slug, name: pick(p.name, locale), price: p.price, icon: p.icon, tone: p.tone }));
+  const items = (await getStoreProducts()).map((p) => ({ slug: p.slug, name: pick(p.name, locale), price: p.price, icon: p.icon, tone: p.tone, imageUrl: p.imageUrl }));
   const email = customer.account.email;
   const customerId = customer.account.customerId;
   const [orders, addresses] = await Promise.all([
@@ -45,6 +45,11 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
       ? prisma.customerAddress.findMany({ where: { customerId }, orderBy: [{ isDefault: "desc" }, { label: "asc" }] })
       : Promise.resolve([])
   ]);
+  const reviewed = new Set(
+    customerId
+      ? (await prisma.testimonial.findMany({ where: { customerId, event: { in: orders.map((order) => order.code) } }, select: { event: true } }).catch(() => [])).map((row) => row.event)
+      : []
+  );
   return (
     <>
       <PageIntro
@@ -70,6 +75,7 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
             total: Number(order.totalUsd),
             items: order.items.map((item) => ({ name: item.name, qty: item.quantity, image: itemImage(item) })),
             ticketPath: ticketPath(order.id, locale),
+            review: order.status === "DELIVERED" ? (reviewed.has(order.code) ? "done" : "open") : null,
             proofs: order.proofs.map((proof) => ({ id: proof.id, fileUrl: proof.fileUrl, status: proof.status, createdAt: proof.createdAt.toISOString() }))
           }))}
           addresses={addresses.map((address) => ({ id: address.id, label: address.label, address: address.address, reference: address.reference, isDefault: address.isDefault }))}
