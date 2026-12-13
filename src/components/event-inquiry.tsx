@@ -5,16 +5,19 @@ import { useState } from "react";
 import { track } from "@/lib/analytics";
 import type { Locale } from "@/lib/i18n";
 import { Orchid } from "@/components/artwork";
+import { isIdCard } from "@/lib/validation";
+import { pick, ui } from "@/lib/i18n";
 
 export function EventInquiry({ locale, title, text }: { locale: Locale; title: string; text?: string }) {
   const es = locale === "es";
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
-  const [form, setForm] = useState({ name: "", phone: "", email: "", eventType: "boda", date: "", place: "", guests: "", notes: "", company: "" });
+  const [form, setForm] = useState({ name: "", phone: "", email: "", idCard: "", eventType: "quince", date: "", place: "", guests: "", notes: "", company: "" });
   const [errorCode, setErrorCode] = useState("");
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Havana" }).format(new Date());
   const set = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }));
   const errorText: Record<string, [string, string]> = {
     invalid_phone: ["Escribe un teléfono válido, por ejemplo +53 5 1234567.", "Enter a valid phone, e.g. +53 5 1234567."],
+    invalid_id_card: ["Escribe un carné de identidad válido: 11 dígitos.", "Enter a valid Cuban ID card: 11 digits."],
     invalid_date: ["La fecha del evento no puede ser anterior a hoy.", "The event date cannot be in the past."],
     missing_fields: ["Revisa que nombre, teléfono, correo, fecha y lugar estén completos.", "Check that name, phone, email, date and location are filled in."],
     too_many_requests: ["Has enviado varias solicitudes seguidas. Espera unos minutos.", "Too many requests. Please wait a few minutes."]
@@ -24,6 +27,7 @@ export function EventInquiry({ locale, title, text }: { locale: Locale; title: s
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (!/^\+?\d{8,15}$/.test(form.phone.replace(/[\s()-]/g, ""))) { setErrorCode("invalid_phone"); setStatus("error"); return; }
+    if (!isIdCard(form.idCard)) { setErrorCode("invalid_id_card"); setStatus("error"); return; }
     if (form.date && form.date < today) { setErrorCode("invalid_date"); setStatus("error"); return; }
     setErrorCode("");
     setStatus("sending");
@@ -81,9 +85,10 @@ export function EventInquiry({ locale, title, text }: { locale: Locale; title: s
           <label className="text-xs text-muted dark:text-ivory/60">{es ? "Nombre" : "Name"}<input required minLength={2} value={form.name} onChange={(e) => set("name", e.target.value)} className={input} /></label>
           <label className="text-xs text-muted dark:text-ivory/60">{es ? "Teléfono" : "Phone"}<input required type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} className={input} /></label>
           <label className="text-xs text-muted dark:text-ivory/60">{es ? "Correo" : "Email"}<input required type="email" value={form.email} onChange={(e) => set("email", e.target.value)} className={input} /></label>
+          <label className="text-xs text-muted dark:text-ivory/60">{es ? "Carné de identidad (11 dígitos)" : "Cuban ID card (11 digits)"}<input required inputMode="numeric" autoComplete="off" maxLength={11} value={form.idCard} onChange={(e) => set("idCard", e.target.value.replace(/\D/g, "").slice(0, 11))} className={input} /></label>
           <label className="text-xs text-muted dark:text-ivory/60">{es ? "Tipo de evento" : "Event type"}
             <select value={form.eventType} onChange={(e) => set("eventType", e.target.value)} className={input}>
-              <option value="boda">{es ? "Boda" : "Wedding"}</option><option value="quince">{es ? "Quinceañero" : "Quinceañera"}</option><option value="cumple">{es ? "Cumpleaños" : "Birthday"}</option><option value="empresa">{es ? "Evento de empresa" : "Corporate event"}</option>
+              {Object.entries(ui.event.typeOptions).map(([value, label]) => <option key={value} value={value}>{pick(label, locale)}</option>)}
             </select>
           </label>
           <label className="text-xs text-muted dark:text-ivory/60">{es ? "Fecha" : "Date"}<input required type="date" min={today} value={form.date} onChange={(e) => set("date", e.target.value)} className={input} /></label>

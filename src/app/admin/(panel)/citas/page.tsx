@@ -163,7 +163,11 @@ async function AppointmentsTab({ filter, canEdit, now }: { filter: string; canEd
                 <p className="mt-1 text-xs text-muted dark:text-white/55">
                   <a className="hover:text-copper" href={`mailto:${appointment.email}`}>{appointment.email}</a> ·{" "}
                   <a className="hover:text-copper" href={`https://wa.me/${appointment.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">{appointment.phone}</a>
+                  {appointment.idCard ? ` · CI ${appointment.idCard}` : ""}
                 </p>
+                {appointment.depositPercent > 0 && appointment.kit && (
+                  <p className="mt-1 text-xs font-semibold text-copper">Anticipo {appointment.depositPercent} %: {formatPrice(Number(appointment.kit.priceUsd) * appointment.days * appointment.depositPercent / 100)}</p>
+                )}
                 {appointment.kit && (
                   <p className="mt-1 text-xs text-muted dark:text-white/55">
                     Alquiler: {formatPrice(Number(appointment.kit.priceUsd) * appointment.days)} · Depósito {formatPrice(Number(appointment.kit.depositUsd))}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Clock, Mail, MapPin, MessageCircle } from "lucide-react";
+import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { getBusiness } from "@/lib/business";
 import { isLocale, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { Container } from "@/components/ui";
@@ -35,6 +36,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
     getSiteSection("contact", "form"),
     getSiteSection("contact", "cta")
   ]);
+  const business = await getBusiness();
   const settings = (info?.settings ?? {}) as Record<string, unknown>;
   const whatsapp = String(settings.whatsapp ?? site.whatsapp);
   const email = String(settings.email ?? site.email);
@@ -44,6 +46,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
 
   const items = [
     { icon: MessageCircle, label: "WhatsApp", value: `+${whatsapp}`, href: `https://wa.me/${whatsapp}` },
+    ...(business.phone2 ? [{ icon: Phone, label: locale === "es" ? "Otro teléfono" : "Other phone", value: business.phone2, href: `tel:${business.phone2.replace(/[^\d+]/g, "")}` }] : []),
     { icon: Mail, label: tr(ui.common.email, locale), value: email, href: `mailto:${email}` },
     { icon: MapPin, label: tr(ui.common.address, locale), value: address },
     { icon: Clock, label: tr(ui.common.hours, locale), value: hours }

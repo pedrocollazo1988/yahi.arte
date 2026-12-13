@@ -136,6 +136,7 @@ const settingsSchema = z.object({
   businessName: z.string().min(2),
   businessEmail: z.string().email(),
   businessPhone: z.string().min(5),
+  businessPhone2: z.string().max(40).optional(),
   businessAddress: z.string().min(2),
   rate: z.coerce.number().positive()
 });
@@ -146,6 +147,7 @@ export async function saveSettingsAction(_prev: ActionState, formData: FormData)
     businessName: formData.get("businessName"),
     businessEmail: formData.get("businessEmail"),
     businessPhone: formData.get("businessPhone"),
+    businessPhone2: String(formData.get("businessPhone2") ?? "").trim(),
     businessAddress: formData.get("businessAddress"),
     rate: formData.get("rate")
   });
@@ -156,8 +158,8 @@ export async function saveSettingsAction(_prev: ActionState, formData: FormData)
     : {};
   await prisma.setting.upsert({
     where: { key: "business" },
-    update: { value: { ...currentValue, name: parsed.data.businessName, email: parsed.data.businessEmail, phone: parsed.data.businessPhone, address: parsed.data.businessAddress } },
-    create: { key: "business", value: { name: parsed.data.businessName, email: parsed.data.businessEmail, phone: parsed.data.businessPhone, address: parsed.data.businessAddress } }
+    update: { value: { ...currentValue, name: parsed.data.businessName, email: parsed.data.businessEmail, phone: parsed.data.businessPhone, phone2: parsed.data.businessPhone2 ?? "", address: parsed.data.businessAddress } },
+    create: { key: "business", value: { name: parsed.data.businessName, email: parsed.data.businessEmail, phone: parsed.data.businessPhone, phone2: parsed.data.businessPhone2 ?? "", address: parsed.data.businessAddress } }
   });
   await prisma.exchangeRate.create({ data: { base: "USD", quote: "CUP", rate: parsed.data.rate, createdById: auth.user.id } });
   await prisma.setting.upsert({

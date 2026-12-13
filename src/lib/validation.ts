@@ -10,7 +10,8 @@ const messages = {
   required: { es: "Este campo es obligatorio.", en: "This field is required." },
   name: { es: "Escribe tu nombre (entre 2 y 80 letras).", en: "Enter your name (2 to 80 characters)." },
   email: { es: "Escribe un correo válido, por ejemplo nombre@correo.com.", en: "Enter a valid email, e.g. name@mail.com." },
-  phone: { es: "Escribe un teléfono válido, por ejemplo +53 5 3221563.", en: "Enter a valid phone, e.g. +53 5 3221563." },
+  phone: { es: "Escribe un teléfono válido (8 dígitos, con o sin +53).", en: "Enter a valid phone (8 digits, with or without +53)." },
+  idCard: { es: "El carné de identidad tiene 11 dígitos y empieza por tu fecha de nacimiento (AAMMDD).", en: "The Cuban ID card number has 11 digits and starts with the birth date (YYMMDD)." },
   address: { es: "Escribe la dirección completa (calle, número y entre calles).", en: "Enter the full address." },
   zone: { es: "Elige la zona de entrega.", en: "Choose the delivery area." },
   date: { es: "Elige una fecha.", en: "Choose a date." },
@@ -40,6 +41,21 @@ export type MessageKey = keyof typeof messages;
 export const msg = (key: MessageKey, locale: Locale) => messages[key][locale];
 
 export const cleanPhone = (value: string) => value.replace(/[\s().-]/g, "");
+
+/** Carné de identidad cubano: 11 dígitos; los 6 primeros son la fecha de nacimiento (AAMMDD) y el 7.º marca el siglo. */
+export const cleanIdCard = (value: string) => value.replace(/\D/g, "");
+export function isIdCard(value: string) {
+  const ci = cleanIdCard(value);
+  if (!/^\d{11}$/.test(value.trim().replace(/[\s-]/g, "")) || ci.length !== 11) return false;
+  const yy = Number(ci.slice(0, 2));
+  const mm = Number(ci.slice(2, 4));
+  const dd = Number(ci.slice(4, 6));
+  const centuryDigit = Number(ci[6]);
+  const year = (centuryDigit === 9 ? 1800 : centuryDigit <= 5 ? 1900 : 2000) + yy;
+  const date = new Date(Date.UTC(year, mm - 1, dd));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== mm - 1 || date.getUTCDate() !== dd) return false;
+  return date.getTime() <= Date.now();
+}
 export const isPhone = (value: string) => /^\+?\d{8,15}$/.test(cleanPhone(value));
 export const isEmailText = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
 export const isStrongPassword = (value: string) => value.length >= 8 && /[A-Za-zÁÉÍÓÚáéíóúÑñ]/.test(value) && /\d/.test(value);
@@ -73,6 +89,8 @@ export function checkoutSchema(locale: Locale, rules: CheckoutRules) {
       name: z.string().trim().min(2, t("name")).max(80, t("name")),
       email: z.string().trim().refine(isEmailText, t("email")),
       phone: z.string().trim().refine(isPhone, t("phone")),
+      idCard: z.string().trim().refine(isIdCard, t("idCard")),
+      deposit: z.boolean().optional(),
       fulfillment: z.enum(["pickup", "delivery"]),
       zoneId: z.string().optional(),
       address: z.string().trim().max(300, t("address")).optional(),
@@ -111,6 +129,8 @@ export function appointmentSchema(locale: Locale) {
     name: z.string().trim().min(2, t("name")).max(80, t("name")),
     email: z.string().trim().refine(isEmailText, t("email")),
     phone: z.string().trim().refine(isPhone, t("phone")),
+    idCard: z.string().trim().refine(isIdCard, t("idCard")),
+    deposit: z.boolean().optional(),
     notes: z.string().max(500, t("notes")).optional(),
     terms: z.literal(true, { message: t("terms") })
   });

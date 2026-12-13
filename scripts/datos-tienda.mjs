@@ -152,6 +152,30 @@ try {
     }
     await marcar("pagos-solo-efectivo-v1", { ocultados: antes.map((m) => m.key), textos });
   }
+
+  // 7) Pedro (12 dic 2026): en Servicios solo Quinces, Cumpleaños, Baby shower, Sorpresa y Catering.
+  //    Los demás se ocultan (no se borran) y los nuevos se crean con precio 0 = «a consultar».
+  if (!(await hecho("servicios-v1"))) {
+    const lista = [
+      { slug: "quinceaneros", nameEs: "Quinces", nameEn: "Quinceañeras", shortEs: "Una fiesta de 15 con identidad propia.", shortEn: "A fifteenth birthday with its own identity.", descriptionEs: "Creamos un concepto visual para tus 15: backdrop, mesa dulce, globos, flores y mobiliario. Cada detalle pensado para las fotos y para ti.", descriptionEn: "We create a visual concept for your fifteenth: backdrop, dessert table, balloons, flowers and furniture.", includes: ["Concepto y paleta de color", "Backdrop y globos", "Mesa dulce", "Mobiliario y montaje"], priceFromUsd: 280, icon: "crown", tone: "champagne" },
+      { slug: "cumpleanos", nameEs: "Cumpleaños", nameEn: "Birthdays", shortEs: "Celebraciones para todas las edades.", shortEn: "Celebrations for every age.", descriptionEs: "Desde una mesa temática infantil hasta una cena íntima de adultos. Adaptamos la decoración al espacio y al presupuesto.", descriptionEn: "From a themed kids' table to an intimate adults' dinner.", includes: ["Temática y decoración", "Globos y backdrop", "Mesa principal", "Montaje"], priceFromUsd: 150, icon: "cake", tone: "sage" },
+      { slug: "baby-shower", nameEs: "Baby shower", nameEn: "Baby shower", shortEs: "Dulzura y delicadeza para recibir una vida.", shortEn: "Sweetness and delicacy to welcome a life.", descriptionEs: "Decoración suave y elegante para tu baby shower: arco de globos, mesa de regalos, flores y recuerdos personalizados.", descriptionEn: "Soft, elegant decor for your baby shower: balloon arch, gift table, flowers and personalised favours.", includes: ["Arco de globos", "Mesa de regalos", "Flores y detalles", "Recuerdos"], priceFromUsd: 180, icon: "baby", tone: "blush", copiaDe: "bautizos-y-baby-showers" },
+      { slug: "sorpresa", nameEs: "Sorpresa", nameEn: "Surprise", shortEs: "Llevamos la sorpresa hasta su puerta.", shortEn: "We bring the surprise to their door.", descriptionEs: "Organizamos una sorpresa a la medida: decoración del espacio, globos, flores, regalo y el momento de la entrega coordinado contigo, aunque estés fuera de Cuba.", descriptionEn: "A tailor-made surprise: room decor, balloons, flowers, a gift and the delivery moment coordinated with you, even from abroad.", includes: ["Idea y guion de la sorpresa", "Decoración del espacio", "Regalo o detalle", "Foto o vídeo de la entrega"], priceFromUsd: 0, icon: "gift", tone: "rose" },
+      { slug: "catering", nameEs: "Catering", nameEn: "Catering", shortEs: "Mesa dulce, picaditas y bebidas para tu fiesta.", shortEn: "Dessert table, finger food and drinks for your party.", descriptionEs: "Preparamos el catering de tu celebración: mesa dulce, cake, picaditas, bocaditos y bebidas, servidos con la misma decoración del evento.", descriptionEn: "We cater your celebration: dessert table, cake, finger food and drinks.", includes: ["Menú a tu medida", "Mesa dulce y cake", "Picaditas y bebidas", "Servicio y montaje"], priceFromUsd: 0, icon: "coffee", tone: "sand" }
+    ];
+    const slugs = lista.map((item) => item.slug);
+    const ocultos = await prisma.service.updateMany({ where: { slug: { notIn: slugs } }, data: { visible: false } });
+    for (const [posicion, { copiaDe, ...item }] of lista.entries()) {
+      const existe = await prisma.service.findUnique({ where: { slug: item.slug } });
+      if (existe) {
+        await prisma.service.update({ where: { slug: item.slug }, data: { visible: true, position: posicion, ...(item.slug === "quinceaneros" ? { nameEs: item.nameEs } : {}) } });
+        continue;
+      }
+      const origen = copiaDe ? await prisma.service.findUnique({ where: { slug: copiaDe } }) : null;
+      await prisma.service.create({ data: { ...item, imageUrl: origen?.imageUrl ?? null, position: posicion, visible: true } });
+    }
+    await marcar("servicios-v1", { ocultos: ocultos.count, visibles: slugs });
+  }
 } catch (e) {
   console.error("[datos-tienda] no se aplicó:", e.message);
 } finally {

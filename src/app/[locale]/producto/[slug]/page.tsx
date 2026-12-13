@@ -13,7 +13,7 @@ import { LocalLink } from "@/components/locale";
 import { JsonLd } from "@/components/json-ld";
 import { formatPrice } from "@/lib/utils";
 import { getStoreProduct, getStoreProducts } from "@/lib/store";
-import { adaptText, getStoreOptions } from "@/lib/store-options";
+import { adaptText, getPersonalizationOptions, getStoreOptions } from "@/lib/store-options";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +41,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   const name = pick(product.name, locale);
   const allProducts = await getStoreProducts();
   const related = allProducts.filter((p) => p.id !== product.id && (p.category === product.category || p.occasions.some((o) => product.occasions.includes(o)))).slice(0, 4);
-  const storeOptions = await getStoreOptions();
+  const [storeOptions, personalization] = await Promise.all([getStoreOptions(), getPersonalizationOptions()]);
   const { pickup } = storeOptions;
   const faqs = [
     {
@@ -102,7 +102,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             <p className="mt-3 text-sm leading-relaxed text-muted dark:text-ivory/60">{pick(product.short, locale)}</p>
 
             <div className="mt-6">
-              <ProductBuyBox locale={locale} zonesText={adaptText(tr(ui.product.zones, locale), storeOptions, locale).replace(/\s*\n\s*/g, " ")} product={{ id: product.id, slug: product.slug, name, price: product.price, stock: product.stock, colors: Boolean(product.personalization?.includes("color")), message: Boolean(product.personalization?.includes("message") || product.personalization?.includes("photo") || product.personalization?.includes("logo")), prepDays: product.prepDays, imageUrl: product.imageUrl ?? product.images?.[0]?.url }} />
+              <ProductBuyBox locale={locale} personalization={personalization} zonesText={adaptText(tr(ui.product.zones, locale), storeOptions, locale).replace(/\s*\n\s*/g, " ")} product={{ id: product.id, slug: product.slug, name, price: product.price, stock: product.stock, colors: Boolean(product.personalization?.includes("color")), message: Boolean(product.personalization?.includes("message") || product.personalization?.includes("photo") || product.personalization?.includes("logo")), prepDays: product.prepDays, imageUrl: product.imageUrl ?? product.images?.[0]?.url }} />
             </div>
 
             <div className="mt-6 grid gap-3 border-y border-line py-4 text-xs sm:grid-cols-2 dark:border-ivory/10">

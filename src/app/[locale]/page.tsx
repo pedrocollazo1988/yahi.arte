@@ -435,7 +435,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     <img {...deferredImgProps(s.imageUrl || serviceImage(s.slug, index), "(min-width: 1024px) 25vw, 50vw")} alt="" loading="lazy" className="aspect-square w-full photo-warm object-cover transition duration-500 group-hover:scale-[1.03]" />
                     <span className="absolute inset-0 bg-gradient-to-t from-plum-deep/90 via-plum/20 to-transparent" aria-hidden />
                     <div className="absolute inset-x-0 bottom-0 p-4">
-                      <span className="tag bg-champagne text-forest-deep">{tr(ui.common.from, locale)} ${s.priceFrom}</span>
+                      <span className="tag bg-champagne text-forest-deep">{s.priceFrom > 0 ? `${tr(ui.common.from, locale)} $${s.priceFrom}` : (locale === "es" ? "A consultar" : "On request")}</span>
                       <h3 className="mt-2 font-serif text-xl leading-tight">{pick(s.name, locale)}</h3>
                       <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ivory/70">{pick(s.short, locale)}</p>
                       <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-champagne">{tr(ui.common.view, locale)} <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" /></span>

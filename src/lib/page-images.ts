@@ -17,6 +17,9 @@ const serviceFallbacks: Record<string, string> = {
   quinceaneros: pageImages.portfolio,
   cumpleanos: pageImages.catalog,
   "bautizos-y-baby-showers": pageImages.combos,
+  "baby-shower": pageImages.combos,
+  sorpresa: pageImages.catalog,
+  catering: pageImages.about,
   graduaciones: pageImages.portfolio,
   "eventos-corporativos": pageImages.services
 };

@@ -9,6 +9,7 @@ import { getRentalKits, toBookingKit } from "@/lib/agenda-public";
 import { todayCuba } from "@/lib/validation";
 import { formatPrice } from "@/lib/utils";
 import { pageImage } from "@/lib/page-images";
+import { getDepositOption } from "@/lib/store-options";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,7 @@ export default async function RentalPage({ params, searchParams }: { params: Pro
   const locale = (isLocale(raw) ? raw : "es") as Locale;
   const es = locale === "es";
   const { kits } = await getRentalKits(locale);
+  const deposit = await getDepositOption();
   const selected = kits.find((kit) => kit.slug === selectedSlug);
 
   return (
@@ -55,7 +57,7 @@ export default async function RentalPage({ params, searchParams }: { params: Pro
           <>
             <a href={`/${locale}/alquiler`} className="mb-4 inline-block text-xs text-primary underline">{es ? "← Ver todos los kits" : "← All kits"}</a>
             <h2 className="mb-6 font-serif text-3xl text-ink dark:text-ivory">{selected.name}</h2>
-            <AppointmentBooking locale={locale} types={[]} kit={toBookingKit(selected)} today={todayCuba()} />
+            <AppointmentBooking locale={locale} types={[]} kit={toBookingKit(selected)} today={todayCuba()} deposit={deposit.enabled ? deposit.percent : 0} />
           </>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

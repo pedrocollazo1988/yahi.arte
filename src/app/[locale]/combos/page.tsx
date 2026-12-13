@@ -4,13 +4,13 @@ import { Check, Package } from "lucide-react";
 import { isLocale, pick, ui, tr, type Locale } from "@/lib/i18n";
 import { buildMetadata, jsonLdBreadcrumb } from "@/lib/seo";
 import { Artwork } from "@/components/artwork";
-import { AddToCart } from "@/components/add-to-cart";
 import { Container, SectionHeading } from "@/components/ui";
 import { PageCta, PageIntro } from "@/components/page-intro";
 import { JsonLd } from "@/components/json-ld";
-import { formatPrice } from "@/lib/utils";
 import { getSiteSections, getStoreCombos, isPageEnabled } from "@/lib/content-store";
 import { pageImage } from "@/lib/page-images";
+import { ComboTiers } from "@/components/combo-tiers";
+import { getPersonalizationOptions } from "@/lib/store-options";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -32,7 +32,7 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
   const hero = byKey.get("hero");
   const list = byKey.get("list");
   const cta = byKey.get("cta");
-  const combos = await getStoreCombos();
+  const [combos, personalization] = await Promise.all([getStoreCombos(), getPersonalizationOptions()]);
   const customTiers = Array.isArray(hero?.settings.tiers) ? (hero.settings.tiers as { labelEs?: string; labelEn?: string; textEs?: string; textEn?: string }[]) : [];
   const tiers = [
     { key: "essential" as const, label: tr(ui.combos.essential, locale), text: tr(ui.combos.tierEssentialText, locale) },
@@ -103,16 +103,8 @@ export default async function CombosPage({ params }: { params: Promise<{ locale:
                 <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
                   {combo.items.map((it) => <li key={pick(it, "es")} className="flex items-center gap-2 text-xs text-ink/70 dark:text-ivory/60"><Check className="h-3.5 w-3.5 text-champagne-deep dark:text-champagne" />{pick(it, locale)}</li>)}
                 </ul>
-                <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                  {tiers.map((t) => (
-                    <div key={t.key} className="border border-line p-3 text-center dark:border-ivory/10">
-                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mauve-deep dark:text-champagne">{t.label}</p>
-                      <p className="mt-1 font-serif text-xl text-ink dark:text-ivory">{formatPrice(combo.prices[t.key])}</p>
-                      <AddToCart locale={locale} className="mt-2 w-full px-3 py-2 text-xs" label={tr(ui.common.addToCart, locale)}
-                        item={{ key: `combo-${combo.id}-${t.key}`, id: combo.id, kind: "combo", slug: combo.slug, name: `${pick(combo.name, locale)} · ${t.label}`, price: combo.prices[t.key], tier: t.label, tierKey: t.key, image: combo.imageUrl || undefined }} />
-                    </div>
-                  ))}
-                </div>
+                <ComboTiers locale={locale} options={personalization} tiers={tiers.map((t) => ({ key: t.key, label: t.label }))}
+                  combo={{ id: combo.id, slug: combo.slug, name: pick(combo.name, locale), image: combo.imageUrl || undefined, prices: combo.prices }} />
                 <p className="mt-3 text-xs text-muted dark:text-ivory/55">{tr(ui.combos.stockNote, locale)} · {combo.stock} {tr(ui.common.units, locale)}</p>
               </div>
             </article>

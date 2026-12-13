@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/ui";
 import { getSiteSection, isPageEnabled } from "@/lib/content-store";
 import { PageIntro } from "@/components/page-intro";
+import { getPersonalizationOptions } from "@/lib/store-options";
 import { ComboBuilder } from "@/components/combo-builder";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -46,7 +47,7 @@ export default async function BuildPage({ params }: { params: Promise<{ locale: 
             {builder?.text[locale] && <p className="mt-1 text-sm leading-relaxed text-muted dark:text-ivory/60">{builder.text[locale]}</p>}
           </div>
         )}
-        <ComboBuilder bases={baseOptions} extras={extraOptions} locale={locale} />
+        <ComboBuilder bases={baseOptions} extras={extraOptions} locale={locale} options={await getPersonalizationOptions()} />
       </Container>
     </>
   );

@@ -19,7 +19,7 @@ type Account = { email: string; name: string; phone: string } | null;
 const MAX_FILE = 3.5 * 1024 * 1024;
 const FILE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif", "application/pdf"];
 
-export function CheckoutForm({ locale, account, methods }: { locale: Locale; account: Account; methods: Method[] }) {
+export function CheckoutForm({ locale, account, methods, deposit = 0 }: { locale: Locale; account: Account; methods: Method[]; deposit?: number }) {
   const es = locale === "es";
   const { cart, clear, addOrder, mounted, cartToken } = useStore();
   const thumbOf = useCartThumbs(cart);
@@ -37,7 +37,8 @@ export function CheckoutForm({ locale, account, methods }: { locale: Locale; acc
   const [wantsPhoto, setWantsPhoto] = useState(true);
   const [terms, setTerms] = useState(false);
   const [reminder, setReminder] = useState(true);
-  const [form, setForm] = useState({ name: account?.name ?? "", email: account?.email ?? "", phone: account?.phone ?? "", address: "", date: "", slot: "", notes: "", cardMessage: "", recipientName: "", recipientPhone: "" });
+  const [payDeposit, setPayDeposit] = useState(false);
+  const [form, setForm] = useState({ name: account?.name ?? "", email: account?.email ?? "", phone: account?.phone ?? "", idCard: "", address: "", date: "", slot: "", notes: "", cardMessage: "", recipientName: "", recipientPhone: "" });
   const topRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setCoupon(window.localStorage.getItem(COUPON_KEY) ?? ""); }, []);
@@ -73,7 +74,7 @@ export function CheckoutForm({ locale, account, methods }: { locale: Locale; acc
 
   const rules = { earliest: quote?.earliest ?? "", blocked: delivery?.blocked ?? [], requireSlot: (delivery?.slots.length ?? 0) > 0 };
   const values = () => ({
-    name: form.name, email: form.email, phone: form.phone, fulfillment, zoneId: fulfillment === "delivery" ? zoneId : undefined,
+    name: form.name, email: form.email, phone: form.phone, idCard: form.idCard, deposit: deposit > 0 && payDeposit, fulfillment, zoneId: fulfillment === "delivery" ? zoneId : undefined,
     address: form.address || undefined, date: form.date, slot: form.slot || undefined, orderType,
     recipientName: form.recipientName || undefined, recipientPhone: form.recipientPhone || undefined,
     cardMessage: form.cardMessage || undefined, notes: form.notes || undefined, payment, terms
@@ -193,7 +194,8 @@ export function CheckoutForm({ locale, account, methods }: { locale: Locale; acc
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <label className={label}>{tr(ui.checkout.name, locale)} *<input autoComplete="name" value={form.name} onChange={(e) => set("name", e.target.value)} className={cn(input, errors.name && bad)} {...field("name")} /><Err name="name" /></label>
             <label className={label}>{tr(ui.checkout.email, locale)} *<input type="email" autoComplete="email" inputMode="email" readOnly={Boolean(account)} value={form.email} onChange={(e) => set("email", e.target.value)} className={cn(input, errors.email && bad, account && "opacity-70")} {...field("email")} /><Err name="email" /></label>
-            <label className={label}>{tr(ui.checkout.phone, locale)} *<input type="tel" autoComplete="tel" inputMode="tel" placeholder="+53 5 3221563" value={form.phone} onChange={(e) => set("phone", e.target.value)} className={cn(input, errors.phone && bad)} {...field("phone")} /><Err name="phone" /></label>
+            <label className={label}>{tr(ui.checkout.phone, locale)} *<input type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} className={cn(input, errors.phone && bad)} {...field("phone")} /><Err name="phone" /></label>
+            <label className={label}>{es ? "Carné de identidad" : "Cuban ID card number"} *<input inputMode="numeric" autoComplete="off" maxLength={11} pattern="[0-9]{11}" value={form.idCard} onChange={(e) => set("idCard", e.target.value.replace(/\D/g, "").slice(0, 11))} className={cn(input, "tabular-nums tracking-wider", errors.idCard && bad)} {...field("idCard")} /><span className="mt-1 block text-[11px] text-muted dark:text-ivory/50">{es ? "11 dígitos, sin espacios." : "11 digits, no spaces."}</span><Err name="idCard" /></label>
           </div>
           {!authenticated && (
             <label className="mt-3 flex items-start gap-2 text-xs text-muted dark:text-ivory/60"><input type="checkbox" checked={reminder} onChange={(e) => setReminder(e.target.checked)} className="mt-0.5 h-4 w-4" />{es ? "Si no termino la compra, quiero un recordatorio por correo (mi carrito se borra a las 24 horas)." : "If I don't finish, send me one reminder email (my cart is deleted after 24 hours)."}</label>
@@ -316,6 +318,19 @@ export function CheckoutForm({ locale, account, methods }: { locale: Locale; acc
           <div className="flex justify-between font-semibold text-ink dark:text-ivory"><dt>{tr(ui.common.total, locale)}</dt><dd className="font-serif text-xl tabular-nums">{loading && !quote ? "…" : formatPrice(quote?.total ?? 0)}</dd></div>
         </dl>
         {quote?.coupon && !quote.coupon.ok && <p className="mt-2 text-xs text-error">{quote.coupon.message}</p>}
+        {deposit > 0 && (quote?.total ?? 0) > 0 && (
+          <label className={cn("mt-4 flex cursor-pointer items-start gap-3 rounded-btn border p-3 text-xs transition", payDeposit ? "border-primary bg-primary/5 text-ink dark:text-ivory" : "border-line text-ink/75 dark:border-ivory/10 dark:text-ivory/65")}>
+            <input type="checkbox" checked={payDeposit} onChange={(e) => setPayDeposit(e.target.checked)} className="mt-0.5 h-4 w-4 accent-primary" />
+            <span>
+              <span className="block font-semibold">{es ? `Reservar con anticipo del ${deposit} %` : `Reserve with a ${deposit}% deposit`}</span>
+              <span className="mt-0.5 block text-muted dark:text-ivory/55">
+                {es
+                  ? `Abonas ahora ${formatPrice(Math.round((quote?.total ?? 0) * deposit) / 100)} y el resto (${formatPrice((quote?.total ?? 0) - Math.round((quote?.total ?? 0) * deposit) / 100)}) al recibir o recoger. Te confirmamos por WhatsApp cómo abonarlo.`
+                  : `Pay ${formatPrice(Math.round((quote?.total ?? 0) * deposit) / 100)} now and the rest (${formatPrice((quote?.total ?? 0) - Math.round((quote?.total ?? 0) * deposit) / 100)}) on delivery or pickup. We confirm by WhatsApp how to pay it.`}
+              </span>
+            </span>
+          </label>
+        )}
         <label className="mt-4 flex items-start gap-2 text-xs text-ink/75 dark:text-ivory/65">
           <input type="checkbox" data-field="terms" checked={terms} onChange={(e) => { setTerms(e.target.checked); setErrors((c) => ({ ...c, terms: undefined })); }} className="mt-0.5 h-4 w-4" aria-invalid={Boolean(errors.terms) || undefined} />
           <span>{es ? "Acepto las " : "I accept the "}<a href={`/${locale}/politicas`} target="_blank" className="font-semibold underline">{es ? "políticas de envío, devoluciones y privacidad" : "shipping, returns and privacy policies"}</a>.</span>

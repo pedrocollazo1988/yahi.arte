@@ -10,7 +10,8 @@ import { formatPrice } from "@/lib/utils";
 import { computeQuote } from "@/lib/checkout";
 import { productIdsBySlug } from "@/lib/pricing";
 import { nextOrderNumber } from "@/lib/order-number";
-import { checkoutSchema, cleanPhone, issuesToErrors } from "@/lib/validation";
+import { depositPercentFor } from "@/lib/store-options";
+import { checkoutSchema, cleanIdCard, cleanPhone, issuesToErrors } from "@/lib/validation";
 import { rateLimit } from "@/lib/rate-limit";
 import { getBusiness } from "@/lib/business";
 import { site } from "@/lib/site";
@@ -81,6 +82,8 @@ export async function POST(request: Request) {
       name: String(body.name ?? ""),
       email,
       phone: String(body.phone ?? ""),
+      idCard: String(body.idCard ?? ""),
+      deposit: body.deposit === true,
       fulfillment: quote.fulfillment,
       zoneId: quote.zone?.id,
       address: body.address ?? undefined,
@@ -114,6 +117,8 @@ export async function POST(request: Request) {
     const ids = await productIdsBySlug(quote.lines.filter((line) => line.kind === "product").map((line) => line.slug));
     const linkedCustomer = customer ? await ensureCustomerForAccount(customer.account) : null;
     const accessToken = randomBytes(24).toString("base64url");
+    const depositPercent = await depositPercentFor(data.deposit);
+    const depositUsd = depositPercent ? Math.round(quote.total * depositPercent) / 100 : 0;
 
     const zoneRow = zone ? await prisma.zone.findUnique({ where: { id: zone.id }, select: { provinceId: true, municipalityId: true } }) : null;
     const address = data.fulfillment === "pickup"
@@ -134,6 +139,9 @@ export async function POST(request: Request) {
           buyerName: data.name,
           buyerEmail: email,
           buyerPhone: cleanPhone(data.phone),
+          buyerIdCard: cleanIdCard(data.idCard),
+          depositPercent,
+          depositUsd,
           recipientName: data.recipientName || null,
           recipientPhone: data.recipientPhone ? cleanPhone(data.recipientPhone) : null,
           address,
@@ -155,7 +163,8 @@ export async function POST(request: Request) {
           notesCustomer: [
             data.notes,
             data.cardMessage ? `Dedicatoria: ${data.cardMessage}` : "",
-            `Pago: ${method ? method.nameEs : data.payment}`
+            `Pago: ${method ? method.nameEs : data.payment}`,
+            depositPercent ? `Anticipo ${depositPercent} %: ${formatPrice(depositUsd)} (resto ${formatPrice(quote.total - depositUsd)})` : ""
           ].filter(Boolean).join(" · ").slice(0, 1000) || null,
           items: {
             create: quote.lines.map((line) => ({

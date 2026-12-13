@@ -6,10 +6,14 @@ import { useStore } from "@/components/store-provider";
 import { daysLabel, ui, tr, type Locale } from "@/lib/i18n";
 import { cn, formatPrice, whatsappLink } from "@/lib/utils";
 import { track } from "@/lib/analytics";
+import { PersonalizeChoices } from "@/components/personalize-choices";
+import { emptyChoice, personalizationNote, type PersonalizationOptions } from "@/lib/personalization";
 
 export function ProductBuyBox({
-  product, locale, zonesText
+  product, locale, zonesText, personalization
 }: {
+  /** Listas de Color, Frase, Diseño y Temática (panel → Configuración). */
+  personalization: PersonalizationOptions;
   /** Texto de entrega ya adaptado a lo activo en el panel (recogida sí o no). */
   zonesText?: string;
   product: { id: string; slug: string; name: string; price: number; stock: number; colors: boolean; message: boolean; prepDays: number; imageUrl?: string };
@@ -17,7 +21,7 @@ export function ProductBuyBox({
 }) {
   const { add, notify, toggleWish, hasWish, mounted } = useStore();
   const [qty, setQty] = useState(1);
-  const [color, setColor] = useState("");
+  const [choice, setChoice] = useState(emptyChoice);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [adding, setAdding] = useState(false);
@@ -26,9 +30,9 @@ export function ProductBuyBox({
   async function handleAdd() {
     if (adding) return;
     setAdding(true);
-    const note = [color && `Color: ${color}`, name && `Nombre: ${name}`, message && `Mensaje: ${message}`].filter(Boolean).join(" · ");
+    const note = [personalizationNote(choice), name && `Nombre: ${name}`, message && `Mensaje: ${message}`].filter(Boolean).join(" · ");
     const added = await add({
-      key: `product-${product.id}-${color}-${name}-${message}`.slice(0, 120),
+      key: `product-${product.id}-${note}`.slice(0, 160),
       id: product.id, kind: "product", slug: product.slug, name: product.name, price: product.price, qty, note, image: product.imageUrl
     });
     setAdding(false);
@@ -49,18 +53,12 @@ export function ProductBuyBox({
         <span className="pb-1 text-xs text-muted dark:text-ivory/50">USD · {product.stock} {tr(ui.common.units, locale)}</span>
       </div>
 
-      {(product.colors || product.message) && (
-        <div className="space-y-4 rounded-card border border-line bg-clay/45 p-4 dark:border-ivory/10 dark:bg-night-raised">
-          <p className="text-sm font-semibold text-ink dark:text-ivory">{tr(ui.product.personalization, locale)}</p>
-          {product.colors && (
-            <label className="block text-xs text-muted dark:text-ivory/60">
-              {tr(ui.product.color, locale)}
-              <select value={color} onChange={(e) => setColor(e.target.value)} className="mt-1 w-full rounded-btn border border-line bg-paper px-3 py-2.5 text-sm text-ink outline-none transition focus:border-mauve focus:ring-1 focus:ring-mauve/30 dark:border-ivory/15 dark:bg-night dark:text-ivory">
-                <option value="">{locale === "es" ? "Elige un color" : "Choose a colour"}</option>
-                {["Champán", "Rosa", "Blanco", "Terracota", "Verde salvia"].map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
-            </label>
-          )}
+      <div className="space-y-4 rounded-card border border-line bg-clay/45 p-4 dark:border-ivory/10 dark:bg-night-raised">
+          <div>
+            <p className="text-sm font-semibold text-ink dark:text-ivory">{tr(ui.product.personalization, locale)}</p>
+            <p className="mt-0.5 text-xs text-muted dark:text-ivory/55">{locale === "es" ? "Elige lo que quieras; lo que dejes sin elegir lo decidimos contigo por WhatsApp." : "Choose what you like; anything left open we agree with you on WhatsApp."}</p>
+          </div>
+          <PersonalizeChoices locale={locale} options={personalization} value={choice} onChange={setChoice} />
           {product.message && (
             <>
               <label className="block text-xs text-muted dark:text-ivory/60">
@@ -77,8 +75,7 @@ export function ProductBuyBox({
               </div>
             </>
           )}
-        </div>
-      )}
+      </div>
 
       <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         <div className="inline-flex items-center rounded-btn border border-line dark:border-ivory/15">

@@ -64,6 +64,8 @@ export default async function EventDetailPage({ params, searchParams }: { params
             <h2 className="font-serif text-xl">Solicitud</h2>
             <div className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
               <p className="flex items-center gap-2"><Phone className="h-4 w-4 text-copper" /> {request.phone}</p>
+              {request.idCard && <p className="flex items-center gap-2 text-xs"><span className="font-semibold text-copper">CI</span> {request.idCard}</p>}
+              {request.depositPercent > 0 && <p className="flex items-center gap-2 text-xs font-semibold text-copper">Quiere reservar con anticipo del {request.depositPercent} %{request.budgetUsd ? ` (≈ ${formatPrice(Number(request.budgetUsd) * request.depositPercent / 100)})` : ""}</p>}
               <p className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-copper" /> {date(request.eventDate)} {request.startTime ? `· ${request.startTime}` : ""}</p>
               <p className="flex items-center gap-2"><Users className="h-4 w-4 text-copper" /> {request.guests} invitados</p>
               <p className="flex items-center gap-2"><Wallet className="h-4 w-4 text-copper" /> {request.budgetUsd ? formatPrice(Number(request.budgetUsd)) : "Sin presupuesto"}</p>

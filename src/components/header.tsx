@@ -194,9 +194,9 @@ export function Header({ hidden = [], areas = [], pickup = false, promo = null }
 
       <AnimatePresence>
         {open && (
-          <m.div className="fixed inset-0 z-[60] xl:hidden" role="dialog" aria-modal="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <m.div className="fixed inset-0 z-[60] xl:hidden" role="dialog" aria-modal="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.14 } }}>
             <m.button type="button" aria-label={tr(ui.common.close, locale)} className="absolute inset-0 bg-plum/60" onClick={() => setOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
-            <m.div initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", stiffness: 330, damping: 34 }} className="absolute inset-0 flex w-full flex-col overflow-y-auto bg-ivory p-5 sm:p-8 dark:bg-night">
+            <m.div initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%", transition: { duration: 0.14, ease: "easeIn" } }} transition={{ type: "spring", stiffness: 420, damping: 38 }} className="absolute inset-0 flex w-full flex-col overflow-y-auto bg-ivory p-5 sm:p-8 dark:bg-night">
               <div className="flex items-center justify-between">
                 <Logo variant="emblem" size="md" />
                 <button type="button" onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center text-ink transition hover:text-forest dark:text-ivory dark:hover:text-champagne" aria-label={tr(ui.common.close, locale)}>

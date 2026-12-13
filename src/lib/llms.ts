@@ -20,7 +20,7 @@ const pages = [
 const placeholder = (value: string) => /5555|\[|placeholder/i.test(value);
 
 function contact() {
-  const lines = [`Correo: ${site.email}`, `Teléfono: ${site.phone}`];
+  const lines = [`Correo: ${site.email}`, `Teléfono: ${site.phone}`, ...(site.phone2 ? [`Otro teléfono: ${site.phone2}`] : [])];
   if (!placeholder(site.whatsapp)) lines.push(`WhatsApp: +${site.whatsapp.replace(/^\+/, "")}`);
   lines.push(`Ubicación: ${site.address}`, `Horario: ${site.hours.es}`);
   return lines.join("\n");

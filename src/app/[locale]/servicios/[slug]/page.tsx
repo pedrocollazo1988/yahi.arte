@@ -45,9 +45,9 @@ export default async function ServicePage({ params }: { params: Params }) {
         }
         imageUrl={service.imageUrl || serviceImage(slug)}
         imageAlt={pick(service.name, locale)}
-        visual={{ icons: [service.icon, "sparkles"], tones: [service.tone, "champagne"], badge: tr(ui.nav.services, locale), stat: `$${service.priceFrom}`, statLabel: tr(ui.services.priceFrom, locale) }}
+        visual={{ icons: [service.icon, "sparkles"], tones: [service.tone, "champagne"], badge: tr(ui.nav.services, locale), stat: service.priceFrom > 0 ? `$${service.priceFrom}` : (locale === "es" ? "A medida" : "Tailored"), statLabel: service.priceFrom > 0 ? tr(ui.services.priceFrom, locale) : (locale === "es" ? "Precio a consultar" : "Price on request") }}
       >
-        <p className="inline-flex items-baseline gap-2 text-sm text-copper">{tr(ui.services.priceFrom, locale)} <strong className="font-serif text-3xl">${service.priceFrom}</strong></p>
+        <p className="inline-flex items-baseline gap-2 text-sm text-copper">{service.priceFrom > 0 ? <>{tr(ui.services.priceFrom, locale)} <strong className="font-serif text-3xl">${service.priceFrom}</strong></> : <strong className="font-serif text-2xl">{locale === "es" ? "Precio a consultar" : "Price on request"}</strong>}</p>
       </PageIntro>
 
       <Container className="py-12">

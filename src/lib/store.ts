@@ -64,24 +64,36 @@ export const getStoreProducts = cache(() => memo("products", async (): Promise<P
       orderBy: { createdAt: "desc" },
       include: productInclude
     });
-    return rows.map(mapProduct);
+    return rows.map(mapProduct).filter(isComplete);
   } catch (error) {
     console.error("No se pudo cargar el catálogo desde la base de datos.", error);
-    return fallbackProducts.map((product) => ({ ...product, rating: 0, reviews: 0 }));
+    return fallbackProducts.map((product) => ({ ...product, rating: 0, reviews: 0 })).filter(isComplete);
   }
 }));
 
+/**
+ * Pedro (12 dic 2026): en la tienda no salen productos sin foto ni información.
+ * Se exige al menos una foto, nombre, precio y una descripción (corta o larga) con algo de texto.
+ * Siguen en el panel para completarlos; al añadir la foto y el texto aparecen solos.
+ */
+export function isComplete(product: Product) {
+  const info = `${product.short.es} ${product.description.es}`.replace(/\s+/g, " ").trim();
+  return Boolean(product.imageUrl?.trim()) && product.name.es.trim().length > 1 && product.price > 0 && info.length >= 15;
+}
+
 export const getStoreCategories = cache(() => memo("categories", async () => {
   try {
-    const rows = await prisma.category.findMany({
-      where: {
-        deletedAt: null,
-        OR: [{ visible: true }, { products: { some: { status: "ACTIVE", deletedAt: null } } }]
-      },
-      orderBy: [{ position: "asc" }, { nameEs: "asc" }],
-      select: { slug: true, nameEs: true, nameEn: true }
-    });
-    return rows.map((row) => {
+    // Solo categorías con al menos un producto visible en la tienda (Pedro, 12 dic 2026).
+    const [rows, products] = await Promise.all([
+      prisma.category.findMany({
+        where: { deletedAt: null },
+        orderBy: [{ position: "asc" }, { nameEs: "asc" }],
+        select: { slug: true, nameEs: true, nameEn: true }
+      }),
+      getStoreProducts()
+    ]);
+    const used = new Set(products.map((product) => product.category));
+    return rows.filter((row) => used.has(row.slug)).map((row) => {
       const base = staticCategories.get(row.slug);
       return {
         slug: row.slug,

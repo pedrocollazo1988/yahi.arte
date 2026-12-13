@@ -83,7 +83,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
                 <h2 className="font-serif text-2xl text-ink dark:text-ivory"><LocalLink href={`/servicios/${s.slug}`} className="transition hover:text-mauve-deep dark:hover:text-champagne">{pick(s.name, locale)}</LocalLink></h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted dark:text-ivory/60">{pick(s.short, locale)}</p>
                 <div className="mt-4 flex items-center justify-between">
-                  <span className="text-sm text-forest dark:text-champagne">{tr(ui.common.from, locale)} <strong className="font-serif text-xl">${s.priceFrom}</strong></span>
+                  <span className="text-sm text-forest dark:text-champagne">{s.priceFrom > 0 ? <>{tr(ui.common.from, locale)} <strong className="font-serif text-xl">${s.priceFrom}</strong></> : <strong className="font-serif text-lg">{locale === "es" ? "Precio a consultar" : "Price on request"}</strong>}</span>
                   <LocalLink href={`/servicios/${s.slug}`} className="inline-flex items-center gap-1 text-sm font-medium text-ink transition group-hover:text-mauve-deep dark:text-ivory">{tr(ui.common.view, locale)} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></LocalLink>
                 </div>
               </div>

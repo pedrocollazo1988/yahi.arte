@@ -323,14 +323,7 @@ export const combos: Combo[] = [
 
 export const services: Service[] = [
   {
-    slug: "bodas", name: { es: "Bodas", en: "Weddings" },
-    short: { es: "Ceremonias y recepciones con elegancia artesanal.", en: "Ceremonies and receptions with handmade elegance." },
-    description: { es: "Diseñamos la decoración completa de tu boda: ceremonia, mesa de novios, centros de mesa, arco floral y ambientación. Trabajamos con tu paleta y tu estilo.", en: "We design the full decoration for your wedding: ceremony, sweetheart table, centrepieces, floral arch and ambience. We work with your palette and style." },
-    includes: [{ es: "Diseño y propuesta visual", en: "Design and visual proposal" }, { es: "Arco y decoración floral", en: "Arch and floral decor" }, { es: "Centros de mesa", en: "Table centrepieces" }, { es: "Montaje y desmontaje", en: "Setup and takedown" }],
-    icon: "ring", tone: "rose", priceFrom: 350
-  },
-  {
-    slug: "quinceaneros", name: { es: "Quinceañeros", en: "Quinceañeras" },
+    slug: "quinceaneros", name: { es: "Quinces", en: "Quinceañeras" },
     short: { es: "Una fiesta de 15 con identidad propia.", en: "A fifteenth birthday with its own identity." },
     description: { es: "Creamos un concepto visual para tus 15: backdrop, mesa dulce, globos, flores y mobiliario. Cada detalle pensado para las fotos y para ti.", en: "We create a visual concept for your fifteenth: backdrop, dessert table, balloons, flowers and furniture. Every detail designed for the photos and for you." },
     includes: [{ es: "Concepto y paleta de color", en: "Concept and colour palette" }, { es: "Backdrop y globos", en: "Backdrop and balloons" }, { es: "Mesa dulce", en: "Dessert table" }, { es: "Mobiliario y montaje", en: "Furniture and setup" }],
@@ -344,25 +337,25 @@ export const services: Service[] = [
     icon: "cake", tone: "sage", priceFrom: 150
   },
   {
-    slug: "bautizos-y-baby-showers", name: { es: "Bautizos y baby showers", en: "Christenings & baby showers" },
+    slug: "baby-shower", name: { es: "Baby shower", en: "Baby shower" },
     short: { es: "Dulzura y delicadeza para recibir una vida.", en: "Sweetness and delicacy to welcome a life." },
-    description: { es: "Decoración suave y elegante para bautizos y baby showers: arco de globos, mesa de regalos, flores y recuerdos personalizados.", en: "Soft, elegant decor for christenings and baby showers: balloon arch, gift table, flowers and personalised favours." },
+    description: { es: "Decoración suave y elegante para tu baby shower: arco de globos, mesa de regalos, flores y recuerdos personalizados.", en: "Soft, elegant decor for your baby shower: balloon arch, gift table, flowers and personalised favours." },
     includes: [{ es: "Arco de globos", en: "Balloon arch" }, { es: "Mesa de regalos", en: "Gift table" }, { es: "Flores y detalles", en: "Flowers and details" }, { es: "Recuerdos", en: "Favours" }],
     icon: "baby", tone: "blush", priceFrom: 180
   },
   {
-    slug: "graduaciones", name: { es: "Graduaciones", en: "Graduations" },
-    short: { es: "Celebra el esfuerzo con estilo.", en: "Celebrate the effort in style." },
-    description: { es: "Montajes para graduaciones: photo call, mesa de diplomas, globos y ambientación. Diseñamos para que la foto sea inolvidable.", en: "Graduation setups: photo call, diploma table, balloons and ambience. Designed to make the photo unforgettable." },
-    includes: [{ es: "Photo call", en: "Photo call" }, { es: "Mesa de diplomas", en: "Diploma table" }, { es: "Globos y flores", en: "Balloons and flowers" }, { es: "Montaje", en: "Setup" }],
-    icon: "crown", tone: "champagne", priceFrom: 200
+    slug: "sorpresa", name: { es: "Sorpresa", en: "Surprise" },
+    short: { es: "Llevamos la sorpresa hasta su puerta.", en: "We bring the surprise to their door." },
+    description: { es: "Organizamos una sorpresa a la medida: decoración del espacio, globos, flores, regalo y el momento de la entrega coordinado contigo, aunque estés fuera de Cuba.", en: "A tailor-made surprise: room decor, balloons, flowers, a gift and the delivery moment coordinated with you, even from abroad." },
+    includes: [{ es: "Idea y guion de la sorpresa", en: "Surprise concept and plan" }, { es: "Decoración del espacio", en: "Room decor" }, { es: "Regalo o detalle", en: "Gift or treat" }, { es: "Foto o vídeo de la entrega", en: "Delivery photo or video" }],
+    icon: "gift", tone: "rose", priceFrom: 0
   },
   {
-    slug: "eventos-corporativos", name: { es: "Eventos corporativos", en: "Corporate events" },
-    short: { es: "Imagen de marca en cada detalle.", en: "Brand image in every detail." },
-    description: { es: "Lanzamientos, aniversarios de empresa y cenas corporativas con decoración alineada a tu marca y regalos corporativos personalizados.", en: "Launches, company anniversaries and corporate dinners with decor aligned to your brand and personalised corporate gifts." },
-    includes: [{ es: "Diseño alineado a marca", en: "Brand-aligned design" }, { es: "Ambientación y flores", en: "Ambience and flowers" }, { es: "Regalos corporativos", en: "Corporate gifts" }, { es: "Montaje y logística", en: "Setup and logistics" }],
-    icon: "briefcase", tone: "ink", priceFrom: 400
+    slug: "catering", name: { es: "Catering", en: "Catering" },
+    short: { es: "Mesa dulce, picaditas y bebidas para tu fiesta.", en: "Dessert table, finger food and drinks for your party." },
+    description: { es: "Preparamos el catering de tu celebración: mesa dulce, cake, picaditas, bocaditos y bebidas, servidos con la misma decoración del evento.", en: "We cater your celebration: dessert table, cake, finger food and drinks, served with the same decor as the event." },
+    includes: [{ es: "Menú a tu medida", en: "Menu to suit you" }, { es: "Mesa dulce y cake", en: "Dessert table and cake" }, { es: "Picaditas y bebidas", en: "Finger food and drinks" }, { es: "Servicio y montaje", en: "Service and setup" }],
+    icon: "coffee", tone: "sand", priceFrom: 0
   }
 ];
 

@@ -106,6 +106,7 @@ export default async function PolicyPage({ params }: { params: Params }) {
               <li><strong>{business.name}</strong> · {business.address}</li>
               {business.email && <li>{es ? "Correo" : "Email"}: <a href={`mailto:${business.email}`} className="text-primary underline underline-offset-2 dark:text-champagne">{business.email}</a></li>}
               {business.whatsapp && <li>WhatsApp: <a href={`https://wa.me/${business.whatsapp}`} className="text-primary underline underline-offset-2 dark:text-champagne" rel="noopener noreferrer" target="_blank">{business.phone || `+${business.whatsapp}`}</a></li>}
+              {business.phone2 && <li>{locale === "es" ? "Otro teléfono" : "Other phone"}: <a href={`tel:${business.phone2.replace(/[^\d+]/g, "")}`} className="text-primary underline underline-offset-2 dark:text-champagne">{business.phone2}</a></li>}
             </ul>
           </section>
           <nav aria-label={es ? "Otras políticas" : "Other policies"} className="border-t border-line pt-6 dark:border-ivory/10">

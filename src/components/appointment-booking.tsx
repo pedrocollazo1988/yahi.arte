@@ -20,7 +20,7 @@ const addMonths = (ymd: string, months: number) => {
 };
 const daysInMonth = (ymd: string) => new Date(Date.UTC(Number(ymd.slice(0, 4)), Number(ymd.slice(5, 7)), 0)).getUTCDate();
 
-export function AppointmentBooking({ locale, types, kit, today, initialTypeId }: { locale: Locale; types: BookingType[]; kit?: BookingKit | null; today: string; initialTypeId?: string }) {
+export function AppointmentBooking({ locale, types, kit, today, initialTypeId, deposit = 0 }: { locale: Locale; types: BookingType[]; kit?: BookingKit | null; today: string; initialTypeId?: string; deposit?: number }) {
   const es = locale === "es";
   const { email: accountEmail, name: accountName, authenticated } = useCustomer();
   const [typeId, setTypeId] = useState(kit?.typeId ?? initialTypeId ?? types[0]?.id ?? "");
@@ -30,7 +30,8 @@ export function AppointmentBooking({ locale, types, kit, today, initialTypeId }:
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [rentDays, setRentDays] = useState(1);
-  const [form, setForm] = useState({ name: "", email: "", phone: "", notes: "" });
+  const [form, setForm] = useState({ name: "", email: "", phone: "", idCard: "", notes: "" });
+  const [payDeposit, setPayDeposit] = useState(false);
   const [terms, setTerms] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
@@ -81,7 +82,7 @@ export function AppointmentBooking({ locale, types, kit, today, initialTypeId }:
     event.preventDefault();
     if (sending) return;
     setFormError("");
-    const payload = { typeId, kitId: kit?.id, date, time: isDay ? undefined : time, days: isDay ? rentDays : 1, ...form, terms, locale };
+    const payload = { typeId, kitId: kit?.id, date, time: isDay ? undefined : time, days: isDay ? rentDays : 1, ...form, deposit: Boolean(kit && deposit > 0 && payDeposit), terms, locale };
     const parsed = appointmentSchema(locale).safeParse(payload);
     const found: FieldErrors = parsed.success ? {} : issuesToErrors(parsed.error);
     if (!date) found.date = es ? "Elige un día libre en el calendario." : "Choose a free day in the calendar.";
@@ -210,8 +211,12 @@ export function AppointmentBooking({ locale, types, kit, today, initialTypeId }:
         <div className="mt-3 grid gap-3">
           <label className="text-xs text-muted dark:text-ivory/60">{es ? "Nombre completo" : "Full name"} *<input data-field="name" autoComplete="name" value={form.name} onChange={(e) => set("name", e.target.value)} className={cn(input, errors.name && bad)} aria-invalid={Boolean(errors.name) || undefined} /><Err name="name" /></label>
           <label className="text-xs text-muted dark:text-ivory/60">{es ? "Correo" : "Email"} *<input data-field="email" type="email" autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} className={cn(input, errors.email && bad)} aria-invalid={Boolean(errors.email) || undefined} /><Err name="email" /></label>
-          <label className="text-xs text-muted dark:text-ivory/60">{es ? "Teléfono o WhatsApp" : "Phone or WhatsApp"} *<input data-field="phone" type="tel" autoComplete="tel" placeholder="+53 5 3221563" value={form.phone} onChange={(e) => set("phone", e.target.value)} className={cn(input, errors.phone && bad)} aria-invalid={Boolean(errors.phone) || undefined} /><Err name="phone" /></label>
+          <label className="text-xs text-muted dark:text-ivory/60">{es ? "Teléfono o WhatsApp" : "Phone or WhatsApp"} *<input data-field="phone" type="tel" autoComplete="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} className={cn(input, errors.phone && bad)} aria-invalid={Boolean(errors.phone) || undefined} /><Err name="phone" /></label>
+          <label className="text-xs text-muted dark:text-ivory/60">{es ? "Carné de identidad" : "Cuban ID card"} *<input data-field="idCard" inputMode="numeric" autoComplete="off" maxLength={11} value={form.idCard} onChange={(e) => set("idCard", e.target.value.replace(/\D/g, "").slice(0, 11))} className={cn(input, errors.idCard && bad)} aria-invalid={Boolean(errors.idCard) || undefined} /><span className="mt-1 block text-[0.75rem] text-muted/80">{es ? "11 dígitos, sin espacios." : "11 digits, no spaces."}</span><Err name="idCard" /></label>
           <label className="text-xs text-muted dark:text-ivory/60">{es ? "¿Algo que debamos saber?" : "Anything we should know?"}<textarea data-field="notes" rows={3} maxLength={500} value={form.notes} onChange={(e) => set("notes", e.target.value)} className={cn(input, errors.notes && bad)} /><Err name="notes" /></label>
+          {kit && deposit > 0 && (
+            <label className="flex items-start gap-2 rounded-btn border border-line px-3 py-2 text-xs text-ink/80 dark:border-ivory/15 dark:text-ivory/70"><input type="checkbox" checked={payDeposit} onChange={(e) => setPayDeposit(e.target.checked)} className="mt-0.5 h-4 w-4" /><span>{es ? `Reservar con anticipo del ${deposit} %: abonas ${formatPrice(kit.priceUsd * rentDays * deposit / 100)} ahora y el resto al recoger. Te confirmamos por WhatsApp cómo abonarlo.` : `Book with a ${deposit}% advance: pay ${formatPrice(kit.priceUsd * rentDays * deposit / 100)} now and the rest at pickup.`}</span></label>
+          )}
           <label className="flex items-start gap-2 text-xs text-ink/75 dark:text-ivory/65"><input data-field="terms" type="checkbox" checked={terms} onChange={(e) => { setTerms(e.target.checked); setErrors((c) => ({ ...c, terms: undefined })); }} className="mt-0.5 h-4 w-4" />{es ? "Acepto que Yahi@rte use mis datos para gestionar la cita y me escriba por correo o WhatsApp." : "I agree that Yahi@rte uses my details to manage the booking and contact me."}</label>
           <Err name="terms" />
         </div>

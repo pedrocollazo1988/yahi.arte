@@ -6,8 +6,10 @@ import { pick, ui, tr, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Orchid } from "@/components/artwork";
 import { track } from "@/lib/analytics";
+import { formatPrice } from "@/lib/utils";
+import { isIdCard } from "@/lib/validation";
 
-export function EventForm({ locale, blocked = [] }: { locale: Locale; blocked?: string[] }) {
+export function EventForm({ locale, blocked = [], deposit = 0 }: { locale: Locale; blocked?: string[]; deposit?: number }) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Havana" }).format(new Date());
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
@@ -16,9 +18,10 @@ export function EventForm({ locale, blocked = [] }: { locale: Locale; blocked?: 
   const [stepError, setStepError] = useState("");
   const [submitError, setSubmitError] = useState(false);
   const [form, setForm] = useState({
-    name: "", phone: "", email: "", eventType: "boda", date: "", place: "", municipality: "", guests: "",
+    name: "", phone: "", email: "", idCard: "", eventType: "quince", date: "", place: "", municipality: "", guests: "",
     preferredContact: "whatsapp", theme: "", colors: "", services: [] as string[], budget: "", inspiration: "", notes: "", company: ""
   });
+  const [payDeposit, setPayDeposit] = useState(false);
 
   const set = (key: keyof typeof form, value: string | string[]) => setForm((f) => ({ ...f, [key]: value }));
   const steps = [tr(ui.event.step1, locale), tr(ui.event.step2, locale), tr(ui.event.step3, locale), tr(ui.event.step4, locale)];
@@ -39,6 +42,7 @@ export function EventForm({ locale, blocked = [] }: { locale: Locale; blocked?: 
       if (form.name.trim().length < 2) return locale === "es" ? "Escribe tu nombre (mínimo 2 letras)." : "Enter your name (at least 2 letters).";
       if (!/^\+?\d{8,15}$/.test(form.phone.replace(/[\s()-]/g, ""))) return locale === "es" ? "Escribe un teléfono válido, por ejemplo +53 5 1234567." : "Enter a valid phone, e.g. +53 5 1234567.";
       if (!emailOk) return locale === "es" ? "Escribe un correo válido." : "Enter a valid email.";
+      if (!isIdCard(form.idCard)) return locale === "es" ? "Escribe un carné de identidad válido: 11 dígitos." : "Enter a valid Cuban ID card: 11 digits.";
     }
     if (index === 1) {
       if (!form.date) return locale === "es" ? "Elige la fecha del evento." : "Choose the event date.";
@@ -66,10 +70,11 @@ export function EventForm({ locale, blocked = [] }: { locale: Locale; blocked?: 
     setSubmitError(false);
     setSending(true);
     try {
-      const res = await fetch("/api/event-requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, locale }) });
+      const res = await fetch("/api/event-requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, deposit: deposit > 0 && payDeposit, locale }) });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         if (data?.error === "invalid_date") { setStep(1); setStepError(locale === "es" ? "La fecha no puede ser anterior a hoy." : "The date cannot be in the past."); return; }
+        if (data?.error === "invalid_id_card") { setStep(0); setStepError(locale === "es" ? "Escribe un carné de identidad válido: 11 dígitos." : "Enter a valid Cuban ID card: 11 digits."); return; }
         if (data?.error === "invalid_phone") { setStep(0); setStepError(locale === "es" ? "Escribe un teléfono válido, por ejemplo +53 5 1234567." : "Enter a valid phone, e.g. +53 5 1234567."); return; }
       }
       if (res.ok) {
@@ -113,6 +118,7 @@ export function EventForm({ locale, blocked = [] }: { locale: Locale; blocked?: 
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.phone, locale)}<input required type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} className={input} /></label>
             <label className="text-xs text-muted dark:text-ivory/60">{tr(ui.event.email, locale)}<input type="email" required value={form.email} onChange={(e) => set("email", e.target.value)} className={input} /></label>
+            <label className="text-xs text-muted dark:text-ivory/60">{locale === "es" ? "Carné de identidad" : "Cuban ID card"}<input required inputMode="numeric" autoComplete="off" maxLength={11} value={form.idCard} onChange={(e) => set("idCard", e.target.value.replace(/\D/g, "").slice(0, 11))} className={input} /><span className="mt-1 block text-[0.75rem] text-muted/80">{locale === "es" ? "11 dígitos, sin espacios." : "11 digits, no spaces."}</span></label>
             <label className="text-xs text-muted dark:text-ivory/60">{locale === "es" ? "Contacto preferido" : "Preferred contact"}
               <select value={form.preferredContact} onChange={(e) => set("preferredContact", e.target.value)} className={input}>
                 <option value="whatsapp">WhatsApp</option>
@@ -169,6 +175,9 @@ export function EventForm({ locale, blocked = [] }: { locale: Locale; blocked?: 
       {step === 3 && (
         <div className="space-y-4">
           <label className="block text-xs text-muted dark:text-ivory/60">{tr(ui.event.budget, locale)}<input type="number" min={0} value={form.budget} onChange={(e) => set("budget", e.target.value)} className={input} /></label>
+          {deposit > 0 && (
+            <label className="flex items-start gap-2 rounded-btn border border-line px-3 py-2.5 text-xs text-ink/80 dark:border-ivory/15 dark:text-ivory/70"><input type="checkbox" checked={payDeposit} onChange={(e) => setPayDeposit(e.target.checked)} className="mt-0.5 h-4 w-4" /><span>{locale === "es" ? `Quiero reservar la fecha con un anticipo del ${deposit} %${Number(form.budget) > 0 ? ` (unos ${formatPrice(Number(form.budget) * deposit / 100)} sobre tu presupuesto)` : ""}. Lo calculamos sobre la propuesta final y te decimos por WhatsApp cómo abonarlo.` : `I want to hold the date with a ${deposit}% advance${Number(form.budget) > 0 ? ` (about ${formatPrice(Number(form.budget) * deposit / 100)} of your budget)` : ""}. We work it out on the final proposal.`}</span></label>
+          )}
           <label className="block text-xs text-muted dark:text-ivory/60">{tr(ui.event.inspiration, locale)}<input value={form.inspiration} onChange={(e) => set("inspiration", e.target.value)} className={input} /></label>
           <label className="block text-xs text-muted dark:text-ivory/60">{tr(ui.event.notes, locale)}<textarea rows={4} value={form.notes} onChange={(e) => set("notes", e.target.value)} className={input} /></label>
           <input type="text" tabIndex={-1} autoComplete="off" value={form.company} onChange={(e) => set("company", e.target.value)} className="hidden" aria-hidden />

@@ -5,7 +5,7 @@ import { Container } from "@/components/ui";
 import { PageIntro } from "@/components/page-intro";
 import { CheckoutForm } from "@/components/checkout-form";
 import { getCustomer } from "@/lib/customer-auth";
-import { getStoreOptions } from "@/lib/store-options";
+import { getDepositOption, getStoreOptions } from "@/lib/store-options";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
   // Compra con o sin cuenta (Pedro, dic 2026).
   const customer = await getCustomer();
   // Solo los métodos activos en el panel (Pagos → Métodos de pago).
-  const { methods } = await getStoreOptions();
+  const [{ methods }, deposit] = await Promise.all([getStoreOptions(), getDepositOption()]);
   return (
     <>
       <PageIntro
@@ -34,6 +34,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
       />
       <Container className="py-8">
         <CheckoutForm
+          deposit={deposit.enabled ? deposit.percent : 0}
           locale={locale}
           account={customer ? { email: customer.account.email, name: customer.account.name ?? "", phone: customer.account.phone ?? "" } : null}
           methods={methods.map((method) => ({ key: method.key, name: locale === "es" ? method.nameEs : method.nameEn, instructions: method.instructions }))}

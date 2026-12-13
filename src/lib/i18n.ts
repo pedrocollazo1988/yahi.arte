@@ -323,13 +323,11 @@ export const ui = {
       mobiliario: { es: "Alquiler de mobiliario", en: "Furniture rental" }
     },
     typeOptions: {
-      boda: { es: "Boda", en: "Wedding" },
-      quince: { es: "Quinceañero", en: "Quinceañera" },
+      quince: { es: "Quinces", en: "Quinceañera" },
       cumple: { es: "Cumpleaños", en: "Birthday" },
-      bautizo: { es: "Bautizo", en: "Christening" },
       babyshower: { es: "Baby shower", en: "Baby shower" },
-      graduacion: { es: "Graduación", en: "Graduation" },
-      corporativo: { es: "Evento corporativo", en: "Corporate event" }
+      sorpresa: { es: "Sorpresa", en: "Surprise" },
+      catering: { es: "Catering", en: "Catering" }
     }
   },
   cart: {

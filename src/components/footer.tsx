@@ -1,4 +1,4 @@
-import { Instagram, Facebook, Mail, MapPin, MessageCircle, Clock, ArrowUpRight, Truck, HandHeart, Wallet } from "lucide-react";
+import { Instagram, Facebook, Mail, MapPin, MessageCircle, Clock, ArrowUpRight, Phone, Truck, HandHeart, Wallet } from "lucide-react";
 import { LocalLink } from "@/components/locale";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { FooterColumn } from "@/components/footer-column";
@@ -94,7 +94,8 @@ export function Footer({ locale, hidden = [], rental = false, payments }: { loca
               <li className="flex items-start gap-2.5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-champagne" strokeWidth={1.5} /><span>{site.address}</span></li>
               <li className="flex items-center gap-2.5"><Clock className="h-4 w-4 shrink-0 text-champagne" strokeWidth={1.5} /><span>{pick(site.hours, locale)}</span></li>
               <li className="flex items-center gap-2.5"><Mail className="h-4 w-4 shrink-0 text-champagne" strokeWidth={1.5} /><a href={`mailto:${site.email}`} className="transition hover:text-ivory">{site.email}</a></li>
-              <li className="flex items-center gap-2.5"><MessageCircle className="h-4 w-4 shrink-0 text-champagne" strokeWidth={1.5} /><a href={`https://wa.me/${site.whatsapp}`} className="inline-flex items-center gap-1 transition hover:text-ivory">WhatsApp <ArrowUpRight className="h-3 w-3" aria-hidden /></a></li>
+              <li className="flex items-center gap-2.5"><MessageCircle className="h-4 w-4 shrink-0 text-champagne" strokeWidth={1.5} /><a href={`https://wa.me/${site.whatsapp}`} className="inline-flex items-center gap-1 transition hover:text-ivory">WhatsApp {site.phone} <ArrowUpRight className="h-3 w-3" aria-hidden /></a></li>
+              {site.phone2 && <li className="flex items-center gap-2.5"><Phone className="h-4 w-4 shrink-0 text-champagne" strokeWidth={1.5} /><a href={`tel:${site.phone2.replace(/[^\d+]/g, "")}`} className="transition hover:text-ivory">{site.phone2}</a></li>}
             </ul>
             <div className="mt-6 flex items-center gap-2">
               <a href={site.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid h-10 w-10 place-items-center rounded-full border border-ivory/20 text-ivory/70 transition hover:border-champagne hover:bg-champagne hover:text-forest"><Instagram className="h-4 w-4" strokeWidth={1.5} /></a>

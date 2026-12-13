@@ -2,6 +2,7 @@ import "server-only";
 import { memo } from "@/lib/memo";
 import { prisma } from "@/lib/prisma";
 import { getDeliveryOptions } from "@/lib/delivery";
+import { normalizePersonalization, PERSONALIZATION_SETTING, type PersonalizationOptions } from "@/lib/personalization";
 
 // Métodos de pago y formas de entrega que se ven en la tienda (Pedro, 11 dic 2026).
 // Todo se activa y desactiva en el panel (Configuración → Pagos y entrega, o Pagos → Métodos):
@@ -21,6 +22,28 @@ export type StoreOptions = {
 
 export const CASH_KEYS = new Set(["cash", "cash_store"]);
 export const isCashMethod = (key: string) => CASH_KEYS.has(key);
+
+/** Pago anticipado opcional (Pedro, 12 dic 2026): el cliente puede elegir abonar un % al reservar. */
+export const DEPOSIT_SETTING = "anticipo";
+export type DepositOption = { enabled: boolean; percent: number };
+export function getDepositOption(): Promise<DepositOption> {
+  return memo("anticipo", async () => {
+    try {
+      const row = await prisma.setting.findUnique({ where: { key: DEPOSIT_SETTING } });
+      const value = (row?.value && typeof row.value === "object" ? row.value : {}) as Partial<DepositOption>;
+      const percent = Math.max(5, Math.min(90, Math.round(Number(value.percent) || 25)));
+      return { enabled: value.enabled !== false, percent };
+    } catch {
+      return { enabled: true, percent: 25 };
+    }
+  });
+}
+/** % de anticipo que se acepta ahora (0 si está desactivado). */
+export async function depositPercentFor(wanted: unknown) {
+  if (wanted !== true) return 0;
+  const option = await getDepositOption();
+  return option.enabled ? option.percent : 0;
+}
 
 export function getActivePaymentMethods(): Promise<PublicMethod[]> {
   return memo("pagos:activos", async () => {
@@ -104,4 +127,16 @@ export function adaptText(text: string, options: StoreOptions, locale: "es" | "e
     .join("\n\n")
     .replaceAll("{{pagos}}", methodsText(options, locale))
     .replaceAll("{{pago-corto}}", paymentsShort(options, locale));
+}
+
+/** Listas de Color, Frase, Diseño y Temática que se ofrecen en productos, combos y regalos. */
+export function getPersonalizationOptions(): Promise<PersonalizationOptions> {
+  return memo("personalizacion", async () => {
+    try {
+      const row = await prisma.setting.findUnique({ where: { key: PERSONALIZATION_SETTING } });
+      return normalizePersonalization(row?.value);
+    } catch {
+      return normalizePersonalization(null);
+    }
+  });
 }

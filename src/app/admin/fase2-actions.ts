@@ -7,6 +7,7 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/auth";
+import { normalizePersonalization, PERSONALIZATION_SETTING } from "@/lib/personalization";
 import { logAudit } from "@/lib/audit";
 
 const str = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
@@ -304,6 +305,36 @@ export async function togglePickupAction(formData: FormData) {
   touch("/admin/configuracion");
   revalidatePath("/", "layout");
   redirect("/admin/configuracion?saved=pagos");
+}
+
+// Anticipo opcional (Pedro, 12 dic 2026): el cliente puede reservar pagando un % ahora y el resto al recibir.
+export async function saveDepositAction(formData: FormData) {
+  const auth = await requirePermission("payments.edit");
+  const enabled = formData.get("enabled") === "on";
+  const percent = Math.max(5, Math.min(90, Math.round(Number(formData.get("percent")) || 25)));
+  const before = await prisma.setting.findUnique({ where: { key: "anticipo" } });
+  const value = { enabled, percent };
+  await prisma.setting.upsert({ where: { key: "anticipo" }, update: { value }, create: { key: "anticipo", value } });
+  await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "payments", action: "deposit_saved", entity: "setting", entityId: "anticipo", before: before?.value ?? null, after: value });
+  touch("/admin/configuracion");
+  revalidatePath("/", "layout");
+  redirect("/admin/configuracion?saved=pagos");
+}
+
+// Listas de Color, Frase, Diseño y Temática que el cliente elige en productos, combos y regalos.
+export async function savePersonalizationAction(formData: FormData) {
+  const auth = await requirePermission("settings.edit");
+  const value = normalizePersonalization({
+    colors: str(formData, "colors"),
+    phrases: str(formData, "phrases"),
+    designs: str(formData, "designs"),
+    themes: str(formData, "themes")
+  });
+  await prisma.setting.upsert({ where: { key: PERSONALIZATION_SETTING }, update: { value }, create: { key: PERSONALIZATION_SETTING, value } });
+  await audit({ userId: auth.user.id, actorEmail: auth.user.email, module: "settings", action: "personalization_saved", entity: "setting", entityId: PERSONALIZATION_SETTING, after: value });
+  touch("/admin/configuracion");
+  revalidatePath("/", "layout");
+  redirect("/admin/configuracion?saved=personalizacion");
 }
 
 // ---------------------------------------------------------------------------

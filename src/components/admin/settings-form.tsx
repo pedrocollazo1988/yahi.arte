@@ -12,7 +12,7 @@ export function SettingsForm({
   rate
 }: {
   locale: Locale;
-  business: { name?: string; email?: string; phone?: string; address?: string };
+  business: { name?: string; email?: string; phone?: string; phone2?: string; address?: string };
   rate: number;
 }) {
   const [state, formAction, pending] = useActionState(saveSettingsAction, {} as ActionState);
@@ -31,6 +31,10 @@ export function SettingsForm({
       <label className="block text-xs font-semibold text-ink/65 dark:text-white/55">
         {locale === "es" ? "Teléfono / WhatsApp" : "Phone / WhatsApp"}
         <input name="businessPhone" required defaultValue={business.phone ?? "+53 5 3221563"} className="mt-1 h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-sm dark:border-white/10 dark:bg-white/5" />
+      </label>
+      <label className="block text-xs font-semibold text-ink/65 dark:text-white/55">
+        {locale === "es" ? "Otro teléfono (opcional)" : "Second phone (optional)"}
+        <input name="businessPhone2" defaultValue={business.phone2 ?? "+53 5 8854794"} className="mt-1 h-10 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 text-sm dark:border-white/10 dark:bg-white/5" />
       </label>
       <label className="block text-xs font-semibold text-ink/65 dark:text-white/55">
         {locale === "es" ? "Dirección" : "Address"}

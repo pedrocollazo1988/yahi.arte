@@ -28,6 +28,9 @@ type TicketOrder = {
   fulfillment?: string | null;
   timeSlot?: string | null;
   couponCode?: string | null;
+  buyerIdCard?: string | null;
+  depositPercent?: number | null;
+  depositUsd?: unknown;
   subtotalUsd: unknown;
   discountUsd: unknown;
   shippingUsd: unknown;
@@ -45,7 +48,7 @@ type TicketInput = {
   order: TicketOrder;
   locale: "es" | "en";
   verificationUrl: string;
-  business?: { name: string; email: string; phone: string; address: string; whatsapp: string };
+  business?: { name: string; email: string; phone: string; phone2?: string; address: string; whatsapp: string };
 };
 
 const PAGE_WIDTH = 595.28;
@@ -128,7 +131,7 @@ export async function createOrderTicketPdf({ order, locale, verificationUrl, bus
   const biz = {
     name: business?.name || "Yahi@rte",
     address: business?.address || "Artemisa, Cuba",
-    phone: business?.phone || "",
+    phone: [business?.phone, business?.phone2].filter(Boolean).join(" / "),
     email: business?.email || "",
     whatsapp: business?.whatsapp || process.env.NEXT_PUBLIC_WHATSAPP || "5353221563"
   };
@@ -217,7 +220,7 @@ export async function createOrderTicketPdf({ order, locale, verificationUrl, bus
   const colW = (CONTENT_WIDTH - gap) / 2;
   const customerLines: [string, PDFFont, number, ReturnType<typeof rgb>][] = [
     [order.customer?.name ?? order.buyerName, bold, 9.5, colors.ink],
-    [order.buyerPhone ? `Tel. ${order.buyerPhone}` : "", regular, 8, colors.muted],
+    [[order.buyerPhone ? `Tel. ${order.buyerPhone}` : "", order.buyerIdCard ? `CI ${order.buyerIdCard}` : ""].filter(Boolean).join("  ·  "), regular, 8, colors.muted],
     [order.buyerEmail ?? "", regular, 8, colors.muted]
   ];
   const place = pickup
@@ -303,7 +306,8 @@ export async function createOrderTicketPdf({ order, locale, verificationUrl, bus
   if (Number(order.discountUsd) > 0) totals.push([`${copy.discount}${order.couponCode ? ` (${order.couponCode})` : ""}`, `-${money(order.discountUsd)}`]);
   totals.push([copy.shipping, pickup && !Number(order.shippingUsd) ? (es ? "Gratis" : "Free") : money(order.shippingUsd)]);
   if (Number(order.taxUsd) > 0) totals.push([copy.tax, money(order.taxUsd)]);
-  const totalsH = totals.length * 15 + 34;
+  const deposit = Number(order.depositPercent ?? 0) > 0 ? Number(order.depositUsd ?? 0) : 0;
+  const totalsH = totals.length * 15 + 34 + (deposit ? 30 : 0);
   const paymentLines = order.payments.slice(0, 4).map((payment) =>
     [es ? payment.method.nameEs : payment.method.nameEn, statusLabel(payment.status, locale), money(payment.amountUsd), payment.reference ?? ""].filter(Boolean).join(" · ")
   );
@@ -326,6 +330,14 @@ export async function createOrderTicketPdf({ order, locale, verificationUrl, bus
   page.drawRectangle({ x: tX, y: ty - 24, width: tW, height: 26, color: colors.primary });
   text(copy.grandTotal, tX + 10, ty - 15, 10, bold, colors.white);
   textRight(`${money(order.totalUsd)} USD`, RIGHT - PAD, ty - 15.5, 12, bold, colors.white);
+  if (deposit) {
+    const rest = Number(order.totalUsd) - deposit;
+    text(es ? `Anticipo ${order.depositPercent} %` : `Deposit ${order.depositPercent}%`, tX + 10, ty - 39, 8.2, bold, colors.primaryDark);
+    textRight(money(deposit), RIGHT - PAD, ty - 39, 8.2, bold, colors.primaryDark);
+    text(es ? "Resto al entregar" : "Balance on delivery", tX + 10, ty - 52, 8.2, regular, colors.muted);
+    textRight(money(rest), RIGHT - PAD, ty - 52, 8.2, regular, colors.ink);
+    ty -= 30;
+  }
 
   const lW = CONTENT_WIDTH - tW - 18;
   label(copy.paymentTitle, MARGIN, y - 15);

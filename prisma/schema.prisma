@@ -990,6 +990,11 @@ model Order {
   /// Foto de la entrega para quien regala desde fuera.
   deliveryPhotoUrl     String?               @db.Text
   deliveryPhotoAt      DateTime?
+  /// Carné de identidad cubano del comprador (11 dígitos).
+  buyerIdCard          String?               @db.VarChar(11)
+  /// Pago anticipado elegido por el cliente (0 = sin anticipo; 25 = 25 %).
+  depositPercent       Int                   @default(0)
+  depositUsd           Decimal               @default(0) @db.Decimal(12, 2)
   customer             Customer?             @relation(fields: [customerId], references: [id])
   province             Province?             @relation(fields: [provinceId], references: [id])
   municipality         Municipality?         @relation(fields: [municipalityId], references: [id])
@@ -1231,6 +1236,8 @@ model EventRequest {
   createdAt       DateTime           @default(now())
   firstResponseAt DateTime?
   updatedAt       DateTime           @updatedAt
+  idCard          String?            @db.VarChar(11)
+  depositPercent  Int                @default(0)
   customer        Customer?          @relation(fields: [customerId], references: [id])
   municipality    Municipality?      @relation(fields: [municipalityId], references: [id])
   assignee        User?              @relation("EventAssignee", fields: [assignedToId], references: [id])
@@ -2018,6 +2025,8 @@ model Appointment {
   cancelledAt     DateTime?
   cancelReason    String?           @db.Text
   internalNotes   String?           @db.Text
+  idCard          String?           @db.VarChar(11)
+  depositPercent  Int               @default(0)
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
   type            AppointmentType   @relation(fields: [typeId], references: [id])

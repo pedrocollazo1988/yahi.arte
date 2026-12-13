@@ -109,6 +109,12 @@ export default async function OrderDetailPage({ params, searchParams }: { params
               <p className="flex justify-between text-muted dark:text-white/55"><span>Envío</span><span>{formatPrice(Number(order.shippingUsd))}</span></p>
               <p className="flex justify-between text-muted dark:text-white/55"><span>Descuento</span><span>-{formatPrice(Number(order.discountUsd))}</span></p>
               <p className="flex justify-between font-semibold"><span>Total</span><span>{formatPrice(Number(order.totalUsd))}</span></p>
+              {order.depositPercent > 0 && (
+                <>
+                  <p className="flex justify-between font-semibold text-copper"><span>Anticipo {order.depositPercent} %</span><span>{formatPrice(Number(order.depositUsd))}</span></p>
+                  <p className="flex justify-between text-muted dark:text-white/55"><span>Resto al entregar</span><span>{formatPrice(Number(order.totalUsd) - Number(order.depositUsd))}</span></p>
+                </>
+              )}
             </div>
           </AdminCard>
 
@@ -156,6 +162,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
             <div className="mt-4 space-y-3 text-sm">
               <p className="flex items-center gap-2"><User className="h-4 w-4 text-copper" /> {order.customer?.name ?? order.buyerName}</p>
               <p className="flex items-center gap-2"><Phone className="h-4 w-4 text-copper" /> {order.buyerPhone}</p>
+              {order.buyerIdCard && <p className="text-xs text-muted dark:text-white/55">Carné de identidad: <span className="font-semibold tabular-nums text-ink dark:text-white">{order.buyerIdCard}</span></p>}
               {order.buyerEmail && <p className="text-xs text-muted dark:text-white/55">{order.buyerEmail}</p>}
               <div className="border-t border-ink/8 pt-3 dark:border-white/10">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted dark:text-white/50">Destinatario</p>

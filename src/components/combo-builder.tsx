@@ -5,15 +5,18 @@ import { useState } from "react";
 import { useStore } from "@/components/store-provider";
 import { ui, tr, type Locale } from "@/lib/i18n";
 import { cn, formatPrice } from "@/lib/utils";
+import { PersonalizeChoices } from "@/components/personalize-choices";
+import { emptyChoice, personalizationNote, type PersonalizationOptions } from "@/lib/personalization";
 
 type Base = { id: string; name: string; price: number };
 type Extra = { id: string; name: string; price: number };
 
-export function ComboBuilder({ bases, extras, locale }: { bases: Base[]; extras: Extra[]; locale: Locale }) {
+export function ComboBuilder({ bases, extras, locale, options }: { bases: Base[]; extras: Extra[]; locale: Locale; options: PersonalizationOptions }) {
   const { add, notify } = useStore();
   const [base, setBase] = useState<Base>(bases[0]);
   const [chosen, setChosen] = useState<string[]>([]);
   const [adding, setAdding] = useState(false);
+  const [choice, setChoice] = useState(emptyChoice);
   const total = base.price + extras.filter((e) => chosen.includes(e.id)).reduce((n, e) => n + e.price, 0);
   const chosenExtras = extras.filter((e) => chosen.includes(e.id));
 
@@ -24,7 +27,7 @@ export function ComboBuilder({ bases, extras, locale }: { bases: Base[]; extras:
   async function handleAdd() {
     if (adding) return;
     setAdding(true);
-    const note = `${tr(ui.combos.base, locale)}: ${base.name} · ${tr(ui.combos.extras, locale)}: ${chosenExtras.map((e) => e.name).join(", ") || "—"}`;
+    const note = `${tr(ui.combos.base, locale)}: ${base.name} · ${tr(ui.combos.extras, locale)}: ${chosenExtras.map((e) => e.name).join(", ") || "—"}${personalizationNote(choice) ? ` · ${personalizationNote(choice)}` : ""}`;
     const added = await add({
       key: `combo-build-${Date.now()}`,
       id: `build-${base.id}`,
@@ -82,6 +85,7 @@ export function ComboBuilder({ bases, extras, locale }: { bases: Base[]; extras:
           <span className="text-sm font-medium text-ink dark:text-ivory">{tr(ui.common.total, locale)}</span>
           <span className="font-serif text-2xl text-ink dark:text-ivory">{formatPrice(total)}</span>
         </div>
+        <PersonalizeChoices locale={locale} options={options} value={choice} onChange={setChoice} compact className="mt-4" />
         <button type="button" onClick={handleAdd} disabled={adding} className="mt-4 w-full rounded-btn bg-forest px-5 py-3 text-sm font-semibold text-ivory disabled:opacity-60">{tr(ui.combos.addCombo, locale)}</button>
       </aside>
     </div>

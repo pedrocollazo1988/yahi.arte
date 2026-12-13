@@ -6,6 +6,8 @@ import { brandEmail } from "@/lib/email-template";
 import { rateLimit } from "@/lib/rate-limit";
 import { getAuth } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
+import { cleanIdCard, isIdCard } from "@/lib/validation";
+import { depositPercentFor } from "@/lib/store-options";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +36,8 @@ export async function POST(request: Request) {
     }
     if (body.company) return NextResponse.json({ ok: true }, { status: 201 });
     if (!/^\+?\d{8,15}$/.test(String(body.phone).replace(/[\s()-]/g, ""))) return NextResponse.json({ error: "invalid_phone" }, { status: 400 });
+    if (!isIdCard(String(body.idCard ?? ""))) return NextResponse.json({ error: "invalid_id_card" }, { status: 400 });
+    const depositPercent = await depositPercentFor(body.deposit === true);
     const todayCuba = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Havana" }).format(new Date());
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(body.date)) || String(body.date) < todayCuba) return NextResponse.json({ error: "invalid_date" }, { status: 400 });
 
@@ -51,6 +55,8 @@ export async function POST(request: Request) {
         contactName: String(body.name).slice(0, 120),
         email,
         phone: String(body.phone).slice(0, 40),
+        idCard: cleanIdCard(String(body.idCard)),
+        depositPercent,
         eventType: String(body.eventType ?? "evento").slice(0, 80),
         eventDate,
         place: [body.municipality ? String(body.municipality).slice(0, 120) : "", String(body.place).slice(0, 200)].filter(Boolean).join(", "),
@@ -62,7 +68,8 @@ export async function POST(request: Request) {
         inspirationUrls: body.inspiration ? [String(body.inspiration).slice(0, 500)] : [],
         notes: [
           body.notes ? String(body.notes).slice(0, 1200) : "",
-          body.preferredContact ? `Contacto preferido: ${String(body.preferredContact).slice(0, 40)}` : ""
+          body.preferredContact ? `Contacto preferido: ${String(body.preferredContact).slice(0, 40)}` : "",
+          depositPercent ? `Quiere reservar con anticipo del ${depositPercent} %` : ""
         ].filter(Boolean).join(" · ").slice(0, 1500) || null,
         source: "web",
         status: "NEW"

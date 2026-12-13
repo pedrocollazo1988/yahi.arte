@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { CreditCard, Hash, Mail, MapPinned, Settings, Store, Truck, Wallet } from "lucide-react";
-import { togglePaymentMethodAction, togglePickupAction } from "@/app/admin/fase2-actions";
+import { CreditCard, Hash, Mail, MapPinned, Palette, Settings, Store, Truck, Wallet } from "lucide-react";
+import { saveDepositAction, savePersonalizationAction, togglePaymentMethodAction, togglePickupAction } from "@/app/admin/fase2-actions";
+import { getDepositOption, getPersonalizationOptions } from "@/lib/store-options";
 import { Notice } from "@/components/admin/forms";
 import { requirePermission } from "@/lib/auth";
 import { getAdminLocale } from "@/lib/admin-locale";
@@ -27,6 +28,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     prisma.pickupLocation.findMany({ orderBy: { name: "asc" } })
   ]);
   const canEditPayments = auth.permissionKeys.has("payments.edit");
+  const deposit = await getDepositOption();
+  const personalization = await getPersonalizationOptions();
+  const canEditSettings = auth.permissionKeys.has("settings.edit");
   const smtp = await getSmtpSettings();
   const series = await getSeriesStatus();
   const canEditNumbering = ["OWNER", "ADMIN"].includes(auth.roleKey) && auth.permissionKeys.has("settings.edit");
@@ -39,6 +43,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <AdminPageHeader eyebrow={adminT(locale, "group.settings")} title={adminT(locale, "settings.title")} text={adminT(locale, "settings.subtitle")} />
 
       {saved === "pagos" && <div className="mb-4"><Notice tone="success">Guardado. La tienda ya muestra solo lo que está activo.</Notice></div>}
+      {saved === "personalizacion" && <div className="mb-4"><Notice tone="success">Opciones de personalización guardadas.</Notice></div>}
 
       <div className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
         <AdminCard>
@@ -115,6 +120,28 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <p className="mt-3 text-xs text-muted dark:text-white/50">{locale === "es"
               ? "«Efectivo contra entrega» se usa con envío a domicilio y «Efectivo en el local» con la recogida. En los textos de Contenido puedes escribir {{pagos}} para que salga la lista de métodos activos."
               : "“Cash on delivery” works with home delivery and “Cash at store” with pickup. In Content texts you can write {{pagos}} to show the active methods."}</p>
+            <form action={saveDepositAction} className="mt-4 rounded-xl border border-ink/8 p-3 text-sm dark:border-white/10">
+              <p className="font-semibold">{locale === "es" ? "Anticipo opcional" : "Optional advance payment"}</p>
+              <p className="mt-1 text-xs text-muted dark:text-white/55">{locale === "es" ? "El cliente puede marcar «Reservar con anticipo» al comprar, al alquilar un kit y al pedir un evento. Paga ese % ahora y el resto al recibir." : "Customers can choose to pay this % now and the rest on delivery."}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <label className="flex items-center gap-2 text-xs"><input type="checkbox" name="enabled" defaultChecked={deposit.enabled} disabled={!canEditPayments} className="h-4 w-4" />{locale === "es" ? "Ofrecer anticipo" : "Offer advance"}</label>
+                <label className="flex items-center gap-2 text-xs">%<input type="number" name="percent" min={5} max={90} defaultValue={deposit.percent} disabled={!canEditPayments} className="w-20 rounded-lg border border-ink/10 bg-transparent px-2 py-1 dark:border-white/15" /></label>
+                {canEditPayments && <button type="submit" className="text-xs font-semibold text-copper hover:underline">{locale === "es" ? "Guardar" : "Save"}</button>}
+              </div>
+            </form>
+          </AdminCard>
+
+          <AdminCard>
+            <h2 className="flex items-center gap-2 font-serif text-xl"><Palette className="h-4 w-4 text-copper" /> {locale === "es" ? "Personalización de regalos" : "Gift personalisation"}</h2>
+            <p className="mt-1 text-xs text-muted dark:text-white/55">{locale === "es" ? "Opciones que el cliente elige en la ficha de productos, combos y «Arma tu regalo». Una opción por línea. En «Frase» el cliente también puede escribir la suya." : "Options customers pick on products, sets and the gift builder. One per line."}</p>
+            <form action={savePersonalizationAction} className="mt-4 grid gap-3 sm:grid-cols-2">
+              {([["colors", locale === "es" ? "Colores" : "Colours"], ["phrases", locale === "es" ? "Frases" : "Phrases"], ["designs", locale === "es" ? "Diseños" : "Designs"], ["themes", locale === "es" ? "Temáticas" : "Themes"]] as const).map(([key, label]) => (
+                <label key={key} className="text-xs font-semibold">{label}
+                  <textarea name={key} rows={6} defaultValue={personalization[key].join("\n")} disabled={!canEditSettings} className="mt-1 w-full rounded-xl border border-ink/10 bg-ivory/70 px-3 py-2 text-sm font-normal dark:border-white/10 dark:bg-white/5" />
+                </label>
+              ))}
+              {canEditSettings && <button type="submit" className="justify-self-start rounded-xl bg-copper px-4 py-2 text-xs font-semibold text-white sm:col-span-2">{locale === "es" ? "Guardar opciones" : "Save options"}</button>}
+            </form>
           </AdminCard>
 
           <AdminCard>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getDepositOption } from "@/lib/store-options";
 import { isLocale, tr, ui, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
@@ -25,7 +26,7 @@ export default async function EventPage({ params }: { params: Promise<{ locale: 
   const { locale: raw } = await params;
   const locale = (isLocale(raw) ? raw : "es") as Locale;
   if (!(await isPageEnabled("event"))) notFound();
-  const [hero, blocked] = await Promise.all([getSiteSection("event", "hero"), getEventBlockedDays()]);
+  const [hero, blocked, deposit] = await Promise.all([getSiteSection("event", "hero"), getEventBlockedDays(), getDepositOption()]);
   return (
     <>
       <PageIntro
@@ -39,7 +40,7 @@ export default async function EventPage({ params }: { params: Promise<{ locale: 
         imageAlt={locale === "es" ? "Montaje de decoración para un evento" : "Event decoration setup"}
       />
       <Container className="py-10">
-        <EventForm locale={locale} blocked={blocked} />
+        <EventForm locale={locale} blocked={blocked} deposit={deposit.enabled ? deposit.percent : 0} />
         <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-muted dark:text-ivory/60">
           {locale === "es" ? "¿Prefieres hablarlo en persona? " : "Prefer to talk in person? "}
           <Link href={`/${locale}/reservar-cita`} className="font-semibold text-mauve-deep underline-offset-4 hover:underline dark:text-champagne">

@@ -104,5 +104,5 @@ export const jsonLdService = (s: { name: string; description: string; slug: stri
   provider: { "@type": "LocalBusiness", name: site.name, url: site.url },
   areaServed: "Cuba",
   url: absolute(`/${s.locale ?? "es"}/servicios/${s.slug}`),
-  offers: { "@type": "Offer", priceCurrency: "USD", price: s.priceFrom, availability: "https://schema.org/InStock" }
+  ...(s.priceFrom > 0 ? { offers: { "@type": "Offer", priceCurrency: "USD", price: s.priceFrom, availability: "https://schema.org/InStock" } } : {})
 });

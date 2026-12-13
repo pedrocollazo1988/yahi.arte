@@ -288,7 +288,7 @@ export function bookAppointment(input: BookInput) {
   return withAgendaLock(() => bookAppointmentNow(input));
 }
 
-type BookInput = { typeId: string; kitId?: string; date: string; time?: string; days?: number; name: string; email: string; phone: string; notes?: string; customerId?: string | null; locale: "es" | "en" };
+type BookInput = { typeId: string; kitId?: string; date: string; time?: string; days?: number; name: string; email: string; phone: string; idCard?: string; depositPercent?: number; notes?: string; customerId?: string | null; locale: "es" | "en" };
 
 async function bookAppointmentNow(input: BookInput) {
   const days = Math.min(7, Math.max(1, input.days ?? 1));
@@ -322,6 +322,8 @@ async function bookAppointmentNow(input: BookInput) {
       name: input.name,
       email: input.email.toLowerCase(),
       phone: input.phone,
+      idCard: input.idCard || null,
+      depositPercent: input.depositPercent ?? 0,
       notes: input.notes || null,
       status: type.autoConfirm ? "CONFIRMED" : "PENDING",
       token: newToken()
