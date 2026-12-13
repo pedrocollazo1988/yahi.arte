@@ -1,7 +1,8 @@
 import "server-only";
 import { sendWithSmtp, smtpReady } from "@/lib/smtp";
 
-export type EmailAttachment = { filename: string; content: string; contentType: string };
+/** content en texto, o en base64 si encoding es "base64" (PDF y otros binarios). */
+export type EmailAttachment = { filename: string; content: string; contentType: string; encoding?: "base64" };
 type EmailInput = { to: string; subject: string; html: string; text?: string; attachments?: EmailAttachment[]; replyTo?: string };
 
 export type EmailResult =
@@ -31,7 +32,7 @@ async function sendWithResend(input: EmailInput): Promise<EmailResult> {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: fromAddress(), to: input.to, subject: input.subject, html: input.html, text: input.text })
+    body: JSON.stringify({ from: fromAddress(), to: input.to, subject: input.subject, html: input.html, text: input.text, reply_to: input.replyTo, attachments: input.attachments?.map((file) => ({ filename: file.filename, content: file.encoding === "base64" ? file.content : Buffer.from(file.content).toString("base64") })) })
   });
   if (!response.ok) {
     const detail = await response.text();
@@ -51,7 +52,8 @@ async function sendWithBrevo(input: EmailInput): Promise<EmailResult> {
       to: [{ email: input.to }],
       subject: input.subject,
       htmlContent: input.html,
-      textContent: input.text
+      textContent: input.text,
+      ...(input.attachments?.length ? { attachment: input.attachments.map((file) => ({ name: file.filename, content: file.encoding === "base64" ? file.content : Buffer.from(file.content).toString("base64") })) } : {})
     })
   });
   if (!response.ok) {

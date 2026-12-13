@@ -16,6 +16,9 @@ import { rateLimit } from "@/lib/rate-limit";
 import { getBusiness } from "@/lib/business";
 import { site } from "@/lib/site";
 import { notifyStaff } from "@/lib/staff-notify";
+import { createOrderTicketPdf } from "@/lib/order-ticket";
+import { createTicketToken } from "@/lib/ticket-token";
+import type { EmailAttachment } from "@/lib/email";
 
 export const dynamic = "force-dynamic";
 
@@ -219,7 +222,9 @@ export async function POST(request: Request) {
       action: { label: "Abrir en el panel", href: `${site.url}/admin/pedidos/${order.id}` },
       note: `${lines}\n\n${deliveryText}\nPago: ${method?.nameEs ?? data.payment}${data.recipientName ? `\nDestinatario: ${data.recipientName} ${data.recipientPhone ?? ""}` : ""}${data.cardMessage ? `\nDedicatoria: ${data.cardMessage}` : ""}${data.notes ? `\nNotas: ${data.notes}` : ""}`
     });
-    await sendEmail({ to: business.email, subject: `Nuevo pedido ${order.code} · ${formatPrice(quote.total)}`, html: aviso.html, text: aviso.text, replyTo: email })
+    // Pedro (13 dic 2026): el aviso al dueño lleva el ticket en PDF (por ahora por correo; WhatsApp no es viable en Cuba).
+    const ticket = await ownerTicket(order.id, business);
+    await sendEmail({ to: business.email, subject: `Nuevo pedido ${order.code} · ${formatPrice(quote.total)}`, html: aviso.html, text: aviso.text, replyTo: email, attachments: ticket ? [ticket] : undefined })
       .catch((error) => console.error("[orders] No se pudo avisar al negocio.", error));
 
     await notifyStaff({ title: `Nuevo pedido ${order.code}`, body: `${data.name} · ${formatPrice(quote.total)}`, href: `/admin/pedidos/${order.id}`, type: "order", roles: ["SALES"] });
@@ -228,5 +233,21 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("[orders] No se pudo crear el pedido.", error);
     return NextResponse.json({ error: "server_error", message: locale === "es" ? "No pudimos registrar el pedido. Inténtalo de nuevo o escríbenos por WhatsApp." : "We could not register the order. Try again or message us on WhatsApp." }, { status: 500 });
+  }
+}
+
+async function ownerTicket(orderId: string, business: Awaited<ReturnType<typeof getBusiness>>): Promise<EmailAttachment | null> {
+  try {
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+      include: { items: true, customer: true, province: true, municipality: true, slot: true, payments: { include: { method: true }, orderBy: { createdAt: "desc" } } }
+    });
+    if (!order) return null;
+    const token = createTicketToken(order.id, "es", 30);
+    const pdf = await createOrderTicketPdf({ order, locale: "es", verificationUrl: `${site.url}/api/tickets/${encodeURIComponent(token)}`, business });
+    return { filename: `ticket-${order.code.replace(/[^a-zA-Z0-9_-]+/g, "-")}.pdf`, content: Buffer.from(pdf).toString("base64"), contentType: "application/pdf", encoding: "base64" };
+  } catch (error) {
+    console.error("[orders] No se pudo generar el ticket para el aviso.", error);
+    return null;
   }
 }
