@@ -38,7 +38,12 @@ export function getDepositOption(): Promise<DepositOption> {
     }
   });
 }
-/** % de anticipo que se acepta ahora (0 si está desactivado). */
+/** Compras de la tienda: el anticipo es OBLIGATORIO (Pedro, 13 dic 2026) mientras esté activo en el panel. */
+export async function requiredDepositPercent() {
+  const option = await getDepositOption();
+  return option.enabled ? option.percent : 0;
+}
+/** Alquileres y eventos: % de anticipo si el cliente lo pide (0 si está desactivado). */
 export async function depositPercentFor(wanted: unknown) {
   if (wanted !== true) return 0;
   const option = await getDepositOption();

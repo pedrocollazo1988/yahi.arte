@@ -121,8 +121,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               ? "«Efectivo contra entrega» se usa con envío a domicilio y «Efectivo en el local» con la recogida. En los textos de Contenido puedes escribir {{pagos}} para que salga la lista de métodos activos."
               : "“Cash on delivery” works with home delivery and “Cash at store” with pickup. In Content texts you can write {{pagos}} to show the active methods."}</p>
             <form action={saveDepositAction} className="mt-4 rounded-xl border border-ink/8 p-3 text-sm dark:border-white/10">
-              <p className="font-semibold">{locale === "es" ? "Anticipo opcional" : "Optional advance payment"}</p>
-              <p className="mt-1 text-xs text-muted dark:text-white/55">{locale === "es" ? "El cliente puede marcar «Reservar con anticipo» al comprar, al alquilar un kit y al pedir un evento. Paga ese % ahora y el resto al recibir." : "Customers can choose to pay this % now and the rest on delivery."}</p>
+              <p className="font-semibold">{locale === "es" ? "Anticipo" : "Advance payment"}</p>
+              <p className="mt-1 text-xs text-muted dark:text-white/55">{locale === "es" ? "Obligatorio en todas las compras de la tienda: el cliente paga ese % para confirmar y el resto al recibir. En alquileres y eventos el cliente puede elegirlo." : "Required on every store purchase; optional for rentals and events."}</p>
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <label className="flex items-center gap-2 text-xs"><input type="checkbox" name="enabled" defaultChecked={deposit.enabled} disabled={!canEditPayments} className="h-4 w-4" />{locale === "es" ? "Ofrecer anticipo" : "Offer advance"}</label>
                 <label className="flex items-center gap-2 text-xs">%<input type="number" name="percent" min={5} max={90} defaultValue={deposit.percent} disabled={!canEditPayments} className="w-20 rounded-lg border border-ink/10 bg-transparent px-2 py-1 dark:border-white/15" /></label>

@@ -37,7 +37,6 @@ export function CheckoutForm({ locale, account, methods, deposit = 0 }: { locale
   const [wantsPhoto, setWantsPhoto] = useState(true);
   const [terms, setTerms] = useState(false);
   const [reminder, setReminder] = useState(true);
-  const [payDeposit, setPayDeposit] = useState(false);
   const [form, setForm] = useState({ name: account?.name ?? "", email: account?.email ?? "", phone: account?.phone ?? "", idCard: "", address: "", date: "", slot: "", notes: "", cardMessage: "", recipientName: "", recipientPhone: "" });
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -74,7 +73,7 @@ export function CheckoutForm({ locale, account, methods, deposit = 0 }: { locale
 
   const rules = { earliest: quote?.earliest ?? "", blocked: delivery?.blocked ?? [], requireSlot: (delivery?.slots.length ?? 0) > 0 };
   const values = () => ({
-    name: form.name, email: form.email, phone: form.phone, idCard: form.idCard, deposit: deposit > 0 && payDeposit, fulfillment, zoneId: fulfillment === "delivery" ? zoneId : undefined,
+    name: form.name, email: form.email, phone: form.phone, idCard: form.idCard, deposit: deposit > 0, fulfillment, zoneId: fulfillment === "delivery" ? zoneId : undefined,
     address: form.address || undefined, date: form.date, slot: form.slot || undefined, orderType,
     recipientName: form.recipientName || undefined, recipientPhone: form.recipientPhone || undefined,
     cardMessage: form.cardMessage || undefined, notes: form.notes || undefined, payment, terms
@@ -319,17 +318,12 @@ export function CheckoutForm({ locale, account, methods, deposit = 0 }: { locale
         </dl>
         {quote?.coupon && !quote.coupon.ok && <p className="mt-2 text-xs text-error">{quote.coupon.message}</p>}
         {deposit > 0 && (quote?.total ?? 0) > 0 && (
-          <label className={cn("mt-4 flex cursor-pointer items-start gap-3 rounded-btn border p-3 text-xs transition", payDeposit ? "border-primary bg-primary/5 text-ink dark:text-ivory" : "border-line text-ink/75 dark:border-ivory/10 dark:text-ivory/65")}>
-            <input type="checkbox" checked={payDeposit} onChange={(e) => setPayDeposit(e.target.checked)} className="mt-0.5 h-4 w-4 accent-primary" />
-            <span>
-              <span className="block font-semibold">{es ? `Reservar con anticipo del ${deposit} %` : `Reserve with a ${deposit}% deposit`}</span>
-              <span className="mt-0.5 block text-muted dark:text-ivory/55">
-                {es
-                  ? `Abonas ahora ${formatPrice(Math.round((quote?.total ?? 0) * deposit) / 100)} y el resto (${formatPrice((quote?.total ?? 0) - Math.round((quote?.total ?? 0) * deposit) / 100)}) al recibir o recoger. Te confirmamos por WhatsApp cómo abonarlo.`
-                  : `Pay ${formatPrice(Math.round((quote?.total ?? 0) * deposit) / 100)} now and the rest (${formatPrice((quote?.total ?? 0) - Math.round((quote?.total ?? 0) * deposit) / 100)}) on delivery or pickup. We confirm by WhatsApp how to pay it.`}
-              </span>
-            </span>
-          </label>
+          <div className="mt-4 rounded-btn border border-primary bg-primary/5 p-3 text-xs text-ink dark:text-ivory">
+            <span className="block font-semibold">{es ? `Anticipo del ${deposit} % para confirmar el pedido` : `${deposit}% deposit to confirm the order`}</span>
+            <span className="mt-1 block leading-relaxed">{es
+              ? `Abonas ahora ${formatPrice(Math.round((quote?.total ?? 0) * deposit) / 100)} y el resto (${formatPrice((quote?.total ?? 0) - Math.round((quote?.total ?? 0) * deposit) / 100)}) al recibir o recoger. Te confirmamos por WhatsApp cómo abonarlo.`
+              : `Pay ${formatPrice(Math.round((quote?.total ?? 0) * deposit) / 100)} now and the rest (${formatPrice((quote?.total ?? 0) - Math.round((quote?.total ?? 0) * deposit) / 100)}) on delivery or pickup. We confirm by WhatsApp how to pay it.`}</span>
+          </div>
         )}
         <label className="mt-4 flex items-start gap-2 text-xs text-ink/75 dark:text-ivory/65">
           <input type="checkbox" data-field="terms" checked={terms} onChange={(e) => { setTerms(e.target.checked); setErrors((c) => ({ ...c, terms: undefined })); }} className="mt-0.5 h-4 w-4" aria-invalid={Boolean(errors.terms) || undefined} />

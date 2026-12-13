@@ -10,7 +10,7 @@ import { formatPrice } from "@/lib/utils";
 import { computeQuote } from "@/lib/checkout";
 import { productIdsBySlug } from "@/lib/pricing";
 import { nextOrderNumber } from "@/lib/order-number";
-import { depositPercentFor } from "@/lib/store-options";
+import { requiredDepositPercent } from "@/lib/store-options";
 import { checkoutSchema, cleanIdCard, cleanPhone, issuesToErrors } from "@/lib/validation";
 import { rateLimit } from "@/lib/rate-limit";
 import { getBusiness } from "@/lib/business";
@@ -117,7 +117,7 @@ export async function POST(request: Request) {
     const ids = await productIdsBySlug(quote.lines.filter((line) => line.kind === "product").map((line) => line.slug));
     const linkedCustomer = customer ? await ensureCustomerForAccount(customer.account) : null;
     const accessToken = randomBytes(24).toString("base64url");
-    const depositPercent = await depositPercentFor(data.deposit);
+    const depositPercent = await requiredDepositPercent();
     const depositUsd = depositPercent ? Math.round(quote.total * depositPercent) / 100 : 0;
 
     const zoneRow = zone ? await prisma.zone.findUnique({ where: { id: zone.id }, select: { provinceId: true, municipalityId: true } }) : null;
