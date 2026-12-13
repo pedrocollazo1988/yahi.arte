@@ -56,7 +56,7 @@ export default async function ProductPage({ params }: { params: Params }) {
     },
     {
       q: locale === "es" ? "¿Dónde lo entregan?" : "Where do you deliver?",
-      a: locale === "es" ? `Por ahora entregamos a domicilio en el municipio Artemisa${pickup ? " y puedes recoger gratis en nuestro local de Artemisa" : ""}. La tarifa y la fecha se muestran en el carrito y al pagar.` : `For now we deliver to homes in the municipality of Artemisa${pickup ? ", and you can pick up for free at our store in Artemisa" : ""}. The fee and date are shown in the cart and at checkout.`
+      a: locale === "es" ? `Por ahora entregamos a domicilio en toda la provincia de Artemisa${pickup ? " y puedes recoger gratis en nuestro local de Artemisa" : ""}. La tarifa y la fecha se muestran en el carrito y al pagar.` : `For now we deliver to homes across Artemisa province${pickup ? ", and you can pick up for free at our store in Artemisa" : ""}. The fee and date are shown in the cart and at checkout.`
     }
   ];
 

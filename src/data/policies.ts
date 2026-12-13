@@ -29,8 +29,8 @@ export const policies: Policy[] = [
       {
         h: { es: "Zonas de entrega", en: "Delivery areas" },
         p: {
-          es: "Por ahora entregamos a domicilio solo dentro del municipio Artemisa.\n[pickup] También puedes recoger tu pedido gratis en nuestro local de Artemisa.\n\nIremos abriendo otras zonas poco a poco. Las zonas activas, con su tarifa y su pedido mínimo, son siempre las que aparecen en el carrito y al pagar; si tu dirección no aparece, todavía no llegamos allí.",
-          en: "For now we only deliver to homes within the municipality of Artemisa.\n[pickup] You can also pick up your order for free at our store in Artemisa.\n\nWe will open other areas step by step. The active areas, with their fee and minimum order, are always the ones shown in the cart and at checkout; if your address is not listed, we do not reach it yet."
+          es: "Por ahora entregamos a domicilio solo dentro de la provincia de Artemisa (sus 11 municipios).\n[pickup] También puedes recoger tu pedido gratis en nuestro local de Artemisa.\n\nIremos abriendo otras zonas poco a poco. Las zonas activas, con su tarifa y su pedido mínimo, son siempre las que aparecen en el carrito y al pagar; si tu dirección no aparece, todavía no llegamos allí.",
+          en: "For now we only deliver to homes withacross Artemisa province.\n[pickup] You can also pick up your order for free at our store in Artemisa.\n\nWe will open other areas step by step. The active areas, with their fee and minimum order, are always the ones shown in the cart and at checkout; if your address is not listed, we do not reach it yet."
         }
       },
       {

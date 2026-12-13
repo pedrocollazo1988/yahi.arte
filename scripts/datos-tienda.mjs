@@ -176,6 +176,54 @@ try {
     }
     await marcar("servicios-v1", { ocultos: ocultos.count, visibles: slugs });
   }
+
+  // 8) Pedro (13 dic 2026): entregas en TODA la provincia de Artemisa (sus 11 municipios).
+  //    Las zonas que ya existan se activan con su tarifa; las que falten se crean con una tarifa por distancia
+  //    al local (se cambia en Panel → Configuración → Geografía). Y los textos de fábrica pasan de «municipio» a «provincia».
+  if (!(await hecho("zonas-provincia-artemisa-v1"))) {
+    const provincia = await prisma.province.findUnique({ where: { slug: "artemisa" }, include: { municipalities: true } });
+    if (provincia) {
+      const TARIFA = { artemisa: [5, 2], guanajay: [8, 2], alquizar: [8, 2], candelaria: [8, 3], caimito: [8, 3], mariel: [8, 3], "guira-de-melena": [8, 3], "san-antonio-de-los-banos": [10, 3], bauta: [10, 3], "san-cristobal": [10, 3], "bahia-honda": [15, 4] };
+      const norm = (v) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      let activadas = 0, creadas = 0;
+      for (const municipio of provincia.municipalities) {
+        const zonas = await prisma.zone.findMany({ where: { municipalityId: municipio.id } });
+        if (zonas.length) {
+          const r = await prisma.zone.updateMany({ where: { municipalityId: municipio.id }, data: { active: true, disabledUntil: null } });
+          activadas += r.count;
+          continue;
+        }
+        const [fee, dias] = TARIFA[municipio.slug] ?? TARIFA[norm(municipio.name)] ?? [10, 3];
+        await prisma.zone.create({ data: { provinceId: provincia.id, municipalityId: municipio.id, name: "Entrega estándar", shippingFeeUsd: fee, estimatedDays: dias, active: true } });
+        creadas++;
+      }
+      const TEXTOS = [
+      ["dentro del municipio Artemisa", "dentro de la provincia de Artemisa (sus 11 municipios)"],
+      ["en todo el municipio Artemisa", "en toda la provincia de Artemisa"],
+      ["en el municipio Artemisa", "en toda la provincia de Artemisa"],
+      ["Envío a domicilio en Artemisa o", "Envío a domicilio en toda la provincia de Artemisa o"],
+      ["across the municipality of Artemisa", "across Artemisa province"],
+      ["in the municipality of Artemisa", "across Artemisa province"],
+      ["Home delivery in Artemisa or", "Home delivery across Artemisa province or"]
+      ];
+      let textos = 0;
+      const cambiar = (valor) => {
+        if (typeof valor === "string") { let s = valor; for (const [a, b] of TEXTOS) s = s.split(a).join(b); if (s !== valor) textos++; return s; }
+        if (Array.isArray(valor)) return valor.map(cambiar);
+        if (valor && typeof valor === "object") return Object.fromEntries(Object.entries(valor).map(([k, v]) => [k, cambiar(v)]));
+        return valor;
+      };
+      for (const seccion of await prisma.siteSection.findMany()) {
+        const data = { textEs: cambiar(seccion.textEs), textEn: cambiar(seccion.textEn), settings: seccion.settings == null ? undefined : cambiar(seccion.settings) };
+        if (JSON.stringify(data.settings) !== JSON.stringify(seccion.settings ?? undefined) || data.textEs !== seccion.textEs || data.textEn !== seccion.textEn) {
+          await prisma.siteSection.update({ where: { id: seccion.id }, data });
+        }
+      }
+      await marcar("zonas-provincia-artemisa-v1", { activadas, creadas, textos });
+    } else {
+      console.log("[datos-tienda] falta la provincia Artemisa; se reintentará en el próximo build");
+    }
+  }
 } catch (e) {
   console.error("[datos-tienda] no se aplicó:", e.message);
 } finally {

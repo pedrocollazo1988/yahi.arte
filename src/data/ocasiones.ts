@@ -9,7 +9,7 @@ const common = {
   delivery: {
     q: { es: "¿Entregan el mismo día?", en: "Do you deliver the same day?" },
     a: {
-      es: "Entregamos en el municipio Artemisa en la fecha y franja que elijas al pedir.\n[pickup] También puedes recoger en nuestro local.\nCada producto indica cuántos días necesitamos para prepararlo; si pides con ese margen, llega el día que quieres.",
+      es: "Entregamos en toda la provincia de Artemisa en la fecha y franja que elijas al pedir.\n[pickup] También puedes recoger en nuestro local.\nCada producto indica cuántos días necesitamos para prepararlo; si pides con ese margen, llega el día que quieres.",
       en: "We deliver within Artemisa municipality on the date and time slot you choose.\n[pickup] You can also pick up at our shop.\nEach product shows how many days we need to prepare it; order with that margin and it arrives on your day."
     }
   },
